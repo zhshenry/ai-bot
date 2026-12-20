@@ -1,5 +1,55 @@
 # REL002 · Windows 发版与 Issue 自动开发交接
 
+## 升级后的更新亮点
+
+### 七项亮点与跨版合并
+
+2026-12-20 · 本轮获准在原四项后增加应用连接、Codex 状态和记忆筛选。沿用同组标识 `memory-routines-v1`。本轮未加入跨 Bot 审批。后续新增或更换亮点需先确认目标版本、适用人群、顺序、图文、跳转和高保真预览。展示与发行分别确认。
+
+- [x] 从早于 0.2.4-rc.10 的版本升级至该 RC 到 0.2.4 正式版之间的本机用户，按记忆整理、例行任务、保险库、自动化日历、应用连接、Codex 状态、记忆筛选的顺序展示。保留之前的已看记录，前台空闲实际展示时按组记录。新装、降级、远程页面、已看同组均不弹，后台迁移独立执行。
+- [x] 直接跨至 0.2.5 系列（含 RC）时，仅保留上版未看且符合条件的记忆整理、例行任务、保险库和应用连接。后续新批次需单独批准。合并时待处理任务优先，其次本版、上版。同功能取最新获批说明，最多八项，其余可查看全部更新。关闭不处理任务。
+- [x] 桌面固定前四个页签，选中其余页面时仅将「更多」替换为当前名称，返回固定页签后复原。菜单按版本分组，用勾标识当前页，无行号。宽度不超过 520 px 时七项使用三个固定短页签，低于 380 px 隐藏外部页码。
+- [x] 新入口分别打开本机应用连接、Codex 详情、当前 Bot 的记忆。仅连接 CLI 时优先进入 CLI 详情。没有可用的当前 Bot 时保留说明。跳转不触发连接、安装或授权。突出四个应用名、偏好和项目决定、撤销期限和逐次确认。Codex 正文采用常规字重，保险库适用范围单列。
+- [x] 桌面偏好测试 25 项及五个界面与选测测试文件 198 项通过。生产前端结合独立服务、临时数据及模拟桌面桥接验证跳转、键盘、切页高度、菜单、断点、深浅色、全部更新和重载去重。双版本目录使用合成的下一版数据，不代表已批准下一版新内容。
+- [ ] 冻结候选时核对实际版本及关联功能，再执行完整 Windows 八片、真实安装升级和发行验收。
+
+[记忆整理](evidence/highlights-seven-20261220/memory.png) · [例行任务](evidence/highlights-seven-20261220/routines.png) · [保险库](evidence/highlights-seven-20261220/vault.png) · [自动化日历](evidence/highlights-seven-20261220/calendar.png) · [应用连接](evidence/highlights-seven-20261220/connections.png) · [Codex 状态](evidence/highlights-seven-20261220/codex.png) · [记忆筛选](evidence/highlights-seven-20261220/filter.png)
+
+[更多菜单](evidence/highlights-seven-20261220/menu.png) · [模拟双版本目录](evidence/highlights-seven-20261220/merged.png) · [跨版待处理优先](evidence/highlights-seven-20261220/carry.png) · [深色窄窗](evidence/highlights-seven-20261220/dark.png) · [320 px 窗口](evidence/highlights-seven-20261220/small.png) · [应用列表](evidence/highlights-seven-20261220/apps.png) · [Codex 详情](evidence/highlights-seven-20261220/codex-target.png) · [本 Bot 记忆](evidence/highlights-seven-20261220/memory-target.png)
+
+### 两项和四项的历史验收
+
+2026-12-20 · 获准为从旧版升级到 0.2.4-rc.10 至 0.2.4 正式版的本机用户，依次介绍[记忆整理](../rel018-bot-memory-simplification/proposal.md#升级时一次性整理)、[例行任务升级](../rel012-routine-scheduling-alignment/proposal.md#本机旧任务静默升级)、[保险库联系信息](../rel005-upstream-retirement-and-identity/vault-contact-20261219.md)和[自动化日历](../rel012-routine-scheduling-alignment/proposal.md#自动化列表与日历)。大功能图文由产品负责人单独确认，常规发布说明不自动生成亮点。
+
+- [x] 升级后主界面首次在前台空闲时居中展示一次。桌面偏好按本次内容标识记录展示状态，后台启动可延后，切换服务端口、重启和 RC 转正式均沿用。新装、其他版本、远程页面及未批准内容不弹。
+- [x] 复用通知队列和全部更新。无论本机是否有旧数据，均介绍四项能力。记忆页说明有改动时的 30 天撤销期限。任务页仅统计需要确认的任务，显示「{count} 个例行任务需要升级确认」及「请确认原有授权或历史进度，完成后将恢复自动运行。」点击「去确认」进入自动化的待处理列表。查看或关闭不修改记忆、不批准任务。
+- [x] 保险库页说明本机 Pi 单聊、逐次确认和模型接收范围，入口只打开保险库设置。日历页介绍按团队和 Bot 筛选及周视图分组，入口打开自动化日历。沿用同组已看记录。
+- [x] 保险库与日历的图标、标题和说明合为整行可点击的中性底色卡片，右侧保留方向箭头。四页左下角统一使用灰色历史图标和「查看全部更新」，右侧主按钮保持原样。
+- [x] 四项共用一行页签。窗口宽度小于 480 px 显示短名称，小于 380 px 等宽排列并隐藏页码。保留完整的无障碍名称、任务待处理提示、键盘切换和固定的切页高度。
+- [x] 中文提示专项验证覆盖标题、说明、操作入口及状态不可用时隐藏入口。升级弹窗、自动化和更新列表三个测试文件共 50 项通过，语言目录检查和前端构建通过。下方旧版待办截图保留为历史证据。
+- [x] 前后端类型检查及生产构建通过。桌面偏好及启动缓存 29 项、通知与升级等 12 个文件 170 项专项通过。
+- [ ] 冻结候选完整 Windows 八片、真实安装包跨版升级和发行待验。后续新增展示内容另行确认。
+
+2026-12-20 · 入口调整后，5 个文件 80 项专项测试与生产前端构建通过。Chrome 隔离服务与模拟桌面桥接复验点击说明进入保险库、Tab 和 Enter 打开日历、查看全部更新并展开记录、处理旧任务入口及重载去重。桌面 528 × 554 px，深色 390 px 和亮色 320 px 窗口切页无跳高和横向溢出。未见控制台错误或记忆、任务、保险库写请求。
+
+[保险库](evidence/highlight-actions-20261220/vault.png) · [自动化日历](evidence/highlight-actions-20261220/calendar.png) · [深色窄窗](evidence/highlight-actions-20261220/narrow.png) · [极窄窗](evidence/highlight-actions-20261220/small.png) · [记忆整理](evidence/highlight-actions-20261220/memory.png) · [例行任务](evidence/highlight-actions-20261220/routines.png)
+
+2026-12-20 · 四页隔离验收使用 Chrome、生产前端、独立服务、临时数据和模拟桌面桥接重放 rc.9 升至 rc.10。覆盖 1400×900、1280×800、1080×580、390×735 深色和 320×660 亮色。切页尺寸一致，无横向溢出。复查页签切换断点、橙点、下一项、方向键循环、End、Esc、完成、查看全部更新、三个入口和重载去重。无控制台错误，无记忆、任务或保险库写请求。29 项桌面测试、179 项界面与选测测试通过。
+
+[记忆整理](evidence/highlights-four-20261220/memory.png) · [例行任务](evidence/highlights-four-20261220/routines.png) · [保险库](evidence/highlights-four-20261220/vault.png) · [自动化日历](evidence/highlights-four-20261220/calendar.png) · [深色窄窗](evidence/highlights-four-20261220/narrow.png) · [极窄窗](evidence/highlights-four-20261220/small.png) · [保险库设置](evidence/highlights-four-20261220/vault-settings.png) · [日历视图](evidence/highlights-four-20261220/calendar-grid.png) · [待确认任务](evidence/highlights-four-20261220/pending.png)
+
+2026-12-19 · 两页历史验收使用 Chrome、生产前端、独立本地服务和临时数据，用桌面偏好模块和模拟桥接重放 rc.9 升至 rc.10。1400×900、1280×800、1080×580 和 390×735 窗口均无横向溢出，两页切换尺寸一致。验证下一项、键盘切换、Esc、完成、重载去重及待办展开。隔离服务默认禁用公告，另用项目内置发行记录验证全部更新的列表和展开。无浏览器控制台错误，无记忆或任务写请求。
+
+[记忆整理](evidence/upgrade-highlights-20261219/tasks-memory.png) · [去确认](../rel012-routine-scheduling-alignment/evidence/routine-review-20261219/update-cta.png) · [自动化待处理列表和待办提醒](../rel012-routine-scheduling-alignment/qa.md#在自动化处理旧任务)
+
+初版隔离验收截图保留备查。[例行任务](evidence/upgrade-highlights-20261219/tasks-routines.png) · [深色窄窗](evidence/upgrade-highlights-20261219/done-routines.png) · [原待办展开](evidence/upgrade-highlights-20261219/inbox.png)
+
+## 开发会话查询发布状态
+
+2026-12-19 · 根目录执行 `pnpm release:status --development` 只输出本地状态，开发交接也会自动提示。按[并行开发规则](../../../standards/README.md#云端-rc-期间的开发)核对冻结通知。状态来自当前 `main` 工作树和对应的冻结输入，历史快照不能替换当前候选。
+
+隔离仓库通过 `node --test --test-name-pattern="development follows" scripts/release/readiness.node-test.mjs` 验证开发分支前进、候选替换、快照损坏、工作树变脏和派发不一致。未触发云端演练或发布。见[任务与待验收项](rc-release-policy-20261204.md#测试维护与流水线任务)。
+
 ## RC 云端发布
 
 2026-12-19 · [冻结后继续开发下一版](cloud-rc-20261219.md#何时可以开发下一版)。输入检查通过后，允许其他会话在 `dev` 开发和推送。收尾只把发布记录带回开发分支，保持 `main` 的产品内容不变。见[流水线任务](rc-release-policy-20261204.md#测试维护与流水线任务)。

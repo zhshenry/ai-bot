@@ -5,6 +5,7 @@ import { mergeTopicText } from "./memory-topics.ts";
 
 import type { AboutMe } from "./about-me.ts";
 import { parseMemoryEntries, passageMatcher } from "./memory-entries.ts";
+import { memoryFilter, type MemoryProfile } from "./memory-write-policy.ts";
 import { clearForgotten, rememberForgotten } from "./profile-learned.ts";
 import { editMemoryText, isMemoryTopicName, MEMORY_FILE_MAX_BYTES, isMemorySeed, listMemoryTopics, readMemoryText, updateMemory, workspaceDir, writeMemoryFile, writeMemoryTopic, type MemoryUpdate, type MemoryUpdateResult } from "./workspace.ts";
 
@@ -99,7 +100,7 @@ function updateTopic(layer: string, topic: unknown, update: MemoryUpdate, source
 export function botMemoryUpdate(
   layer: string,
   body: { action?: unknown; text?: unknown; oldText?: unknown; until?: unknown; scope?: unknown; topic?: unknown },
-  opts: { source: string; aboutMe: Pick<AboutMe, "forget"> | null },
+  opts: { source: string; aboutMe: Pick<AboutMe, "forget"> | null; bot?: MemoryProfile },
 ): BotMemoryResult {
   if (body.scope !== undefined) return { ok: false, code: "invalid", error: "memory_update saves only this Bot. For an explicit request to share with all Bots, use propose_team_memory." };
   if (body.action === "forget") {
@@ -112,6 +113,9 @@ export function botMemoryUpdate(
     const aboutMe = opts.aboutMe.forget(layer, mentions);
     rememberForgotten(passage, mentions);
     return { ok: true, forgotten, aboutMe };
+  }
+  if (body.action !== "remove" && typeof body.text === "string" && memoryFilter(opts.bot, "write")(body.text)) {
+    return { ok: false, code: "invalid", error: "Already in Bot setup or a transient operation record. Read current settings and connection status when needed. Only save new, durable knowledge." };
   }
   const update = { action: body.action, text: body.text, oldText: body.oldText, ...(body.until !== undefined ? { until: body.until } : {}) } as MemoryUpdate;
   const result = body.topic === undefined ? updateMemory(layer, update, { source: opts.source }) : updateTopic(layer, body.topic, update, opts.source);

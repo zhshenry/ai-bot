@@ -20,10 +20,11 @@ import type { WorkBuddyLaunch } from "./workbuddy-bridge.ts";
 
 type Bot = { id: string; mcpServers?: string[]; toolScope?: unknown };
 type Turn = { threadId: string; generation: string };
-const bindingSchema = z.object({ revision: z.string().uuid(), host: z.string(), identity: z.string(), account: z.string(), source: z.object({ profile: z.string(), authFile: z.string(), installation: z.string() }).strict() }).strict();
+const bindingSchema = z.object({ onDemand: z.boolean().optional(), revision: z.string().uuid(), host: z.string(), identity: z.string(), account: z.string(), source: z.object({ profile: z.string(), authFile: z.string(), installation: z.string() }).strict() }).strict();
 const listSchema = z.object({ offset: z.number().int().min(0).max(100000).default(0), limit: z.number().int().min(1).max(50).default(20) }).strict();
 const readSchema = z.object({ sessionId: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9_-]{0,159}$/), cursor: z.string().max(2048).optional(), limit: z.number().int().min(1).max(50).default(20) }).strict();
 export function createWorkBuddyLocal(deps: {
+  checkinAccount?(): string | undefined;
   supported: boolean; dataDir: string; server(): unknown; config: Pick<McpConfig, "add" | "replace" | "remove">;
   bot(id: string): Bot | null | undefined; mint(botId: string, turn: Turn, revision: string): string; origin: string;
   source?: () => WorkBuddyHistorySource;
@@ -40,22 +41,46 @@ export function createWorkBuddyLocal(deps: {
     return { ...saved, source };
   };
   const revision = () => { try { return binding()?.revision; } catch { return; } };
-  const control = createWorkBuddyControl({ current: verify, launch: deps.launchControl });
+  const pause = (revision: string) => {
+    const saved = binding();
+    if (saved?.onDemand && saved.revision === revision) writeFileAtomic(file, JSON.stringify({ ...saved, onDemand: undefined }));
+  };
+  const control = createWorkBuddyControl({ pause, launch: deps.launchControl, current() {
+    try { return verify(); }
+    catch (error) {
+      const saved = binding();
+      if (saved?.onDemand && error instanceof WorkBuddyHistoryError && (error.problem === "account" || error.problem === "changed")) {
+        pause(saved.revision);
+        control.disconnect();
+      }
+      throw error;
+    }
+  } });
   const status = (): WorkBuddyLocalStatus => {
-    const state = { supported: deps.supported, configured: false, connected: false };
-    try { const saved = binding(); if (!saved) return state; state.configured = true; verify(); return { ...state, connected: true, account: saved.account, control: control.state() }; }
+    let installed = false;
+    if (deps.supported) try { installed = !!(deps.source ?? workBuddyHistorySource)().installation; } catch {}
+    const state = { supported: deps.supported, installed, configured: false, connected: false };
+    try { const saved = binding(); if (!saved) return state; state.configured = true; verify(); return { ...state, connected: true, account: saved.account, ...(saved.onDemand ? { onDemand: true } : {}), control: control.state() }; }
     catch (error) { return { ...state, problem: error instanceof WorkBuddyHistoryError ? error.problem : "history" }; }
   };
-  const connect = () => {
+  const connect = (onDemand = false, consent?: { botId: string; identity: string }, expectedAccount?: string) => {
     if (closed || !deps.supported) throw new WorkBuddyHistoryError("offline");
     const current = deps.server() as { bot?: string } | undefined;
     if (current && !isWorkBuddyServer(current)) throw new WorkBuddyHistoryError("conflict");
     const source = (deps.source ?? workBuddyHistorySource)(), identity = workBuddyHistoryIdentity(source);
-    const saved = { source, ...identity, host, revision: randomUUID() };
+    if (expectedAccount !== undefined && (!onDemand || current || binding() || identity.account !== expectedAccount || deps.checkinAccount?.() !== expectedAccount)) throw new WorkBuddyHistoryError("changed");
+    if (consent && (current || consent.identity !== identity.identity)) throw new WorkBuddyHistoryError("changed");
+    const botId = consent?.botId;
+    if (onDemand && binding()) {
+      verify();
+      writeFileAtomic(file, JSON.stringify({ ...binding(), onDemand: true }));
+      return status();
+    }
+    const saved = { ...(onDemand ? { onDemand } : {}), source, ...identity, host, revision: randomUUID() };
     const previous = existsSync(file) ? readFileSync(file) : undefined;
     mkdirSync(deps.dataDir, { recursive: true }); writeFileAtomic(file, JSON.stringify(saved));
     try {
-      const spec = { command: process.execPath, args: [SPAWNED_PROXIES.harnessMcp, "workbuddy", saved.revision], env: {}, enabled: true, ...(current?.bot ? { bot: current.bot } : {}) };
+      const spec = { command: process.execPath, args: [SPAWNED_PROXIES.harnessMcp, "workbuddy", saved.revision], env: {}, enabled: true, ...(current?.bot || botId ? { bot: current?.bot ?? botId } : {}) };
       const result = current ? deps.config.replace(WORKBUDDY_LOCAL_SERVER, spec) : deps.config.add(WORKBUDDY_LOCAL_SERVER, spec);
       if (!("body" in result)) throw new WorkBuddyHistoryError("conflict");
     } catch (error) { if (previous) writeFileAtomic(file, previous); else unlinkSync(file); throw error; }
@@ -67,7 +92,40 @@ export function createWorkBuddyLocal(deps: {
     if (current && (!isWorkBuddyServer(current) || !("body" in deps.config.remove(WORKBUDDY_LOCAL_SERVER)))) throw new WorkBuddyHistoryError("conflict");
     if (existsSync(file)) unlinkSync(file); return status();
   };
-  const allowed = (bot: Bot | null | undefined, name: string) => !!bot && !!deps.server() && mcpServerServes(deps.server() as { bot?: string }, bot.id) && (!bot.mcpServers || bot.mcpServers.includes(WORKBUDDY_LOCAL_SERVER)) && canUseMcpServer(bot.toolScope, WORKBUDDY_LOCAL_SERVER) && allowsTool(bot.toolScope, { kind: "mcp", server: WORKBUDDY_LOCAL_SERVER, name });
+  const permitted = (bot: Bot | null | undefined, name: string) => !!bot && (!bot.mcpServers || bot.mcpServers.includes(WORKBUDDY_LOCAL_SERVER)) && canUseMcpServer(bot.toolScope, WORKBUDDY_LOCAL_SERVER) && allowsTool(bot.toolScope, { kind: "mcp", server: WORKBUDDY_LOCAL_SERVER, name });
+  const allowed = (bot: Bot | null | undefined, name: string) => !!bot && !!deps.server() && mcpServerServes(deps.server() as { bot?: string }, bot.id) && permitted(bot, name);
+  const list = (saved: ReturnType<typeof verify>, offset: number, limit: number) => {
+    const rows = workBuddyHistoryList(saved.source, saved.account);
+    return { sessions: rows.slice(offset, offset + limit).map(row => ({ sessionId: row.id, projectPath: row.cwd, title: (row.custom_title || row.title || row.id).slice(0, 300), model: row.model, status: row.status, updatedAt: row.updated_at })), nextOffset: offset + limit < rows.length ? offset + limit : null, total: rows.length, untrusted: true };
+  };
+  const historyRequest = (botId: string, language = "zh") => {
+    const eligible = () => {
+      const bot = deps.bot(botId);
+      return deps.supported && !closed && !deps.server() && !existsSync(file) && permitted(bot, "DESKTOP_SESSION_LIST")
+        && allowsTool(bot?.toolScope, { kind: "native", name: "request_workbuddy_history" });
+    };
+    if (!eligible()) return;
+    return async (signal: AbortSignal, approve: (preview: string) => Promise<boolean>) => {
+      try {
+        signal.throwIfAborted();
+        if (!eligible()) throw new WorkBuddyHistoryError("changed");
+        const identity = () => workBuddyHistoryIdentity((deps.source ?? workBuddyHistorySource)());
+        const before = identity();
+        const preview = language.startsWith("zh")
+          ? "允许此 Bot 持续只读访问本机 WorkBuddy 账号 " + before.account + " 的会话列表和已保存内容，并立即列出最近 10 条会话？不会打开应用、发送消息或更改签到。可在应用中断开。"
+          : "Allow this Bot to read saved WorkBuddy chats for local account " + before.account + " until disconnected in Apps and list the 10 latest chats now? No app launch, messages or check-in changes.";
+        if (!await approve(preview)) return { ok: false, text: "Access declined. Do not retry." };
+        signal.throwIfAborted();
+        if (!eligible() || identity().identity !== before.identity) throw new WorkBuddyHistoryError("changed");
+        connect(false, { botId, identity: before.identity });
+        const saved = verify();
+        if (!allowed(deps.bot(botId), "DESKTOP_SESSION_LIST") || saved.identity !== before.identity) throw new WorkBuddyHistoryError("changed");
+        return { ok: true, text: JSON.stringify(list(saved, 0, 10)) };
+      } catch (error) {
+        return { ok: false, text: JSON.stringify({ problem: error instanceof WorkBuddyHistoryError ? error.problem : "history", instruction: "Check the local WorkBuddy installation, signed-in account and history permission in Apps. Do not retry automatically." }) };
+      }
+    };
+  };
   const routes: RouteHandler = async ({ path, method, auth, req, res, readBody, json }) => {
     if (path !== "/api/workbuddy/desktop" && path !== "/api/workbuddy/desktop/control") return PASS;
     res.setHeader("Cache-Control", "no-store");
@@ -75,17 +133,25 @@ export function createWorkBuddyLocal(deps: {
     try {
       if (path.endsWith("/control")) {
         if (method === "POST") { const { id } = z.object({ id: z.string().uuid() }).strict().parse(await readBody(req)); control.start(id); return json(res, 200, status()); }
-        if (method === "DELETE") { const { id } = z.object({ id: z.string().uuid().optional() }).strict().parse(await readBody(req)); control.disconnect(id); return json(res, 200, status()); }
+        if (method === "DELETE") { const { id } = z.object({ id: z.string().uuid().optional() }).strict().parse(await readBody(req)); if (!id && binding()?.onDemand) writeFileAtomic(file, JSON.stringify({ ...binding(), onDemand: undefined })); control.disconnect(id); return json(res, 200, status()); }
         return json(res, 405, { error: "Method not allowed" });
       }
       if (method === "GET") return json(res, 200, status());
-      if (method === "POST") { z.object({}).strict().parse(await readBody(req)); return json(res, 200, connect()); }
+      if (method === "POST") { const { onDemand, expectedAccount } = z.object({ expectedAccount: z.string().min(1).max(128).optional(), onDemand: z.boolean().optional() }).strict().parse(await readBody(req)); return json(res, 200, connect(onDemand, undefined, expectedAccount)); }
       if (method === "DELETE") return json(res, 200, disconnect());
       return json(res, 405, { error: "Method not allowed" });
     } catch (error) { return json(res, 400, { problem: error instanceof WorkBuddyHistoryError ? error.problem : "history" }); }
   };
   return {
-    status, connect, disconnect, revision, routes, control, allowed,
+    status, connect, disconnect, historyRequest, revision, routes, control, allowed,
+    readAccess(signal: AbortSignal, check: () => void) {
+      signal.throwIfAborted(); check();
+      const saved = verify();
+      return { ...saved, assert() {
+        signal.throwIfAborted(); check();
+        if (verify().revision !== saved.revision) throw new WorkBuddyHistoryError("changed");
+      } };
+    },
     history: () => { const saved = verify(); return workBuddyHistoryList(saved.source, saved.account); },
     close: () => { closed = true; control.close(); },
     mount<T extends Record<string, unknown>>(servers: T, bot: Bot, turn: Turn): T {
@@ -103,8 +169,8 @@ export function createWorkBuddyLocal(deps: {
         const params = z.object({ name: z.enum(["DESKTOP_SESSION_LIST", "DESKTOP_SESSION_READ"]), arguments: z.unknown().optional() }).strict().parse(rpc.params);
         const saved = check(params.name); let value: unknown;
         if (params.name === "DESKTOP_SESSION_LIST") {
-          const args = listSchema.parse(params.arguments ?? {}), rows = workBuddyHistoryList(saved.source, saved.account);
-          value = { sessions: rows.slice(args.offset, args.offset + args.limit).map(row => ({ sessionId: row.id, projectPath: row.cwd, title: (row.custom_title || row.title || row.id).slice(0, 300), model: row.model, status: row.status, updatedAt: row.updated_at })), nextOffset: args.offset + args.limit < rows.length ? args.offset + args.limit : null, total: rows.length, untrusted: true };
+          const args = listSchema.parse(params.arguments ?? {});
+          value = list(saved, args.offset, args.limit);
         } else {
           const args = readSchema.parse(params.arguments), found = workBuddyHistoryList(saved.source, saved.account).filter(row => row.id === args.sessionId);
           if (found.length !== 1) throw new WorkBuddyHistoryError("history");

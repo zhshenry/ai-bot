@@ -4,7 +4,8 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameS
 import { join, resolve } from "node:path";
 import test from "node:test";
 import { createHandoff, checkHandoffs, handoffBatch, inspectHandoffs } from "./handoff.mjs";
-import { releaseStatus } from "./status.mjs";
+import { developmentStatus, releaseStatus } from "./status.mjs";
+import { frozenInputs } from "./cloud-dispatch.mjs";
 import { withQueue } from "./handoff-queue.mjs";
 import { sharedChanges, sharedConflicts, splitShared } from "./handoff-shared.mjs";
 import { command, git, hash, readJson, readTogether, writeJson } from "./runner-io.mjs";
@@ -47,6 +48,61 @@ async function fixture(t) {
   };
   return {root, base, input, output: join(root, ".receipts/receipt.json"), discover: () => [], run};
 }
+
+test("development follows the active main checkout and its exact frozen RC, even after dev advances", async t => {
+  const {root, base} = await fixture(t), main = directory(t);
+  const status = () => developmentStatus(root);
+  assert.equal((await status()).state, "idle");
+  await git(root, ["worktree", "add", "-b", "main", main, base]);
+  assert.equal((await status()).state, "preparing");
+  assert.equal((await developmentStatus(main)).state, "review");
+  const tag = "v1.2.3-rc.1", folder = join(root, ".aibot-scratch/verify-evidence/release-progress", tag);
+  const state = join(folder, "run.json"), planFile = join(folder, "plan.json");
+  const freeze = async sha => {
+    const source = {tag, candidate: sha, base: candidate, ciRun: 1, fromVersions: ["1.2.2"],
+      handoffs: ["receipt.json"], closing: {root, documents: [{path: "docs/qa.md", template: "template.md",
+        expectedSha256: null, templateSha256: hash("template")}]}};
+    writeJson(planFile, source);
+    await frozenInputs({root: main, source, planFile, state, folder: join(folder, sha),
+      driver: {authorize: async () => {}}, check: async () => {}});
+  };
+  writeJson(join(folder, "receipt.json"), {checks: []});
+  writeFileSync(join(folder, "template.md"), "template");
+  await freeze(base);
+  const file = state + "." + base + ".frozen", saved = readJson(file);
+  const frozen = await status();
+  assert.equal(frozen.state, "frozen");
+  assert.equal(frozen.candidate, base);
+  assert.equal(frozen.tag, tag);
+  assert.ok(!JSON.stringify(frozen).includes(saved.packet));
+  await git(root, ["commit", "--allow-empty", "-m", "next version"]);
+  assert.deepEqual(await status(), frozen);
+  assert.deepEqual(readJson(file), saved);
+  writeFileSync(join(main, "unexpected.txt"), "pending fix");
+  assert.equal((await status()).state, "review");
+  rmSync(join(main, "unexpected.txt"));
+  writeJson(state, {status: "running"});
+  assert.equal((await status()).state, "review");
+  rmSync(state);
+  writeJson(state + ".cloud", {mode: "publish", candidate: base});
+  assert.deepEqual(await status(), frozen);
+  writeJson(state + ".cloud", {mode: "publish", candidate});
+  assert.equal((await status()).state, "review");
+  rmSync(state + ".cloud");
+  writeJson(file, {...saved, digest: "0".repeat(64)});
+  assert.equal((await status()).state, "review");
+  writeJson(file, saved);
+  await git(main, ["commit", "--allow-empty", "-m", "replacement candidate"]);
+  assert.equal((await status()).state, "preparing");
+  const replacement = await git(main, ["rev-parse", "HEAD"]);
+  copyFileSync(file, state + "." + replacement + ".frozen");
+  assert.equal((await status()).state, "review");
+  rmSync(state + "." + replacement + ".frozen");
+  await freeze(replacement);
+  assert.equal((await status()).state, "review");
+  await git(root, ["worktree", "remove", main]);
+  assert.equal((await status()).state, "idle");
+});
 
 test("a failed queue owner releases the next check without sharing partial evidence", async t => {
   const root = directory(t);

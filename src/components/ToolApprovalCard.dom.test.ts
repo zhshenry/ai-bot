@@ -21,6 +21,44 @@ const click = (node: HTMLElement) => flushSync(() => node.click());
 const button = (text: string) => [...host.querySelectorAll<HTMLButtonElement>("button")].find((one) => one.textContent?.includes(text))!;
 const render = (messages: Message[]) => flushSync(() => root.render(createElement(ToolApprovalCard, { messages, bot })));
 
+it("shows one read summary, keeps the audit details and reports execution failures separately", () => {
+  setLocale("zh");
+  const reads = ["list_commits", "list_commits", "list_releases", "list_releases"].map((name, i) =>
+    ({ id: String(i), service: "github" as const, tool: "mcp__github__" + name, reason: "Reason " + i, reused: i > 0 }));
+  flushSync(() => root.render(createElement(ApprovalReviewRow, { records: reads })));
+  expect(host.textContent).toBe("已自动批准 GitHub 只读查询 · 4 次");
+  click(button("GitHub"));
+  expect(host.textContent).toContain("审核 1 次 · 复用 3 次");
+  expect(host.textContent).toContain("查询提交 × 2");
+  expect(host.querySelectorAll("details")).toHaveLength(2);
+  expect(host.textContent).toContain("Reason 3");
+  const browser = { id: "browser", tool: "mcp__browser__agent_browser_open", service: "browser" as const, failed: true, reason: "Read page" };
+  flushSync(() => root.render(createElement(ApprovalReviewRow, { records: [...reads, browser] })));
+  expect(button("自动批准").textContent).toContain("1 次未成功");
+  expect(host.textContent).toContain("打开网页");
+  expect(host.textContent).not.toContain("GitHub 只读查询");
+});
+
+it("keeps collapsing approval details inert and ignores a stale close after reopening", async () => {
+  const records = [{ id: "read", reason: "Read only" }];
+  flushSync(() => root.render(createElement(ApprovalReviewRow, { records })));
+  const trigger = button("Auto-approved");
+  click(trigger);
+  const panel = document.getElementById(trigger.getAttribute("aria-controls")!)!;
+  const motion = Promise.withResolvers<Animation>();
+  vi.spyOn(panel, "getAnimations").mockReturnValue([{ finished: motion.promise } as Animation]);
+  click(trigger);
+  expect(panel.inert).toBe(true);
+  expect(panel.textContent).toContain("Read only");
+  click(trigger);
+  motion.resolve({} as Animation);
+  await Promise.allSettled([motion.promise]);
+  expect(panel.inert).toBe(false);
+  expect(panel.textContent).toContain("Read only");
+  click(trigger);
+  await vi.waitFor(() => expect(panel.textContent).toBe(""));
+});
+
 it("keeps review reasons and original tool parameters behind a keyboard disclosure", () => {
   const approval = toolApproval("human", { approvalScope: undefined, tool: "mcp__codeai__session_read" });
   const records = [{ id: "auto", tool: "mcp__codeai__session_list", reason: "Read only" }, { id: "ask", approval, reason: "Needs consent" }];
@@ -37,6 +75,18 @@ it("keeps review reasons and original tool parameters behind a keyboard disclosu
   expect(document.activeElement).toBe(trigger);
   expect(trigger.getAttribute("aria-expanded")).toBe("false");
   expect(host.textContent).not.toContain("codex-watch");
+});
+
+it("shows the requested contact fields and purpose before a single-use decision", () => {
+  showPending(toolApproval("vault-contact-test", { title: "Approval needed", tool: "request_contact_info",
+    approvalScope: undefined, answered: undefined, subtitle: "Fields: All email addresses\nPurpose: Meeting registration" }));
+  expect(host.textContent).toContain("Read contact info");
+  expect(host.textContent).toContain("For this request only");
+  expect(host.textContent).toContain("All email addresses");
+  expect(host.textContent).toContain("Meeting registration");
+  expect(host.textContent).not.toContain("Always allow");
+  click(button("Allow once"));
+  expect(dispatch.mock.calls[0][0]).toMatchObject({ type: "decideRequest", requestId: "vault-contact-test", behavior: "allow", always: undefined });
 });
 
 it("shows every deletion target before confirmation without opening execution details", () => {
@@ -66,6 +116,26 @@ it("retains the full computer scope and purpose, never invents read-only or alwa
   expect(dispatch.mock.calls[0]![0]).toMatchObject({ type: "decideRequest", threadId: "thread-1", requestId: "grant", behavior: "allow", always: undefined, alwaysAllow: undefined, inlineError: true });
   expect(host.querySelector("fieldset")?.disabled).toBe(true);
   expect(host.querySelector("[data-tool-approval]")?.getAttribute("data-tool-approval")).toBe("pending");
+});
+
+it("shows submission only inside Allow once and restores the same button on failure", () => {
+  setLocale("zh");
+  showPending(toolApproval("once", { tool: "mcp__trae-cn-desktop__APP_CHECKIN_STATUS", approvalScope: undefined, answered: undefined, allowKey: "trae-cn-desktop" }));
+  const allow = button("允许一次");
+  click(allow);
+  expect(allow.textContent).toBe("正在提交…");
+  expect(allow.getAttribute("aria-label")).toBe("正在提交…");
+  expect(allow.querySelector("[role=status]")).not.toBeNull();
+  expect(host.textContent?.match(/正在提交/g)).toHaveLength(1);
+  expect(host.querySelector("fieldset")?.disabled).toBe(true);
+  flushSync(() => dispatch.mock.calls[0]![0].onError("提交失败"));
+  expect(button("允许一次")).toBe(allow);
+  expect(allow.hasAttribute("aria-label")).toBe(false);
+  expect(host.querySelector("[role=status]")).toBeNull();
+  expect(host.querySelector("[role=alert]")?.textContent).toBe("提交失败");
+  click(allow);
+  expect(dispatch).toHaveBeenCalledTimes(2);
+  expect(allow.textContent).toBe("正在提交…");
 });
 
 it("shows a failed submission on the original card and permits a subsequent independent denial", () => {
@@ -202,4 +272,32 @@ it("keeps unfamiliar arguments and connector writes visible without claiming rea
   expect(host.textContent).not.toMatch(/read.only/i);
   render([toolApproval("b", { tool: "mcp__github__search_repositories", subtitle: "invalid request", answered: undefined })]);
   expect(host.textContent).toContain("invalid request");
+});
+
+it.each([["qoder-cn-desktop", "Qoder CN"], ["trae-cn-desktop", "TRAE CN"], ["workbuddy", "WorkBuddy"]] as const)("explains %s status once, keeping the tool identifier behind details", (server, app) => {
+  setLocale("zh");
+  const title = "mcp__" + server + "__APP_CHECKIN_STATUS";
+  showPending(toolApproval("status", { tool: "tool", title, checkinStatusApp: server === "workbuddy" ? "workbuddy-desktop" : server, subtitle: "{ }", approvalScope: undefined, answered: undefined }));
+  expect(host.textContent).toContain("查看 " + app + " 的签到状态");
+  expect(host.textContent).toContain("只读查询，不会执行签到");
+  expect(host.textContent).not.toMatch(/APP_CHECKIN_STATUS|checkin status|\{\s*\}/);
+  expect(host.querySelector("pre")).toBeNull();
+  click(button("详情"));
+  expect(host.querySelector("pre")?.textContent).toContain(title);
+  expect(host.textContent).not.toMatch(/\{\s*\}/);
+  expect(dispatch).not.toHaveBeenCalled();
+  click(button("允许一次"));
+  expect(dispatch.mock.calls[0][0]).toMatchObject({ requestId: "status", behavior: "allow", always: undefined });
+});
+
+it("does not hide real inputs or label a claim, unfamiliar server or unverified request read-only", () => {
+  const tool = "mcp__qoder-cn-desktop__APP_CHECKIN_STATUS";
+  for (const [name, subtitle] of [[tool, "{}"], [tool, '{"unexpected":{}}'], [tool.replace("STATUS", "CLAIM"), '{"expectedPeriod":"day"}'], [tool.replace("qoder-cn-desktop", "custom"), "{}"]]) {
+    render([toolApproval("unknown", { tool: name, subtitle, checkinStatusApp: subtitle === "{}" ? undefined : "qoder-cn-desktop", answered: undefined })]);
+    expect(host.textContent).not.toMatch(/read.only/i);
+    if (subtitle !== "{}") expect(host.textContent).toContain(subtitle);
+    else expect(host.querySelector("pre")).toBeNull();
+  }
+  render([toolApproval("missing", { tool, checkinStatusApp: "qoder-cn-desktop", subtitle: "{}", answered: undefined, held: "The target tool definition is unavailable. Your confirmation is required." })]);
+  expect(host.textContent).not.toMatch(/read.only/i);
 });

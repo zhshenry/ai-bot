@@ -14,6 +14,7 @@ const LABEL = "flex flex-col gap-1 text-[12px] font-medium text-ink-secondary";
 
 export function LoginForm({
   site,
+  initialName = "",
   username = true,
   replacing = false,
   submitLabel,
@@ -22,7 +23,8 @@ export function LoginForm({
   children,
   autoFocus = false,
 }: {
-  site?: { value: string; onChange: (value: string) => void };
+  site?: { value: string; nameLimit: number; host: string | null; onChange: (value: string) => void };
+  initialName?: string;
   username?: boolean;
   replacing?: boolean;
   submitLabel: string;
@@ -32,6 +34,7 @@ export function LoginForm({
   autoFocus?: boolean;
 }) {
   const id = useId();
+  const [name, setName] = useState(initialName);
   const [user, setUser] = useState("");
   const [password, setPassword] = useState("");
   const [totp, setTotp] = useState("");
@@ -45,7 +48,7 @@ export function LoginForm({
     setPending(true);
     setError(null);
     try {
-      await onSubmit({ username: user.trim(), password, totp: totp.trim() });
+      await onSubmit({ ...(site && name.trim() !== initialName ? { name: name.trim() } : {}), username: user.trim(), password, totp: totp.trim() });
       setPassword("");
       setTotp("");
     } catch (cause) {
@@ -64,6 +67,14 @@ export function LoginForm({
             placeholder={t("logins.sitePlaceholder")} value={site.value} onChange={(event) => site.onChange(event.target.value)}
             disabled={pending} className={FIELD} autoFocus={autoFocus} aria-describedby={`${id}-site`} />
           <span id={`${id}-site`} className="text-[12px] font-normal leading-snug text-ink-tertiary">{t("logins.siteHint")}</span>
+        </label>
+      )}
+      {site && (
+        <label className={LABEL}>
+          {t("logins.name")}
+          <input name="loginName" type="text" autoComplete="off" maxLength={site.nameLimit} value={name}
+            placeholder={site.host ?? t("logins.namePlaceholder")}
+            onChange={(event) => setName(event.target.value)} disabled={pending} className={FIELD} />
         </label>
       )}
       {username && (

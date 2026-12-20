@@ -42,6 +42,13 @@ function actionLine(tool: string | undefined, summary: string | undefined): stri
     .replace(/\s+/g, " ").trim().slice(0, 160);
 }
 
+// withDefault reads the first "Default:", so an action's own words must not look like one.
+const quoteAction = (action: string) => `“${action.replace(/\bdefault:/gi, "default :")}”`;
+
+export function approvalRetryAction(card: { tool?: string; subtitle?: string }): string {
+  return quoteAction(actionLine(card.tool, card.subtitle));
+}
+
 /** Every engine denies an unanswered approval on its own timer and the turn carries on, so its result can read as done while those actions never ran. */
 export class UnansweredApprovals {
   private readonly byThread = new Map<string, { turnId: string; actions: string[] }>();
@@ -70,8 +77,7 @@ export class UnansweredApprovals {
   ask(threadId: string, turnId: string | undefined, who: string, language?: string): string | undefined {
     const noted = this.byThread.get(threadId);
     if (!noted || noted.turnId !== turnId || !noted.actions.length) return undefined;
-    // withDefault reads the first "Default:", so an action's own words must not look like one.
-    const actions = noted.actions.map(action => `“${action.replace(/\bdefault:/gi, "default :")}”`).join(", ");
+    const actions = noted.actions.map(quoteAction).join(", ");
     return `${serverLine(language, noted.actions.length === 1 ? "server.teammates.approvalAsk.one" : "server.teammates.approvalAsk.many", { who, actions })}\nDefault: ${serverLine(language, "server.teammates.approvalAsk.retry")}`;
   }
 

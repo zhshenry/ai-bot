@@ -10,6 +10,7 @@ type State = "available" | "bot-denied" | "connection-disabled" | "authorization
 interface Operation { operation: string; tool?: string; state: State; reason?: string }
 export function connectorCapabilities(input: {
   servers: Record<string, unknown>; bot: { id?: string; mcpServers?: string[]; toolScope?: unknown; computer?: string | null };
+  desktopState?(name: string): { history: boolean; live: boolean; onDemand?: boolean; checkin?: boolean };
   directUser: boolean; workbuddyRoutine?: boolean; desktopRoutines?: string[]; modelTools?: boolean; nativeApps?: Array<{ id: string; name: string }>;
 }) {
   const connections: Array<{ connection: string; family: string; operations: Operation[] }> = [];
@@ -24,13 +25,24 @@ export function connectorCapabilities(input: {
       return { operation, ...(tool ? { tool } : {}), state: available, ...(available === state && reason ? { reason } : {}) };
     };
     let family = "mcp", operations: Operation[];
-    if (isWorkBuddyServer(server)) {
+    const sessions = (state: ReturnType<NonNullable<typeof input.desktopState>> | undefined) => {
+      const read = !state ? "verification-needed" : state.history ? "available" : "authorization-needed";
+      const detail = !state ? "Verify the desktop connection." : !state.history ? "Enable conversations in Apps. Check-in alone cannot read chats." : state.onDemand && !state.live ? "Desktop starts when needed. WorkBuddy saved history reads do not launch it." : "Saved history does not establish live status.";
+      return [gate("list-sessions", "DESKTOP_SESSION_LIST", read, detail), gate("read-sessions", "DESKTOP_SESSION_READ", read, detail),
+        gate("read-live-session", "DESKTOP_SESSION_READ", state && !state.live && !state.onDemand ? "authorization-needed" : "verification-needed", "Use the original Desktop service for live status. No execution grant or binding is required."),
+        gate("native-session-control", undefined, !allowsTool(input.bot.toolScope, { kind: "native", name: "run_cli" }) ? "bot-denied" : state && !state.live && !state.onDemand ? "authorization-needed" : "verification-needed", "Resolve the exact chat and project. Native approvals remain in the app. Confirm rename/delete/stop. Never replay unknown writes.")];
+    };
+    if (name === "workbuddy-desktop" && isWorkBuddyServer(server)) {
+      family = "workbuddy"; operations = sessions(input.desktopState?.(name));
+    } else if (isWorkBuddyServer(server)) {
       family = "workbuddy";
       const canClaim = input.directUser || input.workbuddyRoutine;
-      operations = [gate("checkin-status", "APP_CHECKIN_STATUS", "available"), gate("claim-checkin", "APP_CHECKIN_CLAIM", canClaim ? "available" : "authorization-needed", canClaim ? undefined : "Ask the person in a direct chat to schedule WorkBuddy check-in. The app binds the request to the Bot and connected account.")];
+      operations = [gate("checkin-status", "APP_CHECKIN_STATUS", "available", "Check-in only. For chats look for workbuddy-desktop or request_workbuddy_history. Respect explicit role restrictions."), gate("claim-checkin", "APP_CHECKIN_CLAIM", canClaim ? "available" : "authorization-needed", canClaim ? undefined : "Ask the person in a direct chat to schedule WorkBuddy check-in. The app binds the request to the Bot and connected account.")];
     } else if (isDesktopPeerServer(server)) {
       family = name; const claim = input.directUser || input.desktopRoutines?.includes(name);
-      operations = [gate("read-sessions", "DESKTOP_SESSION_READ", "available"), gate("read-live-session", "DESKTOP_SESSION_READ", "verification-needed", "Status reads the verified original Desktop service without binding or an execution grant."), gate("checkin-status", "APP_CHECKIN_STATUS", "available"), gate("claim-checkin", "APP_CHECKIN_CLAIM", claim ? "available" : "authorization-needed", "A direct automatic check-in request binds this Bot, app, account and schedule; CSV is recorded from connector receipts."), gate("native-session-control", undefined, "verification-needed", "Resolve the exact chat and project from the conversation. Native tool approvals remain in the original app. Rename/delete/stop need confirmation; unknown writes are never replayed.")];
+      const state = input.desktopState?.(name);
+      operations = sessions(state);
+      if (name !== "officeace-desktop") operations.push(gate("checkin-status", "APP_CHECKIN_STATUS", state?.checkin === false ? "authorization-needed" : "available"), gate("claim-checkin", "APP_CHECKIN_CLAIM", state?.checkin !== false && claim ? "available" : "authorization-needed", "Independent check-in does not open Desktop. A direct automatic check-in request binds this Bot, app, account and schedule."));
     } else if (nativeOfficeApp(server)) {
       family = nativeOfficeApp(server)!;
       operations = family === "tmeet"

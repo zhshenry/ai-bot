@@ -62,6 +62,7 @@ const MIN_WIDTH = 500;
 export class FakeChrome implements CdpTransport {
   readonly sent: SentToFake[] = [];
   readonly pages = new Map<string, FakePage>();
+  cookies: Record<string, unknown>[] = [];
   readonly window = { width: 1280, height: 720 + CHROME_HEIGHT };
   dpr = 2;
   /** Commands that never answer, to stand for a browser that hung. */
@@ -230,6 +231,11 @@ export class FakeChrome implements CdpTransport {
       }
       case "Browser.close":
         setTimeout(() => this.exit("Chrome quit"), 5);
+        return {};
+      case "Storage.getCookies":
+        return { cookies: this.cookies };
+      case "Storage.setCookies":
+        this.cookies.push(...params.cookies as Record<string, unknown>[]);
         return {};
       case "Browser.getVersion":
         return { product: "Chrome/153.0.8010.12", userAgent: "Mozilla/5.0 Chrome/153.0.0.0", protocolVersion: "1.3", revision: "@x" };

@@ -79,7 +79,7 @@ import { reconcileSnapshotQueues, rememberConsumedQueueId, replaceBotQueues } fr
 export type { MausColor } from "@/lib/mascot";
 export type { RoutineRunCardData } from "../../shared/routine-run";
 
-export interface OptionCardData extends Pick<WireOptionCard, "fixedOptions" | "folderAccess" | "lendingLift" | "webhookRequest" | "appTriggerRequest" | "yourComputer" | "computerAsk" | "waitRequest" | "stopped" | "accessRequest" | "mcpRequest" | "appSettingRequest" | "summaryCode" | "summaryParams" | "quotaSwitch"> {
+export interface OptionCardData extends Pick<WireOptionCard, "checkinStatusApp" | "fixedOptions" | "folderAccess" | "lendingLift" | "webhookRequest" | "appTriggerRequest" | "yourComputer" | "computerAsk" | "waitRequest" | "stopped" | "accessRequest" | "mcpRequest" | "appSettingRequest" | "summaryCode" | "summaryParams" | "quotaSwitch"> {
   title: string;
   subtitle: string;
   options: string[];
@@ -134,7 +134,7 @@ export interface Message extends Pick<import("../../shared/wire").WireMessage, "
   goalRun?: GroupGoalRunCardData; burst?: BurstCardData;
   call?: import("../../shared/wire").LiveCallRecord;
   channelMode?: "chat" | "goal";
-  tool?: { name: string; ok?: boolean; spoken?: string; setup?: boolean; claudeUpdate?: boolean; place?: PlaceRow; limitResetsAt?: number; partial?: boolean; summary?: string; input?: string; output?: string ; itemId?: string; outputPath?: string; fullResult?: boolean; clipped?: boolean; gitReceipt?: import("../../shared/git-receipt").GitReceipt; applicationReceipt?: import("../../shared/application-task").ApplicationReceipt; nameCode?: string; nameParams?: Record<string, string | number>; summaryCode?: string; summaryParams?: Record<string, string | number>; rescue?: import("../../shared/first-reply-rescue").FirstReplyRescue; step?: import("../../shared/turn-progress").LiveStep; whose?: { person: string; app: string }; label?: string; problem?: string };
+  tool?: { peerApproval?: import("../../shared/wire-tool").WireTool["peerApproval"]; name: string; ok?: boolean; spoken?: string; setup?: boolean; claudeUpdate?: boolean; place?: PlaceRow; limitResetsAt?: number; partial?: boolean; summary?: string; input?: string; output?: string ; itemId?: string; outputPath?: string; fullResult?: boolean; clipped?: boolean; gitReceipt?: import("../../shared/git-receipt").GitReceipt; applicationReceipt?: import("../../shared/application-task").ApplicationReceipt; nameCode?: string; nameParams?: Record<string, string | number>; summaryCode?: string; summaryParams?: Record<string, string | number>; rescue?: import("../../shared/first-reply-rescue").FirstReplyRescue; step?: import("../../shared/turn-progress").LiveStep; whose?: { person: string; app: string }; label?: string; problem?: string };
   steered?: boolean;
   via?: "api" | "call";
   callId?: string;
@@ -519,12 +519,13 @@ export interface AppState {
   routines: Routine[]; routineRunLimits?: RoutineRunLimits;
   routineRuns: RoutineRun[];
   routinesLoadState: "loading" | "ready" | "error"; routineRunsSince: number | null;
-  routinesFocus: { section?: "schedule" | "logs"; view?: "calendar" | "list"; botId?: string; routineId?: string; runStatus?: RoutineRunStatusFilter; nonce: number };
+  routinesFocus: { section?: "schedule" | "logs" | "upgrade"; view?: "calendar" | "list"; botId?: string; routineId?: string; runStatus?: RoutineRunStatusFilter; nonce: number };
   webhooks: WebhookTrigger[];
   webhookAttempts: WebhookAttempt[];
   webhookIngress: WebhookIngressStatus | null;
   settingsOpen: boolean;
   pluginsOpen: boolean;
+  pluginsDetail?: "codex" | "codex-desktop";
   pluginsSurface: "apps" | "mcp" | "local-ai" | "messaging";
   botCreationPending: boolean;
   computerOpen: boolean;
@@ -592,7 +593,7 @@ export type Action =
   | { type: "sections"; sections: string[] }
   | { type: "botsOrdered"; botIds: string[] } | { type: "groupsOrdered"; groupIds: string[] }
   | { type: "sectionDeleted"; section: string; sections: string[] }
-  | { type: "showRoutines"; section?: "schedule" | "logs"; view?: "calendar" | "list"; botId?: string; routineId?: string; runStatus?: RoutineRunStatusFilter }
+  | { type: "showRoutines"; section?: "schedule" | "logs" | "upgrade"; view?: "calendar" | "list"; botId?: string; routineId?: string; runStatus?: RoutineRunStatusFilter }
   | { type: "showTeamMap" } | { type: "showPublishedApps" } | { type: "showTeamFiles" } | { type: "showAnnouncements" } | { type: "showWebPanel"; id: string }
   | { type: "showFiles"; suggest?: string[] }
   | { type: "showChat" }
@@ -732,7 +733,7 @@ export type Action =
   | { type: "notice"; notice: AppState["notice"] }
   | { type: "revealThread"; threadId: string }
   | { type: "toggleSettings"; open?: boolean; section?: BotSettingsSection; botId?: string }
-  | { type: "togglePlugins"; open?: boolean; surface?: "apps" | "mcp" | "local-ai" | "messaging" }
+  | { type: "togglePlugins"; open?: boolean; detail?: AppState["pluginsDetail"]; surface?: "apps" | "mcp" | "local-ai" | "messaging" }
   | { type: "toggleComputer"; open?: boolean; botId?: string }
   | { type: "setActiveRightPanel"; panel: "bot" | "computer" }
   | { type: "openDataResult"; botId: string; cardId: string }
@@ -1391,6 +1392,7 @@ function reduceApp(state: AppState, action: Action): AppState {
       return {
         ...state,
         pluginsOpen: open,
+        pluginsDetail: open ? action.detail : undefined,
         pluginsSurface: action.surface ?? state.pluginsSurface,
         ...(open ? { settingsOpen: false, appSettingsOpen: false } : {}),
       };

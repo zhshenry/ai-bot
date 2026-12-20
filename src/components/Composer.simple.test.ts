@@ -112,6 +112,41 @@ afterEach(() => {
 });
 
 describe("the Simple composer in a bot chat", () => {
+  it("keeps image previews inside the composer and sends only the remaining image without a caption", () => {
+    fixture.instances = [{ instanceId: ENGINE, driverKind: "claudeAgent", displayName: "Claude", snapshot: { state: "available" },
+      capabilities: { images: true }, models: { default: "fake", options: [{ id: "fake", label: "Model" }] } }];
+    const attachments = ["first.png", "second.png"].map(name => ({
+      kind: "image" as const, id: name, name, path: "/" + name, mime: "image/png", size: 12000,
+    }));
+    restoreComposerDraft(`bot:${bot.id}:${bot.threadId}`, { text: "", attachments });
+    render({ bot });
+    const shell = container.querySelector('[data-tour="composer"]')!;
+    const strip = shell.querySelector("[data-composer-images]")!;
+    expect(strip?.querySelectorAll("img")).toHaveLength(2);
+    expect(strip.textContent).toBe("");
+    expect(shell.querySelector("textarea")?.placeholder).toBe("Enter a message or send now");
+    click(strip.querySelector('button[aria-label="Remove image first.png"]'));
+    expect(strip.querySelectorAll("img")).toHaveLength(1);
+    expect(strip.querySelector("img")?.alt).toBe("second.png");
+    click(sendButton());
+    const sent = fixture.dispatch.mock.calls.map(([value]) => value).find(value => value.type === "send");
+    expect(sent.text).toContain("second.png");
+    expect(sent.text).not.toContain("first.png");
+  });
+
+  it("returns to the normal composer after removing the last image without losing the draft", () => {
+    restoreComposerDraft(`bot:${bot.id}:${bot.threadId}`, { text: "Keep me", attachments: [
+      { kind: "image", id: "photo", name: "photo.png", path: "/photo.png", mime: "image/png", size: 12 },
+      { kind: "file", id: "file", name: "report.txt", path: "/fixture/report.txt", size: 40 },
+    ] });
+    render({ bot });
+    click(container.querySelector('button[aria-label="Remove image photo.png"]'));
+    expect(container.querySelector("[data-composer-images]")).toBeNull();
+    expect(container.querySelector("[data-composer-row]")!.className).not.toContain("flex-wrap");
+    expect(container.querySelector("textarea")?.value).toBe("Keep me");
+    expect(container.textContent).toContain("report.txt");
+  });
+
   it("keeps pasted text in the input shell and expands it without losing text or other attachments", () => {
     const text = Array.from({ length: 13 }, (_, index) => `Line ${index + 1}: preserve the full pasted content.`).join("\n");
     restoreComposerDraft(`bot:${bot.id}:${bot.threadId}`, { text: "Please read", attachments: [

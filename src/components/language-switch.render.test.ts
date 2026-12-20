@@ -136,14 +136,14 @@ describe("a language switch", () => {
     flushSync(() => dispatch({ type: "toggleAppSettings", open: false }));
   });
 
-  it("draws the routines calendar again in the new language, its sidebar and cards included", async () => {
+  it("draws the routines calendar again in the new language, its Bot filter and cards included", async () => {
     await open("calendar", { type: "showRoutines", view: "calendar" });
     const cards = () => [...document.querySelectorAll("[data-event-card]")].map((card) => card.getAttribute("aria-label"));
     const before = cards();
     expect(before.length).toBeGreaterThan(0);
     await speak("zh");
     expect(text()).toContain(t("routines.today"));
-    expect(text()).toContain(t("routines.sidebar.myBots"));
+    expect(text()).toContain(t("automations.allBots"));
     expect(cards()).not.toEqual(before);
     surface = "none";
   });

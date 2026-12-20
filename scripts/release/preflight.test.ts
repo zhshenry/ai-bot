@@ -6,6 +6,20 @@ import { splitContracts } from "./contract-shards.mjs";
 import { CONTRACTS, fullWindowsMatrix, phaseSteps, preflightChanges, preflightSteps, requiredConsumers, runPreflight, selectedContracts, SOURCE_GUARDS } from "./preflight.mjs";
 
 const roots: string[] = [];
+it("checks per-use contact permission from the dialog through the driver", () => {
+  for (const file of ["shared/vault-contact.ts", "server/drivers/pi-agent.ts", "src/components/VaultContactDialog.tsx", "server/vault/contact-use.ts"]) {
+    expect(preflightSteps([file]).find(step => step.name === "affected-contracts")!.args)
+      .toEqual(expect.arrayContaining(["server/routes/vault.test.ts", "server/vault/contact-use.e2e.test.ts", "src/components/VaultSettings.test.ts"]));
+  }
+});
+
+it("checks vault settings, login storage and browser filling together", () => {
+  for (const file of ["src/components/LoginForm.tsx", "src/components/VaultSettings.tsx", "shared/logins.ts", "server/vault-store.ts", "server/routes/logins.ts", "server/login-fill.ts"]) {
+    expect(preflightSteps([file]).find(step => step.name === "affected-contracts")!.args)
+      .toEqual(expect.arrayContaining(["server/routes/logins.test.ts", "server/vault-store.test.ts", "server/login-fill.test.ts", "server/saved-login.e2e.test.ts", "src/components/VaultSettings.test.ts"]));
+  }
+});
+
 afterEach(() => { vi.unstubAllEnvs(); });
 afterEach(() => { for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true }); });
 
@@ -53,9 +67,13 @@ it("uses all critical contracts when a base cannot be read, including deleted an
 
 it.each([
   ["server/browser/form-workflow.ts", ["server/browser/form-workflow.test.ts", "server/browser/engines.test.ts", "server/drivers/chat-mcp-tools.test.ts"]],
+  ["server/browser/batch.ts", ["server/browser/engines.test.ts", "server/host/browser.test.ts", "server/browser/form-workflow.test.ts", "server/drivers/pi-visible-reply.test.ts", "scripts/testing/browser-input.e2e.test.ts"]],
+  ["server/browser/chrome/session-cookies.ts", ["server/browser/service.test.ts", "server/browser/checklist.e2e.test.ts"]],
   ["server/drivers/browser-progress.ts", ["server/drivers/pi-visible-reply.test.ts"]],
   ["native/browser-launcher/Program.cs", ["scripts/prepare-browser.test.mjs", "scripts/after-pack.test.mjs", "server/browser-engine.test.ts", "server/browser-processes.test.ts"]],
   ["server/steer-queue.ts", ["server/steer-queue.test.ts", "server/drivers/pi-agent.test.ts", "src/components/ComposerQueuedMessages.test.ts"]],
+  ["src/components/ChatView.tsx", ["server/steer-queue.test.ts", "src/components/ComposerQueuedMessages.test.ts"]],
+  ["server/drivers/chat-mcp-options.ts", ["server/drivers/chat-mcp-tools.test.ts", "server/mcp-remote-proxy.test.ts"]],
   ["server/setup-mode.ts", ["server/setup-request.test.ts", "server/routes/setup-request.test.ts", "server/steer-queue.test.ts", "src/components/Composer.simple.test.ts"]],
   ["src/components/SetupOffer.tsx", ["server/index.test.ts", "server/setup-mode.test.ts", "src/components/SetupOffer.test.ts"]],
   ["electron/desktop-notifications.mjs", ["src/components/ApprovalReminders.dom.test.ts", "src/hooks/use-external-chat-links.test.ts"]],
@@ -65,11 +83,21 @@ it.each([
   ["server/routine-requests.ts", ["server/index.test.ts", "server/bot-capabilities.e2e.test.ts", "server/limit-reset-requests.test.ts", "server/limit-reset.e2e.test.ts", "server/trigger-instructions.e2e.test.ts"]],
   ["server/index.ts", ["server/runtime-roots.e2e.test.ts", "server/routine-unanswered-wait.e2e.test.ts", "server/phone-shared-vm.e2e.test.ts"]],
   ["src/components/GroupView.tsx", ["src/components/GroupView.render-count.test.ts"]],
+  ["src/components/DesktopConnectionScope.tsx", ["server/workbuddy-local.e2e.test.ts", "server/peer-checkin.e2e.test.ts", "src/components/WorkBuddyCard.dom.test.ts", "src/components/DesktopPeerCard.dom.test.ts"]],
   ["server/desktop-apps/officeace-renderer.ts", ["server/desktop-apps/officeace.test.ts", "server/desktop-apps/peer-bridge.test.ts", "src/components/DesktopAppCard.dom.test.ts"]],
   ["server/desktop-apps/peer-checkin-auth.ts", ["server/desktop-apps/peer-checkin.test.ts"]],
   ["scripts/release/notes.mjs", ["scripts/pre-push-check.test.ts", "src/components/UpdateIndicator.test.ts"]],
   ["server/internal-storage-guard.ts", ["server/memory-internal-read.e2e.test.ts", "server/memory-boundary.test.ts", "server/host-file-recovery.test.ts", "server/routine-state.e2e.test.ts"]],
+  ["server/memory-write-policy.ts", ["server/memory-layer.e2e.test.ts", "server/memory-upkeep.test.ts", "server/memory-boundary.test.ts", "server/routes/bot-memory.test.ts"]],
   ["server/routine-progress.ts", ["server/routine-progress.test.ts", "server/routine-authorization.e2e.test.ts", "server/profile-requests.test.ts", "server/routine-state.e2e.test.ts"]],
+  ["server/local-upgrades.ts", ["server/routine-upgrade.e2e.test.ts", "src/components/routines/RoutineUpgradeNotice.dom.test.ts", "server/memory-upgrade.test.ts", "server/routes/bot-memory.test.ts", "src/components/bot-panel/MemoryPage.dom.test.ts"]],
+  ["electron/desktop-prefs.mjs", ["src/components/announcements/UpgradeHighlights.dom.test.ts", "src/components/announcements/AnnouncementsPage.test.ts", "src/components/inbox/InboxPanel.dom.test.ts"]],
+  ["src/components/announcements/UpgradeHighlights.tsx", ["src/components/VaultSettings.test.ts", "src/components/RoutineCalendarPage.simple.test.ts"]],
+  ["src/assets/whats-new/codex-status.webp", ["src/components/announcements/UpgradeHighlights.dom.test.ts", "src/components/PluginsPanel.native.test.ts"]],
+  ["electron/desktop-prefs.d.mts", ["src/components/bot-panel/MemoryPage.dom.test.ts", "src/components/SidebarPopoverMenu.anchored.test.ts"]],
+  ["src/assets/whats-new/calendar.webp", ["src/components/announcements/UpgradeHighlights.dom.test.ts"]],
+  ["src/components/AppNotices.tsx", ["src/components/announcements/UpgradeHighlights.dom.test.ts", "src/lib/corner-popup.test.ts", "src/components/UpdateBanner.updated.test.ts"]],
+  ["src/components/automations/RoutineUpgradeList.tsx", ["src/components/announcements/UpgradeHighlights.dom.test.ts", "src/components/routines/RoutineUpgradeNotice.dom.test.ts", "src/components/RoutineCalendarPage.simple.test.ts", "src/components/routines/RoutineStatePanel.dom.test.ts", "src/components/routines/RoutineAuthorization.dom.test.ts"]],
   ["src/components/routines/RoutineAuthorization.tsx", ["server/routine-authorization.e2e.test.ts", "server/pi-tool-review.e2e.test.ts", "src/components/routines/RoutineAuthorization.dom.test.ts"]],
   ["src/components/RoutineChangeCard.tsx", ["server/routine-batch.e2e.test.ts", "server/routine-app-actions.test.ts", "src/components/TriggerCard.test.ts"]],
   ["src/components/ImChannelCard.tsx", ["src/components/PluginsPanel.native.test.ts", "server/routes/im-channels.test.ts", "server/im-channels/turns.test.ts"]],
@@ -77,6 +105,8 @@ it.each([
   ["server/mcp-health.ts", ["server/mcp-health.test.ts", "server/host/mcp-servers-host.test.ts", "server/peer-checkin.e2e.test.ts"]],
   ["server/drivers/remote-tool-review.ts", ["server/pi-tool-review.e2e.test.ts", "server/drivers/pi-tool-policy.test.ts", "server/mcp-remote-proxy.test.ts", "shared/outbound.test.ts"]],
   ["src/lib/approval-reviews.ts", ["src/lib/approval-reviews.test.ts", "src/components/ToolApprovalCard.dom.test.ts", "server/pi-tool-review.e2e.test.ts"]],
+  ["server/github/repository-queries.ts", ["server/github/repository-queries.e2e.test.ts", "server/drivers/github-read-plan.test.ts", "src/lib/approval-reviews.test.ts"]],
+  ["server/drivers/github-read-plan.ts", ["server/drivers/pi-agent.test.ts", "server/github/repository-queries.e2e.test.ts", "src/components/ToolApprovalCard.dom.test.ts"]],
   ["src/onosan-appearance.css", ["electron/skin-overlay.test.mjs", "src/lib/skins.test.ts"]],
   ["electron/skin-overlay.cjs", ["electron/skin-overlay.test.mjs", "src/lib/skins.test.ts"]],
   ["shared/approval-mode.ts", ["server/new-bot-defaults.e2e.test.ts", "server/peer-checkin.e2e.test.ts", "server/native-office/welink-mail.e2e.test.ts",

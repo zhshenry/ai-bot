@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type Dispatch, type DragEvent, type PointerEventHandler } from "react";
+import { BOT_DRAG_TYPE } from "./routines/LimitResetMarkers";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import { nextRename } from "@/lib/rename";
@@ -21,7 +22,7 @@ export type SectionNaming = { value: string; label: string; onCommit: (name: str
 
 type Naming = { kind: "new"; botIds: string[]; name: string } | { kind: "rename"; section: string };
 
-type Arranged = { enabled: boolean; lists: Map<string, string[]>; bots: Bot[]; taken: string[]; withinList: boolean };
+type Arranged = { calendar?: boolean; enabled: boolean; lists: Map<string, string[]>; bots: Bot[]; taken: string[]; withinList: boolean };
 const carries = (event: DragEvent<HTMLElement>) => event.dataTransfer.types.includes(BOT_ROW_DRAG_TYPE);
 const failure = (cause: unknown) => (cause instanceof Error ? cause.message : String(cause));
 
@@ -133,7 +134,7 @@ export function useSidebarBotDrag({ dispatch, announce, onNamed, onRenamed, onEr
     row: (botId) => ({
       draggable: true,
       onPointerDown: (event) => {
-        if (event.pointerType !== "mouse" || event.button !== 0 || event.defaultPrevented || !latest.current.enabled) return;
+        if (latest.current.calendar || event.pointerType !== "mouse" || event.button !== 0 || event.defaultPrevented || !latest.current.enabled) return;
         const host = event.currentTarget;
         const target = event.target as Element;
         const row = target.closest<HTMLElement>("[data-sidebar-bot-row]");
@@ -185,7 +186,8 @@ export function useSidebarBotDrag({ dispatch, announce, onNamed, onRenamed, onEr
         if (pointer.current) return event.preventDefault();
         if (!latest.current.enabled || botListOf(latest.current.lists, botId) === undefined) return;
         event.stopPropagation();
-        event.dataTransfer.effectAllowed = "move";
+        event.dataTransfer.effectAllowed = latest.current.calendar ? "copyMove" : "move";
+        if (latest.current.calendar) event.dataTransfer.setData(BOT_DRAG_TYPE, botId);
         event.dataTransfer.setData(BOT_ROW_DRAG_TYPE, botId);
         moving.current = { botId, drop: null };
         setDragging(botId);
@@ -230,13 +232,13 @@ export function useSidebarBotDrag({ dispatch, announce, onNamed, onRenamed, onEr
     preview: <T extends Bot>(bots: T[]): T[] => naming?.kind === "new" ? bots.map((bot) => (naming.botIds.includes(bot.id) ? { ...bot, section: NEW_DEPARTMENT } : bot)) : bots,
     startNew: (botIds: string[]) => startNew(botIds),
     startRename: (section: string) => setNaming({ kind: "rename", section }),
-    arrange({ enabled, withinList = false, main, sectioned, departments, bots, taken }: {
-      enabled: boolean; withinList?: boolean; main: Bot[]; sectioned: Bot[]; departments: string[]; bots: Bot[]; taken: string[];
+    arrange({ enabled, calendar, withinList = false, main, sectioned, departments, bots, taken }: {
+      enabled: boolean; calendar?: boolean; withinList?: boolean; main: Bot[]; sectioned: Bot[]; departments: string[]; bots: Bot[]; taken: string[];
     }) {
       const movable = enabled && mayMove;
       const lists = new Map<string, string[]>([["", main.map((bot) => bot.id)]]);
       for (const name of departments) if (name !== NEW_DEPARTMENT) lists.set(name, sectioned.filter((bot) => bot.section === name).map((bot) => bot.id));
-      latest.current = { enabled: movable, lists, bots, taken, withinList };
+      latest.current = { enabled: movable, calendar, lists, bots, taken, withinList };
       const listOf = new Map<string, string>();
       for (const [list, ids] of lists) for (const id of ids) listOf.set(id, list);
       const active = movable && dragging !== null && listOf.has(dragging) ? dragging : null;

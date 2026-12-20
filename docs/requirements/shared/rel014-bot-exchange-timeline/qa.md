@@ -1,5 +1,20 @@
 # REL014 本地验收
 
+## 跨 Bot 审批动态行
+
+| 旧表现 | 新预期 | 必须保留 | 实测 |
+| --- | --- | --- | --- |
+| 超时后仍显示等待，另有一条重试提示 | 同一行显示超时 | 原线程重试问题、独立审批、普通提问 | `ask-cards.test.ts`、`activity-runs.test.ts`、`independent-threads-api.test.ts` 对应场景通过 |
+| 红灰胶囊显示工具原文 | 头像、动作、状态放在同一行 | 点击进入执行方聊天，原授权规则不变 | `ThreadChip.test.ts` 与下方界面检查通过 |
+
+沿用现有 Vitest 测试入口、隔离模型与打包流程。仅增加可选的聊天记录字段和前端展示，不增加外部依赖、安装资源或发布步骤。
+
+2026-12-20 在隔离服务复现同一工具先后两次超时，后一次重试获批。核对原请求卡片和未执行的操作后，重试提醒正确关联前一次超时。工作线程保留重试问题，发起方保留每次审批记录。定向测试覆盖私有任务隐藏工具与卡片引用、普通提问、拒绝、关闭和分页缺少原记录的情况。
+
+隔离 Chrome 挂载实际 ChatView 和模拟数据。[20 个状态检查](evidence/peer-approval-20261220/result.json)覆盖中文宽屏、窄屏、深色及英文。检查同一行更新、点击进入执行 Bot 和提醒去重。另测中文旧记录截断，只有相邻、同一 Bot 和工作线程且符合原超时模板时才合并，不改写存储。未连接真实 WorkBuddy，未安装或发布。
+
+[待批准](evidence/peer-approval-20261220/pending736.png) · [旧记录超时](evidence/peer-approval-20261220/legacy736.png) · [窄屏](evidence/peer-approval-20261220/timeout320.png) · [深色](evidence/peer-approval-20261220/timeout736dark.png)
+
 2026-12-17 · [v0.2.4-rc.7](../rel002-release-and-issue-workflow/release-v0.2.4-rc.7-20261217.md#rc-发行结果) Bot 协作双方可在主聊天查看往来，提问与审批复用同一事项。
 
 ## 委派任务与持续聊天

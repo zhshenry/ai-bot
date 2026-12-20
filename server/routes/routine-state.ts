@@ -21,7 +21,11 @@ export function createRoutineStateTools(manager: RoutineManager, body: () => Pro
 }
 
 export function createRoutineStateRoutes(manager: RoutineManager, visible: (routine: Routine) => boolean, authors: ReturnType<typeof createCloudRoutineAuthors> | null): RouteHandler {
-  return async ({ method, path, auth, json, res, req, readBody }) => {
+  return async ({ method, path, auth, json, res, req, readBody, url }) => {
+    if (path === "/api/routines/upgrade" && method === "GET") {
+      if (!ownerOrAdmin(auth)) return json(res, 403, { error: "Only the owner can manage this task." });
+      return json(res, 200, { tasks: manager.upgrade?.list(manager, visible) ?? [] });
+    }
     const match = /^\/api\/routines\/([\w-]+)\/(state|authorization)$/u.exec(path);
     if (!match || (method !== "GET" && method !== "POST")) return PASS;
     if (!ownerOrAdmin(auth)) return json(res, 403, { error: "Only the owner can manage this task." });
@@ -38,14 +42,21 @@ export function createRoutineStateRoutes(manager: RoutineManager, visible: (rout
           return json(res, 409, { error: "The task is active." });
         }
         authors.record(routine.id, routine);
+        manager.refreshUpgrade();
       }
-      return json(res, 200, { authorized: authors.authored(routine.id, routine), fingerprint, updatedAt: routine.updatedAt });
+      const effective = manager.upgrade?.instructions(routine, manager);
+      return json(res, 200, { authorized: authors.authored(routine.id, routine), fingerprint, updatedAt: routine.updatedAt,
+        ...(effective && effective !== routine.prompt ? { effective } : {}) });
     }
     if (method === "POST") {
       if (manager.listRuns().some(run => run.routineId === routine.id && ["queued", "running", "waiting"].includes(run.status))) {
         return json(res, 409, { error: "The task is active." });
       }
-      try { manager.checkpoints.edit(routine, body); }
+      const version = url.searchParams.get("upgrade");
+      if (version !== null && (version !== String(routine.updatedAt) || !manager.upgrade?.status(routine, manager)?.progress)) {
+        return json(res, 409, { error: "Review the current task before importing." });
+      }
+      try { manager.checkpoints.edit(routine, body); manager.refreshUpgrade(); }
       catch { return json(res, 400, { error: "Invalid or stale progress. Refresh before retrying." }); }
     }
     return json(res, 200, { checkpoint: manager.checkpoints.get(routine) ?? null });

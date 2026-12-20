@@ -78,6 +78,84 @@ afterAll(() => {
 });
 
 describe("an automation's line in the chat", () => {
+  const tool = (id: string, parentId: string, answered?: "allow" | "deny", runId = "run-1"): Message => ({
+    id, parentId, role: "bot", kind: "options", at: at(4),
+    automation: line(runId, { copyOf: id, needsYou: true }),
+    card: { title: "Inspect", subtitle: "Check", options: ["Allow", "Deny"], requestId: id, tool: "mcp__github__list_commits", answered },
+  });
+
+  it("updates one run in place through successive decisions, progress and a folded report", async () => {
+    const run: AppState["routineRuns"][number] = { id: "run-1", routineId: "inbox", routineName: "Inbox brief", botId: "pepper", target: "bot", runOn: "maus",
+      status: "running", threadId: "run-1-thread", resultsThreadId: "main", manual: false, scheduledFor: at(0), createdAt: at(0) };
+    const first = tool("one", "m2", "allow"), next = tool("two", "one");
+    await draw(transcript([first, next]), [run]);
+    const section = document.querySelector('[data-routine-interaction="run-1"]')!;
+    const check = () => {
+      expect(document.querySelectorAll('[data-automation-caption="run-1"]')).toHaveLength(1);
+      expect(document.querySelector('[data-routine-interaction="run-1"]')).toBe(section);
+      expect(section.querySelectorAll("[data-run-record]")).toHaveLength(1);
+      expect(document.querySelector("[data-routine-progress]")).toBeNull();
+    };
+    check();
+    expect(section.querySelectorAll("[data-tool-approval-actions]")).toHaveLength(1);
+    const history = () => section.querySelector<HTMLButtonElement>("[data-run-approvals]")!;
+    flushSync(() => history().click());
+    expect(section.querySelector('[data-request-id="one"]')).toBeNull();
+    expect(section.querySelector('[data-request-id="two"]')).not.toBeNull();
+    dispatch.mockClear();
+    const allow = [...section.querySelectorAll("button")].find(b => b.textContent?.trim() === t("approval.action.allowOnce"))!;
+    flushSync(() => allow.click());
+    expect(dispatch).toHaveBeenCalledWith(expect.objectContaining({ type: "decideRequest", requestId: "two", behavior: "allow", threadId: "main" }));
+    const resolved = [first, tool("two", "one", "allow")];
+    await draw(transcript(resolved), [run]);
+    check();
+    expect(caption(run.id)?.textContent).toContain(t("routines.status.running"));
+    expect(history().getAttribute("aria-expanded")).toBe("false");
+    await draw(transcript([...resolved, tool("three", "two")]), [run]);
+    check();
+    expect(section.querySelector('[data-request-id="three"] [data-tool-approval-actions]')).not.toBeNull();
+    flushSync(() => history().click());
+    const report: Message = { id: "report", parentId: "three", role: "bot", kind: "text", text: "Three commits.", at: at(5), automation: line(run.id) };
+    await draw(transcript([...resolved, tool("three", "two", "allow"), report]), [run]);
+    check();
+    expect(section.textContent).toContain("Three commits.");
+    expect(section.textContent).toContain(t("routines.goal.completed"));
+    expect(history().getAttribute("aria-expanded")).toBe("false");
+    flushSync(() => history().click());
+    expect(section.querySelectorAll("[data-tool-approval=allowed]")).toHaveLength(3);
+    flushSync(() => section.querySelector<HTMLButtonElement>('[data-request-id="two"] button')!.click());
+    expect(section.querySelector('[data-tool-approval-record="two"]')).not.toBeNull();
+  });
+
+  it("keeps concurrent runs, pending requests and ordinary messages independent", async () => {
+    await draw(transcript([tool("a", "m2", "deny"), tool("b", "a", "allow", "run-2"),
+      { id: "note", parentId: "b", role: "user", kind: "text", text: "Still here", at: at(4) },
+      tool("c", "note"), tool("d", "c"), tool("e", "d", undefined, "run-2")]));
+    expect(document.querySelectorAll("[data-routine-interaction]")).toHaveLength(2);
+    expect(document.querySelector('[data-mid="note"]')?.textContent).toContain("Still here");
+    const group = document.querySelector('[data-routine-interaction="run-1"]')!;
+    expect(group.querySelectorAll("[data-tool-approval-actions]")).toHaveLength(2);
+    expect(group.querySelector("[data-tool-approval=denied]")).not.toBeNull();
+    expect(group.querySelector('[data-request-id="b"]')).toBeNull();
+    expect(group.querySelectorAll("[data-run-record]")).toHaveLength(1);
+  });
+
+  it("preserves a partial failure and keeps a different execution thread separate", async () => {
+    const previous = tool("old", "m2", "allow");
+    previous.automation = line("run-1", { executionThreadId: "other", copyOf: "old" });
+    const result: Message = { id: "partial", parentId: "denied", role: "bot", kind: "text", at: at(6),
+      text: "Tags unavailable.", automation: line("run-1", { failed: true, partial: true }) };
+    await draw(transcript([previous, tool("denied", "old", "deny"), result]));
+    const report = document.querySelector('[data-routine-report="run-1"]')!;
+    expect(report.textContent).toContain(t("chat.automation.partial"));
+    expect(report.textContent).toContain("Tags unavailable.");
+    expect(report.querySelector("[data-run-approvals]")?.textContent).toContain(t("toolApproval.records", { count: 1 }));
+    expect(report.querySelector("[data-run-approvals]")?.getAttribute("aria-expanded")).toBe("false");
+    expect(document.querySelector('[data-mid="old"] [data-run-record]')).toBeNull();
+    expect(document.querySelector('[data-mid="old"] [data-tool-approval="allowed"]')).not.toBeNull();
+    expect(await regenerateOffers()).toEqual([]);
+  });
+
   it("keeps routine updates and pending approvals visible with retired mode preferences", async () => {
     localStorage.setItem("aibot-advanced-mode", "1");
     try {
@@ -267,7 +345,10 @@ describe("an automation's line in the chat", () => {
       card: { title: "Inspect", subtitle: "Check", options: ["Allow", "Deny"], tool: "Bash", requestId: "tool" } };
     await draw(transcript([message]));
     expect(caption("run-1")?.textContent).toContain(t("chat.automation.authorize"));
-    expect(document.querySelector("[data-tool-approval-actions] [data-run-record]")).not.toBeNull();
+    const run = document.querySelector("[data-approval-run]")!;
+    expect(run.querySelector("[data-tool-approval-actions]")).not.toBeNull();
+    expect(run.querySelectorAll("[data-run-record]")).toHaveLength(1);
+    expect(run.querySelector("[data-run-record]")!.closest("[data-tool-approval-actions]")).toBeNull();
     await draw(transcript([{ ...message, card: { ...message.card!, expired: true } }]));
     expect(caption("run-1")?.textContent).toContain(t("chat.automation.expired"));
     expect(document.querySelector("[data-tool-approval-actions]")).toBeNull();

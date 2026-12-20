@@ -15,7 +15,6 @@ import type { WorkspacePlace } from "./DesktopWorkspaceSwitcher";
 import { usePlaces } from "@/lib/places";
 
 import { useWebPanels } from "@/lib/web-panel-preferences";
-import { useAutomationsNeedYou } from "./SidebarFooterNav";
 import { useCloudFilesReady } from "@/lib/cloud-files";
 import { SidebarPopoverMenu, type SidebarMenuItem } from "./SidebarPopoverMenu";
 import { SIMPLE_ROW_FOCUS } from "./SidebarSimpleTop";
@@ -233,9 +232,8 @@ export function useServerUpdateItem(enabled: boolean): UpdateEntry | null {
   };
 }
 
-export function toolMenuItems({ activeView, automationsNeedYou, onAutomations, onTeamMap, onFiles, onTeamFiles, archived }: {
+export function toolMenuItems({ activeView, onAutomations, onTeamMap, onFiles, onTeamFiles, archived }: {
   activeView: string;
-  automationsNeedYou: boolean;
   onAutomations: () => void;
   onTeamMap: () => void;
   /** set once My Cloud's files are ready to open */
@@ -245,7 +243,7 @@ export function toolMenuItems({ activeView, automationsNeedYou, onAutomations, o
   archived?: ArchivedBots;
 }): SidebarMenuItem[] {
   return [
-    { key: "automations", label: t("sidebar.nav.automations"), icon: <Zap size={16} />, active: activeView === "routines", attention: automationsNeedYou, onSelect: onAutomations },
+    { key: "automations", label: t("sidebar.nav.automations"), icon: <Zap size={16} />, active: activeView === "routines", onSelect: onAutomations },
     { key: "team-map", label: t("sidebar.nav.teamMap"), icon: <UsersRound size={16} />, active: activeView === "team-map", onSelect: onTeamMap },
     ...(onFiles ? [{ key: "files", label: t("sidebar.nav.files"), icon: <FolderOpen size={16} />, active: activeView === "files", onSelect: onFiles }] : []),
     ...(onTeamFiles ? [{ key: "team-files", label: t("sidebar.nav.teamFiles"), icon: <FolderTree size={16} />, active: activeView === "team-files", onSelect: onTeamFiles }] : []),
@@ -253,26 +251,20 @@ export function toolMenuItems({ activeView, automationsNeedYou, onAutomations, o
   ];
 }
 
-/** The account button's name: the person, then whatever its dot is raised for, then the move to My Cloud while it goes.
- * A failing move and automations that need the person share one segment. */
-export function accountLabel(name: string, { automationsNeedYou, update, move = null }: {
-  automationsNeedYou: boolean; update: string | null; move?: AccountMoveKind | null;
+export function accountLabel(name: string, { update, move = null }: {
+  update: string | null; move?: AccountMoveKind | null;
 }): string {
-  const needsYou = move === "failed"
-    ? t(automationsNeedYou ? "sidebar.account.moveAndAutomationsNeedYou" : "sidebar.account.moveNeedsYou")
-    : automationsNeedYou ? t("sidebar.account.automationsNeedYou") : "";
+  const needsYou = move === "failed" ? t("sidebar.account.moveNeedsYou") : "";
   return [name, needsYou, move === "sending" ? t("sidebar.account.moving") : "", update ?? ""].filter(Boolean).join(" · ");
 }
 
 export type AccountDot = "danger" | "accent";
 const DOT_COLOR: Record<AccountDot, string> = { danger: "bg-danger", accent: "bg-accent" };
 
-/** The avatar's dot: red while automations, a failed update or the failing move to My Cloud need the person;
- * accent for an update, and none for a move on its way or done. */
-export function accountDot({ automationsNeedYou, update, move }: {
-  automationsNeedYou: boolean; update: "failed" | "news" | null; move: AccountMoveKind | null;
+export function accountDot({ update, move }: {
+  update: "failed" | "news" | null; move: AccountMoveKind | null;
 }): AccountDot | null {
-  if (automationsNeedYou || update === "failed" || move === "failed") return "danger";
+  if (update === "failed" || move === "failed") return "danger";
   return update ? "accent" : null;
 }
 
@@ -435,12 +427,11 @@ export interface ArchivedBots {
 export interface SimpleAccount {
   place: WorkspacePlace;
   owner: string | null;
-  automationsNeedYou: boolean;
   archived?: ArchivedBots;
 }
 
 export function useSimpleAccount(place: WorkspacePlace, owner: string | null, archived?: ArchivedBots): SimpleAccount {
-  return { place, owner, automationsNeedYou: useAutomationsNeedYou(), archived };
+  return { place, owner, archived };
 }
 
 /** `circle` is the phone's round avatar button at the top of the bot list. */
@@ -450,7 +441,6 @@ export function SidebarProfileMenu({ iconOnly = false, rail = false, circle = fa
   const { state, dispatch } = useStore();
   const simple = account !== undefined;
   const webPanels = useWebPanels();
-  const automationsNeedYou = useAutomationsNeedYou();
   const place = useSettingsPlace();
   const summary = useAccountSummary();
   const desktopUpdate = useUpdateItem();
@@ -505,7 +495,6 @@ export function SidebarProfileMenu({ iconOnly = false, rail = false, circle = fa
     ...(account || (circle && true) ? { simple: {
       tools: [...toolMenuItems({
         activeView: state.activeView,
-        automationsNeedYou: account?.automationsNeedYou ?? automationsNeedYou,
         onAutomations: () => dispatch({ type: "showRoutines", view: "list" }),
         onTeamMap: () => dispatch({ type: "showTeamMap" }),
         onFiles: filesReady ? () => dispatch({ type: "showFiles" }) : undefined,
@@ -531,12 +520,11 @@ export function SidebarProfileMenu({ iconOnly = false, rail = false, circle = fa
       ? { place: t("rail.thisComputer"), open: () => void openComputer("account").catch(() => {}) } : null,
   });
   const noteworthy = update && updateNoteworthy(update.phase, update.pending) && !updateHasButton(update.phase);
-  const needsYou = account?.automationsNeedYou === true;
   const initials = profileInitials(profile);
   const nameless = simple && initials === "?" ? <UserRound size={16} aria-hidden /> : undefined;
-  const label = accountLabel(name, { automationsNeedYou: needsYou, update: simple && noteworthy && update ? update.label : null, move: move.kind });
-  const dot = accountDot({ automationsNeedYou: needsYou, update: noteworthy ? (update.phase === "error" ? "failed" : "news") : null, move: move.kind });
-  const moveDot = accountDot({ automationsNeedYou: false, update: null, move: move.kind });
+  const label = accountLabel(name, { update: simple && noteworthy && update ? update.label : null, move: move.kind });
+  const dot = accountDot({ update: noteworthy ? (update.phase === "error" ? "failed" : "news") : null, move: move.kind });
+  const moveDot = accountDot({ update: null, move: move.kind });
 
   return (
     <>

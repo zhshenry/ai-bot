@@ -5,7 +5,8 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 
 import { json, onJsonBody, readBody } from "../harness/http.ts";
 import { ensureWorkspace } from "../workspace.ts";
-import { recordMemoryChange } from "../memory-journal.ts";
+import { flushMemoryJournal, journalMemoryWrite, recordMemoryChange } from "../memory-journal.ts";
+import { startMemoryUpgrade } from "../memory-upgrade.ts";
 import { reviewMemory } from "../memory-review.ts";
 import { readMemoryDoc, writeMemoryDoc } from "../memory-store.ts";
 import type { MemoryReviewResult } from "../../shared/memory-review.ts";
@@ -48,6 +49,29 @@ async function serve(deps: Partial<BotMemoryRouteDeps> = {}, beforeDispatch?: (r
 }
 
 describe("the bot-memory module through the route table", () => {
+  it("returns only the upgrade receipt and accepts its token once through owner review undo", async () => {
+    const bot = { id: "local-upgrade", name: "Minutes" };
+    const text = "- 2026-12-18 · from chat (noticed) · The Bot was renamed to Minutes.\n";
+    journalMemoryWrite(bot.id, "memory/assistants.md", text, { actor: "upkeep", via: "capture" });
+    await flushMemoryJournal(bot.id);
+    const upgrade = startMemoryUpgrade([bot], Date.now(), line => { throw new Error(line); });
+    await upgrade([bot], Date.now(), () => true, () => false);
+    const path = "/api/bots/" + bot.id + "/memory";
+    const local = await serve({ bot: () => bot });
+    const team = await serve({ bot: () => bot, ownLayer: () => "layer" });
+    const response = await (await fetch(local + path)).json() as { upgrade: { id: string } };
+    expect(response.upgrade).toEqual({ id: expect.any(String), expires: expect.any(Number), removed: 1 });
+    expect(await (await fetch(team + path)).json()).not.toHaveProperty("upgrade");
+    const undo = (base: string) => fetch(base + path + "/review/undo", {
+      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ upgrade: response.upgrade.id }),
+    });
+    expect((await undo(team)).status).toBe(403);
+    expect(readMemoryDoc(bot.id, "memory/assistants.md").text).toBe("");
+    expect((await undo(local)).status).toBe(200);
+    expect(readMemoryDoc(bot.id, "memory/assistants.md").text).toBe(text);
+    expect((await undo(local)).status).toBe(409);
+  });
+
   it("serves the overview and reads a file from the bot's workspace", async () => {
     const base = await serve();
     const overview = await fetch(`${base}/api/bots/bot-123/memory`);

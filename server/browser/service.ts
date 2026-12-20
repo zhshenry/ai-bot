@@ -22,6 +22,7 @@ import type { Download } from "./cdp/downloads.ts";
 import { isUnanswered } from "./cdp/errors.ts";
 import type { CdpPage } from "./cdp/page.ts";
 import { browserRoot, profileDir, profileHash, profileKind, removeProfile, workspaceId } from "./chrome/profile.ts";
+import { SessionCookies } from "./chrome/session-cookies.ts";
 import { BROWSER_CONTROL_REFUSAL, ProfileControl, type TakeResult } from "./control.ts";
 import { executeTool, personUrl, readsDuringHold, toolFailure, type ToolContext } from "./dispatch.ts";
 import type { DesktopTarget } from "./desktop/views.ts";
@@ -80,6 +81,7 @@ export interface BrowserServiceOptions {
 }
 
 interface Running {
+  cookies?: SessionCookies;
   readonly opened: OpenedBrowser;
   readonly browser: CdpBrowser;
   readonly offs: Array<() => void>;
@@ -224,7 +226,8 @@ export class BrowserService {
     profile.fresh = false;
     rmSync(profile.downloadDir, { recursive: true, force: true });
     mkdirSync(profile.downloadDir, { recursive: true, mode: 0o700 });
-    const opened = await this.#options.backend(profile.key).open({ key: profile.key, mode: "headless", fresh, viewport: profile.hub.viewport(), downloadDir: profile.downloadDir });
+    const backend = this.#options.backend(profile.key);
+    const opened = await backend.open({ key: profile.key, mode: "headless", fresh, viewport: profile.hub.viewport(), downloadDir: profile.downloadDir });
     const run: Running = { opened, browser: opened.browser, offs: [], closing: false };
     const browser = opened.browser;
     const adopt = (page: CdpPage, origin: Tab["origin"]) => {
@@ -266,6 +269,11 @@ export class BrowserService {
     }));
     try {
       this.#stillWanted(profile, epoch);
+      if (backend.kind === "local" && ["bot", "shared"].includes(profileKind(profile.key))) {
+        const cookies = run.cookies = new SessionCookies(browser, this.#options.dataDir, profile.key);
+        run.offs.push(() => cookies.cancel());
+        await cookies.restore().catch(() => undefined);
+      }
       // A Chrome that dies before any tab runs says so at once, not when the wait ends.
       const firstTab = browser.waitForPage(() => true, FIRST_TAB_MS);
       const died = opened.exited.then(() => { throw new Error("Chrome closed before its first tab opened."); });
@@ -338,6 +346,7 @@ export class BrowserService {
           run.closing = true;
           for (const off of run.offs) off();
           profile.hub.stopped(reopened?.kind === "idle" ? "asleep" : "closed");
+          if (!erase) await run.cookies?.save().catch(() => undefined);
           await run.opened.close().catch(() => undefined);
         }
         await opening?.catch(() => undefined);
@@ -520,6 +529,7 @@ export class BrowserService {
     const paneTab = asked === "new" ? null : asked ? profile.tabs.get(asked) : profile.active();
     if (paneTab && run.opened.personControl?.held(paneTab.page.targetId) && !readsDuringHold(parsed.call)) return errorResult(PERSON_HOLDS_TAB);
     if (paneTab && uncheckedFormAction(params, parsed.call.name, paneTab.page.url())) return errorResult(formWarning);
+    if (!readsDuringHold(parsed.call)) run.cookies?.invalidate();
     control.call = parsed.call.name;
     try {
       const result = await executeTool(this.#context(profile, run, deadline), parsed.call);
@@ -536,6 +546,7 @@ export class BrowserService {
       return withParts(failure, this.#options.egressNotice?.(profile.key));
     } finally {
       if (control.call === parsed.call.name) control.call = null;
+      if (!run.closing && profile.run === run) run.cookies?.schedule();
     }
   }
 
@@ -804,7 +815,13 @@ export class BrowserService {
       tabs: () => profile.tabs.list(),
       tab: (id: string) => profile.tabs.get(id),
       running: async () => { await this.running(profile); },
-      used: () => { profile.lastUsed = Date.now(); },
+      used: () => {
+        profile.lastUsed = Date.now();
+        if (profile.run && !profile.run.closing) {
+          profile.run.cookies?.invalidate();
+          profile.run.cookies?.schedule();
+        }
+      },
       pageLimit: () => (profile.run && !profile.run.closing ? profile.run.opened.pageLimit ?? null : null),
       desktop: () => Boolean(profile.run?.opened.display),
       take: async (owner: string): Promise<TakeResult> => {

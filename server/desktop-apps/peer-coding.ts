@@ -20,21 +20,22 @@ export function createPeerCoding(deps: { host: ReturnType<typeof createPeerHost>
   const file = join(deps.dataDir, "desktop-peer-chats.json");
   const bindings = () => { try { return schema.parse(JSON.parse(readFileSync(file, "utf8"))); } catch (error) { if ((error as NodeJS.ErrnoException).code === "ENOENT") return []; throw error; } };
   const save = (rows: z.infer<typeof schema>) => { mkdirSync(deps.dataDir, { recursive: true }); writeFileAtomic(file, JSON.stringify(rows)); };
-  const open = (id: string, parent: SendTurnInput, signal: AbortSignal, write = false, action?: string) => {
+  const open = async (id: string, parent: SendTurnInput, signal: AbortSignal, write = false, action?: string, listing = false) => {
     if (!isDesktopPeer(id)) throw new Error("Unknown desktop app.");
     const check = () => {
       const bot = parent.botId ? deps.bot(parent.botId) : undefined;
-      if (parent.guestConfined || !bot || action && !permitsCliSessionAction(bot.toolScope, id, action) || !deps.host.allowed(id, bot, "DESKTOP_SESSION_READ") || !allowsTool(bot.toolScope, { kind: "native", name: "coding_threads" }) || write && !allowsTool(bot.toolScope, { kind: "native", name: "run_cli" })) throw new Error("This Bot cannot access the native app.");
+      if (parent.guestConfined || !bot || action && !permitsCliSessionAction(bot.toolScope, id, action) || !deps.host.allowed(id, bot, "DESKTOP_SESSION_READ") || listing && !deps.host.allowed(id, bot, "DESKTOP_SESSION_LIST") || !allowsTool(bot.toolScope, { kind: "native", name: "coding_threads" }) || write && !allowsTool(bot.toolScope, { kind: "native", name: "run_cli" })) throw new Error("This Bot cannot access the native app.");
     };
+    await deps.host.connections[id].ensure(signal, check);
     return deps.host.connections[id].access(signal, check);
   };
   const reply = (value: unknown, ok = true) => ({ ok, text: redactSecretsInText(JSON.stringify(value)) });
   const thread = (row: PeerSession) => ({ id: row.id, title: row.title, cwd: row.project, model: row.model, status: row.status, updatedAt: row.updatedAt, ephemeral: false, ...(row.cloud ? { cloud: true } : {}) });
   const seal = (value: unknown) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
   return {
-    list: () => Object.values(deps.host.connections).filter(value => value.status().connected).map(value => ({ id: value.id, name: desktopPeerName(value.id), canCreateConversation: true })),
+    list: () => Object.values(deps.host.connections).filter(value => { const state = value.status(); return state.connected || state.onDemand; }).map(value => ({ id: value.id, name: desktopPeerName(value.id), canCreateConversation: true })),
     async conversations(query, parent, signal) {
-      const access = open(query.application, parent, signal), mine = () => bindings().filter(row => row.app === query.application && row.bot === parent.botId && row.revision === access.revision);
+      const access = await open(query.application, parent, signal, false, undefined, query.action === "list"), mine = () => bindings().filter(row => row.app === query.application && row.bot === parent.botId && row.revision === access.revision);
       if (query.action === "bindings") return reply({ threads: mine().map(row => ({ id: row.id, cwd: row.project })) });
       if (query.action === "unbind") { access.assert(); save(bindings().filter(row => !(row.app === query.application && row.bot === parent.botId && row.revision === access.revision && row.id === query.threadId))); return reply({ unbound: query.threadId }); }
       if (query.action === "list") { const value = await access.request<any>("list", { limit: Math.min(query.limit ?? 20, 20), cursor: query.cursor }); return reply({ threads: value.threads.map(thread), nextCursor: value.nextCursor, cloudCoverage: value.cloudCoverage, complete: value.complete, untrusted: true }); }
@@ -48,7 +49,7 @@ export function createPeerCoding(deps: { host: ReturnType<typeof createPeerHost>
     },
     async run(id, task, parent, signal, _answer, _settled, _activity, conversation) {
       if (!conversation || !task.trim() || task.length > 100000) throw new Error("Select and bind a native chat, or create one in a native project.");
-      const access = open(id, parent, signal, true), jobId = randomUUID();
+      const access = await open(id, parent, signal, true), jobId = randomUUID();
       let selected: { sessionId: string; project: string; workspace?: unknown; newSession?: boolean }, created = false;
       if (conversation.create) {
         if (conversation.threadId || !conversation.projectPath || !isAbsolute(conversation.projectPath)) throw new Error("Choose one absolute native project path.");
@@ -90,7 +91,7 @@ export function createPeerCoding(deps: { host: ReturnType<typeof createPeerHost>
     async control(query, parent, signal, approve) {
       const use = peerControlQuery(query);
       if (!use) throw new Error("Unknown native control.");
-      const access = open(use.application, parent, signal, use.action !== "status", use.action);
+      const access = await open(use.application, parent, signal, use.action !== "status", use.action);
       if (use.action === "cloud_create") {
         if (!await approve({ application: "OfficeAce", action: use.action, account: access.account, title: use.title, scope: "cloud" })) throw new Error("Permission denied.");
         access.assert(); signal.throwIfAborted();

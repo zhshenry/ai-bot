@@ -1,5 +1,28 @@
 import { DESCRIBE_TOOL } from "../mcp-directory.ts";
-import type { ChatMcpClient, ChatToolDefinition } from "./chat-mcp-tools.ts";
+import type { ChatMcpClient } from "./chat-mcp-tools.ts";
+
+export interface ChatToolDefinition {
+  type: "function";
+  function: { name: string; description: string; parameters: Record<string, unknown> };
+}
+
+/** A grant names the exact tool on the server as launched. The person's computer never gets a session-wide grant. */
+export interface ChatToolCallView {
+  welinkRequestId?: string;
+  title: string;
+  /** mcp__<server>__<tool>: the name a saved grant knows it by. */
+  permissionTool?: string;
+  input: Record<string, unknown>;
+  ask: boolean;
+  grant?: string;
+  alwaysConfirm?: true;
+  kind?: "host-file" | "host-desktop" | "browser";
+  operation?: string;
+  definition?: ChatToolDefinition["function"];
+  /** Launch fingerprint of an official GitHub connection. An MCP display name cannot establish its identity. */
+  github?: string;
+  resolveDefinition?: (signal: AbortSignal) => Promise<ChatToolDefinition["function"] | undefined>;
+}
 
 function record(value: unknown): value is Record<string, unknown> {
   return !!value && typeof value === "object" && !Array.isArray(value);

@@ -7,8 +7,9 @@ import { join } from "node:path";
 import { z } from "zod";
 
 import { HELD_SECRET_MASK } from "../shared/redact.ts";
-import { LOGIN_FIELD_MAX, LOGIN_HOSTS_MAX, loginMatchesHost, loginPlace, loginSite, loginUsableBy, type LoginBots, type LoginPlace, type LoginSummary } from "../shared/logins.ts";
+import { LOGIN_FIELD_MAX, LOGIN_HOSTS_MAX, LOGIN_NAME_MAX, loginMatchesHost, loginPlace, loginSite, loginUsableBy, type LoginBots, type LoginPlace, type LoginSummary } from "../shared/logins.ts";
 import { VAULT_SECRET_NAME_MAX, vaultNameKey, type VaultSecret } from "../shared/vault.ts";
+import { contactFields, type ContactFields, type ContactSummary } from "../shared/vault-contact.ts";
 import { writeFileAtomic } from "./atomic.ts";
 import { decryptBrowserState, encryptBrowserState } from "./secret-cipher.ts";
 import type { TotpKey } from "./totp.ts";
@@ -45,6 +46,7 @@ const diskLoginSchema = z.object({
   site: z.string().min(1).optional(),
   hosts: z.array(z.string().min(1)).min(1).max(LOGIN_HOSTS_MAX).optional(),
   exactHost: z.boolean().optional(),
+  name: z.string().max(LOGIN_NAME_MAX).optional(),
   username: z.string().max(LOGIN_FIELD_MAX),
   password: z.string().min(1).max(LOGIN_FIELD_MAX),
   totp: totpSchema.optional(),
@@ -71,6 +73,7 @@ const diskSecretSchema = z.object({
 const fileSchema = z.object({
   version: z.literal(1),
   logins: z.array(diskLoginSchema),
+  contacts: z.array(z.object({ ...contactFields.shape, id: z.uuid(), revision: z.uuid() })).optional(),
   providerCredentialsReady: z.boolean().optional(),
   secrets: z.array(diskSecretSchema).optional(),
   onePassword: z.object({ token: z.string().min(1), connectedAt: z.number() }).optional(),
@@ -143,6 +146,7 @@ export interface SecretPatch {
 }
 
 export interface NewLogin extends LoginPlace {
+  name?: string;
   username: string;
   password: string;
   totp?: TotpKey | null;
@@ -151,6 +155,7 @@ export interface NewLogin extends LoginPlace {
 }
 
 export interface LoginPatch {
+  name?: string;
   /** A new host for the login: its site becomes that host's, and its sign-in hosts just that host. */
   site?: string;
   username?: string;
@@ -173,6 +178,7 @@ function toDisk(login: StoredLogin): DiskLogin {
 
 export function summarizeLogin(login: StoredLogin): LoginSummary {
   return {
+    ...(login.name ? { name: login.name } : {}),
     id: login.id, site: login.site, hosts: [...login.hosts], exactHost: login.exactHost, username: login.username, hasTotp: Boolean(login.totp),
     source: login.source, bots: login.bots, createdAt: login.createdAt,
     ...(login.lastUsedAt === undefined ? {} : { lastUsedAt: login.lastUsedAt }),
@@ -188,10 +194,10 @@ function sameBots(a: LoginBots, b: LoginBots): boolean {
   return a.length === b.length && a.every((id) => b.includes(id));
 }
 
-/** The same account: one username on one site, unless either is kept to hosts the other does not share. */
 function sameAccount(login: StoredLogin, input: NewLogin): boolean {
   if (login.username.toLowerCase() !== input.username.toLowerCase() || login.site !== input.site) return false;
-  return (!login.exactHost && !input.exactHost) || login.hosts.some((host) => input.hosts.includes(host));
+  const sameSignIn = login.hosts.some((host) => input.hosts.includes(host));
+  return sameSignIn || (login.source === "card" && input.source === "card" && !login.exactHost && !input.exactHost);
 }
 
 export class VaultStore {
@@ -291,6 +297,32 @@ export class VaultStore {
     return this.read().logins.map(summarizeLogin).sort((a, b) => a.site.localeCompare(b.site) || a.username.localeCompare(b.username));
   }
 
+  listContacts(): ContactSummary[] {
+    return (this.read().contacts ?? []).map(({ id, name, label, phones, emails }) => ({
+      id, name, label, phoneEnd: phones[0]?.replace(/\D/g, "").slice(-4), emailDomain: emails[0]?.split("@")[1],
+    }));
+  }
+
+  contact(id: string) {
+    return this.read().contacts?.find(item => item.id === id);
+  }
+
+  contactChoices() {
+    return (this.read().contacts ?? []).map(({ id, revision, label, hint }) => ({ id, revision, label, hint }));
+  }
+
+  saveContact(fields: ContactFields, id: string = randomUUID()): string {
+    const data = this.read(), contacts = data.contacts ?? [];
+    const next = { ...fields, id, revision: randomUUID() };
+    this.write({ ...data, contacts: [...contacts.filter(item => item.id !== id), next] });
+    return id;
+  }
+
+  removeContact(id: string): void {
+    const data = this.read();
+    this.write({ ...data, contacts: data.contacts?.filter(item => item.id !== id) });
+  }
+
   /** When each login last changed, for Send to My Cloud's comparison: never a secret. */
   changes(): Array<{ id: string; site: string; hosts: string[]; exactHost: boolean; username: string; updatedAt: number }> {
     return this.read().logins.map(({ id, site, hosts, exactHost, username, updatedAt }) => ({ id, site, hosts, exactHost, username, updatedAt }));
@@ -313,6 +345,7 @@ export class VaultStore {
     if (same) {
       const bots: LoginBots = same.bots === "all" || input.bots === "all" ? "all" : [...new Set([...same.bots, ...input.bots])];
       const updated: StoredLogin = { ...same, username: input.username, password: input.password, bots, updatedAt: at,
+        ...(input.name ? { name: input.name } : {}),
         hosts: [...new Set([...same.hosts, ...input.hosts])].slice(0, LOGIN_HOSTS_MAX), exactHost: same.exactHost || input.exactHost,
         ...(input.totp ? { totp: input.totp } : {}) };
       this.write({ ...data, logins: data.logins.map((login) => login.id === same.id ? updated : login) });
@@ -320,6 +353,7 @@ export class VaultStore {
     }
     const login: StoredLogin = {
       id: randomUUID(), site: input.site, hosts: input.hosts.slice(0, LOGIN_HOSTS_MAX), exactHost: input.exactHost,
+      ...(input.name ? { name: input.name } : {}),
       username: input.username, password: input.password,
       ...(input.totp ? { totp: input.totp } : {}),
       source: input.source, bots: input.bots, createdAt: at, updatedAt: at,
@@ -343,6 +377,8 @@ export class VaultStore {
       ...(patch.exactHost === undefined ? {} : { exactHost: patch.exactHost }),
       updatedAt: this.now(),
     };
+    if (patch.name === "") delete next.name;
+    else if (patch.name !== undefined) next.name = patch.name;
     if (patch.totp === null) delete next.totp;
     else if (patch.totp) next.totp = patch.totp;
     if (moved && data.logins.some((login) => login.id !== id && sameAccount(login, next))) return "taken";

@@ -22,7 +22,7 @@ export function liveExtensionFiles(application: "pi" | "deepseek", home: string)
   return { files, moduleFile, moduleHash: digest(contents), runtimeHash: digest(files[0].contents) };
 }
 
-function writeOwnedFile(home: string, path: string, contents: string): void {
+export function writeOwnedFile(home: string, path: string, contents: string): void {
   const root = realpathSync(home), parents: string[] = [];
   let parent = dirname(path);
   while (parent !== root) { if (parents.length > 8 || dirname(parent) === parent) throw new Error("Invalid native extension path."); parents.push(parent); parent = dirname(parent); }

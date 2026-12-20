@@ -1,0 +1,11 @@
+[data-settings-dialog]:has([data-vault-contact]) > div { max-width: 560px; max-height: min(100%, 740px); overflow: hidden; gap: 20px; }
+[data-settings-dialog]:has([data-vault-contact]) > div > :not(form) { flex-shrink: 0; }
+[data-vault-contact] { margin-inline: -20px; padding: 3px 20px; scrollbar-width: thin; --settings-select-width: 100%; --settings-select-min-width: 0px; }
+[data-vault-contact] .contact-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+[data-vault-contact] [data-settings-select], [data-vault-contact] select { width: 100%; max-width: 100%; }
+[data-vault-contact] select, [data-vault-contact] input:not([type=checkbox]) { height: 34px; border-radius: 10px; background: var(--color-app); border: 1px solid var(--settings-edge); }
+@media (max-width: 460px) {
+  [data-settings-dialog]:has([data-vault-contact]) > div { padding: 18px; }
+  [data-vault-contact] { margin-inline: -14px; padding-inline: 14px; }
+  [data-vault-contact] .contact-pair { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+}

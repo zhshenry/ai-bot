@@ -168,8 +168,8 @@ it.skipIf(process.platform === "win32")("fills a login saved for example.com on 
     expect((await api("PATCH", "/api/config", { features: { browser: true } })).status).toBe(200);
     const bot = (await api("POST", "/api/bots", { name: "Filler" })).body.bot;
     expect((await api("PATCH", `/api/bots/${bot.id}`, { computer: "browser", browserProfile: "guest" })).status).toBe(200);
-    expect((await api("POST", "/api/logins", { site: "example.com", username: USERNAME, password: PASSWORD })).status).toBe(201);
-    expect((await api("POST", "/api/logins", { site: "alice.github.io", username: "alice", password: "fake-pages-pass" })).status).toBe(201);
+    expect((await api("POST", "/api/logins", { site: "example.com", exactHost: false, username: USERNAME, password: PASSWORD })).status).toBe(201);
+    expect((await api("POST", "/api/logins", { site: "alice.github.io", exactHost: false, username: "alice", password: "fake-pages-pass" })).status).toBe(201);
     const readPassword = { server: "browser", tool: "agent_browser_eval", arguments: { script: "document.querySelector('#password').value" } };
     writeFileSync(browser.planPath, JSON.stringify({ [bot.id]: { turns: [
       { steps: [{ tool: "fill_login", arguments: { submit: false } }, { ...readPassword, expectError: true }], reply: "Filled, not sent." },
@@ -215,7 +215,7 @@ it.skipIf(process.platform === "win32")("fills a login kept to one bot on its gu
     const capacity = (await api("POST", "/api/bots", { name: "Capacity" })).body.bot;
     const costs = (await api("POST", "/api/bots", { name: "Costs" })).body.bot;
     for (const bot of [capacity, costs]) expect((await api("PATCH", `/api/bots/${bot.id}`, { computer: "browser", browserProfile: "guest" })).status).toBe(200);
-    expect((await api("POST", "/api/logins", { site: "example.com", username: USERNAME, password: PASSWORD, bots: [capacity.id] })).status).toBe(201);
+    expect((await api("POST", "/api/logins", { site: "example.com", exactHost: false, username: USERNAME, password: PASSWORD, bots: [capacity.id] })).status).toBe(201);
     const logins = (await api("GET", "/api/logins")).body.logins as Array<{ bots: unknown }>;
     expect(logins).toEqual([expect.objectContaining({ bots: [capacity.id] })]);
     writeFileSync(browser.planPath, JSON.stringify({ [capacity.id]: { turns: [{ steps: [{ tool: "fill_login", arguments: { submit: false } }], reply: "Filled." }] } }));

@@ -33,6 +33,8 @@ export interface LoginPlace {
  * route ever returns one: a saved password is only ever replaced. */
 export interface LoginSummary extends LoginPlace {
   id: string;
+  /** Optional display name in the vault. Never used to match a page. */
+  name?: string;
   username: string;
   /** A 2FA setup key is saved, so the one-time code is filled too. */
   hasTotp: boolean;
@@ -73,6 +75,7 @@ export interface OnePasswordStatus {
 
 /** The longest username or password a form takes. */
 export const LOGIN_FIELD_MAX = 512;
+export const LOGIN_NAME_MAX = 80;
 
 /** The most sign-in hosts one login keeps. */
 export const LOGIN_HOSTS_MAX = 20;

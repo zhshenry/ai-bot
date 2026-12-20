@@ -2,8 +2,7 @@ import { Check, Download, Eye, LoaderCircle, RotateCcw } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import { OutsideWorkspaceFile, saveFailureText, useLocalFileSave, type MessageAttachmentContext } from "./AttachmentPreview";
-import { chipNameAction, SaveIconButton, useHtmlPreview } from "./HtmlFilePreview";
-import { FilePreviewButton } from "./FilePreviewButton";
+import { chipNameAction, SaveIconButton, useFileNamePreview } from "./HtmlFilePreview";
 import type { GalleryFile } from "./AttachmentGallery";
 
 function fileSize(bytes: number) {
@@ -37,7 +36,7 @@ function FileIcon({ type }: { type: string }) {
 
 export function GeneratedFileCard({ file, message }: { file: GalleryFile; message: MessageAttachmentContext }) {
   const save = useLocalFileSave(file.path, file.name, message);
-  const preview = useHtmlPreview(file.path, file.name, message, file.shownPath);
+  const preview = useFileNamePreview(file.path, file.name, message, file.shownPath, { tables: true });
   const failed = save.state === "failed";
   const extension = file.name.match(/^.+(\.[a-z\d]{1,12})$/i)?.[1] ?? "";
   const type = extension.slice(1).toUpperCase();
@@ -61,8 +60,7 @@ export function GeneratedFileCard({ file, message }: { file: GalleryFile; messag
           !preview.opens && save.state === "saved" && "text-success", failed && !preview.opens && "text-danger",
           save.state === "idle" && "opacity-0 transition-opacity group-hover/file:opacity-100 group-focus-within/file:opacity-100 touch:opacity-100")} />
       </button>
-      {preview.opens ? <SaveIconButton name={file.name} save={save} retryable={save.retryable} />
-        : <FilePreviewButton path={file.path} shownPath={file.shownPath} name={file.name} message={message} />}
+      {preview.opens && <SaveIconButton name={file.name} save={save} retryable={save.retryable} />}
       {preview.dialog}
     </div>
     {failed && <div role="alert" className="mt-1 px-3 text-[12px] text-danger [overflow-wrap:anywhere]">

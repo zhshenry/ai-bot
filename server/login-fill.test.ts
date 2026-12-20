@@ -372,6 +372,18 @@ describe("one-time codes and fields", () => {
     }
   });
 
+  it.each(["alice", "bob"])("prefers the saved host over an inherited login for %s", async username => {
+    const saved = [
+      { host: "old.example.com", username, password: "fake-wide" },
+      { host: "new.example.com", username: "alice", password: "fake-direct", exactHost: true },
+    ];
+    const { page, fill } = setup("https://new.example.com/login", LOGIN_FORM, saved, { submit: false });
+    expect(await fill()).toMatchObject({ ok: true });
+    expect(page.field("#password").value).toBe("fake-direct");
+    expect(await fill(username)).toMatchObject({ ok: true });
+    expect(page.field("#password").value).toBe(username === "alice" ? "fake-direct" : "fake-wide");
+  });
+
   it("asks which login when a site has several, and fills the one named", async () => {
     const saved = [{ host: "example.com", username: "alice", password: "fake-alice-pw" }, { host: "example.com", username: "bob", password: "fake-bob-pw" }];
     const { page, fill } = setup("https://example.com/login", LOGIN_FORM, saved, { submit: false });

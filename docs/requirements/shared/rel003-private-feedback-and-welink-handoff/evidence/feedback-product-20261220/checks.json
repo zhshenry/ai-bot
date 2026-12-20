@@ -1,0 +1,124 @@
+{
+  "renderer": "FeedbackDialog with isolated local fixture",
+  "browser": "159.0.8154.59",
+  "results": [
+    {
+      "name": "01-empty",
+      "width": 544,
+      "height": 340,
+      "overflows": [],
+      "labels": false,
+      "footerVisible": true,
+      "scroll": false
+    },
+    {
+      "name": "02-write",
+      "width": 544,
+      "height": 362,
+      "overflows": [],
+      "labels": false,
+      "footerVisible": true,
+      "scroll": false
+    },
+    {
+      "name": "03-confirm",
+      "width": 544,
+      "height": 412,
+      "overflows": [],
+      "labels": false,
+      "footerVisible": true,
+      "scroll": false
+    },
+    {
+      "name": "04-transfer",
+      "width": 544,
+      "height": 439,
+      "overflows": [],
+      "labels": false,
+      "footerVisible": true,
+      "scroll": false
+    },
+    {
+      "name": "05-offline",
+      "width": 544,
+      "height": 439,
+      "overflows": [],
+      "labels": false,
+      "footerVisible": true,
+      "scroll": false
+    },
+    {
+      "name": "06-history",
+      "width": 544,
+      "height": 297,
+      "overflows": [],
+      "labels": false,
+      "footerVisible": true,
+      "scroll": false
+    },
+    {
+      "name": "07-dark",
+      "width": 544,
+      "height": 362,
+      "overflows": [],
+      "labels": false,
+      "footerVisible": true,
+      "scroll": false
+    },
+    {
+      "name": "08-login",
+      "width": 544,
+      "height": 466,
+      "overflows": [],
+      "labels": false,
+      "footerVisible": true,
+      "scroll": false
+    },
+    {
+      "name": "09-narrow",
+      "width": 358,
+      "height": 336,
+      "overflows": [],
+      "labels": false,
+      "footerVisible": true,
+      "scroll": false
+    },
+    {
+      "name": "10-narrow-review",
+      "width": 358,
+      "height": 410,
+      "overflows": [],
+      "labels": false,
+      "footerVisible": true,
+      "scroll": false
+    },
+    {
+      "name": "11-short",
+      "width": 328,
+      "height": 408,
+      "overflows": [],
+      "labels": false,
+      "footerVisible": true,
+      "scroll": true
+    },
+    {
+      "name": "12-en",
+      "width": 328,
+      "height": 328,
+      "overflows": [],
+      "labels": false,
+      "footerVisible": true,
+      "scroll": false
+    },
+    {
+      "name": "13-en-review",
+      "width": 328,
+      "height": 408,
+      "overflows": [],
+      "labels": false,
+      "footerVisible": true,
+      "scroll": true
+    }
+  ],
+  "errors": []
+}

@@ -14,6 +14,7 @@ vi.mock("@/state/store-ref", () => ({ useOptionalStoreRef: () => ({ dispatch: (a
 const { closeFilePreview } = await import("@/lib/file-preview");
 const { openAppPreview, closeAppPreview } = await import("@/lib/app-preview");
 const { AttachedFileChip } = await import("./AttachmentPreview");
+const { GeneratedFileCard } = await import("./GeneratedFileCard");
 const { FilePreviewPanel } = await import("./FilePreviewPanel");
 const { ChatMarkdown } = await import("./ChatMarkdown");
 // The preview loads this lazily; loaded once here, the tests wait only on the file.
@@ -148,6 +149,34 @@ describe("a file that keeps the dialog", () => {
 });
 
 describe("table file previews", () => {
+  it.each(["checkin-log-master-4.csv", "data.TSV"])("opens %s from the generated card and saves only from its download button", async name => {
+    const file = { path: "/store/attachment", name, private: true };
+    const fetchFile = vi.fn((_url: string, _init: RequestInit) => new Promise<Response>(() => {}));
+    vi.stubGlobal("fetch", fetchFile);
+    await act(async () => root.render(createElement(GeneratedFileCard, { file, message })));
+    const [main, download] = host.querySelectorAll("button");
+    expect(main!.getAttribute("aria-label")).toBe(`Preview table: ${name}`);
+    expect(download!.getAttribute("aria-label")).toBe(`Save a copy of ${name}`);
+    await act(async () => main!.click());
+    expect(dialog()?.open).toBe(true);
+    expect(dialog()?.querySelector("h2")?.textContent).toBe(name);
+    expect(fetchFile).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(String(fetchFile.mock.calls[0]![1].body))).toEqual({ path: file.path });
+    const focus = vi.spyOn(main!, "focus");
+    await act(async () => dialog()!.querySelector<HTMLButtonElement>("header button")!.click());
+    expect(focus).toHaveBeenCalled();
+    await act(async () => download!.click());
+    expect(dialog()).toBeNull();
+    expect(JSON.parse(String(fetchFile.mock.calls[1]![1].body))).toEqual({ path: file.path, listFolder: true });
+  });
+
+  it.each(["book.xlsx", "book.xls", "report.pdf"])("keeps saving %s without offering a text table preview", async name => {
+    const file = { path: `/store/${name}`, name, private: true };
+    await act(async () => root.render(createElement(GeneratedFileCard, { file, message })));
+    expect(host.querySelectorAll("button")).toHaveLength(1);
+    expect(host.querySelector("button")?.getAttribute("aria-label")).toBe(`Save a copy of ${name}`);
+  });
+
   it.each([
     { label: "a wide chat CSV", wide: true, inPanel: false, name: "checkin.csv" },
     { label: "a wide chat TSV", wide: true, inPanel: false, name: "checkin.tsv" },

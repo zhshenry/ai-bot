@@ -2,6 +2,8 @@ export const WORKBUDDY_LOCAL_SERVER = "workbuddy-desktop";
 /** Local history access is independent of the WorkBuddy check-in account. */
 export interface WorkBuddyLocalStatus {
   supported: boolean;
+  installed?: boolean;
+  onDemand?: boolean;
   configured: boolean;
   connected: boolean;
   account?: string;

@@ -230,6 +230,8 @@ async function main() {
     snapshot: {type: "boolean"}, "split-shared": {type: "boolean"} } });
   if (!values.input) throw new Error("Use pnpm release:handoff --input <checklist.json>.");
   const root = resolve(import.meta.dirname, "../..");
+  const {developmentStatus} = await import("./status.mjs");
+  console.log(await developmentStatus(root));
   const output = resolve(root, values.report ?? `.aibot-scratch/verify-evidence/handoffs/${randomUUID()}/receipt.json`);
   inside(root, relative(root, output).replaceAll("\\", "/"));
   const source = readJson(resolve(root, values.input));

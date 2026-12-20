@@ -59,10 +59,15 @@ export function packagePlan(file) {
   return gzipSync(JSON.stringify({plan, files}));
 }
 
-export function unpackPlan(bytes, directory, candidate) {
+export function readPacket(bytes, candidate) {
   const {plan, files} = JSON.parse(gunzipSync(bytes, {maxOutputLength: 128 * 1024 * 1024}));
   validatePlan(plan);
   requireCheck(plan.candidate === candidate && plan.closing.root === "dev", "Cloud plan differs from the checkout.");
+  return {plan, files};
+}
+
+export function unpackPlan(bytes, directory, candidate) {
+  const {plan, files} = readPacket(bytes, candidate);
   for (const [name, content] of Object.entries(files)) {
     requireCheck(/^(?:receipts\/\d+\/(?:receipt\.json|check-\d+\.log)|(?:templates|originals)\/\d+\.md)$/.test(name), "Unexpected release input.");
     const target = inside(directory, name);

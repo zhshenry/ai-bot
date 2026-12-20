@@ -149,7 +149,10 @@ export interface SendTurnInput {
   /** Rechecks this run's host-signed grant for the exact built-in check-in server and tool; it grants no file access. */
   automaticCheckin?: (server: string, tool: string) => boolean;
   feishuSend?: ReturnType<typeof import("./im-channels/feishu-send.ts").sendRunner>;
+  /** One local owner turn. Contact details require a fresh approval for every request. */
+  contactAccess?: ReturnType<typeof import("./vault/contact-use.ts").createContactAccess>;
   /** Scoped to the current direct turn and its authorized Feishu tables. */
+  workbuddyHistory?: (signal: AbortSignal, approve: (preview: string) => Promise<boolean>) => Promise<{ ok: boolean; text: string }>;
   feishuBase?: ReturnType<typeof import("./im-channels/feishu-base-tool.ts").tableRunner>;
   /** Fresh owner selection, independent of execution approval and resume state. */
   toolScope?: ToolScope;
@@ -189,6 +192,7 @@ export interface SendTurnInput {
   transcript?: Array<{ role: "user" | "assistant"; text: string }>;
   /** Reads this thread's active human instructions, including accepted steering. Replay text cannot grant approval. */
   approvalContext?: () => readonly ApprovalInstruction[];
+  managedProgressFiles?: readonly string[];
   registerRoutineReview?: (review: (request: string, change: Record<string, unknown>) => Promise<boolean>) => void;
   /** Admitted images referenced by transcript, used only when rebuilding native context. Excludes images in this turn. */
   transcriptImages?: TurnImageInput[];

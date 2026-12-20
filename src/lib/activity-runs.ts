@@ -2,6 +2,7 @@ import type { Message } from "@/state/store";
 import { formatElapsed } from "@/lib/working-time";
 import { t } from "@/lib/i18n";
 import { activityText } from "@/lib/activity-text";
+import { legacyRetry } from "./peer-approval";
 import { failedTurnCause } from "../../shared/failed-turn";
 import { isStoppedTurnName } from "../../shared/client-cancel";
 import { localDay } from "@/lib/transcript-derivations";
@@ -136,6 +137,7 @@ function group(messages: Message[], foldAssistantTurns: boolean): TranscriptItem
     ? toolStepFolds(messages)
     : { byAnchorId: new Map<string, TurnFold>(), hiddenIds: new Set<string>() };
   const queries = new Map<string, Extract<ActivityTranscriptItem, { kind: "message" }>>();
+  const timeouts = new Set<string>();
   let run: Message[] = [];
   const flush = () => {
     if (run.length > 1) items.push({ kind: "run", id: `run:${run[0].id}`, messages: run });
@@ -164,6 +166,21 @@ function group(messages: Message[], foldAssistantTurns: boolean): TranscriptItem
       continue;
     }
     flush();
+    if (message.threadRef && message.tool) {
+      const approval = message.tool.peerApproval;
+      if (approval?.retryFor && timeouts.has(approval.retryFor)) continue;
+      if (approval?.status === "timeout") timeouts.add(message.id);
+      if (!approval && message.tool.nameCode === "chat.notice.teammateNeedsInput") {
+        const last = items.at(-1);
+        if (last?.kind === "message" && last.message.tool) {
+          const peerApproval = legacyRetry(last.message, message);
+          if (peerApproval) {
+            last.message = { ...last.message, tool: { ...last.message.tool, peerApproval } };
+            continue;
+          }
+        }
+      }
+    }
     if (message.kind === "options" || message.role === "user" || message.turnTerminal) queries.clear();
     if (message.turnId && isCommunicationActivity(message)) {
       const key = JSON.stringify([message.turnId, message.from?.botId, message.role]);

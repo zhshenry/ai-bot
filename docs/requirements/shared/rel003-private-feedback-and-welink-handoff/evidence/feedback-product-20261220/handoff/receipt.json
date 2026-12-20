@@ -1,0 +1,233 @@
+{
+  "schema": 2,
+  "requirement": "REL003",
+  "scope": "反馈弹窗合并文字与截图编辑，预览时确认通道和 WeLink 转交，保护草稿并精简记录。共享语言资源限反馈及安装提示，需求总表限 REL003。",
+  "releaseNotes": {
+    "items": [
+      {
+        "category": "体验优化",
+        "text": "反馈窗口支持在输入区直接粘贴或拖入截图，预览时再确认提交方式。需要 WeLink 转交时可直接扫码登录。"
+      }
+    ]
+  },
+  "head": "108c50db7b27d2506f8bb2f98380b18863c1255f",
+  "files": [
+    {
+      "file": "src/components/feedback/FeedbackDialog.tsx",
+      "object": "a8f609111ba76e27c5b33b724e77e7bd53226217",
+      "sha256": "5fe1cb60ef4299e996045a9b885d13a90c2e8441b7bc5f2d66bccd55c347c881"
+    },
+    {
+      "file": "src/components/feedback/feedback.css",
+      "object": "250179f3d01b0041e858fe2fe4917532105c73bf",
+      "sha256": "523358077cd0e93c6696ebd83e9a59659bc1f7220b48ec7be9f8257b537f6bc1"
+    },
+    {
+      "file": "src/components/feedback/FeedbackDialog.dom.test.ts",
+      "object": "d7e9bfad8c455009e2e3860ec4e91f3731e56f04",
+      "sha256": "09994e039bd857937ab5c46c084a5902ea9e02f2027b8924dc18f53855500e54"
+    },
+    {
+      "file": "src/components/settings/SettingsDialog.tsx",
+      "object": "3980149a598aeaf81c7766de227702acfa1085bf",
+      "sha256": "a1525405979c85c9e9ed827e427499af9829891c994f7cf59ba9930eb9d0d204"
+    },
+    {
+      "file": "src/locales/en.json",
+      "object": "11ec4558c078fa1f118e2d217c6c1d4e5ea75ae5",
+      "sha256": "84e89dffe7ef3f30d0e8ef1c5780c35d3b40f8517616ad15e2fa42dd754619a7"
+    },
+    {
+      "file": "src/locales/zh.json",
+      "object": "97be181727a6fee2df90122b590c526f8109f408",
+      "sha256": "8b8db5c6a99de5c7d7d1cd99ebea20df5c293ccd3aa380c2e01d4897b72ed122"
+    },
+    {
+      "file": "src/locales/source-hashes.json",
+      "object": "924b74487f9f4549b4e817b2cb7f5cf25f1da0c4",
+      "sha256": "ab9b5369152c80f47123311432d14c695d6bb5649163d8c4ec4e82f09d3f5195"
+    },
+    {
+      "file": "docs/requirements/README.md",
+      "object": "69ae8de733c7f5e8ca2b6a437ec949913d917a95",
+      "sha256": "6b9a3658ac7b7dba576701007c66965c603930a2bd0ee7491391e7564890aeaa"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/tasks.md",
+      "object": "23f71c4b8c3b0ba81cf8ef1d813b1e7c89e75547",
+      "sha256": "9993b8fa184daeddc4953cdcca057092719ea14d2d782133a00d1be3a0638ce8"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/proposal.md",
+      "object": "82210d764e05b53672110da46fe2e172f9eff684",
+      "sha256": "03aa461197adaa74ce47c1671984a6ad8ebc7760e5041f2fe10954dff25117a5"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/design/feedback-20261220.md",
+      "object": "127cc54408b230bcfc2c70e24d55aa2686767db9",
+      "sha256": "d532a309d3c64461fe9d52b8385026ffb22b213073ca97139bd95717ece09a65"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/feedback-product-20261220.md",
+      "object": "c3cde74ce8bb457550ba9e600d71080329258202",
+      "sha256": "ae5d72d24ba28ac442f807a72453152e20a9a874cc736bb186cda146cec9d438"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/feedback-20261220/01-empty.png",
+      "object": "8133c8bf2761eb7f843500c97c7b248a846c369b",
+      "sha256": "4b6e73cc1e0ba6f61eac0500562e3de1936c0b7dbb496f033aea6204859af370"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/feedback-20261220/02-write.png",
+      "object": "a4e09c7ac7d462973cbfd3d514f332de79bcc25e",
+      "sha256": "13fd4affc0e3e851f434424702a38ba09fb7148bf4894e5bc1a97dfcc41d4a8b"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/feedback-20261220/03-review.png",
+      "object": "d926885c21f133a1d632ff2d7d802995c2faaf4a",
+      "sha256": "413bbce76206bb48dcbf0f6f8cd0045e4000a027023e37805f2ff58202e916fb"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/feedback-20261220/04-options.png",
+      "object": "f502b47deacbbe16b06d7efb6695edcf34178186",
+      "sha256": "18055ba1b7db0d282cff62421e94deb8a215da2fa9e53f3070633cc77ae4c24f"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/feedback-20261220/05-history.png",
+      "object": "d5c4f1382c40b27c3cd1b7aab7535e97c9beb638",
+      "sha256": "094065e4c50bf5d0648bcc42d981107d8e284eba1df871b191894864efb52106"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/feedback-20261220/06-transfer.png",
+      "object": "59e98bfd3ba115e91325ea95fec28903d1f9a765",
+      "sha256": "daa468e98504492011ae10e1469d17d0fc472f5db1779072cea11ac6dd44f5bc"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/feedback-20261220/07-offline.png",
+      "object": "14398a7b458f7f75ec9a826af4fb7d9bfc243164",
+      "sha256": "d1ea731b8bb7a9b55068e369d010a0b868a78973930cf1df5add1a474d768106"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/feedback-20261220/08-dark.png",
+      "object": "21d5e1f6dc4fe90dd00fc6f5b98e9ea0c2bf196c",
+      "sha256": "37a904b32087c4a190b10cc44b779ddefc900cdc90bb693e71ba8e1872d200aa"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/feedback-20261220/09-narrow.png",
+      "object": "db2655b163ceaf1827ef1edd82ba715e55b60e78",
+      "sha256": "d63d184a748b426937f2391095e012fd6e3cd7aec5d9802a61e20a859aef2b07"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/feedback-20261220/10-narrow-review.png",
+      "object": "d28cbd97c144a39039940ed9e2085192ae8d6b38",
+      "sha256": "8397a8185299a089c2c9a56c110a8355c6f4282e147afd4cbe24f7cef2ed2e27"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/feedback-20261220/11-short.png",
+      "object": "5b4415ef1a0c17ac5017cb3d6dffc97f2dc0ca79",
+      "sha256": "fe3b8555a3b3c70ae88807c7be59bf4827dfe4a60e20cdeb9b76f070863d7bdc"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/feedback-20261220/checks.json",
+      "object": "d0ca025fada80a45dc47442ce78e45767e0984ef",
+      "sha256": "a60c4defc0813637ac68cd47c5b8a261579cbe9c68e617c9ef3b728fce25f23c"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/feedback-product-20261220/01-empty.png",
+      "object": "26fadebc8eba363722c980bd59d42b98c7de7340",
+      "sha256": "a88db932939cdac64a8a1ffa8449a3ad24630efa1b82b84d1bc853839875c02d"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/feedback-product-20261220/02-write.png",
+      "object": "aa8b828de62902511f76635414a9a1debe1fdac3",
+      "sha256": "39a69458e08db1cb4512771c934bb2e71ce4e0fef7cb78a3b29326ce34b82b04"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/feedback-product-20261220/03-confirm.png",
+      "object": "1a26f54c5eb4a996152bf9d19be33005f4b2f827",
+      "sha256": "753e73a32384c85baca76635a12855eeac6c6f4930f64c1a8e145c87cbffb872"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/feedback-product-20261220/04-transfer.png",
+      "object": "bbf8025afaf3db3970ce0296b1d91875f5e370c4",
+      "sha256": "79de0c3a87ac931de5ef52ba97eb9add4005de9c27a19acc47b6c5baa7b61cd7"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/feedback-product-20261220/05-offline.png",
+      "object": "7a19b9b6b60e41a877058b1abe278ca9308816e3",
+      "sha256": "5719698481edffba98e08ad29f0c0bbfd12bd05b7826d099769e50a288f7bc0d"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/feedback-product-20261220/06-history.png",
+      "object": "faefc95234aeca57354807255a7cacd0e8324b19",
+      "sha256": "cff1aee75ad30c2b03bd3772e9a890778bf2cbba95e9cd4f2604cef7f26f34f3"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/feedback-product-20261220/07-dark.png",
+      "object": "9759fad1c5e9dd0b10b8473b77f93741337ed8f1",
+      "sha256": "952826d2e40a6d82c778446323b50a4f53c52101a770f8c5b0bc16e016e7388b"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/feedback-product-20261220/08-login.png",
+      "object": "e5f4f30c5f94d6610d0cb22a18a2457c42153aa9",
+      "sha256": "c0435803e1a279b6ccc679b328b0bdc0e7b4a664240d87be7047505718e17cae"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/feedback-product-20261220/09-narrow.png",
+      "object": "dd510f953c5a5946510fdccdbdc8d643dd3d12db",
+      "sha256": "18b2ce5a3e8d73b82f041de20aec69a402966d12d118d95b5d176bbb465b351b"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/feedback-product-20261220/10-narrow-review.png",
+      "object": "a2f24fbb98b1a826007bb4785c8c1c9031946ed8",
+      "sha256": "4679b8d038d1389eb62923c0b64ec86eb7f2c445c98d17ac73e29cda2f91bc5f"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/feedback-product-20261220/11-short.png",
+      "object": "4af9cbb3fd41bf6163c6d8b8c7edca1d2c69f568",
+      "sha256": "5f63248dfc01ee56dbef5e9c0c52ab0fdfec72637b46ecbac283e1a566f355d5"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/feedback-product-20261220/12-en.png",
+      "object": "684cc5960660b87ea1f61bf9d989b370b2c15450",
+      "sha256": "fc2855a5e8d91e970363a46a8270bf9ad518db292b64fc75ff9419c5867b2e7e"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/feedback-product-20261220/13-en-review.png",
+      "object": "5b2bbdd767bff67714e0c7ec252666a89a497815",
+      "sha256": "109e8b97d2b6c710dc893598d8007fa522e32d4239693e0540e4f306023d21c2"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/feedback-product-20261220/checks.json",
+      "object": "349834df609248c0366161ab9f0ddfeb6d9dcab9",
+      "sha256": "91154018d0a5858229d93f05c7984c37f86deb29f3588a31fbe48f3374a8f8a5"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/prototype/feedback-20261220/feedback.css",
+      "object": "928dd2e4b24deb8ddf9ea33f647e75e3db7c6dcd",
+      "sha256": "3a7ac0d9aaf668073105295e3b8ac7339c4a6a5cb07ed5f2660ca313f0caae06"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/prototype/feedback-20261220/feedback.js",
+      "object": "e3bf4e93b88589a5c71f201f8cc3137c96ca563c",
+      "sha256": "09cd59d96639b0fc37f2c2bd8f7e977e5b3aa2976f9a7cb7322af644bf059921"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/prototype/feedback-20261220/icons.js",
+      "object": "97878cb31a990cf6b7fb0f9ec3caf0b78a95ad27",
+      "sha256": "f6a996797774e616f60fd19bc621d0510420355ae3f6d6bd12ba221fab3015b6"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/prototype/feedback-20261220/index.html",
+      "object": "02147260ecbc16302a5d1272eb52af2a8c19a8e5",
+      "sha256": "118253b8701bba3fdcc4d70213465afed380132300569759a3c4178c7275cff7"
+    }
+  ],
+  "remaining": [
+    "真实 WeLink 账号、网络切换、投递与接收另验。完整 Windows、安装和发布由发行候选验证。"
+  ],
+  "blockers": [],
+  "startedAt": "2026-12-19T18:41:30.231Z",
+  "status": "running",
+  "checks": []
+}

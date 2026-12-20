@@ -27,9 +27,15 @@ export function createCodeAIHost(deps: { connection: CodeAIConnection; bot(id: s
         if (rpc.method === "tools/list") { const tools = CODEAI_MCP_TOOLS.filter(tool => allowed(deps.bot(capability.botId), tool.name)); if (tools[0]) current(tools[0].name); return { tools }; }
         const params = z.object({ name: z.enum(["DESKTOP_SESSION_LIST", "DESKTOP_SESSION_READ"]), arguments: z.unknown().optional() }).strict().parse(rpc.params);
         const args = (params.name === "DESKTOP_SESSION_LIST" ? listArgs : readArgs).parse(params.arguments ?? {});
-        current(params.name); const value = await deps.connection.read(args, signal, () => current(params.name));
+        current(params.name); const value = await deps.connection.read(args, signal, () => current(params.name), capability.botId);
         return { content: [{ type: "text", text: JSON.stringify(value) }] };
-      } catch (error) { return { isError: true, content: [{ type: "text", text: JSON.stringify({ problem: error instanceof CodeAIError ? error.problem : "protocol", ...(error instanceof CodeAIResponseError ? { reason: "response-format", fields: error.fields, instruction: error.message } : { instruction: "Check the CodeAI Desktop connection and Bot access. These MCP tools only read. For an authorized original-chat continuation use coding_threads then run_cli; never create a replacement or retry an unknown outcome." }) }) }] }; }
+      } catch (error) {
+        const problem = error instanceof CodeAIError ? error.problem : "protocol";
+        const detail = error instanceof CodeAIResponseError ? { reason: "response-format", fields: error.fields, instruction: error.message }
+          : problem === "offline" ? { instruction: "CodeAI is unavailable and this page is not available offline. Open CodeAI for live history. Do not infer message contents or running status." }
+          : { instruction: "Check the CodeAI Desktop connection and Bot access. These MCP tools only read. For an authorized original-chat continuation use coding_threads then run_cli; never create a replacement or retry an unknown outcome." };
+        return { isError: true, content: [{ type: "text", text: JSON.stringify({ problem, ...detail }) }] };
+      }
     },
   };
 }

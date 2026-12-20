@@ -15,6 +15,7 @@ import { useStoreDispatch, useStoreSelector } from "@/state/store-select";
 import { useActiveLocale } from "@/lib/use-active-locale";
 import { InboxArchive, inboxOpenThread } from "./InboxActive";
 import { attentionUnpinAction } from "../SidebarBotActivity";
+import { RoutineUpgradeNotice, useRoutineUpgrade } from "../routines/RoutineUpgradeNotice";
 import { InboxReading } from "./InboxReading";
 import { InboxRowItem } from "./InboxRow";
 import { PinnedThreads, pinnedThreadRows } from "./PinnedThreads";
@@ -88,7 +89,8 @@ export const InboxPanel = memo(function InboxPanel() {
     }
   }, [reading, panel.reading, view, drafts]);
   const fixes = query.trim() ? [] : inboxFixes(team?.needsYou, view);
-  const count = inboxCount(view, team?.needsYou);
+  const upgrade = useRoutineUpgrade();
+  const count = inboxCount(view, team?.needsYou) + upgrade.count;
   const item = (row: InboxRow) => <InboxRowItem key={row.id} row={row} now={now} onOpen={open} onAction={run} />;
 
   const pinnedRows = useStoreSelector((state) => pinnedThreadRows(state.bots, state.groups, state.pendingQueued), sameJson);
@@ -125,7 +127,8 @@ export const InboxPanel = memo(function InboxPanel() {
                   className="min-w-0 flex-1 bg-transparent text-[13px] text-ink outline-none placeholder:text-ink-tertiary [&::-webkit-search-cancel-button]:hidden" />
               </label>}
               <div role="list" data-inbox-list aria-label={t("inbox.panel.title")} className="px-4 pb-2">
-                {!rows.length && !fixes.length && (!query.trim() || !done.length) && (
+                {!query.trim() && upgrade.visible && <RoutineUpgradeNotice {...upgrade} />}
+                {!rows.length && !fixes.length && (query.trim() ? !done.length : !upgrade.visible) && (
                   <div data-inbox-empty className="mx-auto flex max-w-[16rem] flex-col items-center px-4 py-10 text-center">
                     <CircleCheck size={28} aria-hidden="true" className="text-ink-secondary" />
                     <p className="mt-3 text-[15px] font-medium">{t(query.trim() ? "inbox.noMatch" : "inbox.empty")}</p>

@@ -4,7 +4,10 @@ import { communicationDraft } from "./communication-card-data";
 import { isToolApproval, toolApprovalState } from "./tool-approvals";
 import { localDay } from "./transcript-derivations";
 
-export type ApprovalReview = { id: string; reason: string; tool?: string; approval?: Message };
+export type ApprovalReview = {
+  id: string; reason: string; tool?: string; approval?: Message;
+  service?: "github" | "browser"; reused?: boolean; failed?: boolean;
+};
 
 function direct(message: Message) {
   return message.role === "bot" && !message.inbox && !message.relay && !message.automation && !message.from &&
@@ -30,6 +33,13 @@ function source(message: Message) {
 
 export function groupApprovalReviews(messages: readonly Message[], showTools: boolean, boundaries: readonly (string | undefined | null)[] = []) {
   const groups = new Map<string, ApprovalReview[] | null>();
+  const failures = new Set<string>();
+  const execution = (message: Message, id: string) => JSON.stringify([message.requestMessageId, message.turnId, id]);
+  for (const message of messages) {
+    if (message.tool?.ok === false && message.tool.itemId && direct(message) && isToolStep(message)) {
+      failures.add(execution(message, message.tool.itemId));
+    }
+  }
   let previous: { key: string; records: ApprovalReview[] } | undefined;
   for (let i = 0; i < messages.length; i++) {
     const message = messages[i]!;
@@ -41,6 +51,12 @@ export function groupApprovalReviews(messages: readonly Message[], showTools: bo
     }
     const key = source(message);
     const record: ApprovalReview = { id: message.id, reason: review.reason, tool: review.tool };
+    const params = message.tool?.nameParams;
+    if (key && typeof params?.callId === "string" && failures.has(execution(message, params.callId))) record.failed = true;
+    if (review.automatic && review.tool) {
+      if (params?.service === "github" || params?.service === "browser") record.service = params.service;
+      if (record.service === "github" && params?.reused === 1) record.reused = true;
+    }
     if (!review.automatic) {
       const next = messages[i + 1], card = next?.card;
       if (!next || !card || !key || source(next) !== key || boundaries.includes(next.id) || !direct(next) ||

@@ -4,7 +4,43 @@ import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { verifiedHandoff } from "./handoff.mjs";
 import { sharedConflicts } from "./handoff-shared.mjs";
+import { readPacket } from "./cloud-input.mjs";
+import { releaseVersion } from "./release-version.mjs";
 import { git, hash, inside, readJson, writeJson } from "./runner-io.mjs";
+
+export async function developmentStatus(root) {
+  const review = {state: "review", message: "无法确认并行开发条件，请与发版会话核对。"};
+  try {
+    if (await git(root, ["branch", "--show-current"]) !== "dev") return review;
+    const trees = await git(root, ["worktree", "list", "--porcelain", "-z"]);
+    const main = trees.split("\0\0").map(row => row.split("\0")).filter(row => row.includes("branch refs/heads/main"));
+    if (!main.length) return {state: "idle", message: "本地未发现 main 工作树。开发请使用 dev。"};
+    if (main.length !== 1 || main[0].some(field => field.startsWith("prunable"))) return review;
+    const candidate = main[0].find(field => field.startsWith("HEAD "))?.slice(5);
+    if (!/^[a-f0-9]{40}$/.test(candidate)) return review;
+    const version = releaseVersion(JSON.parse(await git(root, ["show", candidate + ":package.json"])).version);
+    if (!version.prerelease) return review;
+    const tag = "v" + version.version;
+    const state = ".aibot-scratch/verify-evidence/release-progress/" + tag + "/run.json";
+    if (existsSync(inside(root, state))) return review;
+    const file = inside(root, state + "." + candidate + ".frozen");
+    const cloud = inside(root, state + ".cloud");
+    if (existsSync(cloud)) {
+      const request = readJson(cloud);
+      if (request.mode !== "publish" || request.candidate !== candidate || !existsSync(file)) return review;
+    }
+    if (!existsSync(file)) return {state: "preparing", tag, candidate, message: "未确认冻结，请先交接，暂缓修改待发布内容。"};
+    const saved = readJson(file), bytes = Buffer.from(saved.packet, "base64");
+    if (hash(bytes) !== saved.digest || readPacket(bytes, candidate).plan.tag !== tag) return review;
+    await git(root, ["merge-base", "--is-ancestor", candidate, "HEAD"]);
+    const checkout = main[0][0].slice("worktree ".length);
+    if (await git(checkout, ["--no-optional-locks", "status", "--porcelain"]) ||
+        await git(checkout, ["rev-parse", "HEAD"]) !== candidate) return review;
+    return {state: "frozen", tag, candidate, message: "本地已冻结。核对发版通知中的 SHA 后，可在 dev 开发、提交和推送下一版。"};
+  } catch {
+    return review;
+  }
+}
 
 export async function releaseStatus(root, base, receipts) {
   const sha = await git(root, ["rev-parse", "--verify", base + "^{commit}"]);
@@ -44,8 +80,11 @@ export async function releaseStatus(root, base, receipts) {
 }
 
 async function main() {
-  const {values} = parseArgs({options: {base: {type: "string"}, report: {type: "string"}}});
+  const {values} = parseArgs({options: {base: {type: "string"}, report: {type: "string"}, development: {type: "boolean"}}});
   const root = resolve(import.meta.dirname, "../..");
+  const development = await developmentStatus(root);
+  if (values.development) return console.log(JSON.stringify(development));
+  console.log(development);
   const base = values.base ?? await git(root, ["describe", "--tags", "--match", "v*", "--abbrev=0", "HEAD"]);
   const since = Number(await git(root, ["show", "-s", "--format=%ct", base + "^{commit}"])) * 1000;
   const paths = globSync([".aibot-scratch/verify-evidence/**/receipt.json", "docs/requirements/**/receipt.json"],

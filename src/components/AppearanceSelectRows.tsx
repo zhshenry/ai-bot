@@ -1,14 +1,16 @@
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { t } from "@/lib/i18n";
 import { CHAT_WIDTH_IDS, applyChatWidth, readChatWidth, type ChatWidthId } from "@/lib/chat-width";
-import { FONT_IDS, applyFont, readFont, type FontId } from "@/lib/fonts";
+import { DEFAULT_FONT, FONT_IDS, applyFont, readFont, type FontId } from "@/lib/fonts";
+import { readSkin, subscribeSkin } from "@/lib/skins";
 
 import { SettingRow } from "./SettingsPrimitives";
 import { Select } from "./Select";
 
 export function FontRow() {
   const [current, setCurrent] = useState<FontId>(readFont);
+  const skin = useSyncExternalStore(subscribeSkin, () => document.documentElement.dataset.skin, readSkin);
   return (
     <SettingRow title={t("settings.font.title")} subtitle={t("settings.font.line")}>
       <Select size="sm" className="w-full max-w-[240px]"
@@ -22,7 +24,9 @@ export function FontRow() {
         }}
       >
         {FONT_IDS.map((id) => (
-          <option key={id} value={id}>{t(`settings.font.${id}`)}</option>
+          <option key={id} value={id} data-font-preview={id} data-skin={id === DEFAULT_FONT ? skin : undefined}>
+            {t(`settings.font.${id}`)}
+          </option>
         ))}
       </Select>
     </SettingRow>

@@ -83,3 +83,31 @@ test("desktop control retains its separate native connection action", async () =
   expect(fixture.api.mock.calls.some(([path, init]) => init.method === "POST" && path === "/api/desktop-peers/qoder-cn-desktop")).toBe(true);
   expect(fixture.open).not.toHaveBeenCalled();
 });
+
+test.each(["trae-cn-desktop", "qoder-cn-desktop"] as const)("%s requests only selected permissions without launching Desktop", async id => {
+  fixture.api.mockImplementation(async () => ({ ...empty, installed: true }));
+  await act(async () => root.render(createElement(DesktopAppCard, { id })));
+  const select = host.querySelector("select")!;
+  expect(select.value).toBe("all");
+  await act(async () => host.querySelector<HTMLButtonElement>("[data-app-action]")!.click());
+  const posts = fixture.api.mock.calls.filter(([, init]) => init.method === "POST");
+  expect(posts).toHaveLength(1);
+  expect(posts[0][0]).toBe("/api/desktop-peers/" + id + "/checkin/login");
+  expect(JSON.parse(posts[0][1].body).onDemand).toBe(true);
+  await act(async () => { select.value = "checkin"; select.dispatchEvent(new Event("change", { bubbles: true })); });
+  await act(async () => host.querySelector<HTMLButtonElement>("[data-app-action]")!.click());
+  expect(JSON.parse(fixture.api.mock.calls.at(-1)![1].body).onDemand).toBeUndefined();
+});
+
+test.each(["trae-cn-desktop", "qoder-cn-desktop"] as const)("%s keeps manual connections until explicit opt-in", async id => {
+  fixture.api.mockImplementation(async (_path: string, init: RequestInit) => ({ ...empty, installed: true, configured: true, connected: true, state: "ready", onDemand: init.method === "POST" }));
+  await act(async () => root.render(createElement(DesktopAppCard, { id })));
+  const button = host.querySelector<HTMLButtonElement>("[data-enable-chats]")!;
+  expect(button.textContent).toBe(t("desktopScope.control"));
+  await act(async () => button.click());
+  const calls = fixture.api.mock.calls.filter(([, init]) => ["POST", "DELETE"].includes(init.method));
+  expect(calls).toHaveLength(1);
+  expect(calls[0][1].method).toBe("POST");
+  expect(JSON.parse(calls[0][1].body).onDemand).toBe(true);
+  expect(host.querySelector("[data-enable-chats]")).toBeNull();
+});

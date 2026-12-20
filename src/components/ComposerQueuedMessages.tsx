@@ -4,6 +4,7 @@ import type { SteerQueueReason } from "../../shared/wire";
 import { t } from "@/lib/i18n";
 import { replySnippet } from "@/lib/replies";
 import { splitTranscriptCitations } from "@/lib/citations";
+import { SIMPLE_BUBBLE_MAX, SIMPLE_USER_BUBBLE } from "./chat-bubble";
 
 const ATTACHMENT_TAG = /<attached-(?:image|file)\s/;
 
@@ -46,6 +47,28 @@ export function doubleEnterSteersQueue(
   return !hasContent && pendingCount > 0 && now < windowExpiresAt;
 }
 
+type QueuedItem = { queueId: string; text: string; reason?: SteerQueueReason };
+
+export function DeliveringMessages({ items, colors, onCancel, onEdit }: {
+  items: QueuedItem[];
+  colors?: { fill: string; ink: string };
+  onCancel: (id: string) => void;
+  onEdit?: (id: string) => void;
+}) {
+  const action = "grid size-7 place-items-center rounded-lg hover:bg-raised-hover hover:text-ink focus-visible:ring-2 focus-visible:ring-accent";
+  return items.filter(item => item.reason === "steering").map(item => (
+    <div key={item.queueId} className="flex min-w-0 flex-col items-end gap-0.5">
+      <div dir="auto" className={`${SIMPLE_USER_BUBBLE} ${SIMPLE_BUBBLE_MAX} whitespace-pre-wrap [overflow-wrap:anywhere]`}
+        style={{ backgroundColor: colors?.fill, color: colors?.ink }}>{queuedMessageLabel(item.text)}</div>
+      <div className="flex items-center gap-1 text-[12px] text-ink-secondary">
+        <span role="status">{t("composer.queued.delivering")}</span>
+        {onEdit && <button type="button" className={action} onClick={() => onEdit(item.queueId)} title={t("composer.queued.editTitle")} aria-label={t("composer.queued.editTitle")}><Pencil size={14} /></button>}
+        <button type="button" className={action} onClick={() => onCancel(item.queueId)} title={t("common.cancel")} aria-label={t("common.cancel")}><Trash2 size={14} /></button>
+      </div>
+    </div>
+  ));
+}
+
 export function QueuedComposerMessages({
   items,
   onSteer,
@@ -58,7 +81,7 @@ export function QueuedComposerMessages({
   oneThreadPerBot = false,
   onSeePlans,
 }: {
-  items: Array<{ queueId: string; text: string; reason?: SteerQueueReason }>;
+  items: QueuedItem[];
   oneThreadPerBot?: boolean;
   onSeePlans?: () => void;
   onSteer?: () => void;

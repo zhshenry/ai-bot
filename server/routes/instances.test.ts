@@ -19,6 +19,20 @@ afterEach(async () => {
   await Promise.all(servers.splice(0).map((server) => new Promise((done) => server.close(done))));
 });
 
+it("limits status plugin setup to local owners, connected native instances and fixed actions", async () => {
+  const route = "/api/instances/codex-desktop/status-plugin";
+  const request = (base: string, body: object, headers = {}) => fetch(base + route, {
+    method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(body),
+  });
+  const { base } = await serve();
+  expect((await fetch(base + route)).status).toBe(409);
+  expect((await request(base, { action: "install", marketplacePath: "other" })).status).toBe(400);
+  expect((await request(base, { action: "trust" })).status).toBe(400);
+  expect((await request(base, { action: "install" }, { "x-forwarded-for": "192.0.2.10" })).status).toBe(403);
+  expect((await request((await serve({ hostedModels: true })).base, { action: "remove" })).status).toBe(403);
+  expect((await request((await serve({}, { kind: "loopback", scopes: ["client"], trust: "service" })).base, { action: "install" })).status).toBe(403);
+});
+
 describe("Pi model connections", () => {
   async function connections(cfg: AppConfig = {}) {
     const registry = new ProviderRegistry([PiAgentDriver]);

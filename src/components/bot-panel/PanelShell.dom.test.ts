@@ -218,6 +218,8 @@ describe("the panel's tabs", () => {
     const strip = host.querySelector('[role="tablist"]')!.parentElement!.className.split(" ");
     expect(host.querySelector("[data-panel-avatar]")!.closest(".sticky")).toBe(host.querySelector('[role="tablist"]')!.parentElement);
     expect(strip).toEqual(expect.arrayContaining(["sticky", "top-0", "bg-(--side-panel-surface)", "after:from-(--side-panel-surface)"]));
+    expect(strip).toEqual(expect.arrayContaining(["mb-1.5", "after:h-1.5"]));
+    expect(host.querySelector('[role="tablist"]')!.classList.contains("pb-1")).toBe(true);
     expect(host.querySelector('[role="tab"]')!.parentElement!.className.split(" ")).toEqual(expect.arrayContaining(["rounded-full", "bg-ink/[0.05]"]));
     expect(host.querySelector('[role="tab"]')!.className.split(" ")).toEqual(expect.arrayContaining(["h-[26px]", "text-[13px]", "bg-ink/[0.1]", "font-medium"]));
     for (const id of ["library", "computer", "settings"]) {

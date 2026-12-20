@@ -11,6 +11,7 @@ import { killCliTree, spawnCli } from "./procs.ts";
 import { codexHome } from "./drivers/codex-identity.ts";
 import { codexLaunch, codexLaunchSlot, keepStopping } from "./drivers/codex-process.ts";
 import { codexToolSurfaceArgs } from "./drivers/codex-tool-surface.ts";
+import { recentCodexSignals, statusDirectory, statusRegistration } from "./codex-status-signals.ts";
 
 export interface CodexConversationQuery {
   application: string;
@@ -106,7 +107,7 @@ export function assertCodexConversationIdle(thread: CodexConversation, report?: 
   }
 }
 
-type Query = { action: "list" | "read" | "inspect"; threadId?: string; cursor?: string; limit?: number };
+type Query = { action: "list" | "read" | "inspect" | "status"; threadId?: string; cursor?: string; limit?: number };
 type Request = (method: string, params: unknown) => Promise<any>;
 
 export async function codexNativeModels(request: Request) {
@@ -151,7 +152,7 @@ export async function resolveCodexNativeSelection(request: Request, requested: {
 }
 
 export async function withCodexConversationRpc<T>(
-  cli: string, environment: Record<string, string>, signal: AbortSignal, use: (request: Request, reportedHome?: string) => Promise<T>, shared = false,
+  cli: string, environment: Record<string, string>, signal: AbortSignal, use: (request: Request, reportedHome?: string) => Promise<T>, mode: boolean | "plugin" = false,
 ): Promise<T> {
   signal.throwIfAborted();
   const env = nativeCliEnvironment(environment), home = codexHome(env);
@@ -159,8 +160,10 @@ export async function withCodexConversationRpc<T>(
   const release = await codexLaunchSlot(signal);
   if (!release) { signal.throwIfAborted(); throw new Error("Codex query was cancelled."); }
   let child: ReturnType<typeof spawnCli>;
-  const args = shared ? ["app-server", "proxy"] : ["app-server", ...codexToolSurfaceArgs()];
-  try { child = spawnCli(...codexLaunch(cli, args), { env, cwd: environment.HOME || environment.USERPROFILE || process.cwd(), stdio: ["pipe", "pipe", "pipe"] }); }
+  const shared = mode === true;
+  const args = shared ? ["app-server", "proxy"] : mode === "plugin" ? ["app-server"] : ["app-server", ...codexToolSurfaceArgs()];
+  const cwd = mode === "plugin" ? home : environment.HOME || environment.USERPROFILE || process.cwd();
+  try { child = spawnCli(...codexLaunch(cli, args), { env, cwd, stdio: ["pipe", "pipe", "pipe"] }); }
   catch (error) { release(); throw error; }
   let nextId = 0, buffer = "", bytes = 0;
   const pending = new Map<number, { resolve: (value: any) => void; reject: (error: Error) => void }>();
@@ -242,7 +245,7 @@ export async function withCodexConversationRpc<T>(
   }
 }
 
-function sharedHome(environment: Record<string, string>) {
+export function sharedHome(environment: Record<string, string>) {
   const env = nativeCliEnvironment(environment), home = codexHome(env);
   if (!home || env.CODEX_SQLITE_HOME && relative(home, env.CODEX_SQLITE_HOME)) return;
   try {
@@ -251,7 +254,7 @@ function sharedHome(environment: Record<string, string>) {
   } catch { return; }
 }
 
-async function accountKey(request: Request) {
+export async function accountKey(request: Request) {
   const { account } = await request("account/read", { refreshToken: false });
   if (account?.type !== "chatgpt" || typeof account.email !== "string" || !account.email.trim()) return;
   return digest(JSON.stringify([account.email, account.accountId ?? null]));
@@ -340,29 +343,77 @@ export async function renameCodexConversation(cli: string, environment: Record<s
   }
 }
 
+function savedTurn(turn: { id: string; status: string; completedAt?: number | null }) {
+  const completedAt = typeof turn.completedAt === "number" && Number.isFinite(turn.completedAt) && turn.completedAt > 0 ? turn.completedAt : undefined;
+  // Codex 0.179 may serialize an in-flight turn as interrupted when read by another app-server.
+  const terminal = turn.status === "interrupted" ? !!completedAt : ["completed", "failed"].includes(turn.status) && (turn.completedAt === undefined || !!completedAt);
+  return { id: turn.id, status: terminal ? turn.status : "unknown", completedAt };
+}
+
+async function withLatestTurns(request: Request, threads: CodexConversation[], signal: AbortSignal) {
+  const rows = threads.map(thread => ({ ...thread, latestTurn: { status: "unavailable" } as ReturnType<typeof savedTurn> | { status: "unavailable" } | null }));
+  let index = 0, done = false;
+  const worker = async () => {
+    while (!done && index < rows.length && !signal.aborted) {
+      const row = rows[index++];
+      try {
+        const page = await request("thread/turns/list", { threadId: row.id, limit: 1, itemsView: "notLoaded", sortDirection: "desc" });
+        if (done || !Array.isArray(page?.data)) return;
+        if (!page.data.length) row.latestTurn = null;
+        else if (typeof page.data[0]?.id === "string") row.latestTurn = savedTurn(page.data[0]);
+      } catch (error) {
+        if ((error as { code?: number }).code === -32601) done = true;
+      }
+    }
+  };
+  const workers = Promise.all(Array.from({ length: Math.min(rows.length, 4) }, worker));
+  await new Promise<void>(resolve => {
+    const timer = setTimeout(resolve, 2500);
+    void workers.then(() => { clearTimeout(timer); resolve(); });
+  });
+  done = true;
+  signal.throwIfAborted();
+  return rows;
+}
+
 export async function readCodexConversations(cli: string, environment: Record<string, string>, query: Query, signal: AbortSignal): Promise<any> {
   const saved: any[] = [];
   let key: string | undefined;
-  const result = await withCodexConversationRpc(cli, environment, signal, async (request) => {
+  const source = codexConversationSource(environment);
+  let directory: string | undefined;
+  if (query.action !== "inspect") {
+    try {
+      const path = statusDirectory(source);
+      if (statusRegistration(path)) directory = path;
+    } catch { /* The optional status cache may be unavailable. */ }
+  }
+  const result = await withCodexConversationRpc(cli, environment, signal, async (request, reportedHome) => {
+    const home = codexHome(nativeCliEnvironment(environment));
+    if (directory && (!home || !reportedHome || relative(home, reportedHome))) directory = undefined;
     const limit = Math.max(1, Math.min(50, Math.trunc(query.limit || 20)));
     if (query.action === "list") {
       // Codex 0.167 defaults to CLI/VS Code sources; Desktop app-server history needs an explicit source filter.
       const result = await request("thread/list", { cursor: query.cursor, limit, modelProviders: [], sortKey: "updated_at",
         sourceKinds: ["cli", "vscode", "exec", "appServer", "subAgent", "subAgentReview", "subAgentCompact", "subAgentThreadSpawn", "subAgentOther", "unknown"] });
-      if (result.data?.length && sharedHome(environment)) {
+      if (result.data?.length && (directory || sharedHome(environment))) {
         key = await accountKey(request).catch(() => undefined);
         saved.push(...result.data);
       }
-      return { threads: (result.data ?? []).map(codexConversation), nextCursor: result.nextCursor ?? null, order: "updatedAt-desc" };
+      const threads = await withLatestTurns(request, (result.data ?? []).slice(0, limit).map(codexConversation), signal);
+      return { threads, nextCursor: result.nextCursor ?? null, order: "updatedAt-desc" };
     }
     if (!query.threadId?.trim()) throw new Error("Provide the exact Codex threadId returned by the conversation list.");
     const result = await request("thread/read", { threadId: query.threadId, includeTurns: false });
     const thread = codexConversation(result.thread);
     if (thread.id !== query.threadId) throw new Error("Codex returned a different conversation. No conversation was changed.");
     if (query.action === "inspect") return thread;
-    if (sharedHome(environment)) {
+    if (directory || sharedHome(environment)) {
       key = await accountKey(request).catch(() => undefined);
       saved.push(result.thread);
+    }
+    if (query.action === "status") {
+      const [row] = await withLatestTurns(request, [thread], signal);
+      return { source: "saved-history", thread: { id: row.id, status: row.status, latestTurn: row.latestTurn }, canControlCurrentTurn: false };
     }
     let history;
     try { history = await request("thread/turns/list", { threadId: thread.id, cursor: query.cursor, limit, itemsView: "full", sortDirection: "desc" }); }
@@ -374,10 +425,10 @@ export async function readCodexConversations(cli: string, environment: Record<st
     }
     let truncated = history.truncated === true;
     const clip = (text: string) => { if (text.length > 16_000) truncated = true; return text.slice(0, 16_000); };
-    const turns = (history.data ?? []).map((turn: any) => ({ id: turn.id, status: turn.status,
+    const turns = (history.data ?? []).map((turn: any) => ({ ...savedTurn(turn),
       messages: (turn.items ?? []).flatMap((item: any) => item.type === "agentMessage" ? [{ role: "assistant", text: clip(String(item.text ?? "")) }]
         : item.type === "userMessage" ? [{ role: "user", text: clip((item.content ?? []).filter((part: any) => part.type === "text").map((part: any) => part.text).join("\n")) }] : []) }));
-    return { thread, turns, nextCursor: history.nextCursor ?? null, truncated };
+    return { thread: query.cursor ? thread : { ...thread, latestTurn: history.data?.[0] ? savedTurn(history.data[0]) : null }, turns, nextCursor: history.nextCursor ?? null, truncated };
   }).catch(error => {
     if (error && typeof error === "object" && "code" in error && typeof error.code === "number") {
       throw Object.assign(new Error("Codex could not read this conversation. Check its ID, local history and Codex version."), { code: error.code });
@@ -385,6 +436,17 @@ export async function readCodexConversations(cli: string, environment: Record<st
     throw error;
   });
   if (!key) return result;
+  if (directory && source === codexConversationSource(environment)) {
+    const events = recentCodexSignals(directory, key);
+    const rows = "threads" in result && result.threads ? result.threads : "thread" in result && result.thread ? [result.thread] : [];
+    if (events) for (const row of rows) {
+      const turn = "latestTurn" in row ? row.latestTurn : null;
+      if (turn?.status !== "unknown" || !("id" in turn) || !turn.id || !saved.some(s => s.id === row.id && hasStoredIdentity(s))) continue;
+      const hints = events(row.id, turn.id);
+      if (hints) Object.assign(row, { activityHints: hints });
+    }
+  }
+  if (!sharedHome(environment)) return result;
   const runtime = await verifiedPeer(cli, environment, AbortSignal.any([signal, AbortSignal.timeout(3500)]), key, async request => {
     const loaded = await request("thread/loaded/list", { limit: 100 });
     const matches = saved.filter(row => loaded.data.includes(row.id)).slice(0, 10);

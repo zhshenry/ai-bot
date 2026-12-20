@@ -1,6 +1,6 @@
 
 // No answer ever carries a password, a 2FA key or the token: a saved secret is only ever replaced.
-import { LOGIN_FIELD_MAX, loginPlace, normalizeLoginHost, type LoginBots, type LoginSummary } from "../../shared/logins.ts";
+import { LOGIN_FIELD_MAX, LOGIN_NAME_MAX, loginPlace, normalizeLoginHost, type LoginBots, type LoginSummary } from "../../shared/logins.ts";
 import type { LoginPatch, NewLogin } from "../vault-store.ts";
 import { parseTotpKey, type TotpKey } from "../totp.ts";
 import { PASS, type RouteHandler } from "./table.ts";
@@ -18,6 +18,7 @@ const ID = /^[\w-]{1,128}$/u;
 
 export const LOGIN_ERRORS = {
   site: "Enter the address of the login page, such as accounts.example.com.",
+  name: `Enter a login name of at most ${LOGIN_NAME_MAX} characters.`,
   password: "Enter the password.",
   long: `Usernames and passwords can be at most ${LOGIN_FIELD_MAX} characters.`,
   totp: "That 2FA key is not valid. Paste the setup key (letters A–Z and digits 2–7) or the otpauth:// address from the site's QR code.",
@@ -37,7 +38,9 @@ export function parseTotpField(value: unknown): Parsed<TotpKey | null | undefine
   return key ? { ok: true, value: key } : { ok: false, error: LOGIN_ERRORS.totp };
 }
 
-export function parseLoginFields(body: Record<string, unknown>, options: { passwordRequired: boolean }): Parsed<{ username?: string; password?: string }> {
+export function parseLoginFields(body: Record<string, unknown>, options: { passwordRequired: boolean }): Parsed<{ name?: string; username?: string; password?: string }> {
+  const name = body.name;
+  if (name !== undefined && (typeof name !== "string" || name.length > LOGIN_NAME_MAX || /[\p{Cc}\p{Bidi_Control}]/u.test(name))) return { ok: false, error: LOGIN_ERRORS.name };
   const username = body.username;
   const password = body.password;
   if (username !== undefined && typeof username !== "string") return { ok: false, error: "username must be text" };
@@ -45,7 +48,7 @@ export function parseLoginFields(body: Record<string, unknown>, options: { passw
   if (options.passwordRequired && !password) return { ok: false, error: LOGIN_ERRORS.password };
   if (password !== undefined && !password) return { ok: false, error: LOGIN_ERRORS.password };
   if ((username?.length ?? 0) > LOGIN_FIELD_MAX || (password?.length ?? 0) > LOGIN_FIELD_MAX) return { ok: false, error: LOGIN_ERRORS.long };
-  return { ok: true, value: { ...(username === undefined ? {} : { username: username.trim() }), ...(password === undefined ? {} : { password }) } };
+  return { ok: true, value: { ...(name === undefined ? {} : { name: name.trim() }), ...(username === undefined ? {} : { username: username.trim() }), ...(password === undefined ? {} : { password }) } };
 }
 
 export function parseBots(value: unknown, exists: (id: string) => boolean): Parsed<LoginBots | undefined> {
@@ -86,8 +89,13 @@ export function createLoginRoutes(deps: LoginRouteDeps): RouteHandler {
       const bots = parseBots(body.bots ?? "all", deps.botExists);
       if (!bots.ok) return json(res, 400, { error: bots.error });
       if (body.exactHost !== undefined && typeof body.exactHost !== "boolean") return json(res, 400, { error: LOGIN_ERRORS.exactHost });
+      const username = fields.value.username ?? "";
+      if (deps.list().some(login => login.hosts.length > 1 && login.hosts.includes(host) && login.username.toLowerCase() === username.toLowerCase())) {
+        return json(res, 409, { error: LOGIN_ERRORS.taken });
+      }
       const login = deps.create({
-        ...loginPlace(host, [], body.exactHost === true), username: fields.value.username ?? "", password: fields.value.password!,
+        ...loginPlace(host, [], body.exactHost !== false), username, password: fields.value.password!,
+        ...(fields.value.name ? { name: fields.value.name } : {}),
         totp: totp.value ?? null, source: "settings", bots: bots.value ?? "all",
       });
       return json(res, 201, { login });

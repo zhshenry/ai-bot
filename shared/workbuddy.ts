@@ -22,7 +22,7 @@ export interface WorkBuddyCheckin {
   claimedThisRequest: boolean;
 }
 export const WORKBUDDY_MCP_TOOLS = [
-  { name: "APP_CHECKIN_STATUS", description: "Query the connected WorkBuddy personal account and current daily check-in status. Read-only; returns the period to use for an explicitly requested claim.", inputSchema: { type: "object", properties: {}, additionalProperties: false }, annotations: { readOnlyHint: true, openWorldHint: true } },
+  { name: "APP_CHECKIN_STATUS", description: "For check-in tasks only. Use connection_info instead for connection or capability questions. Query the connected WorkBuddy personal account and current daily check-in status. Read-only; returns the period to use for an explicitly requested claim.", inputSchema: { type: "object", properties: {}, additionalProperties: false }, annotations: { readOnlyHint: true, openWorldHint: true } },
   { name: "APP_CHECKIN_CLAIM", description: "Claim WorkBuddy check-in in a direct user turn or a separately authorized routine. Query status first and pass its exact period as expectedPeriod only when ready. Check status after an uncertain result and do not resubmit.", inputSchema: { type: "object", properties: { expectedPeriod: { type: "string", pattern: "^\\d{4}-\\d{2}-\\d{2}$" } }, required: ["expectedPeriod"], additionalProperties: false }, annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true } },
 ] as const;
 export function isWorkBuddyServer(value: unknown): boolean {

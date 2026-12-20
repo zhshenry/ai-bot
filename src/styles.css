@@ -1406,18 +1406,25 @@ body,
    Poppins is used when installed on the system; otherwise the stack falls
    back to the system UI font.
    ──────────────────────────────────────────────────────────────────────── */
+option[data-font-preview="system"],
 :root[data-font="system"] {
   --font-sans: system-ui, "Segoe UI",
     Roboto, "Helvetica Neue", Arial, sans-serif;
 }
+option[data-font-preview="inter"],
 :root[data-font="inter"] {
   --font-sans: "Inter Variable", "Inter", "Segoe UI", Roboto, sans-serif;
 }
+option[data-font-preview="poppins"],
 :root[data-font="poppins"] {
   --font-sans: "Poppins", system-ui, "Segoe UI", Roboto, sans-serif;
 }
+option[data-font-preview="serif"],
 :root[data-font="serif"] {
   --font-sans: "Iowan Old Style", "Charter", Georgia, "Times New Roman", serif;
+}
+option[data-font-preview] {
+  font-family: var(--theme-font, var(--font-sans));
 }
 
 body {

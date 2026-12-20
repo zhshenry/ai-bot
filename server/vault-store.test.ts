@@ -139,6 +139,17 @@ describe("the saved logins store", () => {
     expect(store.secretValues()).not.toContain("fake-old-pass");
   });
 
+  it("does not merge manually saved sibling hosts even if both allow site-wide use", () => {
+    const store = new VaultStore({ dataDir: dir });
+    const one = store.create({ ...at("one.example.com"), name: "One", username: "admin", password: "fake-one", source: "settings", bots: ["pepper"] });
+    const two = store.create({ ...at("two.example.com"), name: "Two", username: "admin", password: "fake-two", source: "settings", bots: ["quill"] });
+    expect(one.id).not.toBe(two.id);
+    const reopened = new VaultStore({ dataDir: dir });
+    expect(reopened.get(one.id)).toMatchObject({ name: "One", password: "fake-one", bots: ["pepper"], hosts: ["one.example.com"] });
+    expect(reopened.get(two.id)).toMatchObject({ name: "Two", password: "fake-two", bots: ["quill"], hosts: ["two.example.com"] });
+    expect(reopened.sitesFor("pepper")[0]).not.toHaveProperty("name");
+  });
+
   it("keeps two tenants of one site apart when either is kept to its exact host", () => {
     const store = new VaultStore({ dataDir: dir });
     const one = store.create({ ...at("one.okta.com", [], true), username: "alice", password: "fake-one-pass", source: "settings", bots: "all" });

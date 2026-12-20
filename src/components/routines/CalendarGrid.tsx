@@ -9,6 +9,7 @@ import { addDays, CALENDAR_SLOT_MINUTES, formatGmtOffset, packCalendarCollisions
 import { dayName, niceDate, niceTime } from "@/lib/schedule-label";
 import type { BotApartFromTurns, GroupApartFromTurns } from "@/state/apart-from-turns";
 import type { CalendarEventItem, EventKind, EventSeed } from "../RoutineCalendarPage";
+import { CalendarGroup, groupWeek } from "./CalendarGroup";
 import { CalendarEventCard, HOUR_HEIGHT } from "./CalendarEventCard";
 import { BOT_DRAG_TYPE, EVENT_DRAG_TYPE, LimitResetMarker, type ResetDrop } from "./LimitResetMarkers";
 
@@ -43,16 +44,19 @@ export function CalendarGrid({
 }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const openItem = useStableCallback(onOpen), resizeItem = useStableCallback(onResize);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
   const byDay = useMemo(() => new Map(Array.from({ length: days }, (_, index) => {
     const start = addDays(anchor, index), dayItems = items.filter((item) => startOfDay(item.at) === start);
-    return [start, { dayItems, layouts: packCalendarCollisions(dayItems) }];
+    const { cards, groups: bundles } = days === 7 ? groupWeek(dayItems) : { cards: dayItems, groups: null };
+    return [start, { dayItems: cards, bundles, layouts: packCalendarCollisions(cards) }];
   })), [anchor, days, items]);
+  const expanded = expandedId && [...byDay.values()].find((day) => day.bundles?.has(expandedId))?.bundles?.get(expandedId);
   const [selection, setSelection] = useState<{ day: number; start: number; end: number } | null>(null);
   const [dragPreview, setDragPreview] = useState<{ day: number; at: number } | null>(null);
   useMinuteTick();
   const today = startOfDay(Date.now());
   const starts = Array.from({ length: days }, (_, index) => addDays(anchor, index));
-  const minDayWidth = days === 7 ? 64 : days === 3 ? 180 : 280;
+  const minDayWidth = days === 7 ? 134 : days === 3 ? 180 : 280;
   const gridTemplateColumns = `64px repeat(${days}, minmax(${minDayWidth}px, 1fr))`;
   const minWidth = 64 + days * minDayWidth;
 
@@ -127,7 +131,7 @@ export function CalendarGrid({
         {starts.map((start) => {
           const now = new Date();
           const nowTop = ((now.getHours() * 60 + now.getMinutes()) / 60) * HOUR_HEIGHT;
-          const { dayItems, layouts: collisionLayouts } = byDay.get(start)!;
+          const { dayItems, bundles, layouts: collisionLayouts } = byDay.get(start)!;
           const selected = selection?.day === start ? selection : null;
           const preview = dragPreview?.day === start ? dragPreview : null;
           return (
@@ -137,11 +141,20 @@ export function CalendarGrid({
               {selected && <div className="pointer-events-none absolute inset-x-1 z-10 rounded-md border border-accent/70 bg-accent/20" style={{ top: ((new Date(selected.start).getHours() * 60 + new Date(selected.start).getMinutes()) / 60) * HOUR_HEIGHT, height: Math.max(16, ((selected.end - selected.start) / 3_600_000) * HOUR_HEIGHT) }} />}
               {preview && <div className="pointer-events-none absolute inset-x-1 z-20 rounded-md border border-accent/80 bg-accent/25 shadow-sm" style={{ top: ((new Date(preview.at).getHours() * 60 + new Date(preview.at).getMinutes()) / 60) * HOUR_HEIGHT, height: HOUR_HEIGHT / 2 }}><div className="px-2 py-1 text-[10px] font-medium text-accent">{niceTime(preview.at)}</div></div>}
               {markers.filter((marker) => startOfDay(marker.at) === start).map((marker) => <LimitResetMarker key={marker.engine} marker={marker} hourHeight={HOUR_HEIGHT} onDrop={onDropOnReset && ((drop) => onDropOnReset(drop, marker))} />)}
-              {dayItems.map((item) => <CalendarEventCard key={item.id} item={item} bots={bots} groups={groups} compact={days === 7} layout={collisionLayouts.get(item.id) ?? ONE_COLUMN} selected={item.id === selectedId} onOpen={openItem} onResize={resizeItem} locale={activeLocale()} />)}
+              {dayItems.map((item, index) => {
+                const bundle = bundles?.get(item.id);
+                const layout = collisionLayouts.get(item.id) ?? ONE_COLUMN;
+                const next = dayItems[index + 1]?.at ?? addDays(start, 1);
+                return <CalendarEventCard key={item.id} item={item} bots={bots} groups={groups} compact={days === 7}
+                  bundle={bundle} showOwnerLine={days === 7 && layout.columns === 1 && next - item.at >= 55 * 60_000}
+                  layout={layout} selected={bundle ? bundle.some((member) => member.id === selectedId) : item.id === selectedId}
+                  onOpen={bundle ? () => setExpandedId(item.id) : openItem} onResize={resizeItem} locale={activeLocale()} />;
+              })}
             </div>
           );
         })}
       </div>
+      {expanded && <CalendarGroup items={expanded} owner={bots.find((bot) => bot.id === (expanded[0]?.run?.botId ?? expanded[0]?.routine?.botId))?.name} onOpen={openItem} onClose={() => setExpandedId(null)} />}
     </div>
   );
 }

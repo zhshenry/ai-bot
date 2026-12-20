@@ -23,7 +23,7 @@ export class PeerCheckinConnection {
   private last?: { at: number; checkin: NonNullable<WorkBuddyStatus["checkin"]> };
   private renewing?: Promise<PeerCheckinCredential>;
   private readonly cancelled = new Set<string>();
-  private readonly deps: { id: DesktopPeerId; dataDir: string; vault: Pick<VaultStore, "credential" | "saveCredential" | "forgetCredentials">; api: PeerCheckinApi; register(account: string): void; assert(account: string): void };
+  private readonly deps: { id: DesktopPeerId; dataDir: string; vault: Pick<VaultStore, "credential" | "saveCredential" | "forgetCredentials">; api: PeerCheckinApi; register(account: string, onDemand: boolean): void; assert(account: string): void };
   constructor(deps: PeerCheckinConnection["deps"]) {
     this.deps = deps;
     this.file = join(deps.dataDir, "app-checkin", `${deps.id}-connection.json`);
@@ -65,7 +65,7 @@ export class PeerCheckinConnection {
     catch (error) { this.problem = error instanceof WorkBuddyError ? error.problem : "protocol"; }
     return this.current();
   }
-  async start(id: string): Promise<WorkBuddyStatus> {
+  async start(id: string, onDemand = false): Promise<WorkBuddyStatus> {
     if (this.cancelled.has(id)) throw new WorkBuddyError("changed");
     if (this.pending?.state === "waiting") { if (this.pending.id === id) return this.current(); throw new WorkBuddyError("busy"); }
     this.cancel();
@@ -80,7 +80,7 @@ export class PeerCheckinConnection {
         const previous = this.binding(); if (previous && previous.account.id !== account.id) throw new WorkBuddyError("account");
         auth = await this.deps.api.prepare(auth, account.id, signal);
         signal.throwIfAborted(); if (this.pending !== pending) throw new WorkBuddyError("changed");
-        this.deps.api.assertDevice(auth); this.deps.register(account.id);
+        this.deps.api.assertDevice(auth); this.deps.register(account.id, onDemand);
         const credential = this.save(auth); mkdirSync(join(this.deps.dataDir, "app-checkin"), { recursive: true });
         writeFileAtomic(this.file, JSON.stringify({ revision: randomUUID(), credential, account }));
         this.pending = undefined; this.last = undefined; await this.status(true);

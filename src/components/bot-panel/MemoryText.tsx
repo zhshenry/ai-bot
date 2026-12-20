@@ -2,8 +2,8 @@ import { useState } from "react";
 import { BookOpen, ChevronDown, ChevronRight, FileText, History, Pencil, Plus } from "lucide-react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { t } from "@/lib/i18n";
-import { fetchMemoryDoc, MEMORY_INDEX, saveMemoryDoc, type MemoryDoc } from "@/lib/memory";
+import { intlLocale, t } from "@/lib/i18n";
+import { fetchMemoryDoc, MEMORY_INDEX, saveMemoryDoc, undoMemoryUpgrade, type MemoryDoc } from "@/lib/memory";
 import type { Bot } from "@/state/store";
 import { MemoryEditor, type MemoryGuard } from "./MemoryEditor";
 import { memoryDocument } from "./memory-document";
@@ -56,6 +56,22 @@ export function MemoryText({ bot, memory, index, guard }: {
   const topics = memory.docs!.filter(doc => doc.path !== MEMORY_INDEX && (memory.mine || memoryDocument(doc).text.trim()));
   const empty = !topics.length && !memoryDocument(index).text.trim();
   const [conflict, setConflict] = useState(false);
+  const [restoring, setRestoring] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const upgrade = memory.upgrade;
+  async function undo() {
+    if (!upgrade || restoring) return;
+    setRestoring(true);
+    setFailed(false);
+    try {
+      await undoMemoryUpgrade(bot.id, upgrade.id);
+      await memory.reload();
+    } catch {
+      setFailed(true);
+    } finally {
+      setRestoring(false);
+    }
+  }
   function finish() {
     edit(null);
     setConflict(false);
@@ -88,7 +104,13 @@ export function MemoryText({ bot, memory, index, guard }: {
         }} blocked={conflict} />
     </div>;
   }
-  return <section aria-label={t("memoryPage.onlyBot")} className="flex-1">
+  return <section aria-label={t("memoryPage.onlyBot")} className="flex-1" inert={restoring}>
+    {upgrade && upgrade.expires > Date.now() && <div role="status" className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-inset px-3 py-2 text-[13px] leading-5 text-ink-secondary">
+      <span>{failed ? t("memoryReview.saveError") : t("memoryReview.upgrade", {
+        count: upgrade.removed, date: new Date(upgrade.expires).toLocaleString(intlLocale(), { dateStyle: "short", timeStyle: "short" }),
+      })}</span>
+      <button type="button" data-memory-restore="" className="ml-auto font-medium text-accent-text" disabled={restoring} onClick={undo}>{t("common.undo")}</button>
+    </div>}
     <div data-memory-scope="bot">
       {empty ? <div className="flex min-h-60 flex-col items-center justify-center gap-3 py-12 text-center">
         <BookOpen size={32} className="text-accent-text" />

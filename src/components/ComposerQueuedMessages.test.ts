@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { QueuedComposerMessages, composerCanSteerQueuedMessages, doubleEnterSteerWindowExpiresAt, doubleEnterSteersQueue, roomSteersQueued } from "./ComposerQueuedMessages";
+import { DeliveringMessages, QueuedComposerMessages, composerCanSteerQueuedMessages, doubleEnterSteerWindowExpiresAt, doubleEnterSteersQueue, roomSteersQueued } from "./ComposerQueuedMessages";
 import { citationAttachment, createCitationTextSelector, serializeCitation } from "@/lib/citations";
 
 const oneItem = [{ queueId: "q1", text: "actually stop at 10\nand use the smaller model" }];
@@ -67,6 +67,17 @@ describe("double-Enter steer gesture", () => {
 });
 
 describe("QueuedComposerMessages", () => {
+  it("shows guidance in the transcript with edit and cancel but no second send", () => {
+    const markup = renderToStaticMarkup(createElement(DeliveringMessages, {
+      items: [{ queueId: "waiting", text: "also check", reason: "steering" }, ...oneItem], onEdit() {}, onCancel() {},
+    }));
+    expect(markup).toContain("Delivering…");
+    expect(markup).toContain("also check");
+    expect(markup).not.toContain("actually stop");
+    expect(markup).not.toContain("Steer");
+    expect(markup.match(/<button/g)).toHaveLength(2);
+  });
+
   it("shows pending automatic steering with cancellation and no second steer button", () => {
     const html = renderToStaticMarkup(createElement(QueuedComposerMessages, {
       items: [{ queueId: "waiting", text: "also check", reason: "steering" }], onSteer() {}, onCancel() {},

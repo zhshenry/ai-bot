@@ -54,22 +54,27 @@ export function htmlBrowserBridge(): ((source: string, name: string) => Promise<
 /** The preview for an HTML or Markdown file in a message, opened by the eye button or by the file's name: beside the chat
  * when the window has room for it, else in a dialog. */
 export function useHtmlPreview(path: string, name: string, message?: MessageAttachmentContext, shownPath = path) {
+  return useFileNamePreview(path, name, message, shownPath, { tables: false });
+}
+
+export function useFileNamePreview(path: string, name: string, message: MessageAttachmentContext | undefined, shownPath = path, { tables }: { tables: boolean }) {
   const [open, setOpen] = useState(false);
   const opener = useRef<HTMLElement | null>(null);
   const beside = useFileBesideChat();
   const kind = message === undefined ? null
     : isHtmlFile(name) || isHtmlFile(path) ? "html"
-      : isMarkdownFile(name) || isMarkdownFile(path) ? "markdown" : null;
+      : isMarkdownFile(name) || isMarkdownFile(path) ? "markdown"
+        : tables && (tableDelimiter(name) ?? tableDelimiter(path)) ? "table" : null;
   return {
     opens: kind !== null,
-    label: t(kind === "markdown" ? "markdown.preview" : "html.preview", { name }),
+    label: t(kind === "table" ? "table.preview" : kind === "markdown" ? "markdown.preview" : "html.preview", { name }),
     show: (event: { currentTarget: HTMLElement }) => {
       opener.current = event.currentTarget;
-      if (kind && message && beside({ kind, path, shownPath, name, message, opener: event.currentTarget })) return;
+      if (kind && kind !== "table" && message && beside({ kind, path, shownPath, name, message, opener: event.currentTarget })) return;
       setOpen(true);
     },
     dialog: kind && open && message
-      ? <TableDialog title={name} returnFocus={opener.current} onClose={() => setOpen(false)}>
+      ? <TableDialog fit={kind === "table"} title={name} returnFocus={opener.current} onClose={() => setOpen(false)}>
         <FilePreviewContent kind={kind} path={path} shownPath={shownPath} name={name} message={message} />
       </TableDialog>
       : null,
@@ -96,8 +101,7 @@ export function HtmlFileButton({ path, shownPath, name, message }: { path: strin
   </>;
 }
 
-/** A file chip's name button: an HTML or Markdown file's name opens its preview, any other file's name saves it. */
-export function chipNameAction(preview: ReturnType<typeof useHtmlPreview>, save: ReturnType<typeof useLocalFileSave>, name: string, retryable: boolean) {
+export function chipNameAction(preview: ReturnType<typeof useFileNamePreview>, save: ReturnType<typeof useLocalFileSave>, name: string, retryable: boolean) {
   if (preview.opens) return { onClick: preview.show, disabled: false, "aria-label": preview.label };
   return { onClick: () => void save.save(), disabled: save.state === "saving", "aria-label": retryable ? t("attach.retrySaveAria", { name }) : t("attach.saveAria", { name }) };
 }

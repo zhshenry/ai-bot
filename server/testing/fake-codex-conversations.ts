@@ -31,7 +31,7 @@ for await (const line of createInterface({ input: process.stdin })) {
   const reply = (result: unknown) => send({ id, result });
   const missing = () => send({ id, error: { code: -32600, message: "no rollout found for thread id" } });
   switch (method) {
-    case "initialize": reply({ userAgent: "codex_cli_rs/0.171.0" }); break;
+    case "initialize": reply({ userAgent: "codex_cli_rs/0.171.0", codexHome: stored.reportedHome ?? process.env.CODEX_HOME }); break;
     case "config/read": reply({ config: { developer_instructions: "native instructions must survive", model: "native-model", model_provider: "fixture" } }); break;
     case "model/list": reply(page(stored.models ?? [{ id: "native-model", model: "native-model", displayName: "Native model", isDefault: true, supportedReasoningEfforts: [] }], params)); break;
     case "account/read": reply({ account: stored.account ?? null, requiresOpenaiAuth: false }); break;

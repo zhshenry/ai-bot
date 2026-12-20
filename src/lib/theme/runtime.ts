@@ -90,8 +90,9 @@ function paint(): void {
     }
     if (theme.font) {
       root.style.setProperty("--font-sans", theme.font);
+      root.style.setProperty("--theme-font", theme.font);
       root.style.setProperty("--tracking-ui", "0");
-      painted.push("--font-sans", "--tracking-ui");
+      painted.push("--font-sans", "--theme-font", "--tracking-ui");
     }
     root.dataset.theme = worn!.id;
     applyThemeCss(theme.css ?? "");

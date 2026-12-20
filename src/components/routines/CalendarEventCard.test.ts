@@ -40,7 +40,9 @@ describe("a calendar card's fit", () => {
     expect(html).toContain('data-event-status="working"');
     const text = visibleText(html);
     expect(text).toContain("Daily GitHub commit-streak check");
-    expect(text).not.toContain("Hazel");
+    expect(html).toContain("data-event-owner");
+    expect(html).not.toMatch(/border-l-\[3px\]|border-left-color/);
+    expect(text).toContain("Hazel");
     expect(text).not.toMatch(/Every/);
     expect(/title="([^"]*)"/.exec(html)?.[1]).toMatch(/^Daily GitHub commit-streak check · 11:31.* · Hazel · Every 6 hr$/);
   });

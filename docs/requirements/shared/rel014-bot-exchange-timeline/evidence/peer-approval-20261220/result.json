@@ -1,0 +1,265 @@
+{
+  "errors": [],
+  "rows": [
+    {
+      "w": 736,
+      "theme": "",
+      "status": "pending",
+      "rect": {
+        "x": 16,
+        "y": 366,
+        "width": 560,
+        "height": 56
+      },
+      "text": "WB探针鸡\n查询 WorkBuddy 签到状态\n待批准",
+      "same": true
+    },
+    {
+      "w": 736,
+      "theme": "",
+      "status": "approved",
+      "rect": {
+        "x": 16,
+        "y": 366,
+        "width": 560,
+        "height": 56
+      },
+      "text": "WB探针鸡\n查询 WorkBuddy 签到状态\n已批准",
+      "same": true
+    },
+    {
+      "w": 736,
+      "theme": "",
+      "status": "denied",
+      "rect": {
+        "x": 16,
+        "y": 366,
+        "width": 560,
+        "height": 56
+      },
+      "text": "WB探针鸡\n查询 WorkBuddy 签到状态\n已拒绝",
+      "same": true
+    },
+    {
+      "w": 736,
+      "theme": "",
+      "status": "closed",
+      "rect": {
+        "x": 16,
+        "y": 366,
+        "width": 560,
+        "height": 56
+      },
+      "text": "WB探针鸡\n查询 WorkBuddy 签到状态\n已结束",
+      "same": true
+    },
+    {
+      "w": 736,
+      "theme": "",
+      "status": "timeout",
+      "rect": {
+        "x": 16,
+        "y": 318,
+        "width": 560,
+        "height": 56
+      },
+      "text": "WB探针鸡\n查询 WorkBuddy 签到状态\n审批超时",
+      "same": true
+    },
+    {
+      "w": 320,
+      "theme": "",
+      "status": "pending",
+      "rect": {
+        "x": 16,
+        "y": 366,
+        "width": 288,
+        "height": 56
+      },
+      "text": "WB探针鸡\n查询 WorkBuddy 签到状态\n待批准",
+      "same": true
+    },
+    {
+      "w": 320,
+      "theme": "",
+      "status": "approved",
+      "rect": {
+        "x": 16,
+        "y": 366,
+        "width": 288,
+        "height": 56
+      },
+      "text": "WB探针鸡\n查询 WorkBuddy 签到状态\n已批准",
+      "same": true
+    },
+    {
+      "w": 320,
+      "theme": "",
+      "status": "denied",
+      "rect": {
+        "x": 16,
+        "y": 366,
+        "width": 288,
+        "height": 56
+      },
+      "text": "WB探针鸡\n查询 WorkBuddy 签到状态\n已拒绝",
+      "same": true
+    },
+    {
+      "w": 320,
+      "theme": "",
+      "status": "closed",
+      "rect": {
+        "x": 16,
+        "y": 366,
+        "width": 288,
+        "height": 56
+      },
+      "text": "WB探针鸡\n查询 WorkBuddy 签到状态\n已结束",
+      "same": true
+    },
+    {
+      "w": 320,
+      "theme": "",
+      "status": "timeout",
+      "rect": {
+        "x": 16,
+        "y": 274,
+        "width": 288,
+        "height": 56
+      },
+      "text": "WB探针鸡\n查询 WorkBuddy 签到状态\n审批超时",
+      "same": true
+    },
+    {
+      "w": 736,
+      "theme": "dark",
+      "status": "pending",
+      "rect": {
+        "x": 16,
+        "y": 366,
+        "width": 560,
+        "height": 56
+      },
+      "text": "WB探针鸡\n查询 WorkBuddy 签到状态\n待批准",
+      "same": true
+    },
+    {
+      "w": 736,
+      "theme": "dark",
+      "status": "approved",
+      "rect": {
+        "x": 16,
+        "y": 366,
+        "width": 560,
+        "height": 56
+      },
+      "text": "WB探针鸡\n查询 WorkBuddy 签到状态\n已批准",
+      "same": true
+    },
+    {
+      "w": 736,
+      "theme": "dark",
+      "status": "denied",
+      "rect": {
+        "x": 16,
+        "y": 366,
+        "width": 560,
+        "height": 56
+      },
+      "text": "WB探针鸡\n查询 WorkBuddy 签到状态\n已拒绝",
+      "same": true
+    },
+    {
+      "w": 736,
+      "theme": "dark",
+      "status": "closed",
+      "rect": {
+        "x": 16,
+        "y": 366,
+        "width": 560,
+        "height": 56
+      },
+      "text": "WB探针鸡\n查询 WorkBuddy 签到状态\n已结束",
+      "same": true
+    },
+    {
+      "w": 736,
+      "theme": "dark",
+      "status": "timeout",
+      "rect": {
+        "x": 16,
+        "y": 318,
+        "width": 560,
+        "height": 56
+      },
+      "text": "WB探针鸡\n查询 WorkBuddy 签到状态\n审批超时",
+      "same": true
+    },
+    {
+      "w": 375,
+      "theme": "en",
+      "status": "pending",
+      "rect": {
+        "x": 16,
+        "y": 348,
+        "width": 343,
+        "height": 74
+      },
+      "text": "WB探针鸡\nCheck WorkBuddy check-in status\nPending approval",
+      "same": true
+    },
+    {
+      "w": 375,
+      "theme": "en",
+      "status": "approved",
+      "rect": {
+        "x": 16,
+        "y": 348,
+        "width": 343,
+        "height": 74
+      },
+      "text": "WB探针鸡\nCheck WorkBuddy check-in status\nApproved",
+      "same": true
+    },
+    {
+      "w": 375,
+      "theme": "en",
+      "status": "denied",
+      "rect": {
+        "x": 16,
+        "y": 348,
+        "width": 343,
+        "height": 74
+      },
+      "text": "WB探针鸡\nCheck WorkBuddy check-in status\nDenied",
+      "same": true
+    },
+    {
+      "w": 375,
+      "theme": "en",
+      "status": "closed",
+      "rect": {
+        "x": 16,
+        "y": 348,
+        "width": 343,
+        "height": 74
+      },
+      "text": "WB探针鸡\nCheck WorkBuddy check-in status\nEnded",
+      "same": true
+    },
+    {
+      "w": 375,
+      "theme": "en",
+      "status": "timeout",
+      "rect": {
+        "x": 16,
+        "y": 256,
+        "width": 343,
+        "height": 74
+      },
+      "text": "WB探针鸡\nCheck WorkBuddy check-in status\nApproval timed out",
+      "same": true
+    }
+  ]
+}

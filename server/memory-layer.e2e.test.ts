@@ -53,13 +53,14 @@ it("recalls, captures, suggests, forgets and tidies a bot's memory", async () =>
     await api(`/api/bots/${bot.id}`, "PATCH", { memoryUpkeep: false });
 
     const reviewBase = `/api/bots/${bot.id}/memory/review`;
-    const sample = "- 2026-12-18 · from chat Admin · Zephyr was renamed\n- Ask before sending messages\n";
+    const connectionStatus = "Qoder 连接只读查询已连通，仅提供打卡状态查询工具，看不到会话内容。";
+    const sample = "- 2026-12-18 · from chat Admin · Zephyr was renamed\n- Ask before sending messages\n- " + connectionStatus + "\n";
     await api(`/api/bots/${bot.id}/memory/file`, "PUT", { path: "MEMORY.md", text: sample });
     const { groups: [group] } = await api(reviewBase, "POST");
-    expect(group.items).toEqual([{ line: 0, text: "Zephyr was renamed", reason: "rename" }]);
+    expect(group.items).toEqual([{ line: 0, text: "Zephyr was renamed", reason: "rename" }, { line: 2, text: connectionStatus, reason: "configuration" }]);
     expect((await memoryFile(bot.id)).text).toBe(sample);
     const cleaned = await api(reviewBase + "/apply", "POST", [{ path: group.path, hash: group.hash, lines: [0] }]);
-    expect((await memoryFile(bot.id)).text).toBe("- Ask before sending messages\n");
+    expect((await memoryFile(bot.id)).text).toBe("- Ask before sending messages\n- " + connectionStatus + "\n");
     await api(reviewBase + "/undo", "POST", cleaned.changes);
     expect((await memoryFile(bot.id)).text).toBe(sample);
 
@@ -114,6 +115,7 @@ it("recalls, captures, suggests, forgets and tidies a bot's memory", async () =>
       expectedHash: index.hash,
     });
     const withExpired = JSON.stringify(await api(`/api/bots/${bot.id}/system-prompt`));
+    expect(withExpired).toContain("one-off receipts like renames");
     expect(withExpired).not.toContain("Dentist appointment on Monday");
     expect(withExpired).toContain("Prefers short replies");
 

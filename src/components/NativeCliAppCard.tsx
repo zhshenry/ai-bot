@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useCallback, useEffect, useId, useState } from "react";
 import { Check, ChevronRight, Loader2 } from "lucide-react";
 import { api, type InstanceInfo } from "@/state/store";
 import { useStoreActions } from "@/state/store-select";
@@ -12,6 +12,36 @@ import { SettingsLook } from "./SettingsPrimitives";
 import { AppCatalogRow } from "./AppCatalogRow";
 import { AppDetailSection } from "./AppDetailSection";
 import { Select } from "./Select";
+
+type PluginState = "checking" | "absent" | "inactive" | "enabled" | "needsTrust" | "conflict" | "accountChanged" | "signIn" | "unavailable";
+
+function CodexStatusPlugin({ instanceId }: { instanceId: string }) {
+  const [state, setState] = useState<PluginState>("checking");
+  const update = useCallback(async (action?: "install" | "remove", signal?: AbortSignal) => {
+    setState("checking");
+    try {
+      const response = await api(`/api/instances/${encodeURIComponent(instanceId)}/status-plugin`, action
+        ? { method: "POST", body: JSON.stringify({ action }) } : { signal }) as { state: PluginState };
+      if (!signal?.aborted) setState(response.state || "unavailable");
+    } catch { if (!signal?.aborted) setState("unavailable"); }
+  }, [instanceId]);
+  useEffect(() => {
+    const controller = new AbortController();
+    queueMicrotask(() => { if (!controller.signal.aborted) void update(undefined, controller.signal); });
+    return () => controller.abort();
+  }, [update]);
+  const installed = ["enabled", "inactive", "needsTrust", "accountChanged"].includes(state);
+  return <div className="mt-3 space-y-2 border-t border-ink/10 pt-3 text-[13px] leading-5">
+    <p className="font-medium text-ink">{t("nativeCli.activity.title")}</p>
+    <p role="status" className="text-ink-secondary">{t(`nativeCli.activity.${state}`)}</p>
+    {(installed || state === "absent") && <p className="text-[12px] leading-[18px] text-ink-secondary">{t("nativeCli.activity.privacy")}</p>}
+    <div className="flex flex-wrap gap-2">
+      {state === "absent" && <button type="button" className="ui-button ui-button-sm" onClick={() => void update("install")}>{t("nativeCli.activity.install")}</button>}
+      <button type="button" className="ui-button ui-button-sm" disabled={state === "checking"} onClick={() => void update()}>{t("nativeCli.activity.refresh")}</button>
+      {installed && <button type="button" className="ui-button ui-button-sm" onClick={() => void update("remove")}>{t("nativeCli.activity.remove")}</button>}
+    </div>
+  </div>;
+}
 
 export function NativeCliAppCard({ definition, instance: initialInstance, sources, onHost = false, onOpen, page = false }: {
   definition: NativeAppDefinition; instance?: InstanceInfo; sources?: readonly InstanceInfo[]; onHost?: boolean; onOpen?(): void; page?: boolean;
@@ -85,6 +115,7 @@ export function NativeCliAppCard({ definition, instance: initialInstance, source
         </label>}
         <button type="button" disabled={busy} onClick={() => void rescan()} className="ui-button ui-button-sm mb-3">{t("nativeCli.rescan")}</button>
         <SettingsLook.Provider value={true}><div data-settings-look="simple"><NativeCliSetup key={instance.instanceId} instance={instance} onHost={onHost} className="px-0 pb-1" /></div></SettingsLook.Provider>
+        {connected && family === "codex" && !onHost && <CodexStatusPlugin key={instance.instanceId} instanceId={instance.instanceId} />}
       </div>}
     </div>}
     </AppDetailSection>

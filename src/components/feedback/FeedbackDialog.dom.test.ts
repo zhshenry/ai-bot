@@ -58,7 +58,7 @@ it("keeps summary sending closed through QR and phone scan until an independent 
   vi.mocked(bridge.checkLogin).mockResolvedValue({ phase: "required", message: "fixture required" });
   vi.mocked(bridge.login).mockResolvedValue({ phase: "waiting", message: "fixture waiting", qr: "data:image/svg+xml;base64,PHN2Zy8+", url: "https://example.test/sign-in" });
   await render(); await type("Login fixture"); await click(t("feedback.preview"));
-  expect(button(t("feedback.sendSummary")).disabled).toBe(true); expect(bridge.login).not.toHaveBeenCalled();
+  expect(button(t("feedback.sendSummary"))).toBeUndefined(); expect(bridge.login).not.toHaveBeenCalled();
   await click(t("welinkLogin.start"));
   expect(document.querySelector<HTMLImageElement>(".feedback-login-qr")?.src).toContain("data:image/svg+xml;base64,");
   expect(document.querySelector(".feedback-login-options")).toBeNull();
@@ -95,7 +95,7 @@ it("closes summary sending and offers login again when the send-time check expir
     return { ...saved!, handoff: { state: "saved", receiver: "fixture", packagePath: "fixture.json", error: "fixture expired" } };
   });
   await click(t("feedback.sendSummary"));
-  expect(button(t("feedback.sendSummary")).disabled).toBe(true); expect(button(t("welinkLogin.start"))).toBeDefined();
+  expect(button(t("feedback.sendSummary"))).toBeUndefined(); expect(button(t("welinkLogin.start"))).toBeDefined();
   expect(send).toHaveBeenCalledTimes(1);
 });
 
@@ -105,12 +105,16 @@ it("shows selected and fallback CLI paths and preserves the feedback while choos
   vi.mocked(bridge.chooseCli).mockImplementation(async () => state = { ...state, cliAvailable: true, cliPath: "D:/Portable/welink-cli.exe", cliSelectedPath: "D:/Portable/welink-cli.exe" });
   vi.mocked(bridge.resetCli).mockImplementation(async () => state = { ...state, cliPath: "E:/Automatic/welink-cli.exe", cliSelectedPath: undefined });
   await render(); await type("Keep this draft");
+  expect(bridge.checkLogin).not.toHaveBeenCalled();
+  expect(bridge.prepare).not.toHaveBeenCalled();
+  await click(t("feedback.preview"));
   await click(t("welinkCli.choose")); expect(document.body.textContent).toContain("D:/Portable/welink-cli.exe");
   state = { ...state, cliPath: "E:/Automatic/welink-cli.exe" };
   await click(t("feedback.recheck")); expect(document.body.textContent).toContain(t("welinkCli.fallback"));
   await click(t("welinkCli.reset")); expect(document.body.textContent).not.toContain(t("welinkCli.fallback"));
+  await click(t("feedback.back"));
   expect(document.querySelector<HTMLTextAreaElement>("textarea")!.value).toBe("Keep this draft");
-  expect(bridge.prepare).not.toHaveBeenCalled(); expect(send).not.toHaveBeenCalled();
+  expect(bridge.prepare).toHaveBeenCalledOnce(); expect(send).not.toHaveBeenCalled();
 });
 
 it("installs only on click, polls installation, then enables summary sending after explicit preview", async () => {
@@ -176,15 +180,15 @@ it("keeps the frozen UUID when returning to preview without changing content", a
 });
 it("rechecks automatic delivery after a network event without sending or losing the preview", async () => {
   await render(); await type("Network fixture"); await click(t("feedback.preview"));
-  expect(document.querySelector(".feedback-channel")?.textContent).toBe(t("devicesPage.environment.public"));
+  expect(document.querySelector(".feedback-channel")?.textContent).toBe(t("feedback.statusOnline"));
   vi.mocked(bridge.delivery).mockResolvedValue({ ...online, channel: "unavailable", online: false });
   await act(async () => { window.dispatchEvent(new Event("offline")); });
   expect(bridge.delivery).toHaveBeenLastCalledWith(true);
-  expect(document.querySelector(".feedback-channel")?.textContent).toBe(t("devicesPage.environment.unknown"));
+  expect(document.querySelector(".feedback-channel")?.textContent).toBe(t("feedback.statusOffline"));
   expect(button(t("feedback.keepDraft"))).toBeDefined();
   vi.mocked(bridge.delivery).mockResolvedValue({ ...online, channel: "welink", company: true });
   await act(async () => { window.dispatchEvent(new Event("online")); });
-  expect(document.querySelector(".feedback-channel")?.textContent).toBe(t("feedback.statusIntranet"));
+  expect(document.querySelector(".feedback-channel")?.textContent).toBe(t("feedback.statusOnline"));
   expect(document.querySelector(".feedback-id")?.textContent).toBe(saved!.payload.feedbackId);
   expect(send).not.toHaveBeenCalled();
 });
@@ -219,4 +223,70 @@ it("missing local attachments block sending the reviewed payload", async () => {
   expect(button(t("feedback.send")).disabled).toBe(true);
   expect(document.querySelector("[role=alert]")?.textContent).toBe(t("feedback.imageLoad"));
   expect(send).not.toHaveBeenCalled();
+});
+
+it("keeps routing out of the editor, discloses privacy and preserves a draft through history", async () => {
+  setLocale("zh"); await render();
+  expect(document.querySelector("[data-dialog-title]")?.contains(button(t("feedback.history")))).toBe(true);
+  expect(document.querySelector(".feedback-route, [role=tablist]")).toBeNull();
+  expect(document.querySelector(".feedback-editor textarea")).toBe(document.activeElement);
+  expect(document.querySelector<HTMLElement>("#feedback-privacy")!.hidden).toBe(true);
+  await click(t("feedback.privacyShort"));
+  expect(document.querySelector<HTMLElement>("#feedback-privacy")!.hidden).toBe(false);
+  await type("保留草稿");
+  const drop = new Event("drop", { bubbles: true, cancelable: true });
+  Object.defineProperty(drop, "dataTransfer", { value: { files: [new File([png], "draft.png")] } });
+  await act(async () => { document.querySelector(".feedback-editor")!.dispatchEvent(drop); });
+  await click(t("feedback.history")); await click(t("feedback.new"));
+  expect(document.querySelector("textarea")!.value).toBe("保留草稿");
+  expect(document.querySelectorAll(".feedback-editor figure")).toHaveLength(1);
+  expect(bridge.prepare).not.toHaveBeenCalled();
+});
+
+it("removes stale destinations while checking and provides local recovery after a failed check", async () => {
+  setLocale("zh");
+  vi.mocked(bridge.delivery).mockResolvedValue({ ...online, checkedAt: "2026-12-20T14:36:00" });
+  await render(); await type("刷新"); await click(t("feedback.preview"));
+  expect(document.querySelector(".feedback-channel")?.textContent).toContain("14:36");
+  expect(document.querySelector(".feedback-route")!.outerHTML).not.toMatch(/内网|公网|公有网络|外网/);
+  let reject!: () => void;
+  vi.mocked(bridge.delivery).mockImplementationOnce(() => new Promise((_, fail) => { reject = fail; }));
+  await click(t("feedback.recheck"));
+  expect(document.querySelector(".feedback-channel")?.textContent).toBe(t("feedback.detecting"));
+  expect(document.querySelector("#feedback-route")).toBeNull();
+  expect(button(t("feedback.send")).disabled).toBe(true);
+  await act(async () => reject());
+  expect(document.querySelector(".feedback-channel")?.textContent).toBe(t("feedback.statusOffline"));
+  await click(t("feedback.keepDraft"));
+  expect(closed).toHaveBeenCalledOnce(); expect(send).not.toHaveBeenCalled();
+});
+
+it("retains manual forwarding and distinguishes unavailable connectivity from a ready login", async () => {
+  setLocale("zh");
+  vi.mocked(bridge.setMode).mockResolvedValue({ ...online, mode: "intranet", online: false, channel: "welink", cliAvailable: true, cliPath: "D:/fixture/welink-cli.exe" });
+  await render(); await type("手动转交"); await click(t("feedback.preview"));
+  const choice = document.querySelector<HTMLSelectElement>("#feedback-route")!;
+  await act(async () => { choice.value = "intranet"; choice.dispatchEvent(new Event("change", { bubbles: true })); });
+  expect(bridge.setMode).toHaveBeenCalledWith("intranet");
+  expect(document.querySelector(".feedback-channel")?.textContent).toBe(t("feedback.statusOffline"));
+  expect(document.querySelector(".feedback-route")!.outerHTML).not.toMatch(/内网|公网|公有网络|外网/);
+  expect(document.querySelector(".feedback-login")).toBeNull();
+  expect(document.querySelector(".feedback-details .feedback-tool-details")).not.toBeNull();
+  expect(button(t("feedback.sendSummary")).disabled).toBe(false);
+  expect(document.querySelector(".feedback-meta")?.textContent).toContain("fixture");
+  expect(send).not.toHaveBeenCalled();
+});
+
+it("requires an explicit decision before replacing unfinished input with a saved draft", async () => {
+  await bridge.prepare("Older draft", "settings/app");
+  await render(); await type("Unfinished"); await add();
+  await click(t("feedback.history"));
+  const selectRecord = () => act(async () => document.querySelector<HTMLButtonElement>(".feedback-history button")!.click());
+  await selectRecord(); await click(t("feedback.keepEditing"));
+  expect(document.querySelector("textarea")!.value).toBe("Unfinished");
+  expect(document.querySelector(".feedback-thumbnail")).not.toBeNull();
+  await click(t("feedback.history")); await selectRecord(); await click(t("feedback.keepDraft"));
+  expect(document.querySelector(".feedback-problem p")?.textContent).toBe("Older draft");
+  expect(saved!.payload.description).toBe("Unfinished");
+  expect(closed).not.toHaveBeenCalled(); expect(send).not.toHaveBeenCalled();
 });

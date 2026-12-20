@@ -1,0 +1,5 @@
+
+> ai-bot@0.2.4-rc.9 build:file-guard C:\Users\henry\.codex\worktrees\handoff-keBcsb\ai_bot
+> node scripts/prepare-file-guard.mjs
+
+C:\Users\henry\.codex\worktrees\handoff-keBcsb\ai_bot\.aibot-scratch\build\native\file-guard\win32-x64\aibot-file-guard.exe

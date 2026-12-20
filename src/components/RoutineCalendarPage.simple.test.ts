@@ -130,6 +130,16 @@ describe("Automations page", () => {
     expect(header.get("List")!["aria-pressed"]).toBe(true);
   });
 
+  it("opens just the upgrade list, with a way back to all automations", () => {
+    fixture.state = { ...fixture.state!, hydrated: true, routinesLoadState: "ready", routinesFocus: { section: "upgrade", view: "list", nonce: 1 } };
+    const tree = page();
+    expect(tree.some(named("RoutineUpgradeList"))).toBe(true);
+    expect(tree.some(named("AutomationPanel"))).toBe(false);
+    expect(tree.some(node => node.props["data-automation"] === routine.id)).toBe(false);
+    click(buttons(tree).get("View all tasks"));
+    expect(fixture.dispatch).toHaveBeenCalledWith({ type: "showRoutines", view: "list" });
+  });
+
   it("lists each automation as one sentence with a plain status line and a switch", () => {
     const html = markup(createElement(RoutinesPage, { onBack: vi.fn(), onOpenRoom: vi.fn() }));
     expect(html).toContain("Every day at 6:30 AM, Runner summarises my inbox and calendar".replace("my inbox", "your inbox"));
@@ -147,7 +157,9 @@ describe("Automations page", () => {
   });
 
   it("opens one simple panel from its name", () => {
-    click(buttons(page()).get("Morning brief"));
+    const name = page().find(node => node.type === "button" && textOf(node.props.children) === "Morning brief");
+    expect(name?.props.title).toContain("Runner summarises your inbox and calendar");
+    click(name?.props);
     expect(page().find(named("AutomationPanel"))!.props.automation).toMatchObject({ id: routine.id, kind: "schedule" });
   });
 
@@ -163,13 +175,17 @@ describe("Automations page", () => {
     expect(tree.find(named("AutomationPanel"))!.props.automation).toMatchObject({ id: routine.id });
   });
 
-  it("opens the New box, and shows the bot filter only for a long list shared by several bots", () => {
+  it("opens the New box and filters the list to the selected bot", () => {
     click(buttons(page()).get("New"));
     expect(page().find(named("NewAutomation"))!.props.initialText).toBe("");
-    expect(page().some((node) => node.props["aria-label"] === "All bots")).toBe(false);
+    expect(page().find(named("AutomationBotFilter"))?.props.bots).toEqual([bot]);
     const many = Array.from({ length: 9 }, (_, index) => ({ ...routine, id: `r${index}`, botId: index % 2 ? bot.id : "other" }));
     fixture.state = { ...fixture.state!, routines: many, bots: [bot, { ...bot, id: "other", name: "Other" }] };
-    expect(page().some((node) => node.props["aria-label"] === "All bots")).toBe(true);
+    const filter = page().find(named("AutomationBotFilter"))!;
+    expect(filter.props.bots).toEqual(fixture.state.bots);
+    (filter.props.onChange as (id: string) => void)(bot.id);
+    expect(page().filter(node => node.props["data-automation"]).map(node => node.props["data-automation"]).sort())
+      .toEqual(["r1", "r3", "r5", "r7"]);
   });
 
   it("starts Set it up yourself with the bot the New box would have asked, else the only bot, so Save is not dead", () => {

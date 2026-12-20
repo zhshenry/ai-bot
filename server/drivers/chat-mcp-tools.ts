@@ -3,7 +3,9 @@ import { welinkMailTool, type WelinkMailOwner } from "../../shared/welink-mail.t
 import { isWelinkSend } from "../../shared/welink-send.ts";
 import { withWelinkTool, type WelinkBinding } from "../native-office/welink-auth.ts";
 import { WelinkReadBudget } from "./welink-read-budget.ts";
-import { remoteToolDefinition } from "./remote-tool-review.ts";
+import { remoteToolDefinition, type ChatToolCallView, type ChatToolDefinition } from "./remote-tool-review.ts";
+export type { ChatToolCallView, ChatToolDefinition } from "./remote-tool-review.ts";
+import { githubMcp } from "../github/mcp-network.ts";
 import type { ChatToolMountOptions } from "./chat-mcp-options.ts";
 export type { ChatToolMountOptions } from "./chat-mcp-options.ts";
 // Per-turn MCP transport for the Chat Completions runtime: approval is the caller's, and only
@@ -45,15 +47,7 @@ import { OWN_APPS_SERVER } from "../../shared/own-apps.ts";
 import { CHAT_TOOL_LIMIT, type ToolBudget } from "../../shared/tool-budget.ts";
 import type { McpElicitation, McpFormAnswer } from "../gmail-mcp.ts";
 
-export interface ChatToolDefinition {
-  type: "function";
-  function: { name: string; description: string; parameters: Record<string, unknown> };
-}
 export interface ChatToolResult { text: string; ok: boolean; images?: ChatImagePart[]; privateWebhookBearer?: string }
-/** How a call is shown and granted. A grant names the exact tool on the server as launched; the
- * person's own computer never gets a session-wide one. */
-export interface ChatToolCallView { welinkRequestId?: string; title: string; /** mcp__<server>__<tool>: the name a saved grant knows it by. */ permissionTool?: string; input: Record<string, unknown>; ask: boolean; grant?: string; alwaysConfirm?: true; kind?: "host-file" | "host-desktop" | "browser"; operation?: string; definition?: ChatToolDefinition["function"];
-  resolveDefinition?: (signal: AbortSignal) => Promise<ChatToolDefinition["function"] | undefined> }
 /** A dispatched operation may already have taken effect: never retry it through a new round. */
 export function welinkConfirmation(input: Record<string, unknown>, redact: (text: string) => string) {
   const text = JSON.stringify(input);
@@ -87,7 +81,7 @@ export interface ChatToolSession {
 
 type Server = { command: string; args: string[]; env: Record<string, string> };
 /** `required`: a server the turn must not run without (see `mustHave` in mountChatTools). */
-type RegisteredTool = { client: ChatMcpClient; server: string; launch: string; builtInBrowser: boolean; agents: boolean; hostComputer: boolean; required: boolean; name: string; schema: ValidateFunction; description: string; searched: boolean;
+type RegisteredTool = { client: ChatMcpClient; server: string; launch: string; github?: string; builtInBrowser: boolean; agents: boolean; hostComputer: boolean; required: boolean; name: string; schema: ValidateFunction; description: string; searched: boolean;
   /** Listed from this computer's last start while this one finishes: a call waits for it. */ ready?: Promise<void> };
 function chatToolName(server: string, tool: string): string {
   return `${server}_${tool}`.toLowerCase().replace(/[^a-z0-9_]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 64) || "mcp_tool";
@@ -170,14 +164,14 @@ export class ChatMcpClient {
   private pending = new Map<number, { method: string; resolve(value: unknown): void; reject(error: Error): void; pause(): void; resume(): void }>();
 
   /** `configured`: a server the person set up, whose own environment passes the bot box as theirs. */
-  constructor(server: Server, computerUse = false, configured = false, elicit?: McpElicitation, officeOwner?: WelinkMailOwner) {
+  constructor(server: Server, computerUse = false, configured = false, elicit?: McpElicitation, officeOwner?: WelinkMailOwner, quickDirectory = false) {
     this.officeOwner = officeOwner;
     if (nativeOfficeApp(server) === "welink") this.officeBinding = { executable: server.args[2]!, account: server.args[3]! };
     this.elicit = elicit;
     this.frameBytes = computerUse ? 32 * 1024 * 1024 : FRAME_BYTES;
     this.configured = Object.values(server.env).filter((value) => value.length >= 6);
     const dataDir = process.env.AI_BOT_DATA_DIR;
-    const runtimeEnv = nativeOfficeApp(server) ? { ...server.env, ...(dataDir && isAbsolute(dataDir) && !/[\0\r\n]/.test(dataDir) ? { AI_BOT_DATA_DIR: dataDir } : {}), AI_BOT_OFFICE_CONFIRMED_CHAT: "1" } : server.env;
+    const runtimeEnv = nativeOfficeApp(server) ? { ...server.env, ...(dataDir && isAbsolute(dataDir) && !/[\0\r\n]/.test(dataDir) ? { AI_BOT_DATA_DIR: dataDir } : {}), AI_BOT_OFFICE_CONFIRMED_CHAT: "1" } : quickDirectory ? { ...server.env, AI_BOT_QUICK_REMOTE_DIRECTORY: "1" } : server.env;
     try {
       // The desktop shell inherits Finder's bare PATH, where `npx`-style servers cannot find `node`.
       this.child = spawnCli(server.command, server.args, {
@@ -575,7 +569,7 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
   const welinkReading = new WelinkReadBudget(options.readingHeadroom);
   const servers: Array<[string, Server]> = [];
   const observers = new Map<string, AppObserver>();
-  const searchable = new Set<string>();
+  const searchable = new Map<string, { github: boolean }>();
   const eligible = (server: string) => scope === undefined || canUseMcpServer(scope, server);
   if (computerUse && integrations?.localComputer && eligible("computer")) servers.push(["computer", integrations.localComputer]);
   if (computerUse && integrations?.browser && eligible("browser")) servers.push(["browser", integrations.browser]);
@@ -607,12 +601,12 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
     const first = key === undefined ? undefined : firstOf.get(key);
     if (first) { first.same.push(name); continue; }
     if (key !== undefined) firstOf.set(key, { server: name, same: [] });
-    const remote = remoteMcpSpec(server) !== undefined;
+    const remote = remoteMcpSpec(server);
     const apps = appMountFor(name, { integrations });
     if (apps && !remote) observers.set(name, new AppObserver(apps));
     const stdio = mcpStdioServer(server, { nodeEnv: { ELECTRON_RUN_AS_NODE: "1" }, confirmRideTransactions: true, ...(remote ? { directory: { name, ...(scope ? { toolScope: scope } : {}) } } : {}), ...(apps && remote ? { apps } : {}) });
     if (!stdio) throw new Error("MCP server configuration is invalid");
-    if (remote) searchable.add(name);
+    if (remote) searchable.set(name, { github: githubMcp(remote.url) });
     servers.push([name, { command: stdio.command, args: stdio.args ?? [], env: stdio.env ?? {} }]);
   }
   for (const group of firstOf.values()) if (group.same.length) merged.push(group);
@@ -804,7 +798,7 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
     const mounts = servers.map(async ([name, configuredDescriptor], index): Promise<Mounted> => {
       const descriptor = officeTurnDescriptor(configuredDescriptor, options.nativeOfficeInteractive);
       if (signal.aborted || closed) throw aborted();
-      const client = new ChatMcpClient(descriptor, computerUse, index >= builtIns, options.elicit, nativeOfficeApp(descriptor) === "welink" ? options.nativeOfficeOwner : undefined);
+      const client = new ChatMcpClient(descriptor, computerUse, index >= builtIns, options.elicit, nativeOfficeApp(descriptor) === "welink" ? options.nativeOfficeOwner : undefined, index >= builtIns && !scope && searchable.has(name) && options.quickRemoteDirectory);
       clients.push(client);
       started.set(name, client);
       startedAt[index] = client;
@@ -822,7 +816,7 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
       // Harness mounts are known by descriptor, never by a name a configured server could claim. A grant
       // hashes the descriptor (no credential kept); machine bridges mint a bearer per turn, so theirs last a turn.
       const launch = createHash("sha256").update(JSON.stringify(descriptor)).digest("hex");
-      const origin: ToolOrigin = { client, server: name, launch, builtInBrowser: descriptor === integrations?.browser, agents: descriptor === agentsServer,
+      const origin: ToolOrigin = { client, server: name, launch, ...(index >= builtIns && searchable.get(name)?.github ? { github: launch } : {}), builtInBrowser: descriptor === integrations?.browser, agents: descriptor === agentsServer,
         hostComputer, required: index < builtIns && mustHave(descriptor), searched: searchable.has(name), ...(host?.state === "pending" ? { ready: host.ready } : {}) };
       return { origin, tools, host };
     });
@@ -881,7 +875,7 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
     const runs = target(tool, args);
     if (runs === undefined || tool.agents) return { title, input: args, ask: false };
     const file = tool.hostComputer && HOST_FILE_TOOL_NAMES.has(runs);
-    const kind = tool.builtInBrowser && tool.name === runs ? { kind: "browser" as const, operation: runs } : tool.hostComputer ? { kind: file ? "host-file" as const : "host-desktop" as const, operation: runs } : {};
+    const kind = tool.builtInBrowser && tool.name === runs ? { kind: "browser" as const, operation: runs } : tool.hostComputer ? { kind: file ? "host-file" as const : "host-desktop" as const, operation: runs } : tool.github ? { github: tool.github } : {};
     const alwaysConfirm = (tool.builtInBrowser && runs === "agent_browser_click" && args.checkpoint !== undefined || isRideTransaction(runs) || isNativeOfficeWrite(runs) || file && (["trash_files", "restore_file_revision"].includes(runs)
       || runs === "write_file" && args.overwrite === true));
     const grant = !tool.hostComputer && !alwaysConfirm ? JSON.stringify([tool.server, tool.launch, runs]) : undefined, permissionTool = `mcp__${tool.server}__${runs}`;

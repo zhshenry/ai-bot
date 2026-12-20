@@ -1,4 +1,5 @@
-import { createHash, generateKeyPairSync, randomBytes } from "node:crypto";
+import { createHash, generateKeyPairSync, randomBytes, randomInt } from "node:crypto";
+import { once } from "node:events";
 import { createServer } from "node:http";
 import { setTimeout as delay } from "node:timers/promises";
 import { release } from "node:os";
@@ -49,7 +50,18 @@ async function traeCallback(signal: AbortSignal) {
   const close = () => { reject(new WorkBuddyError("auth")); signal.removeEventListener("abort", close); server.close(); server.closeAllConnections(); };
   signal.addEventListener("abort", close, { once: true }); server.requestTimeout = 10000;
   try {
-    signal.throwIfAborted(); await new Promise<void>((yes, no) => { server.once("error", no); server.listen(0, "127.0.0.1", yes); }); signal.throwIfAborted();
+    // A system-assigned port can fall on the Fetch blocked port list.
+    for (let attempt = 0; attempt < 10; attempt++) {
+      signal.throwIfAborted();
+      try {
+        server.listen(randomInt(49152, 65536), "127.0.0.1");
+        await once(server, "listening", { signal });
+        break;
+      } catch (error) {
+        if (!["EADDRINUSE", "EACCES"].includes((error as NodeJS.ErrnoException).code ?? "")) throw error;
+      }
+    }
+    signal.throwIfAborted();
     const address = server.address(); if (!address || typeof address === "string") throw new WorkBuddyError("network");
     return { url: `http://127.0.0.1:${address.port}/authorize`, trace, result, close };
   } catch (error) { close(); throw error; }

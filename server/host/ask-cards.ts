@@ -18,8 +18,8 @@ import { isStopCommand } from "../room-holds.ts";
 import { needsInputQuestion } from "../runtime-coordinator.ts";
 import { withDefault } from "../runtime/questions.ts";
 import type { BotRecord, Message, Store } from "../store.ts";
-import { conversationLanguage, serverLine } from "../server-lines.ts";
-import { settledWaitingChip } from "../waiting-on-person.ts";
+import { conversationLanguage, isServerLine, serverLine } from "../server-lines.ts";
+import { approvalRetryAction, settledWaitingChip } from "../waiting-on-person.ts";
 import { botExchangeRef, deliverBotExchange } from "./bot-exchange.ts";
 
 const OPEN_QUESTION = "needs-input-";
@@ -113,9 +113,12 @@ export function createAskCards(deps: AskCardsDeps) {
   function showWaitingOnPersonChip(threadId: string, requestId: string, asker: BotRecord, kind: "approval" | "answer") {
     const delegator = delegatorOf(threadId);
     if (!delegator || delegator.threadId === threadId || deps.copiedInto(delegator.threadId, asker.id, threadId)) return;
+    const request = kind === "approval" && !deps.keptPrivate(threadId, delegator.threadId)
+      ? store.messagesFor(threadId).findLast(row => row.card?.requestId === requestId) : undefined;
     const chip = store.appendMessage(delegator.threadId, { role: "bot", kind: "activity",
       from: { botId: asker.id, name: asker.name, color: asker.color },
-      tool: { name: `Waiting on your ${kind} in @${asker.name}`, nameCode: kind === "approval" ? "chat.notice.waitingApprovalElsewhere" : "chat.notice.waitingAnswerElsewhere", nameParams: { name: asker.name } },
+      tool: { name: `Waiting on your ${kind} in @${asker.name}`, nameCode: kind === "approval" ? "chat.notice.waitingApprovalElsewhere" : "chat.notice.waitingAnswerElsewhere", nameParams: { name: asker.name },
+        ...(kind === "approval" ? { peerApproval: { status: "pending", tool: request?.card?.tool, cardId: request?.id } } : {}) },
       threadRef: { botId: asker.id, threadId, title: store.taskByThread(asker.id, threadId)?.title ?? asker.name },
     });
     waitingOnPersonChips.set(`${threadId}:${requestId}`, { threadId: delegator.threadId, messageId: chip.id, name: asker.name, kind });
@@ -127,9 +130,12 @@ export function createAskCards(deps: AskCardsDeps) {
       waitingOnPersonChips.delete(key);
       const existing = store.messagesFor(chip.threadId).find((message) => message.id === chip.messageId);
       if (!existing?.tool) continue;
-      store.patchMessage(chip.threadId, chip.messageId, {
-        tool: { ...existing.tool, ...settledWaitingChip(chip.name, chip.kind, resolved?.behavior ?? "deny", resolved?.source ?? "system", conversationLanguage(chip.threadId)) },
-      });
+      const source = resolved?.source ?? "system";
+      const settled = settledWaitingChip(chip.name, chip.kind, resolved?.behavior ?? "deny", source, conversationLanguage(chip.threadId));
+      const status = source === "timeout" ? "timeout" : source === "system" || source === "unavailable" ? "closed" : settled.ok ? "approved" : "denied";
+      store.patchMessage(chip.threadId, chip.messageId, { tool: existing.tool.peerApproval
+        ? { ...settled, peerApproval: { ...existing.tool.peerApproval, status } }
+        : { ...existing.tool, ...settled } });
     }
   }
 
@@ -208,6 +214,20 @@ export function createAskCards(deps: AskCardsDeps) {
     message.kind === "activity" && (message.threadRef?.threadId ?? message.comm?.threadId) === node.threadId && message.tool?.name === chip
     && message.at >= (node.startedAt ?? node.createdAt));
 
+  function retryOrigin(parentId: string, node: HandoffView, asked: ReturnType<typeof withDefault>) {
+    if (node.groupId || !asked.default || !isServerLine("server.teammates.approvalAsk.retry", asked.default)
+      || !(isServerLine("server.teammates.approvalAsk.one", asked.question) || isServerLine("server.teammates.approvalAsk.many", asked.question))) return;
+    const since = node.startedAt ?? node.createdAt;
+    const expired = new Set(store.messagesFor(node.threadId)
+      .filter(row => row.at >= since && row.card?.expired && asked.question.includes(approvalRetryAction(row.card)))
+      .map(row => row.id));
+    return store.activePath(parentId).findLast(row => {
+      const approval = row.tool?.peerApproval;
+      return row.threadRef?.threadId === node.threadId && row.threadRef.botId === node.botId && row.at >= since
+        && approval?.status === "timeout" && approval.cardId && expired.has(approval.cardId) && !approval.retryFor;
+    });
+  }
+
   /** `restored`: a restart parks it again, and nothing already shown is shown twice. */
   function park(node: HandoffView, question: string, restored?: boolean) {
     if (!node.parentId && node.cards?.length) return;
@@ -226,7 +246,8 @@ export function createAskCards(deps: AskCardsDeps) {
     }
     const parent = node.parentId ? deps.node(node.parentId) : undefined;
     const title = store.taskByThread(bot.id, node.threadId)?.title ?? "Teammate work";
-    const chip = `${bot.name} needs your input: ${withDefault(question).question.slice(0, 180)}`;
+    const asked = withDefault(question);
+    const chip = `${bot.name} needs your input: ${asked.question.slice(0, 180)}`;
     const group = parent?.groupId ? store.group(parent.groupId) : undefined;
     let liveParent: HandoffView | undefined;
     if (parent?.groupId) liveParent = group && store.groupTaskByThread(group.id, parent.threadId) ? parent : undefined;
@@ -235,10 +256,12 @@ export function createAskCards(deps: AskCardsDeps) {
     const posted = asksWithCard && questionCard(node, question);
     if (restored && (asksWithCard ? !posted : !liveParent || chipShown(liveParent.threadId, node, chip))) return;
     if (liveParent && !(asksWithCard && deps.copiedInto(liveParent.threadId, bot.id, node.threadId))) {
+      const timeout = retryOrigin(liveParent.threadId, node, asked);
       store.appendMessage(liveParent.threadId, {
         role: "bot", kind: "activity",
         from: { botId: bot.id, name: bot.name, color: bot.color },
-        tool: { name: chip, ok: true, nameCode: "chat.notice.teammateNeedsInput", nameParams: { name: bot.name, question: withDefault(question).question.slice(0, 180) } },
+        tool: { name: chip, ok: true, nameCode: "chat.notice.teammateNeedsInput", nameParams: { name: bot.name, question: asked.question.slice(0, 180) },
+          ...(timeout ? { peerApproval: { ...timeout.tool!.peerApproval!, retryFor: timeout.id } } : {}) },
         ...(node.groupId ? { comm: { groupId: node.groupId, threadId: node.threadId, withBotId: bot.id, withName: bot.name, withColor: bot.color } }
           : { threadRef: { botId: bot.id, threadId: node.threadId, title } }),
       });

@@ -37,7 +37,7 @@ function plan(bots: Array<{ id: string }>) {
     { key: "weekly", match: ["every friday at 4pm, send me a weekly report"], repeat: true, steps: [{ tool: "create_trigger", arguments: { when: "schedule", name: "Weekly report", instructions: "Send me a weekly report.", schedule: { type: "weekly", time: "16:00", weekdays: ["friday"] } } }], reply: "Every Friday at 4." },
     { key: "run-summary", match: ["Send me a summary of my inbox"], repeat: true, steps: [], reply: "Inbox: 3 new emails, nothing urgent." },
     { key: "run-lead", match: ["Draft a follow-up for the lead."], repeat: true, steps: [], reply: "Drafted a follow-up for Ada." },
-    { key: "run-failing", match: ["Check the sales inbox."], repeat: true, steps: [], failWith: "Not logged in · Please run /login" },
+    { key: "run-failing", match: ["Check the sales inbox."], repeat: true, steps: [], error: "Not logged in · Please run /login" },
     { key: "run-hourly", match: ["Count the new leads."], repeat: true, steps: [], reply: "4 new leads." },
     { key: "chat", match: [""], repeat: true, steps: [], reply: "OK." },
   ];
@@ -46,7 +46,7 @@ function plan(bots: Array<{ id: string }>) {
 
 type App = Awaited<ReturnType<typeof openApp>>;
 
-(enabled ? it : it.skip)("explains an old automation notification and keeps it cleared after restart", async () => {
+(enabled ? it : it.skip)("keeps a recovered failure in history without unread badges or writes after restart", async () => {
   const server = await launchRestartableServer({ scripted: true, dataDirRoot: SHORT_TMP });
   let app: App | undefined;
   try {
@@ -56,7 +56,7 @@ type App = Awaited<ReturnType<typeof openApp>>;
       return response.json();
     };
     const bot = (await api("GET", "/api/bots?messages=0")).bots[0];
-    const setReply = (fail: boolean) => writeFileSync(server.planPath, JSON.stringify({ [bot.id]: { script: [{ key: "check", match: ["Check notification history."], repeat: true, steps: [], ...(fail ? { failWith: "Provider disconnected." } : { reply: "Nothing new." }) }] } }));
+    const setReply = (fail: boolean) => writeFileSync(server.planPath, JSON.stringify({ [bot.id]: { script: [{ key: "check", match: ["Check notification history."], repeat: true, steps: [], ...(fail ? { error: "Provider disconnected." } : { reply: "Nothing new." }) }] } }));
     const { routine } = await api("POST", "/api/routines", { name: "Keep an eye on my day", prompt: "Check notification history.", botId: bot.id, schedule: { type: "interval", everyMinutes: 1440, anchorAt: Date.now() + 86_400_000 } });
     let failedId = "";
     for (let index = 0; index < 7; index++) {
@@ -69,14 +69,17 @@ type App = Awaited<ReturnType<typeof openApp>>;
     await server.start();
     app = await openApp(server, { shots: join(SHOTS, "notification"), bots: { [bot.name]: bot.id } });
     await app.openAutomations();
-    await expect.poll(() => app!.rowText(routine.name)).toContain("Provider disconnected.");
-    expect(await app.evaluate('Boolean(document.querySelector(\'[data-testid="routines-attention"]\'))')).toBe(true);
-    await app.screenshot("unread-failure-explained");
+    await expect.poll(() => app!.rowText(routine.name)).toContain(routine.name);
+    expect(await app.rowText(routine.name)).not.toContain("Provider disconnected.");
+    expect(await app.evaluate('Boolean(document.querySelector(\'[data-testid="routines-attention"]\'))')).toBe(false);
+    await app.screenshot("failure-recovered");
     await app.openRow(routine.name);
     await expect.poll(app.panel).toContain("Provider disconnected.");
-    await expect.poll(async () => Boolean((await api("GET", "/api/routines")).runs.find((run: { id: string }) => run.id === failedId)?.seenAt)).toBe(true);
+    const failed = (await api("GET", "/api/routines")).runs.find((run: { id: string }) => run.id === failedId);
+    expect(failed).toMatchObject({ status: "failed" });
+    expect(failed.seenAt).toBeUndefined();
     await expect.poll(() => app!.evaluate('Boolean(document.querySelector(\'[data-testid="routines-attention"]\'))')).toBe(false);
-    await app.screenshot("failure-read");
+    await app.screenshot("failure-history");
     await app.close();
     app = undefined;
     await server.stop();
@@ -119,12 +122,11 @@ async function openApp(server: { url: string; port: number; dataDir: string; log
   };
   const fill = (selector: string, value: string) => evaluate(`(() => { const field = document.querySelector(${JSON.stringify(selector)}); const prototype = field instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype; Object.getOwnPropertyDescriptor(prototype, "value").set.call(field, ${JSON.stringify(value)}); field.dispatchEvent(new Event("input", { bubbles: true })); return field.value; })()`);
   const select = (label: string, option: string) => evaluate(`(() => { const field = document.querySelector('select[aria-label=${JSON.stringify(label)}]'); field.value = [...field.options].find((candidate) => candidate.textContent === ${JSON.stringify(option)}).value; field.dispatchEvent(new Event("change", { bubbles: true })); return field.value; })()`);
-  const row = (sentence: string) => `[...document.querySelectorAll("[data-automation]")].find((item) => item.innerText.includes(${JSON.stringify(sentence)}))`;
+  const row = (sentence: string) => `[...document.querySelectorAll("[data-automation]")].find((item) => item.innerText.includes(${JSON.stringify(sentence)}) || item.querySelector("button[title]")?.title === ${JSON.stringify(sentence)})`;
   const rowText = (sentence: string) => evaluate(`${row(sentence)}?.innerText ?? ""`) as Promise<string>;
   const rowStatus = (sentence: string) => evaluate(`${row(sentence)}?.dataset.automationStatus ?? "gone"`) as Promise<string>;
   const flip = (sentence: string) => evaluate(`(() => { const toggle = ${row(sentence)}?.querySelector("[role=switch]"); toggle?.click(); return toggle?.getAttribute("aria-checked") ?? null; })()`);
   const switchState = (sentence: string) => evaluate(`${row(sentence)}?.querySelector("[role=switch]")?.getAttribute("aria-checked") ?? null`) as Promise<string | null>;
-  /** Opens an automation from its row: the row's title is its name, with the sentence beneath. */
   const openRow = async (sentence: string) => {
     const found = await evaluate(`(() => { const button = ${row(sentence)}?.querySelector("button"); button?.click(); return Boolean(button); })()`);
     expect(found, sentence).toBe(true);
@@ -137,7 +139,13 @@ async function openApp(server: { url: string; port: number; dataDir: string; log
   const openAutomations = async () => {
     // A narrow window keeps the sidebar behind its menu button.
     await evaluate(`document.querySelector('button[aria-label="Open bot list"]')?.click(); true`);
-    await expect.poll(() => evaluate(`(() => { const entry = [...document.querySelectorAll("nav button")].find((button) => button.textContent.trim() === "Automations"); entry?.click(); return Boolean(entry); })()`)).toBe(true);
+    await expect.poll(() => evaluate(`(() => {
+      const entry = [...document.querySelectorAll("nav button, [role=menuitem]")].find((button) => button.textContent.trim() === "Automations");
+      if (entry) { entry.click(); return true; }
+      const account = document.querySelector("[data-sidebar-account]")?.closest("button");
+      if (account?.getAttribute("aria-expanded") !== "true") account?.click();
+      return false;
+    })()`)).toBe(true);
     await expect.poll(() => text("main h1"), { timeout: 15_000 }).toBe("Automations");
   };
   /** Opens a bot's chat; with `thread`, that conversation, as a person would from the bot's thread list. */
@@ -242,7 +250,7 @@ async function openApp(server: { url: string; port: number; dataDir: string; log
       expect(await flip(sentence)).toBe("true");
       await expect.poll(() => switchState(sentence)).toBe("false");
       await expect.poll(() => rowStatus(sentence)).toBe("paused");
-      expect(await rowText(sentence)).toMatch(/^.+\nPaused · /);
+      expect(await rowText(sentence)).toMatch(/\nPaused · /);
       expect(await rowText(sentence)).not.toContain("next:");
       if (sentence === SCHEDULE) await screenshot("list-switched-off");
       await reload();
@@ -327,7 +335,7 @@ async function openApp(server: { url: string; port: number; dataDir: string; log
     await expect.poll(panel, { timeout: 30_000 }).toContain("Needs you");
     expect(await panel()).toContain("It's signed out. Sign in again so it can run.");
     await click("Close");
-    await expect.poll(() => evaluate(`document.querySelector("[data-automation]")?.innerText ?? ""`)).toContain(FAILING);
+    await expect.poll(() => evaluate(`document.querySelector("[data-automation] button[title]")?.title ?? ""`)).toContain(FAILING);
     expect(await rowStatus(FAILING)).toBe("needs-you");
     expect(await rowText(FAILING)).toContain("Needs you: It's signed out. Sign in again so it can run.\nSign in");
     await screenshot("needs-you");

@@ -262,6 +262,8 @@ describe("independent bot tasks through the isolated control surface", () => {
     const unanswered = await permission(models[1], "unanswered-approval", { command: "npm run release-check" });
     await expect.poll(async () => Boolean(await card("unanswered-approval"))).toBe(true);
     expect((await chiefChips()).at(-1).tool.name).toBe("Waiting on your approval in @Release Peer");
+    const pending = (await chiefChips()).at(-1);
+    expect(pending.tool.peerApproval).toEqual({ status: "pending", tool: "Bash", cardId: (await card("unanswered-approval")).id });
     const expiry = join(session.info.dataDir, "expire-approvals");
     writeFileSync(expiry, "expire");
     await expect.poll(() => unanswered.find((answer) => answer.id === "unanswered-approval")).toMatchObject({ behavior: "deny", source: "timeout" });
@@ -298,6 +300,9 @@ describe("independent bot tasks through the isolated control surface", () => {
       .some((message: any) => message.card?.requestId?.startsWith("needs-input-") && message.card.options?.includes("Try again"))).toBe(true);
     await expect.poll(async () => (await api("GET", `/api/threads/${chief.activeTaskId}/messages?limit=100`)).body.messages
       .some((message: any) => message.tool?.name?.includes("needs your input") && message.tool.name.includes("npm run release-check"))).toBe(true);
+    const receipts = await chiefChips();
+    expect(receipts.find(row => row.id === pending.id)?.tool.peerApproval).toEqual({ ...pending.tool.peerApproval, status: "timeout" });
+    expect(receipts.at(-1)?.tool.peerApproval?.retryFor).toBe(pending.id);
     evidence.push({ requestId, question: question.slice(0, 400) });
   }, 60_000);
 

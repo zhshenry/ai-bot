@@ -4,8 +4,11 @@ import { join } from "node:path";
 import type { MemoryModelStatus } from "../shared/memory-model.ts";
 import { writeFileAtomic } from "./atomic.ts";
 import { DATA_DIR } from "./config.ts";
-import { isTaskCheckpoint, MEMORY_EXCLUSIONS } from "./memory-write-policy.ts";
+import { isTaskCheckpoint, memoryFilter, MEMORY_EXCLUSIONS, MEMORY_VALUE, profileReference, type MemoryProfile } from "./memory-write-policy.ts";
+import { topicPassages } from "./recall.ts";
+import { redactSecretsInText } from "./redact.ts";
 import { reviewMemory } from "./memory-review.ts";
+import { forgetMemoryUpgrade, startMemoryUpgrade } from "./memory-upgrade.ts";
 import { CaptureBuffer, captureItemLimit, capturePrompt, captureSize, jsonPayload, newCandidates, parseCandidates, statedInConversation, worthCapturing, type Candidate, type CaptureBatch, type CaptureTurn } from "./memory-capture.ts";
 import { DREAM_FIRST_LOOKBACK_MS, DREAM_MIN_CONVERSATIONS, dreamPrompt, parseDream, type DreamBatch, type DreamConversation, type DreamCursors } from "./memory-dream.ts";
 import { checkDreamFacts } from "./memory-fact-checks.ts";
@@ -43,10 +46,8 @@ export interface UpkeepEngine {
   generateText?: (prompt: string, options?: SideJobTextOptions) => Promise<string>;
 }
 
-export interface UpkeepBot {
+export interface UpkeepBot extends MemoryProfile {
   id: string;
-  name: string;
-  soul?: string;
   memoryUpkeep?: boolean;
   memoryEnabled?: boolean;
 }
@@ -56,6 +57,7 @@ export function upkeepEnabled(bot: Pick<UpkeepBot, "memoryUpkeep" | "memoryEnabl
 }
 
 export interface UpkeepDeps {
+  localUpgrade?: boolean;
   bots: () => readonly UpkeepBot[];
   bot: (id: string) => UpkeepBot | undefined;
   engine: (botId: string) => UpkeepEngine | null;
@@ -248,6 +250,7 @@ export function createMemoryUpkeep(deps: UpkeepDeps): MemoryUpkeep {
   let first: ReturnType<typeof setTimeout> | null = null;
   let generation = 0;
   let paused = false;
+  let upgrade: ReturnType<typeof startMemoryUpgrade> | undefined;
   const cancelled = (started: number) => started !== generation || paused;
   // Flushed chats wait here, also through a backup; one worker drains it, one capture call at a time.
   const queue: Waiting[] = [];
@@ -318,8 +321,8 @@ export function createMemoryUpkeep(deps: UpkeepDeps): MemoryUpkeep {
   const writing = deps.writing ?? (<T>(_botId: string, write: () => T): T => write());
 
   function eligibleFact(botId: string) {
-    const rules = notebookIdentities(deps.bot(botId)?.soul ?? "");
-    return (text: string) => !isTaskCheckpoint(text) && !rules.has(factIdentity(text)) && !isForgotten(text);
+    const reject = memoryFilter(deps.bot(botId), "write");
+    return (text: string) => !isTaskCheckpoint(text) && !reject(text) && !isForgotten(text);
   }
 
   /** Files items under one source label, with the step and thread (when there is one) on every journal row. */
@@ -416,12 +419,15 @@ export function createMemoryUpkeep(deps: UpkeepDeps): MemoryUpkeep {
     }
     ensureWorkspace(id);
     const today = memoryDate(now());
+    const query = conversations.flatMap(c => c.turns.map(t => [t.person, t.bot, ...(t.room ?? []).map(line => line.text)].join(" "))).join(" ");
+    const related = topicPassages(id, query.slice(-4000)).filter(note => !isForgotten(note.snippet));
     const answer = await ask(id, engine, capturePrompt({
       botName: bot.name,
+      profile: bot,
       conversations: conversations.map((conversation) => conversation.turns),
-      notebook: readRaw(id, "MEMORY.md") ?? "",
+      notebook: redactSecretsInText(readRaw(id, "MEMORY.md") ?? ""),
       today,
-      topics: memoryTopicIndex(id),
+      topics: redactSecretsInText([memoryTopicIndex(id), ...related.map(note => JSON.stringify(note))].join("\n")),
     }));
     if (started !== generation) return { ...off, note: "upkeep stopped" };
     if (answer === null) {
@@ -760,7 +766,7 @@ export function createMemoryUpkeep(deps: UpkeepDeps): MemoryUpkeep {
     const first = readRaw(botId, "MEMORY.md") ?? "";
     const notebook = contradictionCandidates(first, today);
     const historySnapshot = JSON.stringify(conversations);
-    const answer = await ask(botId, engine, dreamPrompt({ botName: bot.name, today, conversations, notebook, topics: memoryTopicIndex(botId) }) + "\n" + MEMORY_EXCLUSIONS, DREAM_TIMEOUT_MS);
+    const answer = await ask(botId, engine, dreamPrompt({ botName: bot.name, today, conversations, notebook, topics: memoryTopicIndex(botId) }) + "\n" + MEMORY_EXCLUSIONS + MEMORY_VALUE + "\n" + profileReference(bot), DREAM_TIMEOUT_MS);
     if (cancelled(started) || !upkeepEnabled(deps.bot(botId))) return report("Memory upkeep was stopped, switched off or paused during the dream; no changes were made.", chatCount, segments);
     if (answer === null) {
       const late = report("The dream did not answer in time.", chatCount, segments);
@@ -858,6 +864,11 @@ export function createMemoryUpkeep(deps: UpkeepDeps): MemoryUpkeep {
   async function tick(): Promise<void> {
     const started = generation;
     if (cancelled(started)) return;
+    if (upgrade) await upgrade(deps.bots(), now().getTime(), ({ id, name }) => {
+      const bot = deps.bot(id);
+      return upkeepEnabled(bot) && bot.name === name && !deps.busy(id) && !tidying.has(id) && !dreaming.has(id);
+    }, () => cancelled(started));
+    if (cancelled(started)) return;
     // One batch: the state file is written once at the end however many bots this tick touches.
     await batched(async () => {
       for (const bot of deps.bots()) {
@@ -893,6 +904,9 @@ export function createMemoryUpkeep(deps: UpkeepDeps): MemoryUpkeep {
       dropQueued(botId);
     },
     forgetBot(botId) {
+      if (deps.localUpgrade) {
+        try { forgetMemoryUpgrade(botId); } catch (error) { log(`memory backup removal failed: ${(error as Error).message}`); }
+      }
       buffer.dropBot(botId);
       dropQueued(botId);
       dropPending(botId);
@@ -911,7 +925,7 @@ export function createMemoryUpkeep(deps: UpkeepDeps): MemoryUpkeep {
         if (stopped() || cancelled(started) || !bot || bot.memoryEnabled === false) return null;
         const engine = deps.engine(botId);
         return engine ? ask(botId, engine, prompt) : null;
-      }));
+      }, deps.bot(botId)));
     },
     dream,
     ideas(botId) {
@@ -929,6 +943,10 @@ export function createMemoryUpkeep(deps: UpkeepDeps): MemoryUpkeep {
     tick,
     start() {
       if (timer) return;
+      if (deps.localUpgrade) {
+        try { upgrade = startMemoryUpgrade(deps.bots().filter(upkeepEnabled), now().getTime(), log); }
+        catch (error) { log(`memory upgrade unavailable: ${(error as Error).message}`); }
+      }
       if (deps.restoreTurn) {
         try {
           for (const saved of takePending()) {

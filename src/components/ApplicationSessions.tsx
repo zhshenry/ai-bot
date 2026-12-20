@@ -151,7 +151,7 @@ function NativeOpen({ task, botId }: { task: ApplicationTask; botId?: string }) 
         }
       }
       const requested = codeai ? (await api<{ requested: boolean }>("/api/codeai/open", {
-        method: "POST", body: JSON.stringify({ botId, sessionId: id, project: task.project }), timeoutMs: 20000,
+        method: "POST", body: JSON.stringify({ botId, sessionId: id, project: task.project }), timeoutMs: 65_000,
       })).requested : await window.ogb?.openCodexThread?.(id);
       setHint(requested ? undefined : codeai ? "appTask.noCodeAI" : "appTask.noCodex");
     } catch (error) {

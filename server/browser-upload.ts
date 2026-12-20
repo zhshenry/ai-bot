@@ -4,11 +4,12 @@ import { homedir } from "node:os";
 import { basename, isAbsolute, join, relative } from "node:path";
 import { promisify } from "node:util";
 
-import { BROWSER_UPLOAD_MAX_BYTES, FILE_MAX_BYTES, limitMegabytes } from "../shared/upload-limits.ts";
 import { safeFileName } from "./browser/cdp/downloads.ts";
 import { inSecretFolder, SECRET_FILE_REFUSAL } from "./secret-folder.ts";
 
 const MAX_FILES = 10;
+export const STAGED_UPLOAD_MAX_BYTES = 8 * 1024 * 1024 * 1024;
+const STAGED_UPLOAD_LIMIT = "Uploads are limited to 8 GiB";
 const readChunk = promisify(read), writeChunk = promisify(write);
 const NAMED_COPY_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
@@ -60,7 +61,7 @@ export async function namedUploadPaths(files: ReadonlyArray<{ file: string; name
       const source = openUpload(file);
       opened.push(source);
       total += source.size;
-      if (total > BROWSER_UPLOAD_MAX_BYTES) throw new BrowserUploadRefusal("Uploads are limited to 100 MiB per batch.");
+      if (total > STAGED_UPLOAD_MAX_BYTES) throw new BrowserUploadRefusal(`${STAGED_UPLOAD_LIMIT} per batch.`);
       return { file, name, source };
     });
     const paths: string[] = [];
@@ -91,7 +92,7 @@ function openUpload(source: string): { input: number; size: number } {
     if (process.platform === "linux" && readlinkSync(`/proc/self/fd/${input}`) !== source) throw new BrowserUploadRefusal(`${source} changed while staging the upload.`);
     const file = fstatSync(input, { bigint: true });
     if (!file.isFile()) throw new BrowserUploadRefusal(`${source} is not a file.`);
-    if (file.size > BigInt(FILE_MAX_BYTES)) throw new BrowserUploadRefusal(`Uploads are limited to ${limitMegabytes(FILE_MAX_BYTES)} MiB per file.`);
+    if (file.size > BigInt(STAGED_UPLOAD_MAX_BYTES)) throw new BrowserUploadRefusal(`${STAGED_UPLOAD_LIMIT} per file.`);
     return { input, size: Number(file.size) };
   } catch (error) {
     closeSync(input);

@@ -26,6 +26,7 @@ export interface MemoryFileInfo {
 }
 
 export interface MemoryOverview {
+  upgrade?: { id: string; removed: number; expires: number };
   lendingReview?: LendingReview;
   botId: string;
   workspacePath: string;
@@ -72,6 +73,10 @@ const memoryRoute = (botId: string, mine: boolean) => `/api/bots/${botId}/memory
 
 export function fetchMemoryOverview(botId: string, mine = false): Promise<MemoryOverview> {
   return api(memoryRoute(botId, mine));
+}
+
+export function undoMemoryUpgrade(botId: string, upgrade: string) {
+  return api(memoryRoute(botId, false) + "/review/undo", { method: "POST", body: JSON.stringify({ upgrade }) });
 }
 
 export function fetchMemoryDoc(botId: string, path: string, mine = false): Promise<MemoryDoc> {

@@ -19,8 +19,10 @@ it.each([{ flags: [] }, { flags: ["--ordinary"] }, { flags: ["--max-skills"] }])
     expect(summary.dispatched.phoneTools).toBe(0);
     expect(summary.historyMessages).toBe(flags.includes("--ordinary") ? 1 : 0);
     const actual = readFileSync(join(output, "actual-request.json"), "utf8");
-    expect(JSON.parse(actual).tools.map((tool: { function: { name: string } }) => tool.function.name)).toContain("coding_threads");
-    expect(JSON.parse(actual).tools.map((tool: { function: { name: string } }) => tool.function.name)).toEqual(expect.arrayContaining(["mcp_search_tools", "mcp_describe_tool", "mcp_call_tool"]));
+    const names = JSON.parse(actual).tools.map((tool: { function: { name: string } }) => tool.function.name);
+    expect(names).not.toContain("request_workbuddy_history");
+    expect(names).toContain("coding_threads");
+    expect(names).toEqual(expect.arrayContaining(["mcp_search_tools", "mcp_describe_tool", "mcp_call_tool"]));
     expect(JSON.parse(actual).tools.some((tool: { function: { name: string } }) => tool.function.name.startsWith("data_"))).toBe(false);
     expect(actual).not.toContain("Only read this procedure when this skill is selected");
     if (flags.includes("--max-skills")) {

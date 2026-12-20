@@ -36,12 +36,17 @@ const fileActions = new Map<string, LocaleKey>([
   ["trash_files", "approval.tool.deleteFile"], ["restore_file_revision", "approval.tool.restoreFile"],
 ]);
 
-export function describeTool(tool: string, detail: string): Display {
+export function describeTool(tool: string, detail: string, checkinStatusApp?: OptionCardData["checkinStatusApp"]): Display {
+  if (tool === "request_contact_info") return { source: "internal", title: t("contact.read"), icon: "tool", scope: t("toolApproval.once") };
   const parts = /^mcp__(.+?)__(.+)$/.exec(tool);
   const server = parts?.[1], operation = parts?.[2] ?? tool;
   const args = parameters(detail);
   const only = (...keys: string[]) => !!args && Object.keys(args).every(key => keys.includes(key));
   const label = toolLabel(tool);
+  if (checkinStatusApp && operation === "APP_CHECKIN_STATUS" && only() && checkinStatusApp === (server === "workbuddy" ? "workbuddy-desktop" : server)) {
+    const app = DESKTOP_APPS.find(item => item.id === checkinStatusApp)!.name;
+    return { source: "connector", icon: "link", title: t("toolApproval.origin.checkinStatus", { app }), scope: t("toolApproval.origin.checkinRead") };
+  }
   if (server === "github" && ["search_repositories", "get_me"].includes(operation)) {
     const search = operation === "search_repositories";
     const query = typeof args?.query === "string" ? args.query : "";
@@ -108,7 +113,7 @@ export function describeTool(tool: string, detail: string): Display {
 export function approvalDisplay(card: OptionCardData, detail: string) {
   const display: Display = card.yourComputer
     ? { source: "device", icon: "computer", title: t("toolApproval.origin.computer"), scope: t("toolApproval.once") }
-    : describeTool(approvalTool(card) ?? "", detail);
+    : describeTool(approvalTool(card) ?? "", detail, card.checkinStatusApp);
   const held = tFromServer(card.heldCode, card.held);
   const missing = held === en["server.toolReview.missing"] || held === t("server.toolReview.missing");
   return { ...display, scope: missing ? t("toolApproval.origin.unknown") : display.scope,

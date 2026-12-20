@@ -5,9 +5,10 @@ import type { Message } from "@/state/store";
 import type { LocaleKey } from "@/locales";
 import { t } from "@/lib/i18n";
 import { ToolIcon } from "./ToolIcon";
-import { approvalDisplay, approvalTool } from "@/lib/tool-approval-display";
 import { toolLabel } from "@/lib/tool-label";
+import { approvalDisplay, approvalTool } from "@/lib/tool-approval-display";
 import { fileApprovalTargets, toolApprovalState } from "@/lib/tool-approvals";
+import { isRoutineApproval } from "@/lib/routine-approvals";
 import { approvalDetailText } from "@/lib/approval-summary";
 import { yourComputerAsk } from "@/lib/your-computer";
 import { cn } from "@/lib/cn";
@@ -48,12 +49,17 @@ function ToolOrigin({ message }: { message: Message }) {
   </button>;
 }
 
+function visibleDetail(card: NonNullable<Message["card"]>) {
+  const detail = card.commandAllowlist?.command ?? approvalDetailText(card);
+  return !card.commandAllowlist && approvalTool(card)?.startsWith("mcp__") && /^\s*\{\s*\}\s*$/.test(detail) ? "" : detail;
+}
+
 export function OriginalRecord({ message }: { message: Message }) {
-  const card = message.card!;
+  const card = message.card!, detail = visibleDetail(card);
   return <>
     <p className="text-[12px] leading-5 text-ink-secondary">{t("toolApproval.original")}</p>
     <pre tabIndex={0} aria-label={t("toolApproval.original")} className="mt-1.5 max-h-60 overflow-auto whitespace-pre-wrap rounded-xl bg-ink/[0.035] p-3 font-mono text-[12px] leading-[18px] text-ink-secondary [overflow-wrap:anywhere]">
-      {`${t("toolApproval.tool", { tool: approvalTool(card) ?? "" })}\n${card.commandAllowlist?.command ?? approvalDetailText(card)}`}
+      {[t("toolApproval.tool", { tool: approvalTool(card) ?? "" }), detail].filter(Boolean).join("\n")}
     </pre>
   </>;
 }
@@ -93,18 +99,19 @@ export function ToolApprovalCard({ messages, bot, name, purpose, actions, more }
   const card = main.card, computer = Boolean(card.yourComputer), state = toolApprovalState(card), pending = state === "pending";
   const requester = bot?.name ?? name ?? t("approval.someone");
   const single = messages.length === 1;
-  const title = !single && !computer ? t("toolApproval.origin.device") : computer ? t(COMPUTER_TITLE[state]) : `${t(STATUS[state])} · ${toolLabel(approvalTool(card))}`;
+  const display = approvalDisplay(card, card.commandAllowlist?.command ?? approvalDetailText(card));
+  const title = !single && !computer ? t("toolApproval.origin.device") : computer ? t(COMPUTER_TITLE[state]) : `${t(STATUS[state])} · ${card.checkinStatusApp ? display.title : toolLabel(approvalTool(card))}`;
   const tools = computer ? messages.filter((one) => !one.card?.yourComputer) : messages;
   const denied = tools.filter((one) => toolApprovalState(one.card!) === "denied").length;
   const incomplete = tools.filter((one) => ["expired", "cancelled"].includes(toolApprovalState(one.card!))).length;
   const guest = useCloudGuest();
-  const detail = card.commandAllowlist?.command ?? approvalDetailText(card);
+  const detail = visibleDetail(card);
   const fileTargets = tools.flatMap(message => fileApprovalTargets(approvalTool(message.card!), approvalDetailText(message.card!)));
   const namedPlace = card.yourComputer?.app || card.yourComputer?.site || card.yourComputer?.files;
-  const display = approvalDisplay(card, detail);
   const via = card.answeredBy?.via;
   const Icon = !single && !computer ? Monitor : state === "allowed" ? Check : state === "expired" ? Clock3 : state === "denied" || state === "cancelled" ? X : Shield;
   const compact = !pending && single;
+  const inRun = record === null && single && isRoutineApproval(main);
   const toggle = { ref: trigger, type: "button" as const, "aria-expanded": open, "aria-controls": detailsId, onClick: () => setOpen(!open) };
   const chevron = <ChevronDown size={14} aria-hidden="true" className={cn("shrink-0", open && "rotate-180")} />;
   const identity = <div className="flex min-w-0 items-center gap-1.5 text-[13px] text-ink-secondary">
@@ -129,22 +136,27 @@ export function ToolApprovalCard({ messages, bot, name, purpose, actions, more }
     className={cn("w-full min-w-0 max-w-[560px] text-start text-ink", compact ? "rounded-[23px]" : "rounded-[26px] p-4", ELEVATED_CARD)}
     onKeyDown={(event) => { if (event.key === "Escape" && open) { event.stopPropagation(); setOpen(false); trigger.current?.focus(); } }}>
     {compact ? <>
-      <button {...toggle} className={cn(DISCLOSURE, "rounded-[23px] px-4 py-3 text-[13px] hover:bg-ink/[0.03]")} aria-live="polite">
+      <button {...toggle} className={cn(DISCLOSURE, "text-[13px] hover:bg-ink/[0.03]", inRun ? "rounded-lg px-1 py-2" : "rounded-[23px] px-4 py-3")} aria-live="polite">
         <ToolIcon display={display} small />
-        <span className="min-w-0 flex-1 text-[14px] font-semibold leading-5 text-ink [overflow-wrap:anywhere]">{display.title}</span>
+        <span className={cn("min-w-0 flex-1 leading-5 text-ink [overflow-wrap:anywhere]", !inRun && "text-[14px] font-semibold")}>{display.title}</span>
         <SourceBadge source={display.source} small />
         {status}{chevron}
       </button>
       {main.inbox && <div className="px-4 pb-2">{identity}</div>}
     </> : <>
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      {(!inRun || computer) && <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-[16px] font-semibold leading-6" aria-live="polite">
           <Icon size={18} aria-hidden="true" className={state === "allowed" && computer ? "text-success" : "text-ink-secondary"} />
           {computer ? t(COMPUTER_TITLE[state]) : pending ? t(STATUS[state]) : t("toolApproval.origin.device")}
         </div>
         {identity}
-      </div>
-      {pending && <div className="mt-4 flex min-w-0 items-center gap-3">
+      </div>}
+      {pending && inRun && !computer ? <div className="flex min-w-0 items-center gap-2">
+        <ToolIcon display={display} small />
+        <span className="min-w-0 font-semibold leading-5 [overflow-wrap:anywhere]">{display.title}</span>
+        <SourceBadge source={display.source} small />
+        <button {...toggle} aria-label={t("approval.applied.details")} className="ms-auto grid size-8 shrink-0 place-items-center rounded-lg text-ink-secondary hover:bg-inset pointer-coarse:size-11">{chevron}</button>
+      </div> : pending && <div className="mt-4 flex min-w-0 items-center gap-3">
         <ToolIcon display={display} />
         <div className="min-w-0">
           <p className="text-[17px] font-semibold leading-6 [overflow-wrap:anywhere]">{display.title}</p>
@@ -154,6 +166,7 @@ export function ToolApprovalCard({ messages, bot, name, purpose, actions, more }
           </div>
         </div>
       </div>}
+      {pending && inRun && !computer && display.scope && <p className={cn("mt-1 text-[13px]", display.missing ? "text-warning" : "text-ink-secondary")}>{display.scope}</p>}
       {pending && (display.target || purpose) && <dl className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-3 gap-y-1.5 text-[14px] leading-[21px] [overflow-wrap:anywhere]">
         {display.target && <><dt className="text-[13px] text-ink-secondary">{display.target[0]}</dt><dd className="font-medium">{display.target[1]}</dd></>}
         {purpose && <><dt className="text-[13px] text-ink-secondary">{t("toolApproval.purpose")}</dt><dd className="max-h-32 overflow-auto whitespace-pre-wrap">{purpose}</dd></>}
@@ -167,8 +180,8 @@ export function ToolApprovalCard({ messages, bot, name, purpose, actions, more }
       {pending && display.notice && <p className="mt-3 flex items-start gap-1.5 text-[13px] leading-5 text-warning [overflow-wrap:anywhere]"><CircleAlert size={15} className="mt-0.5 shrink-0" aria-hidden="true" />{display.notice}</p>}
       {pending && guest && <p data-cloud-guest-note className="mt-2 break-words text-[13px] text-ink-secondary">{t("chat.cloudGuest.ownerApproves")}</p>}
       {pending && (actions || more || record || disclosure) && <div data-tool-approval-actions className="mt-3 flex flex-wrap items-center gap-2 border-t border-ink/10 pt-3">
-        {record}{disclosure}
-        {more && <div className={cn("me-auto", disclosure && "border-s border-ink/10 ps-1 [&_button]:px-2 [&_button]:text-[13px]")}>{more}</div>}
+        {record}{(!inRun || computer) && disclosure}
+        {more && <div className={cn("me-auto", disclosure && !inRun && "border-s border-ink/10 ps-1 [&_button]:px-2 [&_button]:text-[13px]")}>{more}</div>}
         {actions && <div className="ms-auto flex min-w-0 flex-wrap items-center justify-end gap-2">{actions}</div>}
       </div>}
       {!pending && <div className="mt-3 border-t border-ink/10 pt-2">{disclosure}</div>}

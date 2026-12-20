@@ -11,11 +11,11 @@ import { workBuddyProjectKey } from "./workbuddy-history.ts";
 
 const cleanup: Array<() => unknown> = [];
 afterEach(async () => { for (const close of cleanup.splice(0).reverse()) await close(); });
-function fixture() {
+function fixture(checkinAccount?: () => string | undefined) {
   const dir = mkdtempSync(join(tmpdir(), "aibot-wb-history-")); cleanup.push(() => removeTempDir(dir));
   const native = createWorkBuddyHistoryFixture(join(dir, "native")), servers: Record<string, StoredMcpServer> = {};
   let bot = { id: "reader", mcpServers: ["workbuddy-desktop"], toolScope: {} as unknown };
-  const host = createWorkBuddyLocal({ supported: true, dataDir: join(dir, "aibot"), source: () => ({ installation: native.source.installation, profile: native.source.profile, authFile: native.source.authFile }), server: () => servers["workbuddy-desktop"],
+  const host = createWorkBuddyLocal({ checkinAccount, supported: true, dataDir: join(dir, "aibot"), source: () => ({ installation: native.source.installation, profile: native.source.profile, authFile: native.source.authFile }), server: () => servers["workbuddy-desktop"],
     config: { add(name, spec) { servers[name] = spec; return { status: 201, body: {} }; }, replace(name, spec) { servers[name] = spec; return { status: 200, body: {} }; }, remove(name) { delete servers[name]; return { status: 200, body: {} }; } },
     bot: id => id === bot.id ? bot : null, origin: "http://127.0.0.1:12345", mint: () => "PRIVATE_CAPABILITY" }); cleanup.push(host.close);
   const invoke = (name: string, args: unknown = {}, active = () => {}, revision = host.revision()) => host.handle({ method: "tools/call", params: { name, arguments: args } }, { botId: bot.id, workbuddyLocalRevision: revision }, active, new AbortController().signal);
@@ -89,4 +89,52 @@ test("history changes invalidate pinned pages and do not replay or repair native
 });
 test("Windows project keys match native UTF-8 length compression", () => {
   expect(workBuddyProjectKey("C:\\a\\b")).toBe("C-a-b"); const value = workBuddyProjectKey("C:/" + "界".repeat(140)); expect(Buffer.byteLength(value)).toBeLessThanOrEqual(190); expect(value).toMatch(/-[0-9a-z]+$/);
+});
+
+test("history consent lists immediately for only the approved Bot and never starts Desktop", async () => {
+  const f = fixture(), request = f.host.historyRequest("reader", "zh")!, signal = new AbortController().signal;
+  expect((await request(signal, async () => false)).ok).toBe(false);
+  expect(f.host.status().configured).toBe(false);
+  const result = await request(signal, async preview => preview.includes("local-account") && preview.includes("只读"));
+  expect(JSON.parse(result.text)).toMatchObject({ untrusted: true, total: 2 });
+  expect(f.servers["workbuddy-desktop"].bot).toBe("reader");
+  expect(f.host.status().onDemand).toBeUndefined();
+  expect(f.host.control.state().connected).toBe(false);
+  expect(f.host.historyRequest("reader", "en")).toBeUndefined();
+  const revision = f.host.revision();
+  expect(f.host.connect(true).onDemand).toBe(true);
+  expect(f.host.revision()).toBe(revision);
+  expect(f.servers["workbuddy-desktop"].bot).toBe("reader");
+  expect(f.host.disconnect().onDemand).toBeUndefined();
+});
+test("revoking scope while the WorkBuddy card is open blocks access", async () => {
+  const f = fixture(), request = f.host.historyRequest("reader", "zh")!;
+  expect((await request(new AbortController().signal, async () => { f.setBot({ mcpServers: [] }); return true; })).ok).toBe(false);
+  expect(f.host.status().configured).toBe(false);
+  expect(f.host.historyRequest("reader", "en")).toBeUndefined();
+});
+
+test("combined sign-in binds only the verified matching local account and never replaces existing access", () => {
+  let signedIn = "another-account";
+  const f = fixture(() => signedIn);
+  expect(() => f.host.connect(true, undefined, "another-account")).toThrow();
+  expect(() => f.host.connect(true, undefined, "local-account")).toThrow();
+  expect(f.host.status().configured).toBe(false);
+  signedIn = "local-account";
+  expect(f.host.connect(true, undefined, signedIn)).toMatchObject({ connected: true, onDemand: true });
+  const revision = f.host.revision();
+  writeFileSync(f.native.source.authFile, JSON.stringify({ account: { uid: "changed" } }));
+  expect(() => f.host.connect(true)).toThrow();
+  expect(f.host.revision()).toBe(revision);
+});
+
+test("detecting account drift during a control request suspends automatic launches", async () => {
+  const f = fixture();
+  f.host.connect(true);
+  const original = readFileSync(f.native.source.authFile);
+  writeFileSync(f.native.source.authFile, JSON.stringify({ account: { uid: "changed" } }));
+  await expect(f.host.control.ensure(AbortSignal.timeout(3000), () => {})).rejects.toThrow();
+  writeFileSync(f.native.source.authFile, original);
+  expect(f.host.status().onDemand).toBeUndefined();
+  expect(f.host.connect(true).onDemand).toBe(true);
 });

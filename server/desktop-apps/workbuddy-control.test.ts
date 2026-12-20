@@ -96,3 +96,28 @@ test("WorkBuddy controls require an exact selected ID and fresh confirmation key
   for (const patch of [{ threadId: undefined }, { threadId: "../file" }, { action: "steer" }, { action: "delete" }, { action: "rename", sessionKey: "a".repeat(64) }, { action: "interrupt", sessionKey: "a".repeat(64) }]) expect(workbuddyControlQuery({ ...base, ...patch })).toBeNull();
   expect(workbuddyControlQuery({ ...base, action: "rename", sessionKey: "a".repeat(64), title: "New title" })).not.toBeNull();
 });
+
+test("on-demand launch needs consent, checks permission before starting and shares one startup", async () => {
+  const f = fixture(), client = bridge(); mock.connect.mockResolvedValue(client);
+  const signal = new AbortController().signal;
+  await expect(f.manager.ensure(signal, () => {})).rejects.toThrow();
+  f.change({ onDemand: true });
+  await expect(f.manager.ensure(signal, () => { throw Error("Denied"); })).rejects.toThrow("Denied");
+  expect(mock.connect).not.toHaveBeenCalled();
+  await Promise.all([f.manager.ensure(signal, () => {}), f.manager.ensure(signal, () => {})]);
+  expect(mock.connect).toHaveBeenCalledOnce();
+  expect(f.manager.state().connected).toBe(true);
+  f.manager.close();
+});
+
+test.each(["login", "account"] as const)("WorkBuddy %s failure pauses launches until the owner confirms", async problem => {
+  const pause = vi.fn();
+  const current = () => ({ onDemand: pause.mock.calls.length === 0, revision: "original", identity: "owned", account: "owner", source: { profile: "fixture", installation: "fixture", authFile: "fixture" } });
+  const manager = createWorkBuddyControl({ current, pause });
+  mock.connect.mockRejectedValueOnce(new WorkBuddyBridgeError(problem));
+  await expect(manager.ensure(new AbortController().signal, () => {})).rejects.toThrow();
+  expect(pause).toHaveBeenCalledWith("original");
+  await expect(manager.ensure(new AbortController().signal, () => {})).rejects.toThrow();
+  expect(mock.connect).toHaveBeenCalledOnce();
+  manager.close();
+});

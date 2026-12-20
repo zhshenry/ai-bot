@@ -46,6 +46,7 @@ test("native navigation happens only by click, using the exact session and no ne
   await act(async () => host.querySelector<HTMLButtonElement>("[data-native-open]")!.click());
   expect(api).toHaveBeenCalledTimes(1);
   expect(api.mock.calls[0][0]).toBe("/api/codeai/open");
+  expect(api.mock.calls[0][1].timeoutMs).toBeGreaterThan(45_000);
   expect(JSON.parse(api.mock.calls[0][1].body)).toEqual({ botId: "manager", sessionId: id, project: "C:/test" });
   expect(host.textContent).toContain(t("appTask.noCodeAI"));
   expect(host.textContent).not.toContain("private vendor error");

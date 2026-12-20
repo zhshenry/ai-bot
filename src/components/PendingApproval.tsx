@@ -273,7 +273,9 @@ export function PendingApprovalActions({
   const { dispatch } = useStore();
   const ownerOrAdmin = useOwnerOrAdmin();
   const lock = useRef(false);
-  const [submitting, setSubmitting] = useState(false);
+  const [submission, setSubmission] = useState<"once" | "other" | null>(null);
+  const submitting = submission !== null;
+  const onceStatus = submission === "once" ? t("toolApproval.submitting") : undefined;
   const [error, setError] = useState("");
   if (pending.message.card?.folderAccess) return null;
   const isRoutineRequest = isRoutineApproval(pending);
@@ -287,7 +289,10 @@ export function PendingApprovalActions({
     : undefined;
   const decide = (behavior: "allow" | "deny", always = false, rememberCommand = false) => {
     if (lock.current) return;
-    lock.current = true; setSubmitting(true); setError("");
+    lock.current = true;
+    const once = part === "primary" && behavior === "allow" && !always && !rememberCommand && !communication && !durableRequest;
+    setSubmission(once ? "once" : "other");
+    setError("");
     dispatch({
       type: "decideRequest",
       threadId,
@@ -299,7 +304,7 @@ export function PendingApprovalActions({
       always: always && !pending.allowKey && pending.allowSession ? true : undefined,
       rememberCommand: rememberCommand || undefined,
       inlineError: part === "primary" && (isRoutineRequest || isToolApproval(pending.message)),
-      onError: (message) => { lock.current = false; setSubmitting(false); setError(message); },
+      onError: (message) => { lock.current = false; setSubmission(null); setError(message); },
     });
   };
 
@@ -368,10 +373,14 @@ export function PendingApprovalActions({
       type="button"
       onClick={() => decide("allow")}
       disabled={communication?.disabled || isSkillRequest && !reviewedSha256}
-      className={cn(allow.className, communication && "min-w-20 px-3")}
+      aria-label={onceStatus}
+      data-idle-label={onceStatus ? t("approval.action.allowOnce") : undefined}
+      className={cn(allow.className, communication && "min-w-20 px-3", onceStatus && "relative before:invisible before:content-[attr(data-idle-label)]")}
       style={allow.style}
     >
-      {pending.message.card?.routineRequest?.batch ? t("automations.change.confirm", { count: pending.message.card.routineRequest.batch.length }) : communication ? communication.label : titled && pending.message.card ? titledCardAction(pending.message.card) : isSkillRequest
+      {onceStatus ? (
+        <span role="status" className="absolute inset-0 flex items-center justify-center whitespace-nowrap text-[13px] text-ink-secondary">{onceStatus}</span>
+      ) : pending.message.card?.routineRequest?.batch ? t("automations.change.confirm", { count: pending.message.card.routineRequest.batch.length }) : communication ? communication.label : titled && pending.message.card ? titledCardAction(pending.message.card) : isSkillRequest
         ? pending.message.card?.skillRequest?.action === "update"
           ? t("approval.action.update")
           : t("approval.action.enable")
@@ -380,7 +389,13 @@ export function PendingApprovalActions({
           : t("approval.action.allowOnce")}
     </button>,
   ].filter(Boolean) : [];
-  if (part === "primary") return <fieldset disabled={submitting} aria-busy={submitting} className="contents">{primary}{submitting && <span role="status" className="text-[13px] text-ink-secondary">{t("toolApproval.submitting")}</span>}{error && <p role="alert" className="w-full break-words text-[13px] text-danger">{error}</p>}</fieldset>;
+  if (part === "primary") return (
+    <fieldset disabled={submitting} aria-busy={submitting} className="contents">
+      {primary}
+      {submission === "other" && <span role="status" className="text-[13px] text-ink-secondary">{t("toolApproval.submitting")}</span>}
+      {error && <p role="alert" className="w-full break-words text-[13px] text-danger">{error}</p>}
+    </fieldset>
+  );
   if (part === "more") return more.length ? <div className="flex flex-wrap items-center gap-2">{more}</div> : null;
   return (
     <div className="flex flex-wrap items-center justify-end gap-2">

@@ -1,6 +1,8 @@
 export { DESKTOP_PORTS } from "./desktop-ports.mjs";
 export declare const DESKTOP_NOTICES: readonly string[];
+export type HighlightItem = "memory" | "routines" | "vault" | "calendar" | "connections" | "codex" | "filter";
 export interface DesktopNoticesState {
+  highlights?: { id: string; version: string; items: HighlightItem[]; previous: HighlightItem[]; previousVersion?: string };
   /** Notices this desktop has shown and someone closed, on whichever page of its window; This computer's own workspace
    * record counts too (an earlier close of the What's new popup). */
   seen: string[];
@@ -24,6 +26,9 @@ export interface DesktopLanguageBridge {
   shown?(language: string): void;
 }
 export interface DesktopPrefs {
+  prepareHighlights(from: string | null, to: string): void;
+  pendingHighlights(): DesktopNoticesState["highlights"];
+  markHighlightsSeen(): void;
   seen(): string[];
   /** One of DESKTOP_NOTICES, an announcement card's mark (`announcement:<id>`, `announcement-sponsor:<day>`), or when
    * Announcements was last opened (`announcements-read-<ms>`, the newest kept); anything else is not kept. */

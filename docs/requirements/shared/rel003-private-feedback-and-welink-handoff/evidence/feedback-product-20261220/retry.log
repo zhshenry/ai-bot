@@ -1,0 +1,126 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+ ❯ src/components/ApprovalCard.test.ts (48 tests | 5 failed) 175ms
+     × maps every kind an ACP driver can send, and still humanizes tool names 10ms
+     × names the custom MCP server a tool comes from, and stays quiet about the app's own servers 11ms
+     × phrases a Composio slug on a plain permission card as words 5ms
+     × presents a waiting command as a reviewable card in the transcript 3ms
+     × settles a command into a compact card with the outcome 5ms
+ ❯ src/components/lazy-screens.test.ts (22 tests | 1 failed) 3209ms
+     × leaves the on-request screens out of it 1002ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/ApprovalCard.test.ts > ApprovalCard tool-call kinds > maps every kind an ACP driver can send, and still humanizes tool names
+AssertionError: expected '<div role="group" aria-label="Approva…' to contain 'Approval needed · run a command'
+
+Expected: "Approval needed · run a command"
+Received: "<div role="group" aria-label="Approval needed · Terminal · run a command" data-tool-approval="pending" data-request-id="req-kind" class="w-full min-w-0 max-w-[560px] text-start text-ink rounded-[26px] p-4 bg-composer ring-[0.5px] ring-ink/10"><div class="flex flex-wrap items-center justify-between gap-2"><div class="flex items-center gap-2 text-[16px] font-semibold leading-6" aria-live="polite"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shield text-ink-secondary" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path></svg>Approval needed</div><div class="flex min-w-0 items-center gap-1.5 text-[13px] text-ink-secondary"><span class="min-w-0 truncate" title="Scout">Scout</span></div></div><div class="mt-4 flex min-w-0 items-center gap-3"><span aria-hidden="true" class="grid shrink-0 place-items-center size-11 rounded-[14px] bg-ink/[0.04]"><svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-terminal" aria-hidden="true"><path d="M12 19h8"></path><path d="m4 17 6-6-6-6"></path></svg></span><div class="min-w-0"><p class="text-[17px] font-semibold leading-6 [overflow-wrap:anywhere]">Terminal · run a command</p><div class="mt-1 flex flex-wrap gap-1.5"><span data-tool-source="other" class="inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 text-[12px] leading-5 bg-control text-ink-secondary"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-wrench" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"></path></svg>Tool</span><span class="inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 text-[12px] leading-5 bg-control text-ink-secondary">Run command</span></div></div></div><pre tabindex="0" aria-label="Approval details to review" class="mt-3 max-h-48 overflow-auto whitespace-pre-wrap rounded-xl bg-ink/[0.035] p-2.5 text-[13px] leading-5 [overflow-wrap:anywhere]">rg &quot;wants to&quot; src/components</pre><div data-tool-approval-actions="true" class="mt-3 flex flex-wrap items-center gap-2 border-t border-ink/10 pt-3"><button type="button" aria-expanded="false" aria-controls="_R_0_" class="flex min-h-8 min-w-0 items-center rounded-lg text-start text-[13px] text-ink-secondary hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus pointer-coarse:min-h-11 w-auto shrink-0 gap-1"><span class="min-w-0 break-words">Details</span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-down shrink-0" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button></div></div>"
+
+ ❯ src/components/ApprovalCard.test.ts:511:20
+    509|     for (const [tool, phrase] of cases) {
+    510|       const html = renderToStaticMarkup(createElement(ApprovalCard, { …
+    511|       expect(html).toContain(`Approval needed · ${phrase}`);
+       |                    ^
+    512|     }
+    513|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  src/components/ApprovalCard.test.ts > ApprovalCard tool-call kinds > names the custom MCP server a tool comes from, and stays quiet about the app's own servers
+AssertionError: expected '<div role="group" aria-label="Approva…' to contain 'Approval needed · computer batch'
+
+Expected: "Approval needed · computer batch"
+Received: "<div role="group" aria-label="Approval needed · Computer control · batch" data-tool-approval="pending" data-request-id="req-kind" class="w-full min-w-0 max-w-[560px] text-start text-ink rounded-[26px] p-4 bg-composer ring-[0.5px] ring-ink/10"><div class="flex flex-wrap items-center justify-between gap-2"><div class="flex items-center gap-2 text-[16px] font-semibold leading-6" aria-live="polite"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shield text-ink-secondary" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path></svg>Approval needed</div><div class="flex min-w-0 items-center gap-1.5 text-[13px] text-ink-secondary"><span class="min-w-0 truncate" title="Scout">Scout</span></div></div><div class="mt-4 flex min-w-0 items-center gap-3"><span aria-hidden="true" class="grid shrink-0 place-items-center size-11 rounded-[14px] bg-ink/[0.04] text-ink-secondary"><svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-monitor" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"></rect><line x1="8" x2="16" y1="21" y2="21"></line><line x1="12" x2="12" y1="17" y2="21"></line></svg></span><div class="min-w-0"><p class="text-[17px] font-semibold leading-6 [overflow-wrap:anywhere]">Computer control · batch</p><div class="mt-1 flex flex-wrap gap-1.5"><span data-tool-source="device" class="inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 text-[12px] leading-5 bg-accent/10 text-accent-text"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-monitor" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"></rect><line x1="8" x2="16" y1="21" y2="21"></line><line x1="12" x2="12" y1="17" y2="21"></line></svg>Local tool</span></div></div></div><pre tabindex="0" aria-label="Approval details to review" class="mt-3 max-h-48 overflow-auto whitespace-pre-wrap rounded-xl bg-ink/[0.035] p-2.5 text-[13px] leading-5 [overflow-wrap:anywhere]">rg &quot;wants to&quot; src/components</pre><div data-tool-approval-actions="true" class="mt-3 flex flex-wrap items-center gap-2 border-t border-ink/10 pt-3"><button type="button" aria-expanded="false" aria-controls="_R_0_" class="flex min-h-8 min-w-0 items-center rounded-lg text-start text-[13px] text-ink-secondary hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus pointer-coarse:min-h-11 w-auto shrink-0 gap-1"><span class="min-w-0 break-words">Details</span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-down shrink-0" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button></div></div>"
+
+ ❯ src/components/ApprovalCard.test.ts:519:17
+    517|     expect(html).toContain("Approval needed · github · create issue");
+    518|     const own = renderToStaticMarkup(createElement(ApprovalCard, { bot…
+    519|     expect(own).toContain("Approval needed · computer batch");
+       |                 ^
+    520|     expect(own).not.toContain("ogb");
+    521|     const underscored = renderToStaticMarkup(createElement(ApprovalCar…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  src/components/ApprovalCard.test.ts > ApprovalCard outbound holds > phrases a Composio slug on a plain permission card as words
+AssertionError: expected '<div role="group" aria-label="Approva…' to contain 'Approval needed · create linear comme…'
+
+- Expected
++ Received
+
+- Approval needed · create linear comment
++ <div role="group" aria-label="Approval needed · LINEAR · create linear comment" data-tool-approval="pending" data-request-id="req-outbound" class="w-full min-w-0 max-w-[560px] text-start text-ink rounded-[26px] p-4 bg-composer ring-[0.5px] ring-ink/10"><div class="flex flex-wrap items-center justify-between gap-2"><div class="flex items-center gap-2 text-[16px] font-semibold leading-6" aria-live="polite"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shield text-ink-secondary" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path></svg>Approval needed</div><div class="flex min-w-0 items-center gap-1.5 text-[13px] text-ink-secondary"><span class="min-w-0 truncate" title="Kiwi">Kiwi</span></div></div><div class="mt-4 flex min-w-0 items-center gap-3"><span aria-hidden="true" class="grid shrink-0 place-items-center size-11 rounded-[14px] bg-ink/[0.04]"><svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2 lucide-link-2" aria-hidden="true"><path d="M9 17H7A5 5 0 0 1 7 7h2"></path><path d="M15 7h2a5 5 0 1 1 0 10h-2"></path><line x1="8" x2="16" y1="12" y2="12"></line></svg></span><div class="min-w-0"><p class="text-[17px] font-semibold leading-6 [overflow-wrap:anywhere]">LINEAR · create linear comment</p><div class="mt-1 flex flex-wrap gap-1.5"><span data-tool-source="connector" class="inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 text-[12px] leading-5 bg-[var(--identity-purple)]/10 text-[color-mix(in_srgb,var(--identity-purple)_72%,var(--color-ink))]"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2 lucide-link-2" aria-hidden="true"><path d="M9 17H7A5 5 0 0 1 7 7h2"></path><path d="M15 7h2a5 5 0 1 1 0 10h-2"></path><line x1="8" x2="16" y1="12" y2="12"></line></svg>Connector</span></div></div></div><pre tabindex="0" aria-label="Approval details to review" class="mt-3 max-h-48 overflow-auto whitespace-pre-wrap rounded-xl bg-ink/[0.035] p-2.5 text-[13px] leading-5 [overflow-wrap:anywhere]">Linear · Create linear comment
++ {&quot;issueId&quot;:&quot;2f04bc73&quot;,&quot;body&quot;:&quot;In flight&quot;}
++
++ Linear · Create linear comment
++ {&quot;issueId&quot;:&quot;1c2755f&quot;,&quot;body&quot;:&quot;From Discord&quot;}</pre><p class="mt-3 flex items-start gap-1.5 text-[13px] leading-5 text-warning [overflow-wrap:anywhere]"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-alert mt-0.5 shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></svg>This sends something on your behalf, so it asks you first.</p><div data-tool-approval-actions="true" class="mt-3 flex flex-wrap items-center gap-2 border-t border-ink/10 pt-3"><button type="button" aria-expanded="false" aria-controls="_R_0_" class="flex min-h-8 min-w-0 items-center rounded-lg text-start text-[13px] text-ink-secondary hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus pointer-coarse:min-h-11 w-auto shrink-0 gap-1"><span class="min-w-0 break-words">Details</span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-down shrink-0" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button></div></div>
+
+ ❯ src/components/ApprovalCard.test.ts:669:18
+    667|     message.card!.tool = "mcp__composio__LINEAR_CREATE_LINEAR_COMMENT";
+    668|     const html = renderToStaticMarkup(createElement(ApprovalCard, { bo…
+    669|     expect(html).toContain("Approval needed · create linear comment");
+       |                  ^
+    670|   });
+    671| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  src/components/ApprovalCard.test.ts > one approval, one card > presents a waiting command as a reviewable card in the transcript
+AssertionError: expected '<div role="group" aria-label="Approva…' to contain 'Approval needed · run a command'
+
+Expected: "Approval needed · run a command"
+Received: "<div role="group" aria-label="Approval needed · Terminal · run a command" data-tool-approval="pending" data-request-id="r-shell" class="w-full min-w-0 max-w-[560px] text-start text-ink rounded-[26px] p-4 bg-composer ring-[0.5px] ring-ink/10"><div class="flex flex-wrap items-center justify-between gap-2"><div class="flex items-center gap-2 text-[16px] font-semibold leading-6" aria-live="polite"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shield text-ink-secondary" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path></svg>Approval needed</div><div class="flex min-w-0 items-center gap-1.5 text-[13px] text-ink-secondary"><span class="min-w-0 truncate" title="Dev">Dev</span></div></div><div class="mt-4 flex min-w-0 items-center gap-3"><span aria-hidden="true" class="grid shrink-0 place-items-center size-11 rounded-[14px] bg-ink/[0.04]"><svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-terminal" aria-hidden="true"><path d="M12 19h8"></path><path d="m4 17 6-6-6-6"></path></svg></span><div class="min-w-0"><p class="text-[17px] font-semibold leading-6 [overflow-wrap:anywhere]">Terminal · run a command</p><div class="mt-1 flex flex-wrap gap-1.5"><span data-tool-source="other" class="inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 text-[12px] leading-5 bg-control text-ink-secondary"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-wrench" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"></path></svg>Tool</span><span class="inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 text-[12px] leading-5 bg-control text-ink-secondary">Run command</span></div></div></div><pre tabindex="0" aria-label="Approval details to review" class="mt-3 max-h-48 overflow-auto whitespace-pre-wrap rounded-xl bg-ink/[0.035] p-2.5 text-[13px] leading-5 [overflow-wrap:anywhere]">git status</pre><div data-tool-approval-actions="true" class="mt-3 flex flex-wrap items-center gap-2 border-t border-ink/10 pt-3"><button type="button" aria-expanded="false" aria-controls="_R_0_" class="flex min-h-8 min-w-0 items-center rounded-lg text-start text-[13px] text-ink-secondary hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus pointer-coarse:min-h-11 w-auto shrink-0 gap-1"><span class="min-w-0 break-words">Details</span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-down shrink-0" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button></div></div>"
+
+ ❯ src/components/ApprovalCard.test.ts:830:18
+    828|     const line = renderToStaticMarkup(createElement(ApprovalCard, { bo…
+    829|     expect(line).toContain('data-tool-approval="pending"');
+    830|     expect(line).toContain("Approval needed · run a command");
+       |                  ^
+    831|     expect(line).toContain("Dev");
+    832|     expect(line).toContain("git status");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  src/components/ApprovalCard.test.ts > one approval, one card > settles a command into a compact card with the outcome
+AssertionError: expected '<div role="group" aria-label="Denied …' to contain 'Denied · run a command'
+
+Expected: "Denied · run a command"
+Received: "<div role="group" aria-label="Denied · Terminal · run a command" data-tool-approval="denied" data-request-id="r-shell" class="w-full min-w-0 max-w-[560px] text-start text-ink rounded-[23px] bg-composer ring-[0.5px] ring-ink/10"><button type="button" aria-expanded="false" aria-controls="_R_0_" class="flex min-h-8 w-full min-w-0 items-center gap-2 text-start text-ink-secondary hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus pointer-coarse:min-h-11 text-[13px] hover:bg-ink/[0.03] rounded-[23px] px-4 py-3" aria-live="polite"><span aria-hidden="true" class="grid shrink-0 place-items-center"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-terminal" aria-hidden="true"><path d="M12 19h8"></path><path d="m4 17 6-6-6-6"></path></svg></span><span class="min-w-0 flex-1 text-ink [overflow-wrap:anywhere] text-[14px] font-semibold">Terminal · run a command</span><span data-tool-source="other" class="inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 text-[12px] leading-5 bg-control text-ink-secondary">Tool</span><span class="flex shrink-0 items-center gap-1"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>Denied</span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-down shrink-0" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button></div>"
+
+ ❯ src/components/ApprovalCard.test.ts:852:18
+    850|     const line = renderToStaticMarkup(createElement(ApprovalCard, { bo…
+    851|     expect(line).toContain('data-tool-approval="denied"');
+    852|     expect(line).toContain("Denied · run a command");
+       |                  ^
+    853|     expect(line).not.toContain("git status");
+    854|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  src/components/lazy-screens.test.ts > launch bundle > leaves the on-request screens out of it
+AssertionError: saved logins bring the public-suffix list in: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/components/lazy-screens.test.ts:339:96
+    337|     expect(reached.has("lib/template-details.ts"), "the team library b…
+    338|     expect(reached.has("../shared/browser-mates.ts")).toBe(true);
+    339|     expect(reached.has("../shared/logins.ts"), "saved logins bring the…
+       |                                                                                                ^
+    340|   });
+    341|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  2 failed | 5 passed (7)
+      Tests  6 failed | 184 passed (190)
+   Start at  04:50:53
+   Duration  63.65s (transform 13.15s, setup 6.19s, import 20.62s, tests 32.54s, environment 2.32s)
+

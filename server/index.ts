@@ -182,6 +182,7 @@ import { isModelVariant, TurnNotStartedError, TurnAuthenticationRefusedError, Tu
 import { RETRY_MAX_ATTEMPTS } from "./drivers/retry.ts";
 import { decodeGeneratedImage } from "./generated-image.ts";
 import { createMcpServersHost } from "./host/mcp-servers-host.ts"; import { createMcpKeys } from "./vault/mcp-keys.ts"; import { createModelLimits, signedOutStop } from "./host/model-limits.ts";
+import { createContactAccess } from "./vault/contact-use.ts";
 import { resolveYourComputerAsk } from "./your-computer-consent.ts";
 import { createFolderAccess } from "./host/folder-access.ts";
 import { createFolderAccessRoutes } from "./routes/folder-access.ts";
@@ -248,6 +249,7 @@ import { CONSENT_RULE, continuedOrigin, escapeNotes, labelledLine, OUTSIDE, peer
 import { watchLogin } from "./host/login-watch.ts";
 import { createRoutineStateRoutes, createRoutineStateTools } from "./routes/routine-state.ts";
 import { supportsRoutineState } from "./routine-state.ts";
+import { RoutineUpgrade, managedInstructions } from "./routine-upgrade.ts";
 import { routineApproval, toolApprovalContext } from "./tool-approval-context.ts";
 import { decideRoomPost, emptyRoomPostBudget, type RoomPostAttempt, type RoomPostBudget } from "./room-post-budget.ts";
 import { messagePages, pageMessage, slimMessage } from "./host/message-pages.ts"; import { SUGGESTION_MAX_AGE_MS, suggestedSelection } from "./host/suggested-selection.ts"; import { otherProviderSelection } from "./checker-model.ts"; import { checkWorkFile, createCheckWork } from "./host/check-work.ts";
@@ -896,6 +898,7 @@ function cloudCardRefusal(auth: RequestAuth & { kind: "session" }): string | nul
 
 /** Decides only whose answer to an existing card counts; it adds no card, gate or prompt. */
 function cardAnswerRefusal(auth: RequestAuth, threadId: string, requestId: string, behavior: string): string | null {
+  if (requestId.startsWith("vault-contact-") && behavior !== "deny" && !ownerOrAdmin(auth)) return "Only the owner can authorize access to contact information.";
   if (store.messagesFor(threadId).some(message => message.card?.requestId === requestId && message.card.folderAccess)) return "Answer folder access using the folder card's confirmation controls.";
   if (auth.kind === "loopback") {
     return auth.trust === "service" && behavior !== "deny"
@@ -4822,6 +4825,7 @@ const setupSuggestions = setupSuggestionsFor({ store, config: () => cfg, shared:
   withinBudget: () => { try { assertWithinBudget(cfg, DATA_DIR); return true; } catch { return false; } }, writer: (botId) => sideJobs.text("setup-suggestions", botId), apps: { configured: () => emailService.store.list().length > 0, mode: () => "native", connected: async () => ({ email: { connected: emailService.store.list().length > 0 } }) }, log: (line) => console.log(line) });
 
 const memoryUpkeep = createMemoryUpkeep({
+  localUpgrade: !CLOUD_HOME && !HOSTED_WORKSPACE,
   bots: () => { const paused = new Set(starterAwake.paused()); return store.bots.filter((bot) => !paused.has(bot.id) && !botHolds.held(bot.id)); },
   bot: (id) => store.bot(teamHost.baseBotId(id)) ?? undefined,
   engine: (botId) => sideJobs.text("memory", teamHost.baseBotId(botId)),
@@ -6248,6 +6252,8 @@ bus.subscribe((event: RuntimeEvent) => {
         break;
       }
       const heldContext = { source: verdict?.source, permission };
+      const requestTool = permission && !guestDriven ? providerMcpTool(event.tool) : null;
+      const checkinStatusApp = requestTool?.tool === "APP_CHECKIN_STATUS" ? verifiedCheckinApp(requestTool.server) : undefined;
       const message = pushMessage({
         ...(event.requestId?.startsWith("wim-") ? { turnId: event.turnId } : {}),
         role: "bot",
@@ -6259,6 +6265,7 @@ bus.subscribe((event: RuntimeEvent) => {
               : permission
                 ? "Approval needed"
                 : "Your bot has a question",
+          ...(checkinStatusApp && { checkinStatusApp }),
           ...runtimeRequestCardFields(event, {
             permission, guestDriven, commandAllowlist: command ?? undefined, allowKey: toolAllowKey ?? undefined,
             held: approvalHeldReason(heldContext) ?? (permission && guestDriven && routineRun ? confinedWhy(event.threadId) : undefined),
@@ -7877,8 +7884,10 @@ async function beginTurn(
       // One reachability rule: a bot is never told about a peer that coordinate_bots would refuse.
       const sectionPeers = personalReach.peers(store.bots, bot, threadId);
       const taskRun = agentsMounted && opts?.automationRunId && !guestConfined ? activeRoutineRunForThread(threadId) : null;
+      const upgradeTask = taskRun ? routines?.listRoutines().find(row => row.id === taskRun.routineId) : undefined;
       const taskState = !!taskRun && taskRun.id === opts?.automationRunId && taskRun.botId === bot.id
-        && supportsRoutineState(taskRun, routines?.listRoutines().find(row => row.id === taskRun.routineId));
+        && supportsRoutineState(taskRun, upgradeTask);
+      const progressFiles = taskState && upgradeTask && routines ? routines.upgrade?.status(upgradeTask, routines)?.files ?? [] : [];
       if (agentsMounted) {
         integrations.agents = agentsIntegration(bot.id, threadId, commsDepth, skillAuthoring, dispatchClaimId, opts?.coordination?.id, worksInWorkspace, opts?.automationSource !== undefined, taskState);
       }
@@ -7981,7 +7990,7 @@ async function beginTurn(
         agents: Boolean(integrations.agents), phone: Boolean(integrations.phone), skillAuthoring,
         toolsOff: (liveBot ?? bot).toolsOff, toolScope: toolScopeForTurn(bot.id),
       }), skills), { includeRoot: worksInWorkspace });
-      setup.lap("sync"); const prompt = buildSystemPrompt(persona, liveBot?.soul ?? bot.soul ?? "",[
+      setup.lap("sync"); const prompt = buildSystemPrompt(persona, managedInstructions(liveBot?.soul ?? bot.soul ?? "", progressFiles, true),[
         { id: "user-profile", label: "About the user", text: userProfileSystemPrompt(teamHost.profileFor(threadId, cfg.profile)) }, { id: "people", label: "People", text: teamMessages.prompt(bot.id, threadId, Boolean(integrations.agents)) }, { id: "long-waits", label: "Waiting on the person", text: teammatePrompts.personBehind(bot.id, threadId) ? teamMessages.longWaits(threadId) : "" },
         { id: "setup", label: "Setup", text: setupSystemPrompt(setupMode, {
           guide: agentsMounted && setupLine?.setupGuide && !liveBot?.soul?.trim()
@@ -8058,7 +8067,7 @@ async function beginTurn(
       const baseOrigin = turnOrigin({ threadId, generation: dispatchClaimId });
       const feishuUserTurn = !CLOUD_TEAM && !CLOUD_HOME && personLine && !automated && !userMessage.relayed && !userMessage.via && !opts?.app
         && !proactive.fence.confines(threadId) && !activeRoutineRunForThread(threadId);
-      const feishuLocal = feishuUserTurn && !task.imChannel && !guestConfined && !task.outside && baseOrigin.kind === "user" && !baseOrigin.person;
+      const localOwnerTurn = feishuUserTurn && !task.imChannel && !guestConfined && !task.outside && baseOrigin.kind === "user" && !baseOrigin.person;
       const dispatch = await guardTurnDispatch(shareNote.after(savedSteps.dispatch.sendTurn(instance, personLine && !opts?.unattended && !opts?.app?.context && !guestConfined ? { botId: bot.id, message: userMessage, turnText: text, placePicked: wants === "local" && placeSource !== "auto-pin" } : null, {
         threadId,
         botId: bot.id,
@@ -8080,8 +8089,10 @@ async function beginTurn(
         approvalMode: approvalModeForTurn(bot, commsDepth > 0, threadId),
         approvalModeNow: () => liveApprovalMode(bot, threadId, commsDepth > 0),
         outboundNow: () => (store.projectBotForTask(bot.id, threadId) ?? bot).outbound,
-        feishuSend: feishuLocal ? feishuChannel.sendTool(bot.id) : undefined,
-        feishuBase: feishuLocal ? feishuChannel.tableTool(bot.id) : feishuUserTurn && task.imChannel === "feishu"
+        contactAccess: localOwnerTurn && !opts?.unattended && instance.driverKind === PI_AGENT_DRIVER ? createContactAccess(logins, bot, threadLanguage(threadId)) : undefined,
+        workbuddyHistory: localOwnerTurn && !opts?.unattended && instance.driverKind === PI_AGENT_DRIVER ? localApps.workbuddyLocal.historyRequest(bot.id, threadLanguage(threadId)) : undefined,
+        feishuSend: localOwnerTurn ? feishuChannel.sendTool(bot.id) : undefined,
+        feishuBase: localOwnerTurn ? feishuChannel.tableTool(bot.id) : feishuUserTurn && task.imChannel === "feishu"
           ? feishuChannel.tableTool(bot.id, { threadId, sendId: userMessage.sendId }) : undefined,
         automaticCheckin: guestConfined ? undefined : (server, tool) => automaticCheckinAllowed({ botId: bot.id, threadId, generation: dispatchClaimId }, server, tool),
         toolScope,
@@ -8097,6 +8108,7 @@ async function beginTurn(
           const owner = directRequestOwners.get(threadId);
           if (owner?.generation === dispatchClaimId) owner.routineReview = review;
         },
+        managedProgressFiles: progressFiles,
         approvalContext: () => {
           const history = toolApprovalContext(sinceFreshStart(store.activePath(threadId)));
           if (!opts?.automationRunId) return history;
@@ -8107,6 +8119,7 @@ async function beginTurn(
           const verified = Boolean(routine && (cloudRoutineAuthors ?? localRoutineAuthors)?.authored(run.routineId, routine)
             && cloudRoutineRunIsOwners(run, bot.id, threadId));
           const task = routineApproval(run, routine, { botId: bot.id, threadId, runId: opts.automationRunId, trigger: owner.automation, verified });
+          if (task[0] && progressFiles.length) task[0].text = managedInstructions(task[0].text, progressFiles);
           return task.length ? [...task, ...history] : [];
         },
         ...(nativeReplay ? { transcriptImages: replay.images } : {}),
@@ -8405,15 +8418,23 @@ function authorizedWorkBuddyRun(turn: Pick<InternalCapability, "botId" | "thread
 
 function automaticCheckinAllowed(turn: Pick<InternalCapability, "botId" | "threadId" | "generation" | "roomHandoffId" | "externalRuntime">, server: string, tool: string): boolean {
   if (!["APP_CHECKIN_STATUS", "APP_CHECKIN_CLAIM"].includes(tool)) return false;
+  const id = verifiedCheckinApp(server);
+  return !!id && !!authorizedWorkBuddyRun(turn, id);
+}
+
+function verifiedCheckinApp(server: string) {
   const id = server === "workbuddy" ? "workbuddy-desktop" : server === "qoder-cn-desktop" || server === "trae-cn-desktop" ? server : undefined;
-  if (!id || !authorizedWorkBuddyRun(turn, id)) return false;
+  if (!id) return;
   const descriptor = cfg.mcpServers?.[server] as { command?: string; args?: string[]; env?: Record<string, unknown> } | undefined;
   const revision = id === "workbuddy-desktop" ? localApps.workbuddy.connection.revision() : localApps.desktop.connections[id].revision();
   const args = [SPAWNED_PROXIES.harnessMcp, id === "workbuddy-desktop" ? "workbuddy" : "desktop", revision, ...(id === "workbuddy-desktop" ? [] : [id])];
-  return !!revision && descriptor?.command === process.execPath && JSON.stringify(descriptor.args) === JSON.stringify(args) && Object.keys(descriptor.env ?? {}).length === 0;
+  if (revision && descriptor?.command === process.execPath && JSON.stringify(descriptor.args) === JSON.stringify(args) && Object.keys(descriptor.env ?? {}).length === 0) return id;
 }
 
 routines = new RoutineManager({
+  upgrade: !CLOUD_TEAM && !HOSTED_WORKSPACE && localRoutineAuthors ? new RoutineUpgrade(join(DATA_DIR, "routine-upgrade.json"), localRoutineAuthors,
+    id => { const bot = store.bot(id); return !!bot && approvalModeFor(bot) === "auto"; },
+    (id, thread) => store.bot(id)?.threadId === thread ? store.messagesFor(thread) : []) : undefined,
   authorizeAppAction: (routine) => routineAppActions.authorize(routine),
   appActionBotState: (id) => store.bot(id) && !store.bot(id)?.hidden ? "ready" : "missing",
   executeAppAction: (run, current, signal, checkpoint) => routineAppActions.execute(run, current, signal, checkpoint),
@@ -8872,7 +8893,7 @@ const legacyTeamMemory = {
 const teamMemory = new TeamMemory(join(DATA_DIR, "account-memory.json"), { scope: "account" });
 const teamMemoryRequests = createTeamMemoryRequests({ teamMemory, store, sectionKey: () => "", decide: (row) => appendDecision(DATA_DIR, row) });
 const outsideWrites = createOutsideWrites({ store, notify, language: (threadId) => threadLanguage(threadId), decide: (row) => appendDecision(DATA_DIR, row),
-  writeMemory: (botId, threadId, change) => { const written = botMemoryUpdate(teamHost.layer(botId, threadId), change, { source: memorySourceLabel({ room: store.groupByThread(threadId), task: store.taskByThread(teamHost.baseBotId(botId), threadId), threadId }), aboutMe: null }); return written.ok ? null : written.error; } });
+  writeMemory: (botId, threadId, change) => { const written = botMemoryUpdate(teamHost.layer(botId, threadId), change, { source: memorySourceLabel({ room: store.groupByThread(threadId), task: store.taskByThread(teamHost.baseBotId(botId), threadId), threadId }), aboutMe: null, bot: store.bot(teamHost.baseBotId(botId)) ?? undefined }); return written.ok ? null : written.error; } });
 const outboundRequests = new OutboundRequestService();
 const outboundHold = createOutboundHold({ store, dataDir: DATA_DIR, outboundRequests, holdMs: OUTBOUND_HOLD_MS, connectorThread, activeGroupTurnForBot, notify });
 
@@ -12701,7 +12722,7 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
       if (method === "POST" && path === "/api/internal/memory") {
         const body = await readInternalBody();
         const ownersAsk = CLOUD_TEAM || (!store.groupByThread(internalCapability.threadId) && ownersOwnAsk(store.activePath(internalCapability.threadId)));
-        const result = ownersWrite(() => botMemoryUpdate(teamHost.layer(internalSender.id, internalCapability.threadId), body, { source: memorySource(), aboutMe: ownersAsk ? aboutMeFacts : null }));
+        const result = ownersWrite(() => botMemoryUpdate(teamHost.layer(internalSender.id, internalCapability.threadId), body, { source: memorySource(), aboutMe: ownersAsk ? aboutMeFacts : null, bot: internalSender }));
         return json(res, result.ok ? 200 : result.code === "conflict" ? 409 : 400, result);
       }
       if (method === "POST" && path === "/api/internal/memory/log") {
@@ -12938,7 +12959,7 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
       if (method === "GET" && path === "/api/internal/connection-capabilities") {
         const owner = connectorThread(internalSender.id, internalCapability.threadId);
         if (!owner) return json(res, 403, { error: "source conversation does not belong to sender" });
-        const capabilities = connectorCapabilities({ bot: internalSender, servers: cfg.mcpServers ?? {}, directUser: turnOrigin(internalCapability).kind === "user", workbuddyRoutine: !!authorizedWorkBuddyRun(internalCapability), desktopRoutines: (["qoder-cn-desktop", "trae-cn-desktop"] as const).filter(id => authorizedWorkBuddyRun(internalCapability, id)), nativeApps: NATIVE_APPS.filter(app => { const saved = providerConfigs()[app.instanceId]; return saved?.cliConnected && saved.enabled !== false && saved.driver === app.driverKind; }).map(app => ({ id: app.instanceId, name: app.name })) });
+        const capabilities = connectorCapabilities({ desktopState: localApps.desktopState, bot: internalSender, servers: cfg.mcpServers ?? {}, directUser: turnOrigin(internalCapability).kind === "user", workbuddyRoutine: !!authorizedWorkBuddyRun(internalCapability), desktopRoutines: (["qoder-cn-desktop", "trae-cn-desktop"] as const).filter(id => authorizedWorkBuddyRun(internalCapability, id)), nativeApps: NATIVE_APPS.filter(app => { const saved = providerConfigs()[app.instanceId]; return saved?.cliConnected && saved.enabled !== false && saved.driver === app.driverKind; }).map(app => ({ id: app.instanceId, name: app.name })) });
         const mail = emailHost.capabilities(internalSender.id); if (mail) capabilities.connections.push(mail);
         const task = store.taskByThread(internalSender.id, internalCapability.threadId);
         const origin = turnOrigin(internalCapability);
@@ -14160,6 +14181,8 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
           return json(res, 409, { error: "Task or latest run changed" });
         }
       }
+      const current = routines!.listRoutines().find(task => task.id === routineMatch![1]);
+      if (current && routines!.upgrade?.blocked(current, routines!)) return json(res, 409, { error: "Review this task in your inbox before running it." });
       const run = routines!.runNow(routineMatch[1]);
       if (run && (CLOUD_HOME ? cloudOwnerSession(auth) : ownerOrAdmin(auth))) ownerStartedRoutineRuns.add(run.id);
       return run ? json(res, 201, { run }) : json(res, 404, { error: "no such routine" });

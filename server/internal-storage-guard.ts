@@ -23,7 +23,11 @@ export async function delegatedStorageRefusal(text: string, cwd?: string): Promi
   return null;
 }
 
-export async function toolStorageRefusal(shown: { kind?: string; operation?: string; input: Record<string, unknown> }, cwd?: string, context?: () => readonly ApprovalInstruction[]) {
+export async function toolStorageRefusal(shown: { kind?: string; operation?: string; input: Record<string, unknown> }, cwd?: string, context?: () => readonly ApprovalInstruction[], progressFiles?: readonly string[]) {
+  if (shown.kind === "host-file" && progressFiles?.length) {
+    const name = String(shown.input.path ?? "").split(/[\\/]/u).at(-1)?.toLowerCase();
+    if (progressFiles.some(file => file.toLowerCase() === name)) return PROGRESS_GUIDANCE;
+  }
   if (shown.kind === "host-file" && shown.operation === "write_file") {
     const history = context?.();
     const task = history?.find(row => row.source === "owner-routine");

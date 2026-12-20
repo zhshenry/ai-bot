@@ -1,5 +1,15 @@
 # Bot 概览合并与统一弹窗 · 本地验收
 
+## 侧栏首行标题
+
+2026-12-20 · 隔离 Chrome 加载 BotSettingsDialog，使用模拟 Bot 对照旧样式和开发源码。
+
+| 旧表现 | 调整 | 保留行为 | 实测 |
+| --- | --- | --- | --- |
+| 渐变覆盖「机器人设置」行顶部 12px | 标签下原有 10px 间距分成 4px 内边距与 6px 渐变留白 | 头像和标签吸顶，页签切换与首行位置保持不变 | 浅色并排和深色覆盖布局均检查四个页签，首行未被渐变覆盖。长列表能滚至末项。 |
+
+PanelShell.dom.test.ts、BotSettingsDialog.library.test.ts 和 SettingsPage.approval.dom.test.ts 通过。沿用原有测试入口，未改协议、服务夹具或打包依赖。候选 Windows、安装和发布另验。
+
 2026-12-15 发行补记：Bot 任务概览、统一编辑弹窗、固定名录搜索、侧栏保存顺序和应用详情分区已发布；完整候选 Windows、安装和双来源升级通过。原隔离界面及失败证据保留。 [v0.2.4-rc.4 发行与认证证据](../rel002-release-and-issue-workflow/release-v0.2.4-rc.4-20261215.md#rc-发行结果)。下文带日期的开发状态和原始边界保留。
 
 2026-12-15 真实 renderer 补验：整合时将组织技能烟测从旧 Activity 页签移到概览资源区，仍验证实际技能安装和启用。 两文件四项、全库类型及范围 Lint 通过；新准确候选的完整 Windows 和安装发行另验。原失败与实测见 [发行证据](../rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/manifest.json)。

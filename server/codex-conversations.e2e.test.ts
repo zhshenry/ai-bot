@@ -16,6 +16,7 @@ it("lets an independently created Pi Bot manage a durable Codex conversation acr
     await fixture.request("PATCH", `/api/bots/${bot.id}`, { approvalMode: "full" });
     fixture.plan(bot.id, { steps: [
       { tool: "codex_threads", arguments: { application: "codex", action: "list" } },
+      { tool: "coding_threads", arguments: { application: "codex", action: "status", threadId: "chosen-native-chat" } },
       { tool: "codex_threads", arguments: { application: "codex", action: "read", threadId: "chosen-native-chat" } },
       { tool: "codex_threads", arguments: { application: "codex", action: "bind", threadId: "chosen-native-chat" } },
       { tool: "run_cli", arguments: { application: "codex", threadId: "chosen-native-chat", task: "first continuation" } },
@@ -23,6 +24,11 @@ it("lets an independently created Pi Bot manage a durable Codex conversation acr
     await fixture.turn(bot, "Read and bind my chosen project, then continue it.");
     const { messages } = await fixture.request("GET", `/api/threads/${bot.threadId}/messages`);
     expect(messages.some((message: any) => message.tool?.name === "codex_threads" && message.tool.ok)).toBe(true);
+    const status = messages.find((message: any) => message.tool?.name === "coding_threads")?.tool;
+    expect(status?.ok).toBe(true);
+    expect(status?.output).toContain("latestTurn");
+    expect(status?.output).toContain("saved-history");
+    expect(status?.output).not.toContain("original blue orchid");
     expect(messages.some((message: any) => message.tool?.name === "run_cli" && message.tool.ok && message.tool.output?.includes("original blue orchid"))).toBe(true);
     await fixture.stop(); await fixture.start();
     fixture.plan(bot.id, { steps: [

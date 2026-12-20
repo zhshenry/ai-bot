@@ -119,7 +119,7 @@ export function BotPanel({ bot, derived, linkedSection, execution = false, execu
 
       <div ref={bodyRef} data-panel-scroll="" className="@container relative min-h-0 flex-1 overflow-y-auto px-4 pb-7 [scrollbar-gutter:stable]">
         {(
-          <div className="sticky top-0 z-[1] -mx-4 bg-(--side-panel-surface) px-4 pt-3.5 after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-3 after:bg-linear-to-b after:from-(--side-panel-surface) after:to-transparent">
+          <div className="sticky top-0 z-[1] -mx-4 mb-1.5 bg-(--side-panel-surface) px-4 pt-3.5 after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-1.5 after:bg-linear-to-b after:from-(--side-panel-surface) after:to-transparent">
             <div className="relative" ref={editorRef}>
               <PanelHero
                 bot={bot}
@@ -146,7 +146,7 @@ export function BotPanel({ bot, derived, linkedSection, execution = false, execu
                 openTab(PANEL_TABS[next]!);
                 event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
               }}
-              className="mt-[15px] flex justify-center pb-2.5 pt-1"
+              className="mt-[15px] flex justify-center pb-1 pt-1"
             >
               <div className="flex min-w-0 gap-0.5 rounded-full bg-ink/[0.05] p-[3px]">
               {PANEL_TABS.map((id) => (

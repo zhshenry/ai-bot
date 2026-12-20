@@ -1281,6 +1281,28 @@ describe("Chat MCP startup budgets", () => {
     return state;
   }
 
+  it("starts interactive chat with a searchable directory while a slow remote is still listing", async () => {
+    const remote = await startFakeHttpMcp({ tools: [{ name: "payments_list", inputSchema: { type: "object" } }], toolsDelayMs: 3200 });
+    const controller = new AbortController(); controllers.push(controller);
+    try {
+      const session = await mountChatTools({ custom: { whop: { type: "http", url: remote.url, headers: {} } } },
+        controller.signal, false, undefined, undefined, undefined, undefined, undefined, undefined, { quickRemoteDirectory: true });
+      sessions.push(session);
+      expect(remote.delayedToolsLists).toBe(1);
+      expect(remote.toolsLists).toBe(0);
+      expect(session.definitions.map(tool => tool.function.name)).toEqual(["whop_search_tools", "whop_describe_tool", "whop_call_tool"]);
+      expect(session.definitions[0]!.function.description).not.toContain("0 tools");
+      const search = await session.execute("whop_search_tools", { query: "list payments" }, controller.signal);
+      expect(JSON.parse(search.text).matches[0].name).toBe("payments_list");
+      expect(remote.calls).toHaveLength(0);
+      const args = { name: "payments_list", arguments: { company_id: "biz_1" } };
+      expect(session.view("whop_call_tool", args)).toMatchObject({ permissionTool: "mcp__whop__payments_list", ask: true });
+      expect((await session.execute("whop_call_tool", args, controller.signal)).ok).toBe(true);
+      expect(remote.calls).toEqual([args]);
+      expect(remote.initializes).toHaveLength(1);
+    } finally { await remote.close(); }
+  }, 15000);
+
   it("gives a searched URL server 30 seconds to list its tools", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     const remote = await startFakeHttpMcp({ tools: whopLikeCatalog(300), toolsDelayMs: 20_000 });

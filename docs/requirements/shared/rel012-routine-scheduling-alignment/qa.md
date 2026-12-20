@@ -1,5 +1,51 @@
 # REL012 · 实际验收
 
+## 在自动化处理旧任务
+
+| 原有体验 | 本次调整 | 保留的行为 | 测试及结果 |
+| --- | --- | --- | --- |
+| 更新亮点打开右侧待办 | 弹窗和待办提醒均进入自动化待处理列表 | 关闭提示后仍能找回待办，打开页面不授权 | UpgradeHighlights、RoutineUpgradeNotice 和 Chrome 通过 |
+| 在待办里展开进度与授权 | 在任务下选择导入或从下次开始，缺少授权时再确认指令 | 选择文件后可取消，保留旧文件和已有进度，拒绝过期操作 | RoutineUpgradeNotice、RoutineStatePanel、RoutineAuthorization 和隔离服务通过 |
+| 自动化展示全部任务 | 从待处理列表可返回全部任务 | 从名称打开详情，按 Bot 筛选，切换日历 | RoutineCalendarPage 和 Chrome 通过 |
+
+2026-12-19 · Windows 开发源码，生产构建通过。13 个测试文件共 465 项通过，覆盖升级、待办入口、任务筛选、旧指令确认、导入或从下次记录、版本过期、请求失败与重试、常规列表和日历。初次隔离重启端口冲突，另有两条用例依赖旧版任务标题和筛选器。重新启动独立服务，按当前的可见按钮名称、描述和实际筛选结果复测通过。
+
+使用 Chrome 和生产前端，连接独立的可重启服务。模拟桌面偏好桥接与仅桌面进程提供的启动诊断回执，任务接口走真实隔离服务。构造两项需处理的旧任务，重启后新增一项普通任务。从[更新亮点](evidence/routine-review-20261219/update-cta.png)点击「去确认」，或按 Esc 关闭弹窗后在[待办提醒](evidence/routine-review-20261219/inbox-reminder.png)按 Enter，均打开[自动化](evidence/routine-review-20261219/review-tasks.png)，只显示两项。1400×900 和 1280×800 浅色、[390×800 深色窄窗](evidence/routine-review-20261219/review-narrow.png)无横向溢出。最终四组浏览器检查无控制台报错。
+
+打开、浏览和选择文件均未写入任务或记忆。确认导入后单独回读进度为 7。另用一组临时任务验证取消文件后选择「从下次开始记录」，回读进度为空对象。两种路径下指令仍待确认。逐项确认后列表和侧栏数量从 2 变为 1 再归零。查看全部任务后可见第三项，切换日历和列表正常。未操作实际用户任务，真实安装升级与发布待验。额外切换到总 Bot 时，在欢迎页观察到已停用的手机接口返回 410，与任务跳转分开记录。
+
+2026-12-20 · 四项更新弹窗接入后复验。生产构建与 13 个文件共 469 项定向测试通过。Chrome 在 1400 × 900、1280 × 800 和深色 390 × 800 下通过弹窗、窄屏、待办与导入检查。进入页面和浏览均未写入任务，导入进度后仍需单独确认旧指令。
+
+功能和文档快照的交接检查通过。共享文件的集成检查仍有独立问题。以 `108c50db7` 为基线运行 `src/components/lazy-screens.test.ts`，原分支和包含任务入口的界面分别通过 22 项。仅加入并行变更中的 `LoginForm.tsx` 和 `shared/logins.ts` 后，登录模块在启动时加载，触发第 339 行的断言。另一次隔离验证混用了旧保险库界面与新文案，导致主机范围文案断言失败。使用配套的当前保险库界面复测，保险库与任务用例均通过，启动包检查仍失败。保留相关断言，合入前需解决启动依赖并按最终文件重新验证共享资源。完整 Windows 和安装包升级待验。
+
+## 自动化列表与日历
+
+2026-12-19，Windows 开发源码。10 个文件共 197 项 Vitest 定向测试通过，包含历史失败、查看详情不写已读、团队和 Bot 筛选、同一时刻分组与拆分、选择组内任务和账户菜单。TypeScript 和本次改动范围的 oxlint 检查通过。
+
+使用隔离服务和示例数据在 Chrome 1440 × 900 挂载真实侧栏和自动化组件。[列表](evidence/automation-calendar-20261219/list.png)与[周视图](evidence/automation-calendar-20261219/week.png)切换保留同一侧栏元素和 280px 宽度，日历任务无左侧粗色条。七天各有三项同一 Bot 的打卡任务，逐日合并，可从[清单](evidence/automation-calendar-20261219/group.png)打开第二项，[日视图](evidence/automation-calendar-20261219/day.png)分别显示。筛选打卡鸡后列表保留三项，[拖入时间格](evidence/automation-calendar-20261219/drag.png)带出正确 Bot，未保存。见[浏览器记录](evidence/automation-calendar-20261219/result.json)。未做安装或发版。
+
+另用隔离服务、脚本化 Pi 和完整应用入口复测。先失败一次、连续成功六次，再重启两次。每次重启后，列表不再提示已恢复的失败，详情仍可查看该次失败，服务端没有收到例行任务写请求，失败记录未写入已读时间，切换日历保留同一侧栏。见[重启记录](evidence/automation-calendar-20261219/restarts.json)和[历史详情](evidence/automation-calendar-20261219/history.png)。项目 agent-browser 启动命令超时，本次使用 Playwright 直接驱动 Chrome 完成该场景。
+
+## 统一升级管理器
+
+2026-12-19 · REL012 和 REL018 共用开发版的本机升级管理器。按各自的 V1 记录固定初始范围，保留原文件位置、任务指纹和记忆撤销快照。任务在调度前核验，记忆在空闲时整理。记录损坏或版本未知时保留原件，不重新圈定范围。核实授权时发生异常的任务仍需确认，未处理项可在重启后重试。正常缺少凭据的任务沿用待办流程。
+
+Windows、Node 24.16.0，临时目录和隔离服务。沙箱内回环连接报 EACCES，改在本机使用 pnpm exec vitest run 验证 local-upgrades、routine-upgrade、memory-upgrade、routine-upgrade.e2e、routes/bot-memory 和发布选测，6 个文件 138 项通过。补充任务忙碌、历史读取失败、重启恢复及撤销授权后不再自动恢复的回归后，三个升级单测文件共 15 项通过。未修改真实用户数据。开发交接结果以独立回执为准，完整 Windows、安装升级与发布待验。
+
+## 本机旧任务静默升级
+
+开发交接未通过。类型、文案、文件保护构建和调度检查通过。handoff1 的附加测试因 Windows 文件符号链接权限不足在 cloud-lending.test.ts 报 EPERM。handoff2 的调度文件行数问题已通过抽出回执类型修复。handoff3 的 88 个关联测试文件中 87 个通过，Composer.simple.test.ts 图片发送用例失败，单跑该文件 29 项通过。后续待办等 29 个文件单独补跑 1110 项通过、2 项跳过。发布工具测试的 pnpm 环境问题以 pnpm test:release-flow 复验 50 项通过。共享预检文件在此期间另有修改。完整候选仍需在具备文件符号链接权限的环境重新交接，独立补跑不代替通过回执。
+
+2026-12-19 · Windows 本机开发环境，用临时数据的可重启服务及脚本模型运行 routine-upgrade、routine-authorization 与 routine-state 相关测试。验证创建确认恢复、无凭据暂缓、手动确认后重启、跳过新任务、保留系统进度。模拟时钟连续调度两次无失败，授权后只派发一次。未连接真实 GitHub，未更改日常使用数据。
+
+无头 Chrome 用临时服务加载待办组件，在 320 和 560 像素宽度核对旧 JSON 导入、授权、完成回执、重载及关闭，无横向溢出。屏幕证据留在本地 .aibot-scratch/verify-evidence/rel012-upgrade/。尚未安装或发布。
+
+## 单次执行的工具审批
+
+2026-12-19 使用隔离数据渲染 ChatView，检查中文浅色、中文深色窄窗和英文窄窗。每种布局覆盖六个状态。先收起三条已处理记录，再逐次允许两条不同的请求，核对每次只响应对应请求，卡片及执行记录入口各一个。完成后重新展开可见五条操作。使用模拟响应，未调用真实工具或更改权限，未安装或发布。
+
+[待授权](evidence/routine-approval-20261219/chat-open.png) · [收起历史](evidence/routine-approval-20261219/chat-folded.png) · [运行中](evidence/routine-approval-20261219/chat-running.png) · [完成](evidence/routine-approval-20261219/chat-completed.png) · [失败](evidence/routine-approval-20261219/chat-failed.png) · [深色窄窗](evidence/routine-approval-20261219/narrow-open.png) · [检查数据](evidence/routine-approval-20261219/result.json)
+
 2026-12-19 · [v0.2.4-rc.9](../rel002-release-and-issue-workflow/release-v0.2.4-rc.9-20261219.md#rc-发行结果) 减少定时任务失败后的重复通知，支持核对审批超时及确认重新运行。
 
 ## 失败提醒与重跑

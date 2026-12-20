@@ -1,7 +1,8 @@
-// No answer ever carries a saved value: a saved secret is only ever replaced. A Team Cloud member sees and deletes only
+// No answer ever carries a saved secret: a saved secret is only ever replaced. A Team Cloud member sees and deletes only
 // the secrets of their own; an admin, only the team's and their own.
 import { VAULT_SECRET_NAME_MAX, type LinkedSecret } from "../../shared/vault.ts";
-import type { RequestAuth } from "../request-auth.ts";
+import { contactFields } from "../../shared/vault-contact.ts";
+import { ownerOrAdmin, type RequestAuth } from "../request-auth.ts";
 import type { McpKeys } from "../vault/mcp-keys.ts";
 import { VAULT_VALUE_BODY_MAX_BYTES, VAULT_VALUE_MAX_BYTES } from "../vault/value-limits.ts";
 import { TEAM_READER, type VaultReader, type VaultStore } from "../vault-store.ts";
@@ -10,7 +11,8 @@ import { PASS, type RouteHandler } from "./table.ts";
 
 export interface VaultRouteDeps {
   logins: Pick<LoginRouteDeps, "list" | "botExists">;
-  secrets: Pick<VaultStore, "listSecrets" | "saveSecret" | "receiveSecret" | "updateSecret" | "removeSecret">;
+  secrets: Pick<VaultStore, "listSecrets" | "saveSecret" | "receiveSecret" | "updateSecret" | "removeSecret"
+    | "listContacts" | "contact" | "saveContact" | "removeContact">;
   /** A linked password manager's secrets, listed beside the saved ones and changed only in the manager. */
   linked?: () => LinkedSecret[];
   /** Which MCP servers lose their key when a secret is deleted. */
@@ -20,6 +22,7 @@ export interface VaultRouteDeps {
 }
 
 const SECRETS = "/api/vault/secrets";
+const CONTACTS = "/api/vault/contacts";
 const ID = /^[\w-]{1,128}$/u;
 
 export const VAULT_ERRORS = {
@@ -53,8 +56,31 @@ export function createVaultRoutes(deps: VaultRouteDeps): RouteHandler {
       if (!reader.team) {
         return json(res, 200, { logins: [], secrets: deps.secrets.listSecrets(reader), onePassword: { connected: false } });
       }
-      return json(res, 200, { logins: deps.logins.list(),
+      return json(res, 200, { logins: deps.logins.list(), ...(ownerOrAdmin(auth) ? { contacts: deps.secrets.listContacts() } : {}),
         secrets: [...deps.secrets.listSecrets(reader), ...(deps.linked?.() ?? [])], onePassword: { connected: false } });
+    }
+    if (path === CONTACTS || path.startsWith(CONTACTS + "/")) {
+      if (!reader.team || !ownerOrAdmin(auth)) return json(res, 403, { error: "Only the owner can manage contacts." });
+      const id = path === CONTACTS ? undefined : path.slice(CONTACTS.length + 1);
+      const existing = id && ID.test(id) ? deps.secrets.contact(id) : undefined;
+      if (id !== undefined && !existing) return json(res, 404, { error: "No such contact." });
+      if (existing && method === "GET") return json(res, 200, { contact: existing });
+      if (existing && method === "DELETE") {
+        deps.secrets.removeContact(existing.id);
+        return json(res, 200, { ok: true });
+      }
+      if (method !== (existing ? "PUT" : "POST")) return json(res, 405, { error: "method not allowed" });
+      if (!isJson(req)) return json(res, 415, { error: "content-type must be application/json" });
+      const body = await readBody(req, 32_768);
+      if (existing) {
+        if (body?.revision !== deps.secrets.contact(existing.id)?.revision || !body?.revision) return json(res, 409, { error: "Contact changed." });
+        delete body.revision;
+      }
+      const parsed = contactFields.safeParse(body);
+      if (!parsed.success) return json(res, 400, { error: "Invalid contact information." });
+      const fields = parsed.data;
+      if (!fields.name && !fields.address && !fields.phones.length && !fields.emails.length) return json(res, 400, { error: "Enter a name, address, phone or email." });
+      return json(res, existing ? 200 : 201, { id: deps.secrets.saveContact(fields, id) });
     }
     if (path !== SECRETS && !path.startsWith(`${SECRETS}/`)) return json(res, 404, { error: "not found" });
     if (!reader.team && method !== "DELETE") return json(res, 403, { error: "Only an admin can add or change a secret in the Vault." });

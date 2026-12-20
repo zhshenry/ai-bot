@@ -185,11 +185,17 @@ describe("input to a page on the default browser engine", () => {
       { server: "browser", tool: "agent_browser_open", arguments: { url: `${base}/` } },
       { server: "browser", tool: "agent_browser_click", arguments: { selector: "#press" } },
       { server: "browser", tool: "agent_browser_fill", arguments: { selector: "#name", text: "hello" } },
+      { server: "browser", tool: "agent_browser_batch", arguments: { steps: [
+        { action: "fill", selector: "#name", text: "batch-query" }, { action: "click", selector: "#press" }, { action: "get_text", selector: "#plain" },
+      ] } },
       { server: "browser", tool: "agent_browser_click", arguments: { selector: "#missing" }, expectError: true },
     ], reply: "Done." }] } }));
     await runControlAiBot(["send", "--bot", bot.id, "--task", bot.threadId, "--text", "Use the page.", "--url", url]);
     const results = () => evidence().flatMap((turn: any) => turn.evidence).filter((entry: any) => entry.step?.server === "browser").map((entry: any) => entry.event.ok === false);
-    await expect.poll(results, { timeout: 180_000, interval: 200 }).toEqual([false, false, false, true]);
+    await expect.poll(results, { timeout: 180_000, interval: 200 }).toEqual([false, false, false, false, true]);
+    const batch = evidence().flatMap((turn: any) => turn.evidence).find((entry: any) => entry.step?.tool === "agent_browser_batch");
+    expect(JSON.stringify(batch.event.output)).toContain("Plain text");
+    expect(seen).toContain("input:batch-query");
     await expect.poll(() => seen.includes("click:true") && seen.includes("input:hello"), { timeout: 15_000, interval: 100 }).toBe(true);
     await expect.poll(dropLines, { timeout: 10_000, interval: 100 }).toContain("browser input: bot click dropped reason=target_not_found engine=agent-browser transport=tools");
     expect(serverLog()).not.toContain("#missing");

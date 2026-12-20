@@ -8,6 +8,18 @@ const notice = (id: string, text = "Automatic review: allow. Authorized", extra:
 const ask = notice("ask", "Automatic review: ask. Check the session");
 const card = toolApproval("read", { tool: "mcp__codeai__session_read", approvalScope: undefined, held: "Check the session" }, { turnId: undefined });
 
+it("joins outcomes only by request, turn and call, even when the activity precedes the review", () => {
+  const approved = { ...notice("gh"), turnId: "a", tool: { name: "notice: authorized", nameCode: "server.toolReview.allowed",
+    nameParams: { callId: "read", service: "github", tool: "mcp__github__list_commits", reason: "read", reused: 1 } } };
+  const failed = { ...notice("step"), turnId: "a", tool: { name: "github_call_tool", itemId: "read", ok: false } };
+  for (const messages of [[approved, failed], [failed, approved]]) {
+    expect(groupApprovalReviews(messages, false).get("gh")?.[0]).toMatchObject({ service: "github", failed: true, reused: true });
+  }
+  for (const other of [{ ...failed, turnId: "b" }, { ...failed, requestMessageId: "other" }, { ...failed, tool: { ...failed.tool, ok: true } }]) {
+    expect(groupApprovalReviews([approved, other], false).get("gh")?.[0]?.failed).toBeFalsy();
+  }
+});
+
 it("counts the approval once, retaining the real card and Chinese and English review reasons", () => {
   const rows = groupApprovalReviews([notice("a"), notice("b", "自动审核已通过。只读查询"), ask, card, notice("c")], false);
   expect(rows.get("a")?.map(row => [row.reason, row.approval?.id])).toEqual([

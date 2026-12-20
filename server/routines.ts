@@ -15,7 +15,8 @@ import { startDueTimer, type DueTimer } from "./due-timer.ts";
 import { routineDispatchAt } from "../shared/routine-timing.ts";
 import type { RoutineTiming } from "../shared/routine-timing.ts";
 import type { GroupGoalRunStatus } from "../shared/group-goal-run.ts";
-import type { RoutineRequestOperation } from "../shared/routine-request.ts";
+import { routineRequestOwnerKey, type RoutineRequestOwner, type RoutineRequestReceipt, type RoutineRequestCommit, type RoutineRequestCommitFor } from "./routine-request-receipt.ts";
+export type { RoutineRequestOwner, RoutineRequestReceipt, RoutineRequestCommit } from "./routine-request-receipt.ts";
 import type { ModelSelection } from "../shared/wire.ts";
 import { intervalAllowsOccurrence, intervalHasRestrictions, isSameLocalDay, latestIntervalOccurrence } from "./routine-intervals.ts";
 import { limitResetOccurrence, mergeScheduleUpdate, nextOccurrence, RoutineScheduleError, type RoutineSchedule, type RoutineScheduleInput } from "./routine-schedules.ts";
@@ -169,32 +170,6 @@ export interface RoutineRun extends RoutineLineCodes, RoutineOwnerMark, WakeRetr
   seenAt?: number;
 }
 
-export interface RoutineRequestReceipt {
-  requestId: string;
-  messageId: string;
-  botId: string;
-  threadId: string;
-  action: RoutineRequestOperation["action"];
-  fingerprintVersion: 1;
-  fingerprint: string;
-  resultId: string;
-  appliedAt: number;
-}
-
-export interface RoutineRequestCommit {
-  appActionConfirmed?: true;
-  requestId: string;
-  messageId: string;
-  botId: string;
-  threadId: string;
-  action: RoutineRequestOperation["action"];
-  fingerprintVersion: 1;
-  fingerprint: string;
-}
-
-type RoutineRequestCommitFor<Action extends RoutineRequestOperation["action"]> =
-  Omit<RoutineRequestCommit, "action"> & { action: Action };
-
 export interface RoutineInput {
   appAction?: RoutineAppAction;
   name: string;
@@ -218,12 +193,6 @@ export interface RoutineInput {
   access?: RoutineAccess | null;
   deliver?: RoutineDelivery | null;
   resultsThreadId?: string | null;
-}
-
-export type RoutineRequestOwner = Pick<RoutineRequestReceipt, "requestId" | "messageId" | "botId" | "threadId">;
-
-function routineRequestOwnerKey(owner: RoutineRequestOwner): string {
-  return JSON.stringify([owner.requestId, owner.messageId, owner.botId, owner.threadId]);
 }
 
 const WAKE_HORIZON_MS = 60 * 60_000;
@@ -270,7 +239,14 @@ export class RoutineManager {
     this.now = options.now ?? Date.now;
     this.bootedAt = this.now(); this.ledger = new Occurrences(this.file, this.now, options.home?.machine); this.watch = new RunWatch(run => this.appExecutions.has(run.id) ? true : options.turnLive?.(run) ?? null);
     this.load();
+    this.upgrade?.start(this);
   }
+
+  get upgrade() { return this.options.upgrade; }
+
+  refreshUpgrade() { this.timer?.poke(); }
+
+  private available(task: Routine) { return !this.upgrade?.blocked(task, this); }
 
   /** Reads routines.json into memory; false while it is there but cannot be read, when nothing in memory is trusted or saved. */
   private load(read = readRoutineFile(this.file, this.now())): boolean {
@@ -375,7 +351,7 @@ export class RoutineManager {
   /** Routines an earlier version had switched off that this start turned back on, handed over once, for a line to their bots. */
   takeTurnedBackOn(): Routine[] { return this.turnedBackOn.splice(0).map(cloneRoutine); }
   /** Each routine with the next run it will really make: one whose runs are spaced out is not due for the occurrences it skips. */
-  private planned(routines: readonly Routine[]): Routine[] { return routines.map((routine) => routine.checks || runsOnce(routine.schedule) ? routine : afterRunSpacing(routine, this.runs, this.now(), nextOccurrence)); }
+  private planned(routines: readonly Routine[]): Routine[] { return routines.filter(task => this.available(task)).map((routine) => routine.checks || runsOnce(routine.schedule) ? routine : afterRunSpacing(routine, this.runs, this.now(), nextOccurrence)); }
   wakeHold(horizonMs = WAKE_HORIZON_MS) { return wakeHoldOf(this.planned(this.routines), this.runs, this.now(), horizonMs); }
   /** A Cloud home's sleep check (server/routine-due.ts). */
   hasActiveRuns(): boolean { return activeRunsOf(this.runs, this.now()); }
@@ -706,6 +682,7 @@ export class RoutineManager {
     }
     const routine = this.routines.find((r) => r.id === id);
     if (!routine) return null;
+    if (!this.available(routine)) throw new Error("Review this task in your inbox before running it.");
     let run!: RoutineRun;
     const allocations: ResultsThreadAllocation[] = [];
     const previousDestination = routine.resultsThreadId;
@@ -925,7 +902,7 @@ export class RoutineManager {
     if (this.closing || this.timer) return;
     if (!this.startupRunsQueued) this.startupRunsQueued = this.queueStartupRuns();
     this.timer = startDueTimer({ run: () => this.tick(), now: this.now, onError: (error) => console.error("routines: a scheduler pass failed", error),
-      next: () => this.unreadable ? this.now() + UNREADABLE_RETRY_MS : earliest(schedulerDueOf(this.routines, this.runs, this.now(), this.bootedAt + CHECK_BOOT_HOLD_MS, (routine) => this.targetState(routine) === "missing"), this.ledger.beatDueAt(), this.watch.dueAt(this.runs, this.now())) });
+      next: () => this.unreadable ? this.now() + UNREADABLE_RETRY_MS : earliest(schedulerDueOf(this.routines.filter(task => this.available(task)), this.runs, this.now(), this.bootedAt + CHECK_BOOT_HOLD_MS, (routine) => this.targetState(routine) === "missing"), this.ledger.beatDueAt(), this.watch.dueAt(this.runs, this.now())) });
   }
 
   stop() {
@@ -945,7 +922,7 @@ export class RoutineManager {
     const launchId = this.options.launchId, now = this.now();
     if (launchId !== undefined && launchId === this.startupLaunchId) return true;
     const flagged = this.routines.filter((routine) =>
-      routine.enabled && routine.runOnStartup && routine.schedule.type !== "once" &&
+      routine.enabled && this.available(routine) && routine.runOnStartup && routine.schedule.type !== "once" &&
       (routine.schedule.type !== "interval" || routine.schedule.endsAt === undefined || now <= routine.schedule.endsAt));
     const marked = flagged.filter((routine) =>
       !(routine.nextRunAt != null && routine.nextRunAt <= now && now - routine.nextRunAt <= CATCH_UP_MS) &&
@@ -982,7 +959,7 @@ export class RoutineManager {
       if (this.unreadable) {
         const read = readRoutineFile(this.file, now);
         if (read.state === "unreadable" || this.options.restartsToReload?.() === true) return;
-        this.load(read); this.startupRunsQueued = this.queueStartupRuns();
+        this.load(read); this.upgrade?.start(this); this.startupRunsQueued = this.queueStartupRuns();
         this.options.onReadable?.(); for (const routine of this.routines) this.emitRoutine(routine);
       }
       for (const threadId of this.slowStops.sweep()) interruptRunTurns(this.runs.filter((run) => run.threadId === threadId).slice(-1), this.options);
@@ -991,7 +968,7 @@ export class RoutineManager {
         const over = runOverLimit(run, this.clock, now), ended = wakeRetryEnded(run, now, this.routines.find((routine) => routine.id === run.routineId)); if (ended !== null) { this.failRun(run, ended); continue; }
         if (over) await this.stopRun(Object.assign(run, over.codes), over.text, "limit-reached");
       }
-      const isDue = (routine: Routine) => !this.closing && routine.enabled && this.targetState(routine) !== "missing" && (!routine.checks
+      const isDue = (routine: Routine) => !this.closing && routine.enabled && this.available(routine) && this.targetState(routine) !== "missing" && (!routine.checks
         ? ((routine.nextRunAt ?? Infinity) <= now && this.ledger.decided(routine.id, routine.nextRunAt!)) || (routineDispatchAt(routine, this.runs, now) ?? Infinity) <= now
         : now >= this.bootedAt + CHECK_BOOT_HOLD_MS && [routine.nextRunAt, routine.wakeAt].some((at) => at != null && at <= now));
       // An unanswered wait gives way to its routine's next occurrence, which would otherwise be skipped behind it.
@@ -1148,7 +1125,10 @@ export class RoutineManager {
               (message) => this.failThread(task.threadId, message, { cause: "refused" }),
             );
           } else {
-            const instructions = routineBotInstructions(run, prompt);
+            const current = this.routines.find(task => task.id === run.routineId);
+            const effective = current && current.prompt === prompt && current.botId === run.botId && !run.eventSource
+              ? this.upgrade?.instructions(current, this) ?? prompt : prompt;
+            const instructions = routineBotInstructions(run, effective);
             await this.options.startTurn(
               run.botId,
               task.threadId,
@@ -1493,6 +1473,7 @@ export class RoutineManager {
   private notifyRunChanged(run: RoutineRun) {
     try {
       this.options.onRunChanged?.(cloneRun(run));
+      if (!["queued", "running", "waiting"].includes(run.status)) this.upgrade?.finished(this, run.routineId);
     } catch (error) {
       console.error("routine: source-thread lifecycle update failed", error);
     }

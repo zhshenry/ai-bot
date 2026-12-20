@@ -16,6 +16,7 @@ import { McpOAuthManager } from "../mcp-oauth.ts";
 import { listMcpServers } from "../mcp-registry.ts";
 import * as probeModule from "../mcp-probe.ts";
 import { startFakeHttpMcp, type FakeHttpMcp } from "../testing/fake-http-mcp-server.ts";
+import { listenForFetch } from "../testing/http-listen.ts";
 import { startFakeOAuth } from "../testing/fake-oauth-server.ts";
 import { createMcpConfig } from "../host/mcp-config.ts";
 import { workspaceCredentials } from "../credential-store.ts";
@@ -73,7 +74,7 @@ async function serve(options: { ownsVault?: boolean; keys?: Parameters<typeof cr
     });
   });
   server = active;
-  await new Promise<void>((ready) => active.listen(0, "127.0.0.1", ready));
+  await listenForFetch(active);
   const base = `http://127.0.0.1:${(active.address() as AddressInfo).port}`;
   const post = (path: string, body: unknown) => fetch(`${base}${path}`, {
     method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body),

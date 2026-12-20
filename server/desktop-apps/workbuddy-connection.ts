@@ -109,7 +109,7 @@ export class WorkBuddyConnection {
   async authorize(id: string): Promise<WorkBuddyStatus> {
     if (!this.deps.supported) throw new WorkBuddyError("blocked");
     if (this.cancelled.has(id)) throw new WorkBuddyError("changed");
-    const server = this.deps.server(); if (server && !isWorkBuddyServer(server as object)) throw new WorkBuddyError("busy");
+    const server = this.deps.server() as { bot?: string } | undefined; if (server && !isWorkBuddyServer(server as object)) throw new WorkBuddyError("busy");
     this.cancel(); const login: NonNullable<WorkBuddyConnection["login"]> = this.login = { id, state: "waiting", abort: new AbortController() };
     const signal = AbortSignal.any([login.abort.signal, this.lifetime.signal]);
     try {
@@ -119,7 +119,7 @@ export class WorkBuddyConnection {
         if (this.deps.server() !== server) throw new WorkBuddyError("changed");
         if (expected && result.account.id !== expected.account.id) throw new WorkBuddyError("account");
         if (expected && this.binding()?.revision !== expected.revision) throw new WorkBuddyError("changed");
-        const revision = randomUUID(), spec = { command: process.execPath, args: [SPAWNED_PROXIES.harnessMcp, "workbuddy", revision], env: {}, enabled: true };
+        const revision = randomUUID(), spec = { command: process.execPath, args: [SPAWNED_PROXIES.harnessMcp, "workbuddy", revision], env: {}, enabled: true, ...(server?.bot ? { bot: server.bot } : {}) };
         const binding: Binding = { version: 1, revision, authorizationRevision: expected?.account.id === result.account.id && expected.host === this.host ? expected.authorizationRevision ?? expected.revision : revision, host: this.host, account: result.account, credential: this.saveCredential(result.credential) };
         mkdirSync(this.deps.dataDir, { recursive: true }); writeFileAtomic(this.file, JSON.stringify(binding, null, 2));
         try {
@@ -160,6 +160,11 @@ export class WorkBuddyConnection {
     };
     try { const result = expectedPeriod === undefined ? await execute() : await this.ledger.run(binding.account.id, combined, execute); this.last = undefined; return result; }
     finally { this.last = undefined; }
+  }
+  account(): string | undefined {
+    const saved = this.binding();
+    if (saved) this.assert(saved);
+    return saved?.account.id;
   }
   revision(): string | undefined { try { const binding = this.binding(); if (binding) { this.assert(binding); this.credential(binding); return binding.revision; } } catch { return; } }
   serves(botId: string): boolean {

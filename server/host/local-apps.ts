@@ -50,7 +50,7 @@ export function createLocalAppsHost(deps: {
   const connection = new WorkBuddyConnection({ supported: deps.supported, dataDir: deps.dataDir, vault: deps.vault, server: () => deps.cfg().mcpServers?.workbuddy, config: deps.config,
     api: new WorkBuddyApi(workBuddyRequest(origin), Date.now, undefined, origin) });
   const localFixture = join(deps.dataDir, "workbuddy-local-fixture");
-  const workbuddyLocal = createWorkBuddyLocal({ supported: deps.supported, dataDir: deps.dataDir, server: () => deps.cfg().mcpServers?.["workbuddy-desktop"], config: deps.config, bot: deps.bot, mint: deps.mintWorkbuddyLocal, origin: deps.origin,
+  const workbuddyLocal = createWorkBuddyLocal({ checkinAccount: () => connection.account(), supported: deps.supported, dataDir: deps.dataDir, server: () => deps.cfg().mcpServers?.["workbuddy-desktop"], config: deps.config, bot: deps.bot, mint: deps.mintWorkbuddyLocal, origin: deps.origin,
     ...(process.env.AI_BOT_TEST_WORKBUDDY_LOCAL === "1" ? { source: () => ({ profile: localFixture, authFile: join(localFixture, "auth.info"), installation: "WorkBuddy fixture" }),
       launchControl: () => {
         const child = spawn(process.execPath, ["--experimental-strip-types", join(localFixture, "control.mjs")], { env: { ...process.env, ELECTRON_RUN_AS_NODE: "1", FAKE_WORKBUDDY_CONTROL_PROFILE: localFixture }, windowsHide: true, stdio: ["ignore", "ignore", "pipe", "pipe", "pipe"] });
@@ -86,5 +86,13 @@ export function createLocalAppsHost(deps: {
     control: (query, ...args) => desktopCoding(query.application).control!(query, ...args),
   };
   office.start(); deps.routes.push(nativeOfficeRoutes(office), workBuddyRoutes(connection), codeAIRoutes(codeaiConnection, codeaiCoding.openChat), workbuddyLocal.routes, desktop.routes);
-  return { office, workbuddy, codeai, desktop, coding, kind: localAppMcpKind, mount<T extends Record<string, unknown>>(servers: T, bot: Parameters<typeof workbuddy.mount>[1], turn: Parameters<typeof workbuddy.mount>[2]): T { return desktop.mount(workbuddyLocal.mount(codeai.mount(workbuddy.mount(servers, bot, turn), bot, turn), bot, turn), bot, turn); }, close: () => { office.close(); connection.close(); codeaiConnection.close(); workbuddyLocal.close(); desktop.close(); } };
+  const desktopState = (name: string) => {
+    if (isDesktopPeer(name)) {
+      const state = desktop.connections[name].status();
+      return { history: state.connected || !!state.onDemand, live: state.connected, onDemand: state.onDemand, checkin: !!state.checkin?.configured };
+    }
+    const state = workbuddyLocal.status();
+    return { history: state.connected, live: !!state.control?.connected, onDemand: state.onDemand };
+  };
+  return { office, workbuddy, workbuddyLocal, desktopState, codeai, desktop, coding, kind: localAppMcpKind, mount<T extends Record<string, unknown>>(servers: T, bot: Parameters<typeof workbuddy.mount>[1], turn: Parameters<typeof workbuddy.mount>[2]): T { return desktop.mount(workbuddyLocal.mount(codeai.mount(workbuddy.mount(servers, bot, turn), bot, turn), bot, turn), bot, turn); }, close: () => { office.close(); connection.close(); codeaiConnection.close(); workbuddyLocal.close(); desktop.close(); } };
 }

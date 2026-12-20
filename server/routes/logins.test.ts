@@ -49,6 +49,31 @@ async function serve() {
 }
 
 describe("Settings → Logins routes", () => {
+  it("does not replace a legacy multi-host password by adding one of its hosts", async () => {
+    const { call, store } = await serve();
+    const previous = store.create({ site: "example.com", hosts: ["a.example.com", "b.example.com"], username: "admin", password: PASSWORD, bots: ["pepper"], exactHost: false, source: "settings" });
+    expect((await call("POST", "/api/logins", { site: "b.example.com", username: "admin", password: NEW_PASSWORD })).status).toBe(409);
+    expect(store.get(previous.id)).toMatchObject({ password: PASSWORD, bots: ["pepper"], exactHost: false });
+  });
+
+  it.each([["alice", "bob"], ["alice", "alice"], ["", ""]])("isolates sibling hosts for %j and %j by default", async (a, b) => {
+    const { call, store, answers } = await serve();
+    const first = (await call("POST", "/api/logins", { site: "https://one.example.com/login", username: a, password: PASSWORD, name: "  研发  ", totp: KEY })).body.login;
+    const second = (await call("POST", "/api/logins", { site: "two.example.com", username: b, password: NEW_PASSWORD, name: "研发" })).body.login;
+    expect(first.id).not.toBe(second.id);
+    expect((await call("GET", "/api/logins")).body.logins).toHaveLength(2);
+    expect(store.usableFor("one.example.com", "pepper")).toMatchObject([{ id: first.id, name: "研发", password: PASSWORD }]);
+    expect(store.usableFor("two.example.com", "pepper")).toMatchObject([{ id: second.id, password: NEW_PASSWORD }]);
+    expect(store.usableFor("example.com", "pepper")).toEqual([]);
+    const url = "/api/logins/" + first.id;
+    expect((await call("PATCH", url, { name: "生产" })).body.login).toMatchObject({ name: "生产", hasTotp: true });
+    expect(store.get(first.id)?.password).toBe(PASSWORD);
+    expect((await call("PATCH", url, { name: " " })).body.login).not.toHaveProperty("name");
+    expect(store.get(second.id)?.name).toBe("研发");
+    expect((await call("PATCH", url, { name: 1 })).status).toBe(400);
+    for (const answer of answers) for (const secret of [PASSWORD, NEW_PASSWORD, KEY]) expect(answer).not.toContain(secret);
+  });
+
   it("retires both password managers without changing saved local logins or 1Password", async () => {
     const { call, store } = await serve();
     const saved = await call("POST", "/api/logins", { site: "example.com", username: "local", password: PASSWORD });
@@ -68,7 +93,7 @@ describe("Settings → Logins routes", () => {
 
   it("add, list, change and delete a login, and never return its password or 2FA key", async () => {
     const { store, call, answers } = await serve();
-    const added = await call("POST", "/api/logins", { site: "https://accounts.example.com/login", username: " alice@example.com ", password: PASSWORD, totp: KEY, bots: ["pepper"] });
+    const added = await call("POST", "/api/logins", { site: "https://accounts.example.com/login", exactHost: false, username: " alice@example.com ", password: PASSWORD, totp: KEY, bots: ["pepper"] });
     expect(added.status).toBe(201);
     expect(added.body.login).toMatchObject({ site: "example.com", hosts: ["accounts.example.com"], exactHost: false, username: "alice@example.com", hasTotp: true, source: "settings", bots: ["pepper"] });
     const id = added.body.login.id;
@@ -110,6 +135,8 @@ describe("Settings → Logins routes", () => {
 
   it.each([
     [{ site: "not a site", username: "a", password: PASSWORD }, LOGIN_ERRORS.site],
+    [{ site: "example.com", name: "a".repeat(81), password: PASSWORD }, LOGIN_ERRORS.name],
+    [{ site: "example.com", name: "one\ntwo", password: PASSWORD }, LOGIN_ERRORS.name],
     [{ site: "javascript:alert(1)", username: "a", password: PASSWORD }, LOGIN_ERRORS.site],
     [{ site: "example.com", username: "a" }, LOGIN_ERRORS.password],
     [{ site: "example.com", username: "a", password: "" }, LOGIN_ERRORS.password],

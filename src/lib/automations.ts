@@ -65,12 +65,6 @@ export function automationsFrom(sources: { routines: readonly Routine[]; webhook
   ].filter((automation) => !botIds || botIds.has(automation.botId));
 }
 
-/** An unseen failed or missed run the person can clear: it belongs to an automation in `automations`, and opening that
- * automation marks it seen. A run whose automation or bot was deleted has nothing to open, so it never asks for attention. */
-export function hasUnseenProblemRun(automations: readonly Automation[]): boolean {
-  return automations.some((automation) => automation.runs.some((run) => isRoutineProblemRun(run) && !run.seenAt));
-}
-
 export function automationFor(ref: { kind: AutomationKind; id: string }, sources: Parameters<typeof automationsFrom>[0]): Automation | null {
   return automationsFrom({
     routines: ref.kind === "schedule" ? sources.routines.filter((routine) => routine.id === ref.id) : [],
@@ -240,7 +234,6 @@ export interface AutomationStatus {
   fix?: AutomationFix;
 }
 
-const isProblem = (run: RoutineRun) => run.status === "failed" || run.status === "missed";
 /** The automation's newest run that started or was due to: not one still queued, nor a row that only counts skipped occurrences. */
 export const latestRun = (automation: Pick<Automation, "runs">): RoutineRun | undefined => automation.runs.find((run) => run.status !== "queued" && !isCountedSkip(run));
 const SIGNED_OUT = /sign(ed)?[ -]?(in|out)\b|log(ged)?[ -]?(in|out)\b|unauthori[sz]ed|\b401\b|not authenticated|authentication (failed|required)|(token|session|credential)s? (has |have )?expired|expired (token|session|credential)|invalid api key|reconnect/i;
@@ -275,11 +268,11 @@ export function automationStatus(automation: Pick<Automation, "enabled" | "runs"
   const settled = automation.runs.filter((run) => run.status !== "cancelled" && run.status !== "queued" && !isCountedSkip(run));
   const latest = settled[0];
   if (runAwaitingAnswer(settled)) return { state: "needs-you", reason: t("automations.reason.answer"), fix: "answer" };
-  if (latest && isProblem(latest)) {
+  if (latest && isRoutineProblemRun(latest)) {
     const owner = ownerFix(latest);
     if (owner) return { state: "needs-you", ...owner };
     let streak = 0;
-    for (const run of settled) { if (!isProblem(run)) break; streak += 1; }
+    for (const run of settled) { if (!isRoutineProblemRun(run)) break; streak += 1; }
     if (streak >= 2) return { state: "needs-you", reason: t("automations.reason.repeated", { count: streak }), fix: "run" };
   }
   return { state: "working" };
@@ -322,7 +315,7 @@ export function statusLine(automation: Automation, now = Date.now()): string {
   const parts = [t(STATUS_WORD[status.state])];
   if (latest?.status === "running") parts.push(t("automations.runningNow"));
   else if (automation.checkedAt !== undefined && (!latest || automation.checkedAt >= (latest.finishedAt ?? runTime(latest)))) parts.push(t("automations.checkedNothingNew", { when: lastWhen(automation.checkedAt, now) }));
-  else if (latest) parts.push(`${t("automations.lastRan", { when: lastWhen(runTime(latest), now) })}${partlyDone(latest) ? " !" : isProblem(latest) ? " ✗" : ""}`);
+  else if (latest) parts.push(`${t("automations.lastRan", { when: lastWhen(runTime(latest), now) })}${partlyDone(latest) ? " !" : isRoutineProblemRun(latest) ? " ✗" : ""}`);
   else if (!automation.appTrigger) parts.push(t("automations.notRunYet"));
   if (automation.appTrigger) parts.push(...appStatusParts(automation.appTrigger, Boolean(latest)), ...[skippedToday(automation.appTrigger, now) ?? []].flat());
   if (automation.nextRunAt != null) parts.push(t("automations.next", { when: nextWhen(automation.nextRunAt, now) }));

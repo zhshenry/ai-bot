@@ -270,6 +270,8 @@ describe("server-owned browser MCP runtime", () => {
     const refused = await value.agentRpc("reader", daemon, "tools/call", { name: "agent_browser_read", arguments: { url: "http://127.0.0.1:8799/api/config" } }) as { isError?: boolean; content: Array<{ text?: string }> };
     expect(refused.isError).toBe(true);
     expect(refused.content[0]!.text).toMatch(/Open the address with agent_browser_open first/);
+    const flow = await value.agentRpc("reader", daemon, "tools/call", { name: "agent_browser_flow_run", arguments: {} });
+    expect(flow).toMatchObject({ isError: true, content: [{ text: expect.stringContaining("Saved flows") }] });
     const reads = await value.agentRpc("reader", daemon, "tools/call", { name: "agent_browser_read", arguments: {} }) as { isError?: boolean };
     expect(reads.isError).not.toBe(true);
   });

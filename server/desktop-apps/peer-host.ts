@@ -1,3 +1,4 @@
+import { PeerBridgeError } from "./peer-protocol.ts";
 import { z } from "zod";
 import { DESKTOP_PEER_READ_TOOLS, isDesktopPeerServer, type DesktopPeerId } from "../../shared/desktop-peer.ts";
 import { allowsTool, canUseMcpServer } from "../../shared/tool-scope.ts";
@@ -30,15 +31,15 @@ export function createPeerHost(deps: { connections: Record<DesktopPeerId, PeerCo
         if (!use.signin) return json(res, 400, { error: "Independent check-in is unavailable on this host." });
         if (method === "GET") return json(res, 200, await use.signin.status());
         if (match[2] === "/checkin/login" && (method === "POST" || method === "DELETE")) {
-          const { id } = z.object({ id: z.string().uuid() }).strict().parse(await readBody(req));
+          const { id, onDemand } = z.object({ id: z.string().uuid(), onDemand: z.boolean().optional() }).strict().parse(await readBody(req));
           if (method === "DELETE") { use.signin.cancel(id); return json(res, 200, use.signin.current()); }
-          return json(res, 200, await use.signin.start(id));
+          return json(res, 200, await use.signin.start(id, onDemand));
         }
         if (match[2] === "/checkin" && method === "DELETE") return json(res, 200, use.disconnectSignin());
         return json(res, 405, { error: "Method not allowed" });
       }
       if (method === "GET") { await use.signin?.status(); return json(res, 200, use.status()); }
-      if (method === "POST") { const { id } = z.object({ id: z.string().uuid() }).strict().parse(await readBody(req)); return json(res, 200, use.start(id)); }
+      if (method === "POST") { const { id, onDemand } = z.object({ id: z.string().uuid(), onDemand: z.boolean().optional() }).strict().parse(await readBody(req)); return json(res, 200, onDemand && use.status().configured ? use.enableOnDemand() : use.start(id, onDemand)); }
       if (method === "DELETE") { const { id } = z.object({ id: z.string().uuid().optional() }).strict().parse(await readBody(req)); return json(res, 200, use.disconnect(id)); }
       return json(res, 405, { error: "Method not allowed" });
     } catch { return json(res, 400, { error: "Connection is unverified. Check the account, device registration and installed protocol." }); }
@@ -80,10 +81,11 @@ export function createPeerHost(deps: { connections: Record<DesktopPeerId, PeerCo
           value = { ...result, capabilities: { query: "available", claim: !allowed(id, deps.bot(capability.botId), "APP_CHECKIN_CLAIM") ? "bot-denied" : direct() || grant() ? "available" : "ask-for-automatic-checkin-in-chat" } };
         } else {
           const args = call.name === "DESKTOP_SESSION_LIST" ? page.parse(call.arguments ?? {}) : read.parse(call.arguments);
+          await use.ensure(signal, () => check(call.name));
           value = await use.access(signal, () => check(call.name)).request(call.name === "DESKTOP_SESSION_LIST" ? "list" : "read", args);
         }
         return { content: [{ type: "text", text: redactSecretsInText(JSON.stringify({ result: value, untrusted: true })) }] };
-      } catch (error) { return { isError: true, content: [{ type: "text", text: error instanceof WorkBuddyError ? JSON.stringify({ problem: error.problem, instruction: "Check independent check-in authorization, account and device registration in Apps. Desktop chat control is separate. An uncertain claim must be read back, never resubmitted." }) : "Native desktop result is unverified. Check account, permission and original app before repeating a write. A claim or message was not automatically replayed." }] }; }
+      } catch (error) { return { isError: true, content: [{ type: "text", text: error instanceof PeerBridgeError && error.problem === "restart" ? "Ask the user to save work and quit the original app normally before retrying. Do not force it closed." : error instanceof PeerBridgeError && (error.problem === "login" || error.problem === "account") ? "Sign in with the original desktop account and confirm conversation access again in Apps. No automatic retry. Independent check-in is separate." : error instanceof WorkBuddyError ? JSON.stringify({ problem: error.problem, instruction: "Check independent check-in authorization, account and device registration in Apps. Desktop chat control is separate. An uncertain claim must be read back, never resubmitted." }) : "Native desktop result is unverified. Check account, permission and original app before repeating a write. A claim or message was not automatically replayed." }] }; }
     },
     close: () => { for (const value of Object.values(deps.connections)) value.close(); },
   };

@@ -1,0 +1,39 @@
+{
+  "errors": [],
+  "rows": [],
+  "owners": [
+    "仓库看守鸡",
+    "打卡鸡",
+    "打卡鸡",
+    "打卡鸡",
+    "QQ遥控鸡",
+    "CODEX监管员"
+  ],
+  "sidebar": {
+    "x": 0,
+    "y": 0,
+    "width": 280,
+    "height": 900
+  },
+  "borders": [
+    "1px"
+  ],
+  "groupCount": 7,
+  "group": "打卡鸡 · 12月14日星期一 · 10:30\nQoder CN 自动打卡\n运行结束\nTrae CN 自动打卡\n运行结束\nWorkBuddy 自动打卡\n运行结束",
+  "events": [
+    [
+      "drop",
+      "application/x-ai-bot-sidebar-bot",
+      "application/x-aibot-bot"
+    ],
+    [
+      "dragend",
+      "application/x-aibot-bot",
+      "application/x-ai-bot-sidebar-bot"
+    ]
+  ],
+  "drag": [
+    "新建日历活动\n例行任务\n通话\n12月20日星期日\n13:30\n指派机器人\n大总管\n飞书遥控鸡\nQQ遥控鸡\n打卡鸡\n仓库看守鸡\nCODEX监管员\n将结果发布到\n机器人的主对话\n测试\n\n每次执行都从全新的上下文开始。带日期的结果会汇总在这里；除非你另选对话，否则就是机器人的主对话。完整的执行细节仍保留在运行记录中。\n\n更多选项\n保存"
+  ],
+  "passed": true
+}

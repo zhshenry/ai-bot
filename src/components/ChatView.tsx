@@ -77,7 +77,8 @@ import { SecretRequestCard } from "./SecretRequestCard";
 import { SignInRequestCard } from "./SignInRequestCard";
 import { isPinnedSignIn, NO_PINNED_SIGN_INS, PinnedSignInSlot } from "./PinnedSignInSlot";
 import { ActivityChip, ChatRowsContext, useChatRows, type ChatRows } from "./ChatRows"; import { useMotionBeat } from "./mascot-beat";
-import { AutomationCaption, RoutineProgress, RoutineRunRow } from "./RoutineRunCard"; import { InboxAnswers, InboxCaption, RelayLabel } from "./InboxLine"; import { InboxCardSlot } from "./inbox/InboxCard";
+import { AutomationCaption, RoutineApprovalRun, RoutineProgress, RoutineRunRow } from "./RoutineRunCard"; import { InboxAnswers, InboxCaption, RelayLabel } from "./InboxLine"; import { InboxCardSlot } from "./inbox/InboxCard";
+import { groupRoutineApprovals } from "@/lib/routine-approvals";
 import { CallRecordRow } from "./CallRecordRow";
 import { AttachmentGallery, collectMessageFiles, isGeneratedDocument, replyAttachmentGroup, splitMessageAttachments } from "./AttachmentGallery";
 import { ScreenFrame } from "./ScreenFrame";
@@ -595,6 +596,10 @@ const MessagesList = memo(function MessagesList({
   const exchanges = useMemo(() => groupBotExchanges(messages, { id: botId, name: botName, color: botColor, threadId }, bots), [messages, botId, botName, botColor, threadId, bots]);
   const receipts = useMemo(() => groupOperationReceipts(messages, threadId, showToolCalls, [drawFrom, unreadDividerId], liveMessages), [messages, threadId, showToolCalls, drawFrom, unreadDividerId, liveMessages]);
   const approvals = useMemo(() => groupToolApprovals(messages, showToolCalls, [drawFrom, unreadDividerId], liveMessages), [messages, showToolCalls, drawFrom, unreadDividerId, liveMessages]);
+  const runApprovals = useMemo(() => groupRoutineApprovals(messages), [messages]);
+  const optionRow = (m: Message) => optionsCardRow({ message: m, transcript, botId, botName,
+    botColor: bots.find((one) => one.id === m.inbox?.from.botId)?.color ?? botColor, threadId,
+    asker: bots.find((one) => one.id === (m.inbox?.from.botId ?? botId)), receipts: receipts.get(m.id), approvals: approvals.get(m.id), bots });
   const reviews = useMemo(() => groupApprovalReviews(messages, showToolCalls, [drawFrom, unreadDividerId]), [messages, showToolCalls, drawFrom, unreadDividerId]);
   // A finished turn keeps the bot's progress lines and folds only its tool steps under "Worked for", in both modes.
   const items = useMemo(() => groupTranscript(messages), [messages, locale]);
@@ -638,6 +643,8 @@ const MessagesList = memo(function MessagesList({
           );
         }
         const m = item.message;
+        const tools = runApprovals.get(m.id);
+        if (tools === null) return divider && <div key={m.id} className="contents">{divider}</div>;
         const row = (() => {
           const records = reviews.get(m.id);
           if (records !== undefined) return records && <ApprovalReviewRow records={records} />;
@@ -663,7 +670,7 @@ const MessagesList = memo(function MessagesList({
             case "connector":
               return m.connector ? <ConnectorCard botId={botId} color={botColor} threadId={threadId} message={m} /> : null;
             case "options":
-              return optionsCardRow({ message: m, transcript, botId, botName, botColor: bots.find((one) => one.id === m.inbox?.from.botId)?.color ?? botColor, threadId, asker: bots.find((one) => one.id === (m.inbox?.from.botId ?? botId)), receipts: receipts.get(m.id), approvals: approvals.get(m.id), bots });
+              return optionRow(m);
             case "widget":
             case "app":
               return <RichMessageRow botId={botId} botName={botName} threadId={threadId} message={m} />;
@@ -725,11 +732,13 @@ const MessagesList = memo(function MessagesList({
         if (!row) return divider && <div key={m.id} className="contents">{divider}</div>;
         const content = isLiveReply(m) ? <StreamingReplyContext value>{row}</StreamingReplyContext> : row;
         return (
-          <div key={m.role === "user" && m.sendId ? `send:${m.sendId}` : m.id} className="contents" data-mid={m.id} data-tuck={layout?.tucks[i] ? "" : undefined}>
+          <div key={tools ? `run:${tools[0]!.id}` : m.role === "user" && m.sendId ? `send:${m.sendId}` : m.id} className="contents" data-mid={m.id} data-tuck={layout?.tucks[i] ? "" : undefined}>
             {newDay && <DaySeparator at={m.at} today={today} simple={simple} />}
             {divider}
             {m.inbox && <InboxCaption message={m} />}
-            {m.automation ? <AutomationCaption message={m} line={m.automation} botId={botId}>{content}</AutomationCaption> : content}
+            {tools ? <RoutineApprovalRun message={m} tools={tools} botId={botId} threadId={threadId} focusedId={focusedId}
+              renderTool={tool => tool === m ? content : optionRow(tool)}>{!m.card && content}</RoutineApprovalRun>
+              : m.automation ? <AutomationCaption message={m} line={m.automation} botId={botId}>{content}</AutomationCaption> : content}
             {m.inbox?.answers && <InboxAnswers message={m} />}{m.inbox && <InboxCardSlot threadId={threadId} messageId={m.id} />}{m.setupOffer && <SetupOffer botId={botId} threadId={threadId} message={m} transcript={transcript} />}{m.savedSteps && <SavedStepsChip botId={botId} message={m} />}
           </div>
         );
@@ -749,6 +758,7 @@ export const ChatView = memo(function ChatView({ bot: profile, inForkPanel = fal
   const composerDock = useComposerDockPad(composerDockRef);
   // An opened page fills the messages area, between the header and the message box, which stays usable.
   const [pagePane, setPagePane] = useState<HTMLDivElement | null>(null);
+  const [deliveryTarget, setDeliveryTarget] = useState<HTMLDivElement | null>(null);
   const activity = useChatActivity();
   const phone = useMediaQuery(PHONE_LAYOUT);
   const phoneMenu = phone && !remoteClient;
@@ -1089,7 +1099,7 @@ export const ChatView = memo(function ChatView({ bot: profile, inForkPanel = fal
               onRegenerate={regenerate}
               onReply={selectReply}
             />
-            {showPeerWork && !laterCount && <><RoutineProgress bot={bot} messages={messages} /><PeerWorkRequests bot={bot} /></>}
+            {showPeerWork && !laterCount && <><RoutineProgress bot={bot} messages={windowedMessages} /><PeerWorkRequests bot={bot} /></>}
           </PagePaneContext></ChatBusyContext></LiveToolsContext></TeamMemorySavesContext></ChatRowsContext.Provider>
           {stopNoticeDue(messages, stoppedAt, busy) && <CancelledTurnRow name={PERSON_STOPPED_TURN_NAME} />}
           {laterCount > 0 && (
@@ -1102,6 +1112,7 @@ export const ChatView = memo(function ChatView({ bot: profile, inForkPanel = fal
               </button>
             </div>
           )}
+          {laterCount === 0 && <div className="contents" ref={setDeliveryTarget} />}
           {computerStarting && (
             <div className="flex justify-start">
               <div className="ui-pill">
@@ -1147,6 +1158,7 @@ export const ChatView = memo(function ChatView({ bot: profile, inForkPanel = fal
       <Composer
         key={bot.threadId}
         bot={profile}
+        deliveryTarget={deliveryTarget}
         buttonColors={{
           fill: bubbleStyle?.backgroundColor ?? "var(--color-bubble-user)",
           ink: String((bubbleStyle as Record<string, unknown> | undefined)?.["--color-bubble-user-ink"] ?? "var(--color-bubble-user-ink)"),

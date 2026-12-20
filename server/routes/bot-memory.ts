@@ -20,6 +20,7 @@ import {
 } from "../memory-journal.ts";
 import { upkeepEnabled, type MemoryUpkeep } from "../memory-upkeep.ts";
 import { applyReview, selection, undoReview } from "../memory-review.ts";
+import { memoryUpgradeStatus, undoMemoryUpgrade } from "../memory-upgrade.ts";
 import { listLearnedFacts, removeLearned } from "../profile-learned.ts";
 import type { RequestAuth } from "../request-auth.ts";
 import { isMemorySeed } from "../workspace.ts";
@@ -98,12 +99,14 @@ export function createBotMemoryRoutes(deps: BotMemoryRouteDeps): RouteHandler {
     };
     m = path.match(/^\/api\/bots\/([\w-]+)\/memory$/);
     if (m && method === "GET") {
-      if (!deps.bot(m[1])) return json(res, 404, { error: "no such bot" });
+      const bot = deps.bot(m[1]);
+      if (!bot) return json(res, 404, { error: "no such bot" });
       try {
         const overview = memoryOverview(m[1]);
         // `text` and `truncated` stay one release for clients of the old whole-file shape.
         const review = deps.lendingReview?.needed(m[1]);
         return json(res, 200, { ...overview, text: readMemoryDoc(m[1], MEMORY_INDEX).text, truncated: overview.index.truncated,
+          upgrade: !deps.ownLayer && !deps.lendingReview && bot.memoryEnabled !== false ? memoryUpgradeStatus(m[1]) : undefined,
           ...(review ? { lendingReview: review } : {}) });
       } catch (error) {
         return replyMemoryError(res, error);
@@ -207,6 +210,11 @@ export function createBotMemoryRoutes(deps: BotMemoryRouteDeps): RouteHandler {
           const picks = selection.safeParse(input);
           if (!picks.success) return json(res, 400, { error: "Invalid memory selection" });
           return json(res, 200, write(id, () => applyReview(id, picks.data)));
+        }
+        const upgrade = z.object({ upgrade: z.string().uuid() }).strict().safeParse(input);
+        if (upgrade.success && !deps.lendingReview) {
+          write(id, () => undoMemoryUpgrade(id, upgrade.data.upgrade));
+          return json(res, 200, { ok: true });
         }
         const ids = z.array(z.string().uuid()).min(1).safeParse(input);
         if (!ids.success) return json(res, 400, { error: "Invalid memory changes" });

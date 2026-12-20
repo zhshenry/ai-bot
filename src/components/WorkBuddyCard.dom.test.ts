@@ -109,3 +109,46 @@ test("disconnecting desktop control preserves account and local-history access",
   expect(fixture.api.mock.calls.some(([path, init]) => path.endsWith("/control") && init.method === "DELETE" && init.body === "{}")).toBe(true);
   expect(fixture.api.mock.calls.some(([path, init]) => path === "/api/workbuddy/desktop" && init.method === "DELETE")).toBe(false);
 });
+
+test("WorkBuddy connects history after browser login without launching Desktop", async () => {
+  vi.useFakeTimers();
+  let login = false;
+  try {
+    fixture.api.mockImplementation(async (path: string, init: RequestInit) => {
+      if (path === "/api/workbuddy/desktop") return { ...empty, installed: true, connected: init.method === "POST", onDemand: init.method === "POST" };
+      if (path.endsWith("/login")) {
+        login = true;
+        return { ...empty, login: { id: JSON.parse(String(init.body)).id, state: "waiting" } };
+      }
+      return { ...empty, connected: login, configured: login, account: login ? { id: "web", name: "Browser" } : undefined };
+    });
+    await act(async () => root.render(createElement(DesktopAppCard, { id: "workbuddy-desktop" })));
+    await act(async () => host.querySelector<HTMLButtonElement>("[data-app-action]")!.click());
+    expect(fixture.api.mock.calls.filter(([, init]) => init.method === "POST")).toHaveLength(1);
+    await act(async () => { await vi.advanceTimersByTimeAsync(3100); });
+    const posts = fixture.api.mock.calls.filter(([, init]) => init.method === "POST");
+    expect(posts.map(([path]) => path)).toEqual(["/api/workbuddy/login", "/api/workbuddy/desktop"]);
+    expect(JSON.parse(posts[1][1].body)).toEqual({ onDemand: true, expectedAccount: "web" });
+    expect(host.textContent).toContain(t("desktopScope.ready"));
+  } finally { vi.useRealTimers(); }
+});
+
+test("WorkBuddy keeps sign-in and asks for confirmation after an account mismatch", async () => {
+  vi.useFakeTimers();
+  try {
+    fixture.api.mockImplementation(async (path: string, init: RequestInit) => {
+      if (path === "/api/workbuddy/desktop") {
+        if (init.method === "POST") throw { body: { problem: "changed" } };
+        return { ...empty, installed: true };
+      }
+      return { ...empty, configured: true, connected: true, account: { id: "web", name: "Browser" } };
+    });
+    await act(async () => root.render(createElement(DesktopAppCard, { id: "workbuddy-desktop" })));
+    await act(async () => host.querySelector<HTMLButtonElement>("[data-enable-chats]")!.click());
+    await act(async () => { await vi.advanceTimersByTimeAsync(6200); });
+    expect(host.textContent).toContain(t("desktopScope.accountMismatch"));
+    const posts = fixture.api.mock.calls.filter(([, init]) => init.method === "POST");
+    expect(posts).toHaveLength(1);
+    expect(JSON.parse(posts[0][1].body)).toEqual({ onDemand: true, expectedAccount: "web" });
+  } finally { vi.useRealTimers(); }
+});

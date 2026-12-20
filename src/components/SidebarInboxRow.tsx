@@ -4,6 +4,7 @@ import { t } from "@/lib/i18n";
 import { closeInbox, openInbox, useInboxPanel, useInboxSupport, useInboxView } from "@/state/inbox";
 import { useTeamPeople } from "@/state/team-people";
 import { approvalRows } from "@/state/approval-reminders";
+import { useRoutineUpgrade } from "./routines/RoutineUpgradeNotice";
 import { inboxCount } from "./inbox/inbox-view";
 
 export function SidebarInboxRow({ icons, large, onOpened }: {
@@ -12,12 +13,13 @@ export function SidebarInboxRow({ icons, large, onOpened }: {
   large: boolean;
   onOpened?: () => void;
 }) {
+  const upgrade = useRoutineUpgrade();
   const support = useInboxSupport();
   const view = useInboxView();
   const team = useTeamPeople();
   const { open } = useInboxPanel();
   if (support === "no") return null;
-  const count = inboxCount(view, team?.needsYou);
+  const count = inboxCount(view, team?.needsYou) + upgrade.count;
   const approvals = approvalRows(view).length;
   const shown = count > 9 ? "9+" : String(count);
   const news = !count && view?.rows.some(row => row.tab === "info" && row.unread);

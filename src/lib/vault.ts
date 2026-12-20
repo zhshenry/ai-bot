@@ -1,11 +1,13 @@
 import type { LoginBots, LoginSummary, OnePasswordStatus } from "../../shared/logins";
 import type { LinkedSecret, VaultChoice, VaultSecret } from "../../shared/vault";
+import type { ContactFields, ContactSummary, VaultContact } from "../../shared/vault-contact";
 import type { ComputerHelpRef } from "../../shared/wire";
 import { api } from "@/state/store";
 
-// A saved value is sent once and never comes back: every answer here is names, sites and who may use them.
+// A saved secret never comes back. Only the contact editor requests full contact fields.
 
 export interface VaultList {
+  contacts?: ContactSummary[];
   logins: LoginSummary[];
   secrets: Array<VaultSecret | LinkedSecret>;
   onePassword: OnePasswordStatus;
@@ -13,6 +15,21 @@ export interface VaultList {
 
 export async function listVault(): Promise<VaultList> {
   return await api<VaultList>("/api/vault");
+}
+
+const contacts = "/api/vault/contacts";
+export async function readContact(id: string) {
+  return (await api<{ contact: VaultContact }>(contacts + "/" + encodeURIComponent(id))).contact;
+}
+
+export async function saveContact(fields: ContactFields, contact?: VaultContact) {
+  await api(contact ? contacts + "/" + encodeURIComponent(contact.id) : contacts, {
+    method: contact ? "PUT" : "POST", body: JSON.stringify({ ...fields, revision: contact?.revision }),
+  });
+}
+
+export async function deleteContact(id: string) {
+  await api(contacts + "/" + encodeURIComponent(id), { method: "DELETE" });
 }
 
 export async function addSecret(name: string, value: string, bots: LoginBots): Promise<VaultSecret> {

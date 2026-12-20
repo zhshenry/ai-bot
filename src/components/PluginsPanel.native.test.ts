@@ -351,6 +351,19 @@ it("finds desktop-capable applications without duplicating their cards", async (
   expect(host.querySelector('[data-native-cli="claudeAgent"]')).not.toBeNull();
 });
 
+it.each(["codex", "codex-desktop"])("opens %s from highlights without starting a connection", async pluginsDetail => {
+  Object.assign(fixture.state, { pluginsSurface: "local-ai", pluginsDetail });
+  fixture.state.instances = [{ instanceId: pluginsDetail, driverKind: "codex", displayName: pluginsDetail === "codex" ? "Codex CLI" : "Codex Desktop", cliConnected: false,
+    snapshot: { state: "available", version: "0.173.0" }, nativeConfig: { directory: "C:/fixture/.codex", directoryExists: true, state: "detected" },
+    models: { default: CLI_DEFAULT_MODEL, options: [{ id: CLI_DEFAULT_MODEL, label: "Follow CLI" }] } } as InstanceInfo];
+  await draw();
+  expect(host.querySelector('[data-app-detail="native"] [data-native-cli-setup="codex"]')).not.toBeNull();
+  expect(host.querySelector("#plugins-title")?.textContent).toContain(pluginsDetail === "codex" ? "CLI" : "Desktop");
+  expect(api).not.toHaveBeenCalled();
+  await click("[data-apps-back]");
+  expect(host.querySelector<HTMLElement>("[data-apps-list]")!.hidden).toBe(false);
+});
+
 it("keeps the catalog compact and opens native setup in a separate page without connecting", async () => {
   fixture.state.instances = [{ instanceId: "codex-desktop", driverKind: "codex", displayName: "Codex Desktop", cliConnected: false,
     snapshot: { state: "available", version: "0.173.0" }, nativeConfig: { directory: "C:/fixture/.codex", directoryExists: true, state: "detected" },

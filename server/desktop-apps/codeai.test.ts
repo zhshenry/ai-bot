@@ -5,6 +5,8 @@ import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 import { CodeAIApi, CodeAIError } from "./codeai-api.ts";
 import { CodeAIConnection } from "./codeai-connection.ts";
+import type { CodeAIWindow } from "./codeai-window.ts";
+import { setWorkspaceVaultKey } from "../vault-key.ts";
 import { createCodeAIHost } from "./codeai-host.ts";
 import { startFakeCodeAI } from "../testing/fake-codeai.ts";
 import { removeTempDir } from "../testing/cleanup.ts";
@@ -25,9 +27,15 @@ async function fixture() {
   const servers: Record<string, StoredMcpServer> = {};
   const source = { origin: provider.origin, installation: "C:/owned/CodeAI.exe", profile: "C:/owned/.codeai" };
   const config = { add(name: string, value: StoredMcpServer) { servers[name] = value; return { status: 201, body: {} }; }, replace(name: string, value: StoredMcpServer) { servers[name] = value; return { status: 200, body: {} }; }, remove(name: string) { delete servers[name]; return { status: 200, body: {} }; } };
-  const make = (host = "owned-host") => { const connection = new CodeAIConnection({ supported: true, dataDir: dir, server: () => servers.codeai, config, locate: () => ({ ...source }), host }); cleanup.push(() => connection.close()); return connection; };
+  const runtime = { offline: false, trusted: false, start: vi.fn<(signal: AbortSignal, installation?: string, beforeLaunch?: () => void) => Promise<CodeAIWindow>>() };
+  const make = (host = "owned-host") => {
+    const connection = new CodeAIConnection({ supported: true, dataDir: dir, server: () => servers.codeai, config, host,
+      locate: () => { if (runtime.offline) throw new CodeAIError("offline"); return { ...source }; },
+      verifyPort: async () => { if (!runtime.trusted) throw new CodeAIError("changed"); }, start: runtime.start });
+    cleanup.push(() => connection.close()); return connection;
+  };
   const connection = make();
-  return { provider, connection, source, servers, make, dir, config };
+  return { provider, connection, source, servers, make, dir, config, runtime };
 }
 const page = { offset: 0, limit: 2 };
 const target = { ...page, sessionId: "codeai-fixture-chat", projectPath: "C:/owned/project" };
@@ -462,6 +470,173 @@ test.each(["origin", "installation", "profile"] as const)("a changed %s is not s
   const f = await fixture(); await f.connection.connect(signal()); f.source[key] += "-changed";
   expect(await f.connection.status()).toMatchObject({ connected: false, configured: true, problem: "changed" });
   await expect(f.connection.read(target, signal(), () => {})).rejects.toMatchObject({ problem: "changed" });
+});
+
+test("a stopped desktop retains the binding across host restart and a verified port move", async () => {
+  const f = await codingFixture(), revision = f.connection.revision();
+  await f.query("bind");
+  f.runtime.offline = true;
+  f.connection.close();
+  const restored = f.make();
+  expect(await restored.status()).toMatchObject({ configured: true, connected: false, standby: true });
+  expect(f.runtime.start).not.toHaveBeenCalled();
+  const next = await startFakeCodeAI(); cleanup.push(next.close);
+  f.runtime.offline = false; f.source.origin = next.origin;
+  expect(await restored.status()).toMatchObject({ problem: "changed" });
+  expect(next.calls).toHaveLength(0);
+  f.runtime.trusted = true; next.state.hostname = "wrong";
+  expect(await restored.status()).toMatchObject({ problem: "changed" });
+  expect(readFileSync(join(f.dir, "codeai.json"), "utf8")).not.toContain(next.origin);
+  next.state.hostname = f.provider.state.hostname;
+  expect(await restored.read(target, signal(), () => {})).toMatchObject({ total: 3 });
+  expect(await f.make().status()).toMatchObject({ connected: true });
+  expect(restored.revision()).toBe(revision);
+  expect(f.servers.codeai).toMatchObject({ args: expect.arrayContaining([revision]) });
+  expect(f.runtime.start).not.toHaveBeenCalled();
+});
+
+function wake(f: Awaited<ReturnType<typeof codingFixture>>) {
+  const dispose = vi.fn();
+  f.runtime.offline = true;
+  f.runtime.start.mockImplementation(async () => {
+    f.runtime.offline = false;
+    return { ...f.source, alive: true, dispose, probe: async () => ({ open: true, sync: true }), request: async () => true };
+  });
+  return dispose;
+}
+
+test("only a permitted task wakes a stopped CodeAI, restores the window and submits once", async () => {
+  const f = await codingFixture(), revision = f.connection.revision();
+  await f.query("bind"); wake(f);
+  await f.connection.status();
+  await f.query("bind");
+  f.bot.mcpServers = [];
+  await expect(f.run()).rejects.toThrow(/cannot use/);
+  expect(f.runtime.start).not.toHaveBeenCalled();
+  f.bot.mcpServers = ["codeai"];
+  expect((await f.run()).ok).toBe(true);
+  expect(f.runtime.start).toHaveBeenCalledOnce();
+  expect(f.connection.revision()).toBe(revision);
+  expect(await f.connection.status()).toMatchObject({ connected: true, windowLinked: true });
+  expect(f.provider.actions.map(row => row.action)).toEqual(["send_resume"]);
+});
+
+test("a permitted new task can cold start CodeAI without reconnecting or dispatching twice", async () => {
+  const f = await codingFixture(), revision = f.connection.revision();
+  wake(f);
+  expect(JSON.parse((await createChat(f)).text)).toMatchObject({ createdConversation: { persisted: true, execution: "completed" }, desktopHistory: "indexed" });
+  expect(f.runtime.start).toHaveBeenCalledExactlyOnceWith(expect.any(AbortSignal), f.source.installation, expect.any(Function));
+  expect(f.provider.actions.map(row => row.action)).toEqual(["send_message"]);
+  expect(f.connection.revision()).toBe(revision);
+});
+
+test("only an exact authorized card opens a sleeping desktop and never sends a message", async () => {
+  const f = await codingFixture();
+  await f.query("bind"); wake(f);
+  const open = (project: string) => f.coding.openChat(f.bot.id, target.sessionId, project, signal());
+  expect(await open("C:/other")).toBe(false);
+  f.bot.mcpServers = [];
+  await expect(open(target.projectPath)).rejects.toThrow(/cannot use/);
+  expect(f.runtime.start).not.toHaveBeenCalled();
+  f.bot.mcpServers = ["codeai"];
+  expect(await open(target.projectPath)).toBe(true);
+  expect(f.runtime.start).toHaveBeenCalledOnce();
+  expect(f.provider.actions).toHaveLength(0);
+});
+
+test("a concurrent request during startup cannot launch another process or replay a task", async () => {
+  const f = await codingFixture();
+  wake(f);
+  const start = f.runtime.start.getMockImplementation()!;
+  let finish!: () => void;
+  const gate = new Promise<void>(resolve => { finish = resolve; });
+  f.runtime.start.mockImplementationOnce(async signal => { await gate; return start(signal); });
+  const pending = createChat(f);
+  await expect.poll(() => f.runtime.start.mock.calls.length).toBe(1);
+  try {
+    expect(await f.connection.status()).toMatchObject({ standby: true });
+    await expect(createChat(f)).rejects.toMatchObject({ problem: "offline" });
+    expect(f.runtime.start).toHaveBeenCalledOnce();
+    expect(f.provider.actions).toHaveLength(0);
+  } finally { finish(); }
+  expect((await pending).ok).toBe(true);
+  expect(f.provider.actions.map(row => row.action)).toEqual(["send_message"]);
+});
+
+test("access revoked during process discovery prevents the actual launch", async () => {
+  const f = await codingFixture();
+  f.runtime.offline = true;
+  f.runtime.start.mockImplementationOnce(async (_signal, _installation, check) => {
+    f.bot.mcpServers = [];
+    check!();
+    throw new Error("unexpected launch");
+  });
+  await expect(createChat(f)).rejects.toThrow(/cannot use/);
+  expect(f.provider.actions).toHaveLength(0);
+});
+
+test("a new task wakes CodeAI, but a changed identity or disconnect during launch cannot take over", async () => {
+  const f = await codingFixture(), dispose = wake(f);
+  f.provider.state.hostname = "other";
+  await expect(createChat(f)).rejects.toMatchObject({ problem: "changed" });
+  expect(dispose).toHaveBeenCalledOnce();
+  f.runtime.offline = true;
+  const start = f.runtime.start.getMockImplementation()!;
+  f.runtime.start.mockImplementationOnce(async signal => { await f.connection.disconnect(); return start(signal); });
+  await expect(createChat(f)).rejects.toThrow();
+  expect(dispose).toHaveBeenCalledTimes(2);
+  expect(f.provider.actions).toHaveLength(0);
+  expect(f.connection.revision()).toBeUndefined();
+  expect(f.servers).toEqual({});
+});
+
+test("offline snapshots are encrypted, scoped to the Bot, and cannot stand in for a live send or survive disconnect", async () => {
+  const f = await codingFixture();
+  setWorkspaceVaultKey(f.dir, "a".repeat(64));
+  await f.query("read");
+  f.runtime.offline = true;
+  const restored = f.make();
+  expect(await restored.read(page, signal(), () => {}, f.bot.id)).toMatchObject({ offline: true, sessions: [{ sessionId: target.sessionId }, { sessionId: "older-chat" }] });
+  expect(JSON.parse((await f.query("read")).text).history).toMatchObject({ offline: true, messages: expect.arrayContaining([expect.objectContaining({ text: "fixture original answer" })]) });
+  expect(readFileSync(join(f.dir, "codeai-history.enc"), "utf8")).not.toContain("fixture original answer");
+  await expect(restored.read(target, signal(), () => {}, "another")).rejects.toMatchObject({ problem: "offline" });
+  await expect(restored.read({ ...target, projectPath: "C:/other" }, signal(), () => {}, f.bot.id)).rejects.toThrow();
+  f.bot.mcpServers = [];
+  await expect(f.query("read")).rejects.toThrow(/cannot use/);
+  expect(f.runtime.start).not.toHaveBeenCalled();
+  await restored.disconnect();
+  await expect(restored.read(target, signal(), () => {}, f.bot.id)).rejects.toMatchObject({ problem: "changed" });
+  expect(() => readFileSync(join(f.dir, "codeai-history.enc"))).toThrow();
+});
+
+test("MCP offline history reports its coverage, respects the capture lifetime and never impersonates live status", async () => {
+  const f = await codingFixture();
+  setWorkspaceVaultKey(f.dir, "b".repeat(64));
+  const host = createCodeAIHost({ connection: f.connection, bot: () => f.bot, origin: f.provider.origin, mint: () => "" });
+  const capability = { botId: f.bot.id, codeaiRevision: f.connection.revision() };
+  const read = async (offset: number) => {
+    const result = await host.handle({ method: "tools/call", params: { name: "DESKTOP_SESSION_READ", arguments: { ...target, offset } } }, capability, () => {}, signal()) as { content: { text: string }[] };
+    return JSON.parse(result.content[0].text);
+  };
+  expect(await read(0)).toMatchObject({ total: 3, nextOffset: 2 });
+  f.runtime.offline = true;
+  expect(await read(0)).toMatchObject({ offline: true, asOf: expect.any(String), status: "unknown", total: 3, partial: true, nextOffset: null });
+  expect(await read(2)).toMatchObject({ problem: "offline" });
+  const clock = vi.spyOn(Date, "now").mockReturnValue(Date.now() + 8 * 86400_000);
+  try { expect(await read(0)).toMatchObject({ problem: "offline" }); }
+  finally { clock.mockRestore(); }
+  expect(f.runtime.start).not.toHaveBeenCalled();
+});
+
+test("a confirmed runtime identity change discards the old offline copy", async () => {
+  const f = await codingFixture();
+  setWorkspaceVaultKey(f.dir, "c".repeat(64));
+  await f.query("read");
+  f.provider.state.hostname = "other";
+  await expect(f.query("read")).rejects.toMatchObject({ problem: "changed" });
+  f.runtime.offline = true;
+  await expect(f.connection.read(target, signal(), () => {}, f.bot.id)).rejects.toMatchObject({ problem: "offline" });
+  expect(f.runtime.start).not.toHaveBeenCalled();
 });
 
 test("local host or vendor identity changes keep old data private", async () => {

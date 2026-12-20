@@ -2,6 +2,7 @@ import { agentEndpointAddress, discoverAgentEndpointModels, hasExplicitModel, is
 import { codexEndpointSchema, codexEndpointUpdateSchema, newCodexEndpoint, updateCodexEndpoint, withCodexEndpointInfo, isCodexEndpoint } from "../codex-endpoints.ts";
 import { userError, userErrorFields } from "../user-errors.ts";
 import { modelManifest } from "../model-manifest/manifest.ts";
+import { codexStatusPlugin } from "../codex-status-plugin.ts";
 import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { providerIconError } from "../../shared/provider-icon.ts";
@@ -375,6 +376,28 @@ export function createInstanceRoutes(deps: InstanceRouteDeps): RouteHandler {
     // Each phone has its own sign-in, so it never resumes or reads the computer's, or another phone's.
     const signInOwner = () => auth.kind === "session" ? auth.session.id
       : fromPairedDevice(req, auth) ? `companion:${String(req.headers["x-ai-bot-companion-device"] ?? "")}` : "loopback";
+    const statusPlugin = /^\/api\/instances\/(codex|codex-desktop)\/status-plugin$/.exec(path);
+    if (statusPlugin && (method === "GET" || method === "POST")) {
+      res.setHeader("cache-control", "no-store");
+      if (hostedModels || !ownerOrAdmin(auth) || isProxied(req) || !isLoopbackHost(req.socket.remoteAddress) || fromPairedDevice(req, auth)) {
+        return json(res, 403, { error: "Manage Codex hooks on the local computer." });
+      }
+      let action: "inspect" | "install" | "remove" = "inspect";
+      if (method === "POST") {
+        if (!/^application\/json(?:;|$)/i.test(String(req.headers["content-type"]))) return json(res, 415, { error: "Expected JSON." });
+        const body = await readBody(req, 256);
+        if (!body || typeof body !== "object" || !("action" in body) || Object.keys(body).length !== 1 ||
+          (body.action !== "install" && body.action !== "remove")) return json(res, 400, { error: "Invalid plugin action." });
+        action = body.action;
+      }
+      const id = statusPlugin[1], entry = instanceConfigs(cfg)[id], target = registry.cliTarget(id);
+      if (!entry?.cliConnected || entry.enabled === false || entry.driver !== "codex" || !isNativeConnection(entry.driver, entry.config)
+        || target?.driverKind !== "codex" || !target.cli) return json(res, 409, { error: "Connect native Codex first." });
+      try {
+        const state = await codexStatusPlugin(target.cli, entry.environment ?? {}, action);
+        return json(res, 200, { state });
+      } catch { return json(res, 409, { error: "Could not verify the Codex status plugin." }); }
+    }
     const authStatus = /^\/api\/instances\/([\w.-]+)\/auth\/status$/.exec(path);
     if (method === "GET" && authStatus) {
       res.setHeader("cache-control", "no-store");

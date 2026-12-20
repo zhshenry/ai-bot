@@ -18,7 +18,7 @@ function execution(value: Record<string, any>) {
 }
 
 export function codingSessionEvidence(result: ChatToolResult, application: string, action: string): ChatToolResult {
-  const history = action === "list" || action === "read" || action === "inspect";
+  let history = action === "list" || action === "read" || action === "inspect";
   const live = isCliSessionRead(action) && action !== "queue_status";
   if (!history && !live) return result;
   let value: Record<string, any>;
@@ -30,7 +30,9 @@ export function codingSessionEvidence(result: ChatToolResult, application: strin
     value = { error: result.text };
   }
   const saved = { state: "unknown", reason: "This is saved history, not a verified observation of the original running process." };
-  const shared = result.ok && history && (application === "codex" || application === "codex-desktop") &&
+  const codex = application === "codex" || application === "codex-desktop";
+  if (codex && action === "status" && value.source === "saved-history") history = true;
+  const shared = result.ok && history && codex &&
     value.sharedRuntime?.scope === "matching-loaded-threads-only" && Array.isArray(value.sharedRuntime.sessions);
   const observed = (id: unknown) => {
     if (!shared || typeof id !== "string" || !id) return;
@@ -46,8 +48,10 @@ export function codingSessionEvidence(result: ChatToolResult, application: strin
   const threadExecution = observed(value.thread?.id) ?? saved;
   if (history && value.thread && typeof value.thread === "object") value.thread = { ...value.thread, execution: threadExecution };
   const nextCursor = value.nextCursor ?? value.history?.nextCursor ?? value.history?.nextOffset;
+  const missingTurns = history && codex ? (Array.isArray(rows) ? rows : [value.thread]).filter(row => row?.latestTurn?.status === "unavailable").length : 0;
   const observation = { application, source: history ? "saved-history" : "original-runtime", observedAt: new Date().toISOString(),
-    scope: "connected-application-and-source", complete: result.ok && !nextCursor && !value.truncated && !value.history?.truncated && !value.unavailable && value.complete !== false };
+    ...(missingTurns ? { missingTurns } : {}),
+    scope: "connected-application-and-source", complete: result.ok && !missingTurns && !nextCursor && !value.truncated && !value.history?.truncated && !value.unavailable && value.complete !== false };
   const states = !history ? value.sessions ?? value.jobs : undefined;
   const activity = Array.isArray(states) ? { running: states.filter(row => row?.execution?.state === "running").length,
     waiting: states.filter(row => ["waiting", "waitingForApproval", "waitingForUser"].includes(row?.execution?.state)).length,
@@ -56,9 +60,9 @@ export function codingSessionEvidence(result: ChatToolResult, application: strin
   delete value.observation; delete value.execution; delete value.executionSummary; delete value.guidance;
   return { ...result, text: JSON.stringify({ observation, ...(history || !Array.isArray(rows) ? { execution: history ? threadExecution : current } : {}),
     ...(activity ? { executionSummary: { ...activity, verdict: !observation.complete || activity.unknown ? "incomplete" : activity.running || activity.waiting ? "activeInQueriedSource" : "idleInQueriedSource" } } : {}),
-    guidance: shared
+    guidance: (history && codex ? "Report latestTurn separately: unknown means no confirmed ending, unavailable means metadata could not be read. activityHints are recent events, possibly delayed or out of order. Only execution confirms current activity. " : "") + (shared
       ? "Saved history is separate from sharedRuntime. Only sharedRuntime.sessions gives live status for those exact IDs on the matched local service. Other sessions, independent Desktop windows and sidebar refresh are unverified. Reuse known IDs."
       : history
       ? "Raw saved statuses and timestamps are historical data. They do not prove whether the original process is running. Use an available live status action, or explain why live status is unavailable. Reuse known IDs; never ask the person to copy an ID already identified."
-      : "Describe the verified current execution separately from latestTurn or saved outcomes. A loaded session can be idle. Report pagination, unavailable entries and source limits; this is not proof about every terminal. Unknown requires its reason.", ...value }) };
+      : "Describe the verified current execution separately from latestTurn or saved outcomes. A loaded session can be idle. Report pagination, unavailable entries and source limits; this is not proof about every terminal. Unknown requires its reason."), ...value }) };
 }

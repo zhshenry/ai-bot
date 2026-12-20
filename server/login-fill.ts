@@ -411,6 +411,8 @@ export async function fillLogin(input: FillLoginInput, deps: FillLoginDeps): Pro
       return { ok: false, host: pageHost, text: `No saved login for ${pageHost} has the username ${JSON.stringify(wanted)}. The usernames saved there: ${usernames(all)}${onlyBlank}` };
     }
   }
+  const direct = chosen.filter(login => login.hosts.includes(pageHost));
+  if (direct.some(login => login.exactHost)) chosen = direct;
   if (chosen.length > 1) {
     const byName = chosen.some(hasUsername) ? " Call fill_login again with the username to use." : "";
     return { ok: false, host: pageHost, text: `There are ${chosen.length} saved logins for ${pageHost}: ${usernames(chosen)}${byName}` };

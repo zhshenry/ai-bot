@@ -17,6 +17,7 @@ const bot = (threadId: string, extra: Partial<Bot> = {}) => ({ id: "counsel", th
   unread: false, messages: [], modelSelection: { instanceId: "x", model: "x" }, ...extra }) as unknown as Bot;
 const files: Record<string, string> = {};
 let review: { token: string; changed: string[] } | null = null;
+let upgrade: { id: string; removed: number; expires: number } | undefined;
 const puts: Array<{ url: string; text: string; expectedHash?: string }> = [];
 const reply = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
 const hash = (text: string) => `h${text.length}:${text.split("\n").length}`;
@@ -28,6 +29,7 @@ beforeEach(() => {
   puts.length = 0;
   for (const key of Object.keys(files)) delete files[key];
   review = null;
+  upgrade = undefined;
   files["MEMORY.md"] = "- Prefers short replies.\n";
   // The memory routes with their hash check: a save against a stale hash is a 409 with the file as it is now.
   vi.stubGlobal("fetch", vi.fn(async (input: string, init?: RequestInit) => {
@@ -43,7 +45,12 @@ beforeEach(() => {
       return reply(200, { path: target, text: body.text, hash: hash(body.text), exists: true, overview: {} });
     }
     if (url.pathname.endsWith("/memory/reviewed")) { review = null; return reply(200, { ok: true, lendingReview: false }); }
-    if (url.pathname.endsWith("/memory")) return reply(200, { topics: Object.keys(files).filter(path => /^memory\/[^/]+\.md$/.test(path)).map(path => ({ path })), logs: [], ...(review ? { lendingReview: review } : {}) });
+    if (url.pathname.endsWith("/memory/review/undo") && JSON.parse(String(init?.body)).upgrade === upgrade?.id) {
+      upgrade = undefined;
+      files["MEMORY.md"] += "- Restored after upgrade\n";
+      return reply(200, { ok: true });
+    }
+    if (url.pathname.endsWith("/memory")) return reply(200, { upgrade, topics: Object.keys(files).filter(path => /^memory\/[^/]+\.md$/.test(path)).map(path => ({ path })), logs: [], ...(review ? { lendingReview: review } : {}) });
     const text = files[path] ?? "";
     return reply(200, { path, text, hash: hash(text), exists: path in files });
   }));
@@ -77,6 +84,15 @@ const click = async (selector: string) => {
 };
 const save = () => click('button[type="submit"]');
 const edit = () => click('[data-memory-scope="bot"] [data-memory-edit]');
+
+it("shows the upgrade receipt on reopening and refreshes notes after undo", async () => {
+  upgrade = { id: "first-upgrade", removed: 2, expires: Date.now() + 86_400_000 };
+  await show(bot("acme"));
+  expect(host.textContent).toContain("Upgrade removed 2 notes");
+  await click("[data-memory-restore]");
+  expect(host.textContent).toContain("Restored after upgrade");
+  expect(host.querySelector("[data-memory-restore]")).toBeNull();
+});
 
 it("reads and edits the whole topic while keeping its protected header, dates and source", async () => {
   const header = "---\ntitle: workbuddy\naliases: [打卡]\n---\n\n";

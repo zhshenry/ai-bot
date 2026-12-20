@@ -26,7 +26,7 @@ function engines(options: RuntimeRouterOptions = {}) {
     agentRpc: vi.fn(async (_session: string, _spec: unknown, _method: string, _params: unknown, beforeDispatch?: () => void) => { beforeDispatch?.(); return "agent-browser"; }),
     previewFrame: vi.fn(async (_session: string, capture: () => Promise<unknown>) => capture()),
     withSecretInput: vi.fn(async (_session: string, _spec: unknown, fn: () => Promise<unknown>) => fn()),
-    heldBy: vi.fn(() => "person"),
+    heldBy: vi.fn((): string | null => "person"),
     interrupted: vi.fn(() => false),
     interruptedCount: vi.fn(() => 1),
     closeIfIdle: vi.fn(async () => true),
@@ -74,6 +74,48 @@ describe("which engine runs a session", () => {
 });
 
 describe("the runtime router", () => {
+  it.each([AGENT_BROWSER, CHROME])("runs the explicit steps on $command through individual checks, stopping at a refusal", async (spec) => {
+    const refusal = vi.fn((_session: string, _spec: unknown, params: unknown) => (params as { name: string }).name === "agent_browser_click" ? "Denied" : null);
+    const { runtime, old, chrome } = engines({ refusal, afterCall: () => ({ content: [{ type: "text", text: "input ready" }] }) });
+    const agent = spec === CHROME ? chrome.service : old;
+    old.heldBy.mockReturnValue(null);
+    const claim = vi.fn();
+    const result = await runtime.agentRpc("s", spec, "tools/call", { name: "agent_browser_batch", arguments: { steps: [
+      { action: "fill", selector: "#query", text: "abc" }, { action: "click", selector: "#go" }, { action: "get_text", selector: "#results" },
+    ] } }, claim);
+    expect(result).toMatchObject({ isError: true, content: [{ text: expect.stringMatching(/2.*click.*Denied/s) }] });
+    expect(claim).toHaveBeenCalledTimes(1);
+    expect(refusal).toHaveBeenCalledTimes(2);
+    expect(refusal.mock.calls[0]![2]).toEqual({ name: "agent_browser_fill", arguments: { selector: "#query", text: "abc" } });
+    expect(agent.agentRpc).toHaveBeenCalledTimes(1);
+  });
+
+  it("validates the full batch before any call, refuses hidden parameters and stops on takeover", async () => {
+    const { runtime, old } = engines();
+    old.heldBy.mockReturnValue(null);
+    const batch = (steps: unknown[]) => runtime.agentRpc("s", AGENT_BROWSER, "tools/call", { name: "agent_browser_batch", arguments: { steps } });
+    const read = { action: "get_text", selector: "#result" };
+    for (const invalid of [{ action: "upload", files: ["file"] }, { action: "eval", script: "code" }, { action: "batch" },
+      { ...read, session: "other" }, { action: "click", selector: "#save", checkpoint: {} }, { action: "fill" }, { ...read, url: "https://example.org" }]) {
+      expect(await batch([read, invalid])).toMatchObject({ isError: true });
+    }
+    expect(await batch(Array(9).fill(read))).toMatchObject({ isError: true });
+    expect(old.agentRpc).not.toHaveBeenCalled();
+    old.heldBy.mockReturnValueOnce(null).mockReturnValue("person");
+    old.agentRpc.mockResolvedValue({ content: [{ type: "text", text: "ok" }] } as never);
+    expect(await batch([read, read])).toMatchObject({ isError: true, content: [{ text: expect.stringContaining("control") }] });
+    expect(old.agentRpc).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the batch off the person's Chrome and rejects direct calls there", async () => {
+    const { runtime, old } = engines();
+    const spec = { ...AGENT_BROWSER, env: { AGENT_BROWSER_CDP: "9222" } };
+    old.agentRpc.mockResolvedValueOnce({ tools: [] } as never);
+    expect(await runtime.agentRpc("s", spec, "tools/list", {})).toEqual({ tools: [] });
+    expect(await runtime.agentRpc("s", spec, "tools/call", { name: "agent_browser_batch", arguments: {} })).toMatchObject({ isError: true });
+    expect(old.agentRpc).toHaveBeenCalledTimes(1);
+  });
+
   it("logs a page action that failed on either engine by a reason code, and nothing for one that worked or for a read", async () => {
     const lines: string[] = [];
     const { old, chrome, runtime } = engines({ inputLog: createBrowserInputLog((line) => lines.push(line)), refusal: (_session, _spec, params) => (params as { name?: string }).name === "agent_browser_press" ? "Browser tools are paused while a person controls this browser." : null });

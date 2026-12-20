@@ -8,11 +8,45 @@ import nativeText from "./native-text.cjs";
 import { onboardingHints } from "./onboarding-record.mjs";
 import { createUpdatesConsent, parseUpdatesConsent, registerUpdatesConsent } from "./updates-consent.mjs";
 import { accountFullName } from "./system-name.mjs";
+import { isNewerVersion } from "./updater-coordinator.mjs";
 
 export { DESKTOP_PORTS } from "./desktop-ports.mjs";
 /** The only notices a page may record, so no page can write anything else into the file. */
 export const DESKTOP_NOTICES = Object.freeze(["whats-new-2026-11", "grok-move-2026-11", "teams-2026-11b"]);
 const WHATS_NEW = DESKTOP_NOTICES[0];
+const approvedHighlights = [{
+  id: "memory-routines-v1", first: "0.2.4-rc.10", version: "0.2.4", through: "0.2.5",
+  items: ["memory", "routines", "vault", "calendar", "connections", "codex", "filter"],
+  carry: ["memory", "routines", "vault", "connections"],
+}];
+const releaseVersion = /^\d+\.\d+\.\d+(?:-rc\.[1-9]\d*)?$/;
+
+export function selectHighlights(batches, history, from, to) {
+  if (!releaseVersion.test(from) || !releaseVersion.test(to) || isNewerVersion(from, to)) return;
+  const version = to.split("-")[0];
+  const ids = [], items = [], previous = [];
+  const claimed = new Set();
+  let previousVersion;
+  const eligible = batches.filter(group => !isNewerVersion(group.first, to)
+    && (group.version === version || group.through === version));
+  eligible.sort((a, b) => isNewerVersion(a.first, b.first) ? -1 : isNewerVersion(b.first, a.first) ? 1 : 0);
+  for (const group of eligible) {
+    const older = group.version !== version;
+    if (older && previousVersion && previousVersion !== group.version) continue;
+    if (older) previousVersion = group.version;
+    const due = history[group.id] === false || (history[group.id] === undefined && isNewerVersion(group.first, from));
+    for (const key of group.items) {
+      if (claimed.has(key)) continue;
+      claimed.add(key);
+      if (!due || (older && !group.carry?.includes(key))) continue;
+      items.push(key);
+      if (older) previous.push(key);
+    }
+    if (due) ids.push(group.id);
+  }
+  if (items.length) return { id: ids.join("+"), version, items, previous, ...(previous.length ? { previousVersion } : {}) };
+}
+
 /** A card from the project's announcements file someone closed (src/lib/announcements.ts), and the last day a sponsor's
  * card was shown: kept beside the fixed notices, the newest few only. */
 const ANNOUNCEMENT_SEEN = /^announcement:[a-z0-9][a-z0-9-]{2,39}$/;
@@ -61,7 +95,13 @@ function parse(raw) {
   const quickAsks = record.quickAsks && typeof record.quickAsks === "object" && !Array.isArray(record.quickAsks)
     ? Object.fromEntries(Object.entries(record.quickAsks).flatMap(([server, chat]) => { const parsed = parseChat(chat); return parsed ? [[server, parsed]] : []; }))
     : {};
+  const highlightHistory = {};
+  for (const { id } of approvedHighlights) {
+    const shown = record.highlightHistory?.[id] ?? (record.highlights?.id === id ? record.highlights.seen : undefined);
+    if (typeof shown === "boolean") highlightHistory[id] = shown;
+  }
   return { seen,
+    ...(Object.keys(highlightHistory).length ? { highlightHistory } : {}),
     ...(isLanguage(record.language) ? { language: record.language } : {}),
     ...(typeof record.installId === "string" && INSTALL_ID.test(record.installId) ? { installId: record.installId } : {}),
     ...(updatesConsent ? { updatesConsent } : {}),
@@ -85,6 +125,7 @@ export function relabelDesktop({ menu, trays, window, title, badge }) {
 /** A record that cannot be written is still kept for this launch. */
 export function createDesktopPrefs({ read, write }) {
   let record = null;
+  let pending;
   const current = () => {
     if (record) return record;
     let raw = null;
@@ -92,7 +133,22 @@ export function createDesktopPrefs({ read, write }) {
     return (record = parse(raw));
   };
   const save = next => { record = next; try { write(next); } catch {} };
+  const remember = shown => {
+    const highlightHistory = { ...current().highlightHistory };
+    for (const id of pending.id.split("+")) highlightHistory[id] = shown;
+    save({ ...current(), highlightHistory });
+  };
   return {
+    prepareHighlights(from, to) {
+      pending = selectHighlights(approvedHighlights, current().highlightHistory ?? {}, from, to);
+      if (pending) remember(false);
+    },
+    pendingHighlights: () => pending,
+    markHighlightsSeen() {
+      if (!pending) return;
+      remember(true);
+      pending = undefined;
+    },
     seen: () => [...current().seen],
     markSeen(id) {
       const saved = current();
@@ -162,16 +218,20 @@ export function registerDesktopPrefs({ prefs: given, ipcMain, read, write, page,
     return handler(asking, ...args);
   };
   // This computer's workspace record counts on every page, before This computer's page has loaded.
-  const state = async () => {
+  const state = async (asking) => {
     const cloud = await cloudOffered();
     let hints = [];
     try { hints = onboardingHints(localConfig()); } catch {}
     const seen = store().seen(), closed = hints.includes(WHATS_NEW);
-    return { seen: closed && !seen.includes(WHATS_NEW) ? [...seen, WHATS_NEW] : seen, cloud };
+    const highlights = asking === "local" && store().pendingHighlights();
+    return { seen: closed && !seen.includes(WHATS_NEW) ? [...seen, WHATS_NEW] : seen, cloud, ...(highlights ? { highlights } : {}) };
   };
   const ANY = ["local", "cloud", "server"];
   ipcMain.handle("desktop-notices:state", from("desktop-notices:state", ANY, state));
-  ipcMain.handle("desktop-notices:seen", from("desktop-notices:seen", ANY, (_, id) => store().markSeen(id)));
+  ipcMain.handle("desktop-notices:seen", from("desktop-notices:seen", ANY, (asking, id) => {
+    if (id !== store().pendingHighlights()?.id) return store().markSeen(id);
+    if (asking === "local") store().markHighlightsSeen();
+  }));
   // A first run's default name for the profile: this computer's own page only, never a server's.
   ipcMain.handle("desktop-profile:system-name", from("desktop-profile:system-name", ["local"], () => systemName()));
   ipcMain.on("desktop-language:read", event => {

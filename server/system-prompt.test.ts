@@ -345,6 +345,12 @@ describe("shared sentences", () => {
     expect(customMcpPrompt(["notes", "linear"])).toContain('MCP servers for you: "notes", "linear".');
   });
 
+  it.each(["qoder-cn-desktop", "trae-cn-desktop", "workbuddy", "workbuddy-desktop"])("routes %s capability questions to connection_info first", name => {
+    expect(customMcpPrompt([name])).toContain("connection_info first");
+    expect(customMcpPrompt([name])).toContain("APP_CHECKIN_STATUS");
+    expect(customMcpPrompt(["notes"])).not.toContain("APP_CHECKIN_STATUS");
+  });
+
   it("mentionPrompt names every tagged bot with its id, and is empty for none", () => {
     expect(mentionPrompt([])).toBe("");
     expect(mentionPrompt([{ id: "a1", name: "Ana" }, { id: "b2", name: "Bo" }])).toBe(

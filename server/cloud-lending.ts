@@ -176,19 +176,27 @@ const authorsFile = z.object({
 export function createCloudRoutineAuthors(file: string) {
   let routines: Record<string, string> = {};
   let writers: Record<string, string> = {};
+  let readable = true;
   try {
     if (existsSync(file)) {
+      readable = false;
       const stat = lstatSync(file);
       if (stat.isFile() && !stat.isSymbolicLink() && stat.size <= 1_000_000) {
         const parsed = authorsFile.parse(JSON.parse(readFileSync(file, "utf8")));
         routines = parsed.routines;
         writers = parsed.writers ?? {};
+        readable = true;
       }
     }
-  } catch { routines = {}; writers = {}; }
+  } catch { routines = {}; writers = {}; readable = false; }
   const save = () => writeFileAtomic(file, JSON.stringify({ version: 1, routines, writers }), { mode: 0o600 });
   return {
-    record(id: string, routine: RoutineShape) { routines = { ...routines, [id]: routineFingerprint(routine) }; save(); },
+    readable,
+    record(id: string, routine: RoutineShape) {
+      const previous = routines;
+      routines = { ...routines, [id]: routineFingerprint(routine) };
+      try { save(); } catch (error) { routines = previous; throw error; }
+    },
     forget(id: string) { if (Object.hasOwn(routines, id)) { const next = { ...routines }; delete next[id]; routines = next; save(); } },
     /** Security invariant: what outside work wrote stays outside until a person saves it; a bot's change never makes it nobody's. */
     wrote(id: string, person: string) { if (writers[id] !== person && !(writers[id] === CLOUD_OUTSIDE_KEY && person === CLOUD_NOBODY_KEY)) { writers = { ...writers, [id]: person }; save(); } },

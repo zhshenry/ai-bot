@@ -21,6 +21,7 @@ import { useUpdaterState } from "@/lib/updater";
 
 import { activeLocale } from "@/lib/i18n";
 import { AnnouncementCard, announcementPlaceAction } from "./AnnouncementCard";
+import { UpgradeHighlights } from "./announcements/UpgradeHighlights";
 import { engineReady } from "./EngineLibrary";
 
 import { useMoveQuiet } from "./CloudSendStrip";
@@ -61,8 +62,26 @@ export function AppNotices({ quiet = false, viewer = null, now = Date.now }: { q
     return () => { active = false; unsubscribe(); };
   }, []);
   const record = state.config?.onboarding;
+  const highlights = local && !remote && !state.config?.team && !state.config?.cloudHome && brandStatus().source !== "file"
+    ? desktopState?.highlights : undefined;
+  const [foreground, setForeground] = useState(false);
+  const [showingHighlights, setShowingHighlights] = useState(false);
+  useEffect(() => {
+    if (!highlights || closed || showingHighlights) return;
+    const check = () => setForeground(document.visibilityState === "visible" && document.hasFocus());
+    check();
+    window.addEventListener("focus", check);
+    window.addEventListener("blur", check);
+    document.addEventListener("visibilitychange", check);
+    return () => {
+      window.removeEventListener("focus", check);
+      window.removeEventListener("blur", check);
+      document.removeEventListener("visibilitychange", check);
+    };
+  }, [highlights, closed, showingHighlights]);
   const consentDue = consent.state?.available === true && consent.state.due && !consentDone;
-  const consentBlocked = useOtherDialogOpen(consentDue) || Boolean(state.liveCall && state.liveCall.status !== "ended");
+  const awaitingHighlights = Boolean(highlights?.items.length && !closed && !showingHighlights);
+  const consentBlocked = useOtherDialogOpen(consentDue || awaitingHighlights, awaitingHighlights) || Boolean(state.liveCall && state.liveCall.status !== "ended");
   const consentFact = !consentHere || consentDone ? false : consent.state === undefined ? null : consentDue ? (consentBlocked ? null : true) : false;
   // A sponsor's card is for whoever chooses a team's providers: its Owner and Admins, never its members.
   const sponsorsHere = SPONSOR_CARDS_FOR_TEAM_MEMBERS || !state.config?.team || viewer?.canSave === true;
@@ -94,10 +113,13 @@ export function AppNotices({ quiet = false, viewer = null, now = Date.now }: { q
   const remembering = { desktop, liveIds: new Set(remoteCards.map(card => card.id)), save: (hintsSeen: string[]) => void api("/api/config", { method: "PUT", body: JSON.stringify({ onboarding: { hintsSeen } }) })
     .then(config => dispatch({ type: "configStatus", config })).catch(() => {}) };
   const launch = launchNotice();
+  const highlightDue = local && desktop && !desktopState ? null
+    : !awaitingHighlights || welcomeFinishedThisLaunch() || launchDialogShown() === "mausbot" ? false
+    : !state.hydrated || state.activeView !== "chat" || !foreground || consentBlocked || mausBotFirst ? null : true;
   // After a closed popup only the product-updates question and ModelGo's card may follow in this launch (nextNotice's
   // FOLLOWERS); nothing else does.
-  const notice = waits || firstChatQuiet(state) ? null : nextNotice({
-    [TEAMS_NOTICE]: false, [GROK_MOVE_NOTICE]: false, [WHATS_NEW_NOTICE]: false, [CLOUD_INTRO]: false,
+  const notice = showingHighlights && !closed ? WHATS_NEW_NOTICE : waits || firstChatQuiet(state) ? null : nextNotice({
+    [TEAMS_NOTICE]: false, [GROK_MOVE_NOTICE]: false, [WHATS_NEW_NOTICE]: highlightDue, [CLOUD_INTRO]: false,
     [CLOUD_TRIAL_NOTICE]: false, [CLOUD_NOTICE]: false, [PRODUCT_HUNT_NOTICE]: false, [STAR_NOTICE]: false,
     [PHONE_UPDATE_NOTICE]: false,
     [UPDATES_CONSENT_NOTICE]: consentNow,
@@ -111,6 +133,10 @@ export function AppNotices({ quiet = false, viewer = null, now = Date.now }: { q
     markLaunchNotice(notice);
     // The popups and the question own this launch: MausBot's first-launch card waits for a later one.
     if (shownKey === TEAMS_NOTICE || shownKey === WHATS_NEW_NOTICE || shownKey === UPDATES_CONSENT_NOTICE) markLaunchDialog("notices");
+    if (notice === WHATS_NEW_NOTICE && highlights) {
+      setShowingHighlights(true);
+      void desktop?.seen(highlights.id).catch(() => {});
+    }
     if (notice === ANNOUNCEMENT_NOTICE && announcement && announcementShown !== announcement.id) {
       setAnnouncementShown(announcement.id);
       markLaunchAnnouncement(announcement.id);
@@ -122,6 +148,9 @@ export function AppNotices({ quiet = false, viewer = null, now = Date.now }: { q
   const close = () => { setClosed(true); };
   if (!notice) return null;
 
+  if (notice === WHATS_NEW_NOTICE && highlights) {
+    return <UpgradeHighlights {...highlights} onClose={close} onUpdates={() => { close(); dispatch({ type: "showAnnouncements" }); }} />;
+  }
   if (notice === UPDATES_CONSENT_NOTICE && consent.state) {
     const done = () => { setConsentDone(true); close(); };
     return <UpdatesConsentDialog signedIn={consent.state.signedIn}

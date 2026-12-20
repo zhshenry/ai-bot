@@ -10,7 +10,7 @@ import { json, readBody } from "../harness/http.ts";
 
 import type { RequestAuth } from "../request-auth.ts";
 import { createVaultReaders } from "../host/vault-readers.ts";
-import { TEAM_READER, VaultStore } from "../vault-store.ts";
+import { TEAM_READER, validateCredentialBackup, VaultStore } from "../vault-store.ts";
 import { createLoginRoutes } from "./logins.ts";
 import { dispatchRoutes } from "./table.ts";
 import { createVaultRoutes, VAULT_ERRORS } from "./vault.ts";
@@ -60,6 +60,41 @@ async function serve(_onePasswordToken: string | null = null, team = false) {
 }
 
 describe("the Vault routes", () => {
+  it("lists only contact metadata for requests and protects against stale edits", async () => {
+    const { call, reopen } = await serve();
+    const path = "/api/vault/contacts";
+    const fields = { name: "Alice", address: "1 Example Road", address2: "", city: "", region: "", country: "CN", postalCode: "",
+      phones: ["12345678", "87654321"], emails: ["alice@example.org"], label: "Work", hint: "Event bookings" };
+    for (const change of [{ bots: "all" }, { bots: ["missing"] }, { emails: ["invalid"] }, { country: "invalid" },
+      { name: "", phones: [], emails: [], address: "" }]) {
+      expect((await call("POST", path, { ...fields, ...change })).status).toBe(400);
+    }
+    const { body: { id } } = await call("POST", path, fields);
+    const url = path + "/" + id;
+    expect(reopen().contactChoices()).toEqual([{ id, revision: expect.any(String), label: "Work", hint: "Event bookings" }]);
+    expect((await call("GET", url, undefined, undefined, "member:x")).status).toBe(403);
+    expect((await call("GET", "/api/vault", undefined, undefined, "member:x")).body.contacts).toBeUndefined();
+    const list = await call("GET", "/api/vault");
+    expect(list.body.contacts).toEqual([{ name: "Alice", id, label: "Work", phoneEnd: "5678", emailDomain: "example.org" }]);
+    const { body: { contact }, cache } = await call("GET", url);
+    expect(cache).toBe("no-store");
+    expect(contact).toMatchObject({ ...fields, id });
+    for (const bots of [[], ["pepper"]]) {
+      const restored = validateCredentialBackup({ version: 1, logins: [], contacts: [{ ...contact, bots }] });
+      expect(restored.contacts).toEqual([contact]);
+    }
+    const edited = { ...fields, revision: contact.revision, label: "Office" };
+    expect((await call("PUT", url, edited)).status).toBe(200);
+    expect(reopen().contactChoices()[0].label).toBe("Office");
+    expect((await call("PUT", url, edited)).status).toBe(409);
+    expect((await call("POST", path, fields)).body.id).not.toBe(id);
+    expect(reopen().listContacts()).toHaveLength(2);
+    expect((await call("DELETE", url)).status).toBe(200);
+    expect((await call("GET", url)).status).toBe(404);
+    expect(reopen().listContacts()).toHaveLength(1);
+    expect(reopen().contactChoices().map(item => item.id)).not.toContain(id);
+  });
+
   it("saves and replaces a large secret under format 2 without exposing its value", async () => {
     const { call, reopen, answers } = await serve();
     const original = "🔑".repeat(16_384);

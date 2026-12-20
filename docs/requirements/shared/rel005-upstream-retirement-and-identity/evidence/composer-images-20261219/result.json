@@ -1,0 +1,431 @@
+{
+  "errors": [],
+  "rows": [
+    {
+      "name": "desktop",
+      "phase": "single",
+      "box": {
+        "x": 16,
+        "y": 608,
+        "width": 788,
+        "height": 136
+      },
+      "count": 1,
+      "width": 788,
+      "scroll": 788,
+      "thumb": {
+        "x": 24,
+        "y": 616,
+        "width": 56,
+        "height": 56
+      },
+      "text": {
+        "x": 24,
+        "y": 676,
+        "width": 772,
+        "height": 28
+      },
+      "actions": {
+        "x": 732,
+        "y": 708,
+        "width": 64,
+        "height": 28
+      },
+      "hover": [
+        "0"
+      ]
+    },
+    {
+      "name": "desktop",
+      "phase": "hover",
+      "box": {
+        "x": 16,
+        "y": 608,
+        "width": 788,
+        "height": 136
+      },
+      "count": 6,
+      "width": 788,
+      "scroll": 788,
+      "thumb": {
+        "x": 24,
+        "y": 616,
+        "width": 56,
+        "height": 56
+      },
+      "text": {
+        "x": 24,
+        "y": 676,
+        "width": 772,
+        "height": 28
+      },
+      "actions": {
+        "x": 732,
+        "y": 708,
+        "width": 64,
+        "height": 28
+      },
+      "hover": [
+        "0",
+        "1",
+        "0",
+        "0",
+        "0",
+        "0"
+      ]
+    },
+    {
+      "name": "desktop",
+      "phase": "remove",
+      "box": {
+        "x": 16,
+        "y": 608,
+        "width": 788,
+        "height": 136
+      },
+      "count": 6,
+      "width": 788,
+      "scroll": 788,
+      "thumb": {
+        "x": 24,
+        "y": 616,
+        "width": 56,
+        "height": 56
+      },
+      "text": {
+        "x": 24,
+        "y": 676,
+        "width": 772,
+        "height": 28
+      },
+      "actions": {
+        "x": 732,
+        "y": 708,
+        "width": 64,
+        "height": 28
+      },
+      "hover": [
+        "0",
+        "1",
+        "0",
+        "0",
+        "0",
+        "0"
+      ]
+    },
+    {
+      "name": "desktop",
+      "phase": "restored",
+      "box": {
+        "x": 16,
+        "y": 700,
+        "width": 788,
+        "height": 44
+      },
+      "count": 0,
+      "width": 788,
+      "scroll": 788,
+      "thumb": null,
+      "text": {
+        "x": 58,
+        "y": 708,
+        "width": 668,
+        "height": 28
+      },
+      "actions": {
+        "x": 732,
+        "y": 708,
+        "width": 64,
+        "height": 28
+      },
+      "hover": []
+    },
+    {
+      "name": "dark",
+      "phase": "single",
+      "box": {
+        "x": 16,
+        "y": 604,
+        "width": 588,
+        "height": 144
+      },
+      "count": 1,
+      "width": 588,
+      "scroll": 588,
+      "thumb": {
+        "x": 80,
+        "y": 610,
+        "width": 56,
+        "height": 56
+      },
+      "text": {
+        "x": 80,
+        "y": 670,
+        "width": 512,
+        "height": 32
+      },
+      "actions": {
+        "x": 484,
+        "y": 706,
+        "width": 108,
+        "height": 36
+      },
+      "hover": [
+        "0"
+      ]
+    },
+    {
+      "name": "dark",
+      "phase": "hover",
+      "box": {
+        "x": 16,
+        "y": 604,
+        "width": 588,
+        "height": 144
+      },
+      "count": 6,
+      "width": 588,
+      "scroll": 588,
+      "thumb": {
+        "x": 80,
+        "y": 610,
+        "width": 56,
+        "height": 56
+      },
+      "text": {
+        "x": 80,
+        "y": 670,
+        "width": 512,
+        "height": 32
+      },
+      "actions": {
+        "x": 484,
+        "y": 706,
+        "width": 108,
+        "height": 36
+      },
+      "hover": [
+        "0",
+        "1",
+        "0",
+        "0",
+        "0",
+        "0"
+      ]
+    },
+    {
+      "name": "dark",
+      "phase": "remove",
+      "box": {
+        "x": 16,
+        "y": 604,
+        "width": 588,
+        "height": 144
+      },
+      "count": 6,
+      "width": 588,
+      "scroll": 588,
+      "thumb": {
+        "x": 80,
+        "y": 610,
+        "width": 56,
+        "height": 56
+      },
+      "text": {
+        "x": 80,
+        "y": 670,
+        "width": 512,
+        "height": 32
+      },
+      "actions": {
+        "x": 484,
+        "y": 706,
+        "width": 108,
+        "height": 36
+      },
+      "hover": [
+        "0",
+        "1",
+        "0",
+        "0",
+        "0",
+        "0"
+      ]
+    },
+    {
+      "name": "dark",
+      "phase": "restored",
+      "box": {
+        "x": 16,
+        "y": 700,
+        "width": 588,
+        "height": 48
+      },
+      "count": 0,
+      "width": 588,
+      "scroll": 588,
+      "thumb": null,
+      "text": {
+        "x": 80,
+        "y": 708,
+        "width": 400,
+        "height": 32
+      },
+      "actions": {
+        "x": 484,
+        "y": 706,
+        "width": 108,
+        "height": 36
+      },
+      "hover": []
+    },
+    {
+      "name": "phone",
+      "phase": "single",
+      "box": {
+        "x": 16,
+        "y": 604,
+        "width": 358,
+        "height": 144
+      },
+      "count": 1,
+      "width": 358,
+      "scroll": 358,
+      "thumb": {
+        "x": 80,
+        "y": 610,
+        "width": 56,
+        "height": 56
+      },
+      "text": {
+        "x": 80,
+        "y": 670,
+        "width": 282,
+        "height": 32
+      },
+      "actions": {
+        "x": 254,
+        "y": 706,
+        "width": 108,
+        "height": 36
+      },
+      "hover": [
+        "0"
+      ]
+    },
+    {
+      "name": "phone",
+      "phase": "hover",
+      "box": {
+        "x": 16,
+        "y": 604,
+        "width": 358,
+        "height": 144
+      },
+      "count": 10,
+      "width": 358,
+      "scroll": 358,
+      "thumb": {
+        "x": 80,
+        "y": 610,
+        "width": 56,
+        "height": 56
+      },
+      "text": {
+        "x": 80,
+        "y": 670,
+        "width": 282,
+        "height": 32
+      },
+      "actions": {
+        "x": 254,
+        "y": 706,
+        "width": 108,
+        "height": 36
+      },
+      "hover": [
+        "0",
+        "1",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0"
+      ]
+    },
+    {
+      "name": "phone",
+      "phase": "remove",
+      "box": {
+        "x": 16,
+        "y": 604,
+        "width": 358,
+        "height": 144
+      },
+      "count": 10,
+      "width": 358,
+      "scroll": 358,
+      "thumb": {
+        "x": 80,
+        "y": 610,
+        "width": 56,
+        "height": 56
+      },
+      "text": {
+        "x": 80,
+        "y": 670,
+        "width": 282,
+        "height": 32
+      },
+      "actions": {
+        "x": 254,
+        "y": 706,
+        "width": 108,
+        "height": 36
+      },
+      "hover": [
+        "0",
+        "1",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0"
+      ]
+    },
+    {
+      "name": "phone",
+      "phase": "restored",
+      "box": {
+        "x": 16,
+        "y": 700,
+        "width": 358,
+        "height": 48
+      },
+      "count": 0,
+      "width": 358,
+      "scroll": 358,
+      "thumb": null,
+      "text": {
+        "x": 80,
+        "y": 708,
+        "width": 170,
+        "height": 32
+      },
+      "actions": {
+        "x": 254,
+        "y": 706,
+        "width": 108,
+        "height": 36
+      },
+      "hover": []
+    }
+  ],
+  "passed": true
+}

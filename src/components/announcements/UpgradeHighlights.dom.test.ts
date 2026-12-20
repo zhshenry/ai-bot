@@ -1,0 +1,222 @@
+// @vitest-environment happy-dom
+import { act, createElement } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { setLocale } from "@/lib/i18n";
+import { LOCAL_VIEWER, WELCOME_VERSION } from "@/lib/onboarding";
+import { BotEditorStore, initialState } from "@/state/store";
+import { closeInbox, currentInboxPanel } from "@/state/inbox";
+import { AppNotices } from "../AppNotices";
+import { UpgradeHighlights } from "./UpgradeHighlights";
+
+const api = vi.hoisted(() => vi.fn());
+vi.mock("@/state/api", async importOriginal => ({ ...await importOriginal<object>(), api }));
+vi.mock("../EngineLibrary", () => ({ engineReady: () => true }));
+vi.mock("../MausBotWelcome", () => ({ useMausBotWelcomeDue: () => ({ due: false }) }));
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+const seen = vi.fn(async () => {});
+const dispatch = vi.fn();
+const highlights = { id: "memory-routines-v1", version: "0.2.4", previous: [], items: ["memory", "routines", "vault", "calendar"] };
+const seven = [...highlights.items, "connections", "codex", "filter"];
+const tabs = () => [...document.querySelectorAll('[role="tab"]')].map(tab => tab.getAttribute("aria-label"));
+const menuTrigger = () => dialog()!.querySelector<HTMLButtonElement>('[aria-haspopup="menu"]')!;
+const task = { id: "hourly", updatedAt: 2, approval: true, progress: true };
+let root: Root;
+const button = (text: string) => [...document.querySelectorAll("button")].find(el => (el.getAttribute("aria-label") ?? el.textContent) === text)!;
+const dialog = () => document.querySelector<HTMLElement>("[data-upgrade-highlights]");
+const key = (key: string) => act(async () => {
+  document.activeElement!.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+});
+const render = (quiet = false, instances: object[] = []) => act(async () => {
+  const state = { ...initialState, connected: true, hydrated: true, routines: [task], instances, selectedId: "active", bots: [{ id: "other" }, { id: "active" }],
+    config: { onboarding: { version: WELCOME_VERSION, completedAt: "2026-12-01", hintsSeen: [] } } };
+  root.render(createElement(BotEditorStore, { value: { state, dispatch }, children: createElement(AppNotices, { quiet, viewer: LOCAL_VIEWER }) } as never));
+});
+
+function setHighlights(items: string[], previous: string[] = []) {
+  Object.defineProperty(window, "ogb", { configurable: true, value: {
+    remoteClient: { active: false }, desktopNotices: { state: async () => ({ seen: [], cloud: false, highlights: {
+      ...highlights, items, previous, version: previous.length ? "0.2.5" : "0.2.4", previousVersion: previous.length ? "0.2.4" : undefined,
+    } }), seen },
+  } });
+}
+
+beforeEach(() => {
+  setLocale("zh");
+  sessionStorage.clear();
+  localStorage.clear();
+  vi.clearAllMocks();
+  vi.spyOn(document, "hasFocus").mockReturnValue(true);
+  api.mockImplementation(async path => path === "/api/routines/upgrade" ? { tasks: [task, { approval: false, progress: false }] } : { rows: [] });
+  setHighlights(highlights.items);
+  root = createRoot(document.body.appendChild(document.createElement("div")));
+});
+
+afterEach(async () => {
+  await act(async () => root.unmount());
+  closeInbox();
+  document.body.replaceChildren();
+  Reflect.deleteProperty(window, "ogb");
+  vi.restoreAllMocks();
+});
+
+it("waits for the foreground and a quiet home, then stays open through updates and marks the whole notice once", async () => {
+  vi.mocked(document.hasFocus).mockReturnValue(false);
+  await render();
+  expect(dialog()).toBeNull();
+  await render(true);
+  vi.mocked(document.hasFocus).mockReturnValue(true);
+  await act(async () => { window.dispatchEvent(new Event("focus")); });
+  expect(seen).not.toHaveBeenCalled();
+  await render();
+  expect(dialog()?.textContent).toContain("30 天内");
+  expect(dialog()?.textContent).not.toContain("已移除");
+  await act(async () => button("下一项").click());
+  expect(button("例行任务").getAttribute("aria-selected")).toBe("true");
+  await render(true);
+  expect(dialog()).toBeTruthy();
+  await key("ArrowLeft");
+  expect(document.activeElement).toBe(button("记忆整理"));
+  await key("End");
+  expect(document.activeElement).toBe(button("自动化日历"));
+  await key("ArrowRight");
+  expect(document.activeElement).toBe(button("记忆整理"));
+  await key("Escape");
+  await render();
+  expect(dialog()).toBeNull();
+  expect(seen).toHaveBeenCalledExactlyOnceWith(highlights.id);
+  expect(currentInboxPanel().open).toBe(false);
+});
+
+it("keeps all four tabs in order and opens the vault without granting access", async () => {
+  await render();
+  expect([...document.querySelectorAll('[role="tab"]')].map(tab => tab.getAttribute("aria-label")))
+    .toEqual(["记忆整理", "例行任务", "保险库", "自动化日历"]);
+  await act(async () => button("下一项").click());
+  await act(async () => button("下一项").click());
+  expect(button("保险库").getAttribute("aria-selected")).toBe("true");
+  expect(dialog()?.textContent).toContain("目前仅支持与本机的 Pi Bot 单聊");
+  const vault = button("前往保险库");
+  expect(vault.textContent).toContain("逐次确认");
+  await act(async () => document.getElementById(vault.getAttribute("aria-describedby")!)!.click());
+  expect(dispatch).toHaveBeenCalledWith({ type: "toggleAppSettings", open: true, section: "vault" });
+  expect(dialog()).toBeNull();
+  expect(api.mock.calls.every(([path]) => !path.includes("vault"))).toBe(true);
+});
+
+it("opens the calendar independently of pending routine reviews", async () => {
+  await render();
+  await act(async () => button("自动化日历").click());
+  expect(button("知道了")).toBeTruthy();
+  const calendar = button("查看自动化日历");
+  expect(calendar.textContent).toContain("周视图");
+  await act(async () => calendar.click());
+  expect(dispatch).toHaveBeenCalledWith({ type: "showRoutines", view: "calendar" });
+  expect(dialog()).toBeNull();
+  expect(seen).toHaveBeenCalledExactlyOnceWith(highlights.id);
+});
+
+it("opens the pending automation filter directly without opening the inbox, authorizing or changing progress", async () => {
+  await render();
+  await act(async () => button("例行任务").click());
+  expect(dialog()?.textContent).toContain("1 个例行任务需要升级确认");
+  expect(dialog()?.textContent).toContain("请确认原有授权或历史进度，完成后将恢复自动运行。");
+  expect(dialog()?.textContent).toContain("去确认");
+  await act(async () => dialog()!.querySelector<HTMLElement>('section[aria-hidden="false"] strong')!.click());
+  expect(dialog()).toBeNull();
+  expect(dispatch).toHaveBeenCalledWith({ type: "showRoutines", view: "list", section: "upgrade" });
+  expect(currentInboxPanel().open).toBe(false);
+  expect(api.mock.calls.every(([, init]) => !init?.method || init.method === "GET")).toBe(true);
+});
+
+it("links to the real announcement list and makes no completion claim when status is unavailable", async () => {
+  api.mockRejectedValue(new Error("offline"));
+  await render();
+  await act(async () => button("例行任务").click());
+  expect(dialog()?.textContent).toContain("如需确认");
+  expect(dialog()?.textContent).not.toContain("去确认");
+  expect(dialog()?.textContent).not.toContain("已升级");
+  await act(async () => button("查看全部更新").click());
+  expect(dispatch).toHaveBeenCalledWith({ type: "showAnnouncements" });
+  expect(dialog()).toBeNull();
+});
+
+it("offers no popup without an approved desktop item", async () => {
+  Reflect.deleteProperty(window, "ogb");
+  await render();
+  expect(dialog()).toBeNull();
+  expect(seen).not.toHaveBeenCalled();
+});
+
+it("uses a single page without tabs for one item and returns focus on dismissal", async () => {
+  const origin = document.body.appendChild(document.createElement("button"));
+  origin.focus();
+  const onClose = () => root.render(null);
+  await act(async () => root.render(createElement(BotEditorStore, { value: { state: initialState, dispatch },
+    children: createElement(UpgradeHighlights, { items: ["memory"], version: "0.2.4", previous: [], onClose, onUpdates: vi.fn() }) } as never)));
+  expect(document.querySelector('[role="tablist"]')).toBeNull();
+  expect(dialog()?.textContent).not.toContain("例行任务");
+  await act(async () => button("知道了").click());
+  expect(document.activeElement).toBe(origin);
+});
+
+it("keeps the first four tabs fixed and names the overflow trigger until a fixed tab is selected", async () => {
+  setHighlights(seven);
+  await render();
+  const initial = tabs();
+  expect(initial).toEqual(["记忆整理", "例行任务", "保险库", "自动化日历"]);
+  await act(async () => menuTrigger().click());
+  expect([...document.querySelectorAll('[role="menuitemradio"]')].map(row => row.textContent))
+    .toEqual([...initial, "应用连接", "Codex 状态", "记忆筛选"]);
+  await act(async () => document.querySelector<HTMLButtonElement>('[data-menu-key="connections"]')!.click());
+  expect(tabs()).toEqual(initial);
+  expect(menuTrigger().textContent).toBe("应用连接");
+  const strong = () => [...dialog()!.querySelectorAll('section[aria-hidden="false"] > p strong')].map(el => el.textContent);
+  expect(strong()).toEqual(["CodeAI", "WorkBuddy", "Qoder CN", "TRAE CN"]);
+  await key("ArrowRight");
+  expect(menuTrigger().textContent).toBe("Codex 状态");
+  expect(strong()).toEqual([]);
+  await key("End");
+  expect(strong()).toEqual(["偏好和项目决定"]);
+  expect(tabs()).toEqual(initial);
+  await key("Home");
+  expect(menuTrigger().textContent).toBe("更多");
+  expect(document.activeElement).toBe(button("记忆整理"));
+  expect(seen).toHaveBeenCalledTimes(1);
+});
+
+it("prioritizes pending reviews on a merged upgrade and groups menu entries by their own release", async () => {
+  setHighlights(["connections", "codex", "filter", "memory", "routines", "vault"], ["memory", "routines", "vault"]);
+  await render();
+  expect(tabs()[0]).toBe("例行任务");
+  await act(async () => menuTrigger().click());
+  const menu = document.querySelector('[role="menu"]')!;
+  expect(menu.textContent).toMatch(/0.2.5.*应用连接.*0.2.4.*例行任务/);
+  expect(menu.querySelector('[aria-checked="true"]')?.textContent).toBe("例行任务");
+  await key("Escape");
+  expect(dialog()).toBeTruthy();
+  expect(menuTrigger().getAttribute("aria-expanded")).toBe("false");
+  await key("Escape");
+  expect(dialog()).toBeNull();
+});
+
+it.each([
+  ["connections", "管理应用连接", { type: "togglePlugins", open: true, surface: "local-ai" }],
+  ["codex", "查看 Codex 连接", { type: "togglePlugins", open: true, surface: "local-ai", detail: "codex-desktop" }],
+  ["filter", "查看本 Bot 的记忆", { type: "toggleSettings", open: true, section: "memory", botId: "active" }],
+] as const)("opens %s without modifying permissions", async (item, action, target) => {
+  setHighlights([item]);
+  await render();
+  await act(async () => button(action).click());
+  expect(dispatch).toHaveBeenCalledWith(target);
+  expect(dialog()).toBeNull();
+  expect(api.mock.calls.every(([, init]) => !init?.method || init.method === "GET")).toBe(true);
+});
+
+it("opens the CLI connection when only the CLI is connected", async () => {
+  setHighlights(["codex"]);
+  await render(false, [{ instanceId: "codex", cliConnected: true }]);
+  await act(async () => button("查看 Codex 连接").click());
+  expect(dispatch).toHaveBeenCalledWith(expect.objectContaining({ detail: "codex" }));
+});

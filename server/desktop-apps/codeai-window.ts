@@ -9,6 +9,7 @@ import { pipeTransport } from "../browser/cdp/transport.ts";
 import { CodeAIError, codeAISource } from "./codeai-api.ts";
 import { discoverDesktopApp } from "./discovery.ts";
 import { launchWorkBuddyPipe } from "./workbuddy-bridge.ts";
+import { windowsProcessOwnerScript } from "../native-office/windows-process-owner.ts";
 
 export type WindowAction = { kind: "probe" } | { kind: "sync" | "open"; id: string; project: string };
 export interface CodeAIWindow {
@@ -85,13 +86,41 @@ function mainPage(value: string, origin: string) {
   } catch { return false; }
 }
 
-export async function startCodeAIWindow(signal: AbortSignal): Promise<CodeAIWindow> {
+// CodeAI 1.6.8 records only the port. Its Electron utility process must own the new listener.
+const verifyListener = String.raw`
+$ErrorActionPreference = "Stop"
+$env:PSModulePath = [IO.Path]::Combine($PSHOME, "Modules")
+$port = [int]$env:AI_BOT_CODEAI_PORT
+$rows = @(Get-CimInstance -Namespace root/StandardCimv2 -ClassName MSFT_NetTCPConnection -Filter "State = 2 AND LocalPort = $port" | Where-Object { $_.LocalAddress -in @("127.0.0.1","0.0.0.0","::") })
+if ($rows.Length -eq 0) { Write-Output "offline"; exit }
+if ($rows.Length -ne 1 -or $rows[0].LocalAddress -ne "127.0.0.1") { exit }
+${windowsProcessOwnerScript}
+$process = Get-Process -Id $rows[0].OwningProcess
+if ($process.SessionId -eq [Diagnostics.Process]::GetCurrentProcess().SessionId -and
+    $process.Path -ieq $env:AI_BOT_CODEAI_EXE -and
+    [AiBotProcessOwner]::Sid($process.Id) -eq [Security.Principal.WindowsIdentity]::GetCurrent().User.Value) { Write-Output "verified" }
+`;
+
+export async function verifyCodeAIPort(source: ReturnType<typeof codeAISource>, signal: AbortSignal) {
+  const root = process.env.SystemRoot;
+  if (!root || process.platform !== "win32") throw new CodeAIError("changed");
+  const answer = await promisify(execFile)(join(root, "System32", "WindowsPowerShell", "v1.0", "powershell.exe"),
+    ["-NoProfile", "-NonInteractive", "-Command", verifyListener], { windowsHide: true, signal, timeout: 8000,
+      env: { SystemRoot: root, TEMP: process.env.TEMP, TMP: process.env.TMP, AI_BOT_CODEAI_EXE: source.installation, AI_BOT_CODEAI_PORT: new URL(source.origin).port },
+    }).then(result => result.stdout.trim(), () => "");
+  signal.throwIfAborted();
+  if (answer !== "verified") throw new CodeAIError(answer === "offline" ? "offline" : "changed");
+}
+
+export async function startCodeAIWindow(signal: AbortSignal, expectedInstallation?: string, beforeLaunch?: () => void) {
   const installation = discoverDesktopApp("codeai-desktop").installations[0]?.executable;
   if (!installation || !process.env.SystemRoot) throw new CodeAIError("offline");
+  if (expectedInstallation && installation !== expectedInstallation) throw new CodeAIError("changed");
   const { stdout } = await promisify(execFile)(join(process.env.SystemRoot, "System32", "tasklist.exe"),
     ["/FI", "IMAGENAME eq CodeAI.exe", "/FO", "CSV", "/NH"], { windowsHide: true, signal, timeout: 5000 });
   if (/CodeAI\.exe/i.test(stdout)) throw new CodeAIError("running");
   signal.throwIfAborted();
+  beforeLaunch?.();
   const child = launchWorkBuddyPipe(installation, ["--remote-debugging-pipe"]);
   return connectCodeAIWindow(signal, child, installation, codeAISource);
 }

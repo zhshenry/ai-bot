@@ -16,6 +16,15 @@ branch for both RC and stable releases. Integrate and verify an authorized
 release candidate on `main` before tagging and publishing it. Development
 merges do not authorize a release.
 
+Before editing or pushing from the project root, run
+`pnpm release:status --development` and follow the
+[parallel RC rules](docs/standards/README.md#云端-rc-期间的开发). During
+candidate preparation, hand off the affected files and pause changes to them.
+Once the release session confirms the frozen SHA, develop, test, commit and
+push the next version on `dev`, including during rehearsal. Leave `main`,
+release worktrees, frozen inputs and tags to the release session. Never merge
+next-version changes into the active RC. Hand off each requirement separately.
+
 Coordinate active writers before switching branches or removing worktrees.
 Preserve uncommitted work, unique commits and original evidence before cleanup.
 Temporary build or verification worktrees must be removed after their task;

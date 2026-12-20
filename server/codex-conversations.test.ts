@@ -86,6 +86,39 @@ async function sharedFixture() {
 }
 
 describe("Codex native conversation management", () => {
+  it("checks only the latest turn metadata and never treats an unfinished interruption as a confirmed stop", async () => {
+    const data = state();
+    data.turns.alpha.push({ id: "unsettled", status: "interrupted", completedAt: null, items: [{ type: "agentMessage", text: "private body" }] });
+    data.turns.beta.push({ id: "ended", status: "failed", completedAt: 1234, error: { message: "private error" } });
+    save(data);
+    const list = await query("list");
+    expect(JSON.parse(list.text).threads).toMatchObject([
+      { latestTurn: { id: "unsettled", status: "unknown" } }, { latestTurn: { id: "ended", status: "failed", completedAt: 1234 } },
+    ]);
+    expect(list.text).not.toContain("private");
+    const status = await apps().control!({ application: "codex", action: "status", threadId: "alpha" }, parent, signal(), async () => { throw Error("Unexpected approval"); });
+    expect(JSON.parse(status.text)).toMatchObject({ source: "saved-history", canControlCurrentTurn: false, thread: { latestTurn: { status: "unknown" } } });
+    expect(status.text).not.toContain("private");
+    const checks = calls().filter(c => c.method === "thread/turns/list");
+    expect(checks).toHaveLength(3);
+    for (const check of checks) expect(check.params).toMatchObject({ limit: 1, itemsView: "notLoaded", sortDirection: "desc" });
+    expect(calls().some(c => c.params?.includeTurns || c.method === "thread/resume")).toBe(false);
+    expect(JSON.parse((await query("read", "alpha")).text).turns[0].status).toBe("unknown");
+  });
+
+  it("separates absent, unavailable and terminal turns without reading legacy messages", async () => {
+    const data = state();
+    data.turns.alpha[1].completedAt = 23;
+    save(data);
+    expect(JSON.parse((await query("list")).text).threads).toMatchObject([{ latestTurn: { status: "completed" } }, { latestTurn: null }]);
+    data.turns.alpha[1].status = "interrupted";
+    save(data);
+    expect(JSON.parse((await query("list")).text).threads[0].latestTurn.status).toBe("interrupted");
+    save({ ...data, legacy: true });
+    expect(JSON.parse((await query("list")).text).threads[0].latestTurn).toEqual({ status: "unavailable" });
+    expect(calls().some(c => c.params?.includeTurns)).toBe(false);
+  });
+
   const sharedRename = () => apps().control!({ application: "codex", action: "rename", title: "Changed", threadId: "alpha" }, parent, signal(), async () => true);
   it("reports exact loaded activity separately and confirms shared rename in independent history", async () => {
     const peer = await sharedFixture();

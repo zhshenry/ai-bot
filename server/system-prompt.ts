@@ -260,7 +260,11 @@ export function customMcpPrompt(names: string[], off: ReadonlyArray<{ name: stri
   const left = off.map(({ name, error, key }) => (key
     ? ` The MCP server "${name}" is off for you: ${error} If you need it, ask for the key with request_credential (delivery ref) and send the secretRef with mcp_server action update.`
     : ` The MCP server "${name}" is off for you because it doesn't start for you (${error}); it is tried again on its own.`)).join("");
-  return mounted + left;
+  const desktop = names.some(name => ["workbuddy", "workbuddy-desktop", "qoder-cn-desktop", "trae-cn-desktop"].includes(name));
+  const diagnostic = desktop
+    ? " For WorkBuddy, TRAE CN or Qoder CN connection and capability questions, use connection_info first (discover it if needed). Report check-in, chat history and control separately. If unknown, say so. Never probe connectivity with APP_CHECKIN_STATUS, a claim or a chat read. Query check-in only for a requested check-in task."
+    : "";
+  return mounted + left + diagnostic;
 }
 /** At Full access nothing a bot can settle waits on the person; the cheapest way to find something out
  * comes first, and the person last. */

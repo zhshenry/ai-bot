@@ -32,10 +32,13 @@ export function createWorkBuddyCoding(deps: { local: ReturnType<typeof createWor
     return { ...access, assert, request: async <T = any>(...args: Parameters<typeof access.request>) => { assert(); const value = await access.request<T>(...args); assert(); return value; } };
   };
   return {
-    list: () => deps.local.control.state().connected ? [{ id: "workbuddy-desktop", name: "WorkBuddy Desktop", canCreateConversation: true }] : [],
+    list: () => deps.local.control.state().connected || deps.local.status().onDemand ? [{ id: "workbuddy-desktop", name: "WorkBuddy Desktop", canCreateConversation: true }] : [],
     async conversations(query, parent, signal) {
       if (query.application !== "workbuddy-desktop") throw new Error("Unknown WorkBuddy application.");
-      const access = deps.local.control.access(signal, () => check(parent));
+      const access = deps.local.readAccess(signal, () => {
+        check(parent);
+        if (query.action === "list" && !deps.local.allowed(deps.bot(parent.botId!), "DESKTOP_SESSION_LIST")) throw new Error("This Bot cannot list WorkBuddy chats.");
+      });
       const mine = () => bindings().filter(row => row.bot === parent.botId && row.revision === access.revision);
       if (query.action === "bindings") return reply({ threads: mine().map(row => ({ id: row.id, cwd: row.project })) });
       if (query.action === "unbind") { access.assert(); writeFileAtomic(file, JSON.stringify(bindings().filter(row => !(row.bot === parent.botId && row.revision === access.revision && row.id === query.threadId)))); return reply({ unbound: query.threadId }); }
@@ -52,6 +55,7 @@ export function createWorkBuddyCoding(deps: { local: ReturnType<typeof createWor
     },
     async run(id, task, parent, signal, answer, settled, activity, conversation) {
       if (id !== "workbuddy-desktop" || !conversation || !task.trim() || task.length > 100000) throw new Error("Choose a WorkBuddy project chat or create a native chat with an absolute project path.");
+      await deps.local.control.ensure(signal, () => check(parent, true));
       const access = deps.local.control.access(signal, () => check(parent, true));
       let row: ReturnType<typeof selected>, created = false;
       if (conversation.create) {
@@ -75,6 +79,7 @@ export function createWorkBuddyCoding(deps: { local: ReturnType<typeof createWor
     },
     async control(query, parent, signal, approve) {
       if (query.application !== "workbuddy-desktop") throw new Error("Unknown WorkBuddy control.");
+      await deps.local.control.ensure(signal, () => check(parent, query.action !== "status"));
       const access = deps.local.control.access(signal, () => check(parent, query.action !== "status")), row = selected(query.threadId);
       const bound = query.action === "status" ? undefined : bindings().find(item => item.bot === parent.botId && item.revision === access.revision && item.id === row.id && item.project === row.cwd);
       const fields = { sessionId: row.id, project: row.cwd };

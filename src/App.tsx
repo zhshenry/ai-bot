@@ -183,7 +183,7 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
   const calendarFocus = state.activeView === "routines" && state.routinesFocus.view === "calendar";
   const panelRowRef = useRef<HTMLDivElement>(null);
   const [sidebarExpanded, setSidebarExpanded] = useState(false);
-  const botComputerLayout = useBotComputerLayout({ containerRef: panelRowRef, botOpen: sidePanels.bot, computerOpen: sidePanels.computer, activePanel: state.activeRightPanel, sidebarShown: !calendarFocus, phone: phoneLayout, sidebarExpanded });
+  const botComputerLayout = useBotComputerLayout({ containerRef: panelRowRef, botOpen: sidePanels.bot, computerOpen: sidePanels.computer, activePanel: state.activeRightPanel, sidebarShown: true, phone: phoneLayout, sidebarExpanded });
   const bothColumnsWereVisible = useRef(false);
   useLayoutEffect(() => {
     const collapseToComputer = bothColumnsWereVisible.current && !botComputerLayout.bothFit && sidePanels.bot && sidePanels.computer;
@@ -411,7 +411,7 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
 
   const framed = windowFramed(capabilities);
   // The sidebar is on screen, so its update button is too. In Simple that button is the one; the top bar leaves its own out.
-  const sidebarShown = !calendarFocus && (sidebarInline || drawerOpen);
+  const sidebarShown = sidebarInline || drawerOpen;
   const strips = <>
     <UpdateBanner sidebarIndicator={framed || sidebarShown} />
     <CloudAsleepStrip />
@@ -428,7 +428,7 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
       <ConversationShareDialogs />
       {!framed && strips}
       <div className="relative flex min-h-0 flex-1 overflow-x-clip">
-      {!calendarFocus && <button
+      <button
         type="button"
         ref={menuButtonRef}
         aria-label={t("app.openBotList")}
@@ -438,15 +438,15 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
       >
         <Menu size={18} className="max-md:hidden" />
         <ChevronLeft size={20} aria-hidden="true" className="hidden max-md:block" />
-      </button>}
-      {drawerOpen && !calendarFocus && (
+      </button>
+      {drawerOpen && (
         <div
           aria-hidden
           onMouseDown={(e) => e.target === e.currentTarget && hideDrawer()}
           className="absolute inset-0 z-30 bg-black/50 md:hidden"
         />
       )}
-      {!calendarFocus && <PlacesRail />}
+      <PlacesRail />
       <NewLocalFromMenu />
       {/* A framed window shows the app, its sidebar and the chat or page, in a rounded card under the top bar and beside
           the window's rail: its left corners are round, and it runs to the window's right and
@@ -455,13 +455,13 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
         data-look={framed ? "window" : undefined} className={framed ? "relative flex min-w-0 flex-1 flex-col overflow-hidden rounded-tl-[12px] rounded-bl-[12px] bg-app" : "contents"}>
       {framed && strips}
       <div ref={panelRowRef} className={framed ? "relative flex min-h-0 min-w-0 flex-1 overflow-x-clip" : "relative flex min-h-0 min-w-0 flex-1"}>
-      {!calendarFocus && <Sidebar
+      <Sidebar
         collapseToIcons={collapseSidebar}
         onDensityChange={chooseSidebarDensity}
         besidePanel={sidebarBesidePanel}
         open={drawerOpen}
         onClose={closeDrawer}
-      />}
+      />
       <BotComputerLayoutContext.Provider value={remoteClient ? null : botComputerLayout}>
       <div data-chat-panel-layout data-right-panels-full={!remoteClient && botComputerLayout.fullScreen ? "" : undefined} className="relative flex min-h-0 min-w-0 flex-1">
       <div data-main-surface={framed ? "" : undefined} inert={!remoteClient && botComputerLayout.fullScreen} aria-hidden={!remoteClient && botComputerLayout.fullScreen || undefined} className={framed ? "relative flex min-h-0 min-w-0 flex-1" : "contents"}>
@@ -561,12 +561,12 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
       {/* After the modals: same z-50 tier, so DOM order keeps the palette on top. */}
       <CommandPalette onOpenChange={setPaletteOpen} />
       {/* Blink resolves -webkit-app-region in DOM order, so this no-drag twin after the headers cuts the drawer button back out. */}
-      {!calendarFocus && <span
+      <span
         aria-hidden
         data-drawer-button-no-drag
         style={captionChrome.noDragStyle}
         className="pointer-events-none absolute left-3 top-3 size-[30px] md:hidden"
-      />}
+      />
       </div>
       {/* Last child on purpose: Blink resolves -webkit-app-region in DOM order, so no-drag buttons must follow every drag region. */}
       <WindowCaptionButtons

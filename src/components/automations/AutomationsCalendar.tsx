@@ -1,11 +1,12 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 
-import { CalendarSidebar } from "@/components/routines/CalendarSidebar";
+import { MiniMonth } from "@/components/routines/MiniMonth";
+import { usePopoverDismiss } from "@/hooks/use-popover-dismiss";
 import type { CalendarCall } from "@/lib/calendar-calls";
 import { cn } from "@/lib/cn";
 import { botInDepartment } from "@/lib/department-filter";
-import { activeLocale, t } from "@/lib/i18n";
+import { t } from "@/lib/i18n";
 import { addDays, calendarRangeLabel, projectCalls, projectedRoutineItems, scheduleAt, startOfDay, startOfWeek } from "@/lib/routine-calendar";
 import { resetMarkers, useEngineLimits, type ResetMarker } from "@/lib/limit-resets";
 import { automationsFrom, automationStatus } from "@/lib/automations";
@@ -39,7 +40,6 @@ export function AutomationsCalendar({ botFilter, department = "all", selectedAut
   const [editor, setEditor] = useState<EventSeed | null>(null);
   const [selected, setSelected] = useState<CalendarEventItem | null>(null);
   const [error, setError] = useState("");
-  const visibleBots = useMemo(() => bots.filter((bot) => !bot.hidden), [bots]);
   // The details and the editors read each bot's threads, so while one is open the calendar follows every change to the bots.
   const liveBots = useStoreSelector((state) => selected || quick || editor ? state.bots : NO_BOTS);
   const routineBots = schedulableBots(liveBots.filter((bot) => !bot.hidden), useTeamPeople(), editor?.botIds[0]);
@@ -137,7 +137,15 @@ export function AutomationsCalendar({ botFilter, department = "all", selectedAut
     setEditor({ kind: "call", at: liveSelected.at, durationMinutes: liveSelected.call.durationMinutes, botIds: liveSelected.call.botIds, call: liveSelected.call });
     setSelected(null);
   };
-  const selectDate = useCallback((at: number) => setAnchor(startOfDay(at)), []);
+
+  const dates = useRef<HTMLDivElement>(null);
+  const [pickingDate, setPickingDate] = useState(false);
+  usePopoverDismiss(pickingDate, dates, () => setPickingDate(false));
+  const selectDate = (at: number) => {
+    setAnchor(startOfDay(at));
+    setPickingDate(false);
+    dates.current?.querySelector("button")?.focus();
+  };
   const segment = (active: boolean) => cn("rounded-md px-3 py-1 text-[12px] font-medium", active ? "bg-raised text-ink shadow-sm" : "text-ink-secondary hover:text-ink");
 
   return (
@@ -145,7 +153,14 @@ export function AutomationsCalendar({ botFilter, department = "all", selectedAut
       <div className="flex flex-wrap items-center gap-2 border-b border-hairline/30 px-4 py-2">
         <button type="button" onClick={() => setAnchor((current) => addDays(current, -days))} className="rounded-md p-1.5 text-ink-secondary hover:bg-raised hover:text-ink" aria-label={t("routines.previous")}><ChevronLeft size={16} /></button>
         <button type="button" onClick={() => setAnchor((current) => addDays(current, days))} className="rounded-md p-1.5 text-ink-secondary hover:bg-raised hover:text-ink" aria-label={t("routines.next")}><ChevronRight size={16} /></button>
-        <div className="min-w-0 truncate px-1 text-[14px] font-medium text-ink" aria-live="polite">{calendarRangeLabel(rangeStart, days)}</div>
+        <div ref={dates} className="relative">
+          <button type="button" aria-expanded={pickingDate} onClick={() => setPickingDate(!pickingDate)} className="flex items-center gap-1 rounded-md px-1 py-1.5 text-[14px] font-medium text-ink hover:bg-raised">
+            <span aria-live="polite">{calendarRangeLabel(rangeStart, days)}</span><ChevronDown size={14} />
+          </button>
+          {pickingDate && <div className="absolute -left-16 top-full z-50 mt-1 max-h-[55vh] w-[270px] overflow-y-auto rounded-xl border border-hairline/40 bg-card shadow-lg">
+            <MiniMonth anchor={anchor} onSelect={selectDate} />
+          </div>}
+        </div>
         <button type="button" onClick={() => setAnchor(startOfDay(Date.now()))} className="rounded-lg border border-hairline/50 px-2.5 py-1 text-[12px] font-medium text-ink hover:bg-raised">{t("routines.today")}</button>
         <div role="group" className="ml-auto flex items-center rounded-lg border border-hairline/50 bg-panel p-0.5" aria-label={t("routines.view.label")}>
           <button type="button" aria-pressed={days === 1} onClick={() => setDays(1)} className={segment(days === 1)}>{t("routines.view.day")}</button>
@@ -154,10 +169,9 @@ export function AutomationsCalendar({ botFilter, department = "all", selectedAut
         {error && <button type="button" onClick={() => setError("")} className="w-full text-left text-[12px] text-danger">{error}</button>}
       </div>
       <div className="relative flex min-h-0 flex-1">
-        {!liveSelected && <div className="hidden shrink-0 @min-[1040px]/routines:block"><CalendarSidebar bots={visibleBots} anchor={anchor} onSelectDate={selectDate} locale={activeLocale()} /></div>}
         <CalendarGrid anchor={rangeStart} days={days} items={items} bots={bots} groups={groups} selectedId={selectedId}
           onOpen={openItem}
-          onCreate={(seed) => { setSelected(null); setQuick(seed); }}
+          onCreate={(seed) => { setSelected(null); setQuick(!seed.botIds.length && botFilter !== "all" ? { ...seed, botIds: [botFilter] } : seed); }}
           onMove={(item, at) => void moveEvent(item, at)} onResize={(item, duration) => void resizeEvent(item, duration)}
           markers={markers} onDropOnReset={(drop, marker) => void dropOnReset(drop, marker)} />
         {liveSelected && (

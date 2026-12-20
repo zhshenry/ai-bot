@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 
-import { fetchMemoryDoc, fetchMemoryOverview, MEMORY_INDEX, type MemoryDoc } from "@/lib/memory";
+import { fetchMemoryDoc, fetchMemoryOverview, MEMORY_INDEX, type MemoryDoc, type MemoryOverview } from "@/lib/memory";
 import type { Bot } from "@/state/store";
 import { useStoreSelector } from "@/state/store-select";
 
 export interface MemoryNotesState {
+  upgrade?: MemoryOverview["upgrade"];
   docs: MemoryDoc[] | null;
   error: boolean;
   mine: boolean;
@@ -12,24 +13,25 @@ export interface MemoryNotesState {
   reload: () => Promise<void>;
 }
 
-async function readDocs(botId: string, mine: boolean, includeTopics: boolean): Promise<MemoryDoc[]> {
-  if (!mine && !includeTopics) return [await fetchMemoryDoc(botId, MEMORY_INDEX)];
+async function readDocs(botId: string, mine: boolean, includeTopics: boolean) {
+  if (!mine && !includeTopics) return { docs: [await fetchMemoryDoc(botId, MEMORY_INDEX)] };
   const overview = await fetchMemoryOverview(botId, mine);
   const topics = overview.topics.filter((topic) => topic.path !== "memory/archive.md");
-  return Promise.all([MEMORY_INDEX, ...topics.map((topic) => topic.path)].map((path) => fetchMemoryDoc(botId, path, mine)));
+  const docs = await Promise.all([MEMORY_INDEX, ...topics.map((topic) => topic.path)].map((path) => fetchMemoryDoc(botId, path, mine)));
+  return { docs, upgrade: mine ? undefined : overview.upgrade };
 }
 
 export function useMemoryDoc(bot: Pick<Bot, "id" | "memoryEnabled" | "busy">, includeTopics = false): MemoryNotesState {
   const mine = useStoreSelector((state) => Boolean(state.config?.team));
-  const [state, setState] = useState<{ botId: string; mine: boolean; docs: MemoryDoc[] | null; error: boolean }>({ botId: bot.id, mine, docs: null, error: false });
+  const [state, setState] = useState<Pick<MemoryNotesState, "mine" | "docs" | "error" | "upgrade"> & { botId: string }>({ botId: bot.id, mine, docs: null, error: false });
   const version = useRef(0);
   const memoryOn = bot.memoryEnabled !== false;
 
   const read = async (botId: string, cancelled?: () => boolean) => {
     const request = ++version.current;
     try {
-      const docs = await readDocs(botId, mine, includeTopics);
-      if (request === version.current && !cancelled?.()) setState({ botId, mine, docs, error: false });
+      const result = await readDocs(botId, mine, includeTopics);
+      if (request === version.current && !cancelled?.()) setState({ botId, mine, ...result, error: false });
     } catch {
       if (request === version.current && !cancelled?.()) setState((previous) => previous.botId === botId && previous.mine === mine && previous.docs ? previous : { botId, mine, docs: null, error: true });
     }
@@ -46,6 +48,7 @@ export function useMemoryDoc(bot: Pick<Bot, "id" | "memoryEnabled" | "busy">, in
   const own = state.botId === bot.id && state.mine === mine;
   return {
     docs: own ? state.docs : null,
+    upgrade: own ? state.upgrade : undefined,
     error: own && state.error,
     mine,
     setDoc: (doc) => {

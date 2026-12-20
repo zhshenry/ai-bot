@@ -66,3 +66,19 @@ test("read-only session access stays visible without execution or control grants
 test("Codex active-list is read-only and does not require choosing a thread first", () => {
   expect(parseCliControl({ application: "codex", action: "active_list" })).toEqual({ application: "codex", action: "active_list" });
 });
+
+test("WorkBuddy local history reports session tools without claiming check-in", () => {
+  const value = connectorCapabilities({ directUser: true, bot: {}, servers: { "workbuddy-desktop": { command: "node", args: ["harness-mcp-proxy.js", "workbuddy", "00000000-0000-4000-8000-000000000001"] } } });
+  const tools = value.connections[0].operations.map(row => row.tool);
+  expect(tools).toEqual(expect.arrayContaining(["DESKTOP_SESSION_LIST", "DESKTOP_SESSION_READ"]));
+  expect(tools).not.toContain("APP_CHECKIN_STATUS");
+});
+
+test.each(["trae-cn-desktop", "qoder-cn-desktop"])("%s separates check-in, dormant chat and denied history", id => {
+  const servers = { [id]: { command: "node", args: ["harness-mcp-proxy.js", "desktop", "00000000-0000-4000-8000-000000000001", id] } };
+  const operations = (history: boolean, toolScope?: unknown) => connectorCapabilities({ servers, directUser: true, bot: { toolScope }, desktopState: () => ({ history, live: false, onDemand: history, checkin: true }) }).connections[0].operations;
+  expect(operations(false)).toContainEqual(expect.objectContaining({ operation: "checkin-status", state: "available" }));
+  expect(operations(false)).toContainEqual(expect.objectContaining({ operation: "list-sessions", state: "authorization-needed" }));
+  expect(operations(true)).toContainEqual(expect.objectContaining({ operation: "list-sessions", state: "available" }));
+  expect(operations(true, { deny: ["mcp:" + id + ":DESKTOP_SESSION_READ"] })).toContainEqual(expect.objectContaining({ operation: "read-sessions", state: "bot-denied" }));
+});

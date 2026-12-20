@@ -140,7 +140,7 @@ describe("the bots' browser host with browserEngine.engine set to chrome", () =>
     const { host } = setup("chrome");
     const browser = await host.browserIntegration("scout", undefined, turn);
     const listed = await host.browserRuntime.agentRpc(browser!.session, browser!.spec as never, "tools/list", {}) as { tools: Array<{ name: string }> };
-    expect(listed.tools.map((tool) => tool.name)).toEqual(TOOL_LIST.map((tool) => tool.name));
+    expect(listed.tools.map((tool) => tool.name)).toEqual([...TOOL_LIST.map((tool) => tool.name), "agent_browser_batch"]);
   });
 
   it("keeps a profile on the person's own Chrome on agent-browser: its prompt, and no sites list from either", () => {

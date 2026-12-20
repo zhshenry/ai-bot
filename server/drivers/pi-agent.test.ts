@@ -86,10 +86,16 @@ afterEach(async () => { await Promise.all(instances.splice(0).map((instance) => 
 describe("in-process Pi Agent runtime", () => {
   it("includes guidance arriving during startup in the first model request exactly once", async () => {
     const takeStartupSteers = vi.fn(() => ["另外两个自动任务呢？"]);
-    await run(fixture(), { takeStartupSteers });
+    await run(fixture(), { takeStartupSteers, contextRecovery: "person" });
+    expect(fx.mount.mock.calls[0]!.at(-1)).toMatchObject({ quickRemoteDirectory: true });
     expect(takeStartupSteers).toHaveBeenCalledTimes(1);
     expect(requests).toHaveLength(1);
     expect(JSON.stringify(requests[0].messages).split("另外两个自动任务呢？")).toHaveLength(2);
+  });
+
+  it("keeps the full startup path for unattended work", async () => {
+    await run(fixture(), { takeStartupSteers: () => [], contextRecovery: "automatic" });
+    expect(fx.mount.mock.calls[0]!.at(-1)).toMatchObject({ quickRemoteDirectory: false });
   });
 
   const plan = "User approved adding the fallback. Update the trigger instructions. Let me update the trigger. Also bump read cap. Let me write.";
@@ -526,6 +532,30 @@ describe("in-process Pi Agent runtime", () => {
     expect(await events.until(event => event.type === "turn.completed")).toMatchObject({ ok: false, stopReason: "interrupted" });
     expect(await instance.adapter.respondToRequest(threadId, opened.requestId!, { behavior: "allow" })).toBe("unavailable");
     expect(fx.execute).not.toHaveBeenCalled();events.stop();
+  });
+  it("reviews a four-call GitHub request once, records every execution and expires the grant", async () => {
+    const actions = ["list_commits", "list_releases"].flatMap(name => ["one", "two"].map(repo => ({ name, arguments: { owner: "sample", repo } })));
+    fx.view.mockImplementation((_name, { x }) => {
+      const action = actions[x]!;
+      return { title: action.name, ask: true, github: "official-connection", permissionTool: "mcp__github__" + action.name,
+        input: action.arguments, definition: { name: action.name, description: "GitHub read", parameters: { type: "object", required: ["repo", "owner"] } } };
+    });
+    answer = (_body, n) => n % 3 === 1 ? stream({ tool_calls: actions.map((_, index) => ({
+      index, id: "lookup-" + index, type: "function", function: { name: "fixture_sum", arguments: JSON.stringify({ x: index }) },
+    })) }, "tool_calls") : n % 3 === 2 ? stream({ content: '{"decision":"allow","reason":"All four reads authorized"}' }) : stream({ content: "Finished" });
+    const instance = fixture();
+    const text = "Check commits and releases in sample/one and sample/two.";
+    for (const attempt of [1, 2]) {
+      const { completed, events } = await run(instance, { threadId: "repository-review", text, approvalMode: "auto", ephemeral: true,
+        approvalContext: () => [{ source: "user-instruction", messageId: "confirmed", text }] });
+      expect(completed).toMatchObject({ ok: true });
+      expect(requests).toHaveLength(attempt * 3);
+      expect(JSON.stringify(requests.at(-2))).toContain("relatedOperations");
+      expect(fx.execute).toHaveBeenCalledTimes(attempt * 4);
+      const notices = events.flatMap(e => e.type === "runtime.notice" && e.text?.key === "server.toolReview.allowed" ? [e.text.params] : []);
+      expect(notices.map(p => p?.callId)).toEqual(["lookup-0", "lookup-1", "lookup-2", "lookup-3"]);
+      expect(notices.filter(p => p?.reused)).toHaveLength(3);
+    }
   });
   it("reviews complete host-proven historical instructions and the actual tool definition", async () => {
     answer = (_body, n) => n === 1 ? stream({ tool_calls: [{ index: 0, id: "history-review", type: "function", function: { name: "fixture_sum", arguments: '{"x":4}' } }] }, "tool_calls")

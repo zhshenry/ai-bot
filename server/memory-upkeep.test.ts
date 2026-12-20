@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { DATA_DIR } from "./config.ts";
 import { CaptureBuffer, capturePrompt, newCandidates, parseCandidates, topicFileName, type CaptureTurn } from "./memory-capture.ts";
 import { passageMatcher } from "./memory-entries.ts";
+import { botMemoryUpdate } from "./memory-forget.ts";
 import { mergeTopicText, parseTopicHeader } from "./memory-topics.ts";
 import { applyMoves, MAX_MOVES, organizeCandidates, ORGANIZE_MARKER, organizePrompt, parseMoves } from "./memory-organize.ts";
 import { flushMemoryJournal, readMemoryJournal, revertMemoryChange } from "./memory-journal.ts";
@@ -270,9 +271,9 @@ describe("the upkeep loop", () => {
   let organizePrompts: string[];
   let transcript: Map<string, CaptureTurn>;
 
-  const upkeep = () => createMemoryUpkeep({
-    bots: () => [BOT],
-    bot: (id) => (id === BOT.id ? BOT : undefined),
+  const upkeep = (bot: UpkeepBot = BOT) => createMemoryUpkeep({
+    bots: () => [bot],
+    bot: (id) => (id === bot.id ? bot : undefined),
     engine: () => engine,
     busy: () => busy,
     addToAboutMe: (_from, texts) => {
@@ -313,6 +314,71 @@ describe("the upkeep loop", () => {
   });
 
   const memory = () => readFileSync(join(workspaceDir(BOT.id), "MEMORY.md"), "utf8");
+
+  const receipts = [
+    "三端探针鸡的职责已改为同时对 WorkBuddy、Trae、Qoder 三个连接做测试，不再只针对 wb。",
+    "该助手已改名为「三端探针鸡」，职责说明同步覆盖 WorkBuddy、Trae、Qoder 三个连接。",
+    "Qoder 连接只读查询已连通，仅提供打卡状态查询工具，看不到会话内容。",
+    "Trae 连接只读查询已连通，仅提供打卡状态查询工具，看不到会话内容。",
+  ];
+  const probe = { ...BOT, name: "三端探针鸡", description: "只读探测 WorkBuddy、Trae、Qoder 连通性", soul: "用户没有指定时，三个都测。" };
+  const lasting = [
+    "用户习惯把这个 Bot 叫作小秘书。",
+    "用户要求每次代发消息前必须先确认。",
+    "项目决定由小林负责 Qoder 连接的兼容性测试。",
+    "该助手已改名为「三端探针鸡」，以后每次发消息都需本人确认。",
+    "Ask before sending messages.",
+    "项目里大家把 Qoder 连接称呼为小桥。",
+  ];
+
+  it("filters operation receipts from automatic capture and compares against private setup and relevant notes", async () => {
+    ensureWorkspace(BOT.id);
+    writeMemoryTopic(BOT.id, "qa.md", "---\naliases: [Qoder]\n---\n- 测试报告按地区汇总\n");
+    writeMemoryTopic(BOT.id, "other.md", "- Unrelated note\n");
+    writeMemoryTopic(BOT.id, "archive.md", "- Old archived result\n");
+    const worker = upkeep({ ...probe, soul: probe.soul + " sk-" + "X".repeat(30) + " " + "z".repeat(8000) });
+    answers.push(JSON.stringify([...receipts, lasting[2]].map((text, i) =>
+      ({ text, kind: i % 2 ? "decision" : "outcome", topic: "probe" }))));
+    const report = await worker.capture({ botId: BOT.id, threadId: "t1", turns: [{ person: "测试 Qoder，只做查询。", bot: receipts.join(" ") }] });
+    expect(report).toMatchObject({ added: 0, topics: 1, aboutMe: 0 });
+    expect(readMemoryTopic(BOT.id, "probe.md")).toContain(lasting[2]);
+    for (const text of receipts) expect(readMemoryTopic(BOT.id, "probe.md")).not.toContain(text);
+    expect(prompts[0]).toContain("Compare meaning");
+    expect(prompts[0]).toContain("one-off receipts like renames");
+    for (const text of [probe.description, probe.soul, "测试报告按地区汇总"]) expect(prompts[0]).toContain(text);
+    for (const text of ["Unrelated note", "Old archived result", "X".repeat(30), "z".repeat(4000)]) expect(prompts[0]).not.toContain(text);
+  });
+
+  it("refuses the same receipts in direct core and topic edits without restricting corrections or removal", () => {
+    ensureWorkspace(BOT.id);
+    const opts = { source: "chat", aboutMe: null, bot: probe };
+    for (const topic of [undefined, "probe.md"]) {
+      const write = (text: string) => botMemoryUpdate(BOT.id, { action: "append", text, topic }, opts);
+      for (const text of [...receipts, probe.soul, "The bot was renamed to Scout.", "Bot 的模型已切换为 demo-1。",
+        "当前 Bot 的显示名为「三端探针鸡」。", "连接器配置成功。", "The robot list now contains both Scout and Minutes.",
+        "GitHub connector is connected.", "GitHub 连接器已连接。", "GitHub 连接器当前仅提供状态查询工具。"]) {
+        expect(write(text), text).toMatchObject({ ok: false, code: "invalid" });
+      }
+      for (const text of lasting) expect(write(text).ok, text).toBe(true);
+      expect(write("三端探针鸡的职责已改为审核 Qoder 的部署预算。").ok).toBe(true);
+      for (const action of ["replace", "supersede"]) {
+        expect(botMemoryUpdate(BOT.id, { action, oldText: lasting[0], text: receipts[2], topic }, opts).ok).toBe(false);
+      }
+      expect(botMemoryUpdate(BOT.id, { action: "remove", oldText: lasting[0], topic }, opts).ok).toBe(true);
+    }
+  });
+
+  it("suggests all four snapshots even when the model misses three, protecting lasting rules and the original document", async () => {
+    ensureWorkspace(BOT.id);
+    const text = [...receipts, ...lasting].map(line => "- " + line).join("\n");
+    writeMemoryTopic(BOT.id, "probe.md", text);
+    answers.push(JSON.stringify({ remove: [1, ...lasting.map((_, i) => i + receipts.length)].map(id => ({ id, reason: "rename" })) }));
+    const result = await upkeep(probe).review(BOT.id, () => false);
+    expect(result?.groups[0].items.map(row => [row.text, row.reason])).toEqual(receipts.map((line, i) => [line, i === 1 ? "rename" : "configuration"]));
+    expect(prompts[0]).toContain(probe.description);
+    expect(prompts[0]).toContain("one-off receipts like renames");
+    expect(readMemoryTopic(BOT.id, "probe.md")).toBe(text);
+  });
 
   it("reviews multiple batches on explicit request without running automatic upkeep or writing notes", async () => {
     BOT.memoryUpkeep = false;

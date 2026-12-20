@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import type { HandoffView } from "../coordinator.ts";
+import { UnansweredApprovals } from "../waiting-on-person.ts";
 import type { Notification } from "../notify.ts";
 import type { RequestAuth } from "../request-auth.ts";
 import type { BotRecord, Message } from "../store.ts";
@@ -530,6 +531,35 @@ describe("a reminder of work parked on the person", () => {
 
 describe("the chip in the conversation that handed the work on", () => {
   const asker = { id: "ledger", name: "Ledger", color: "teal" } as BotRecord;
+
+  it("keeps a private helper's tool and card reference out of the parent's reminder", () => {
+    const w = world({ privateThreads: ["work"] });
+    w.store.appendMessage("work", { role: "bot", kind: "options", card: { title: "Approval", options: [], requestId: "a", subtitle: "private", tool: "privateTool" } });
+    w.cards.showWaitingOnPersonChip("work", "a", asker, "approval");
+    expect(JSON.parse(JSON.stringify(w.rows("inbox")[0]?.tool?.peerApproval))).toEqual({ status: "pending" });
+    w.cards.settleWaitingOnPersonChips("work");
+    expect(w.rows("inbox")[0]?.tool?.peerApproval?.status).toBe("closed");
+  });
+
+  it("links only the timeout retry to its original approval, keeping the real question and records", () => {
+    const w = world();
+    const tool = "mcp__workbuddy__APP_CHECKIN_STATUS";
+    const source = w.store.appendMessage("work", { role: "bot", kind: "options", card: { title: "Approval", options: [], requestId: "a", tool, subtitle: "private input" } });
+    w.cards.showWaitingOnPersonChip("work", "a", asker, "approval");
+    const first = w.rows("inbox")[0]!;
+    expect(first.tool?.peerApproval).toEqual({ status: "pending", tool, cardId: source.id });
+    expect(JSON.stringify(first)).not.toContain("private input");
+    w.cards.settleWaitingOnPersonChips("work", { type: "request.resolved", eventId: "e", provider: "codex", threadId: "work", createdAt: "", requestId: "a", source: "timeout", behavior: "deny" });
+    w.store.patchMessage("work", source.id, { card: { ...source.card!, expired: true } });
+    const missed = new UnansweredApprovals();
+    missed.record("work", "turn", tool, "private input");
+    w.cards.park(w.node(), missed.ask("work", "turn", asker.name)!);
+    expect(w.rows("work").at(-1)?.card?.options).toContain("Try again");
+    expect(w.rows("inbox")[0]).toMatchObject({ id: first.id, tool: { ok: false, peerApproval: { status: "timeout", tool } } });
+    expect(w.rows("inbox")[1]?.tool?.peerApproval?.retryFor).toBe(first.id);
+    w.cards.park(w.node({ executions: 2 }), "CSV or Excel?");
+    expect(w.rows("inbox").at(-1)?.tool?.peerApproval).toBeUndefined();
+  });
 
   it("says the work waits on the person, unless that conversation is the person's inbox, which has the card", () => {
     const desk = world();

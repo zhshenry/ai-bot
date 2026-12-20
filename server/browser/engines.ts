@@ -5,7 +5,8 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 
 import type { BrowserLive } from "../browser-live.ts";
-import type { BrowserRuntime, BrowserSpawnSpec } from "../browser-runtime.ts";
+import { attachesToChrome, type BrowserRuntime, type BrowserSpawnSpec } from "../browser-runtime.ts";
+import { BATCH_TOOL, runBatch, withBatchTool } from "./batch.ts";
 import { FormWorkflow, formTools } from "./form-workflow.ts";
 import type { StepContext } from "../browser-steps.ts";
 import type { FillLoginDeps } from "../login-fill.ts";
@@ -294,7 +295,13 @@ export class RuntimeRouter {
 
   async agentRpc(session: string, spec: BrowserSpawnSpec, method: "tools/list" | "tools/call", params: unknown, beforeDispatch?: () => void, ctx?: StepContext): Promise<unknown> {
     const target = chromeTarget(session, spec);
-    const action = method === "tools/call" ? pageAction((params as { name?: unknown } | null)?.name) : null;
+    const request = params as { name?: unknown; arguments?: unknown } | null;
+    if (method === "tools/call" && request?.name === BATCH_TOOL) {
+      if (attachesToChrome(spec.env)) return { isError: true, content: [{ type: "text", text: "Use individual tools in My Chrome." }] };
+      return runBatch(request.arguments, () => this.heldBy(session) !== null,
+        step => this.agentRpc(session, spec, "tools/call", step, beforeDispatch, ctx));
+    }
+    const action = method === "tools/call" ? pageAction(request?.name) : null;
     const failed = (reason: BotReason) => {
       if (action) this.#log.record({ who: "bot", reason, what: action, engine: target ? "chrome" : "agent-browser", transport: "tools", session });
     };
@@ -316,6 +323,7 @@ export class RuntimeRouter {
     try {
       const rpc = (request: unknown) => target ? this.#chrome.service.agentRpc(target, method, request, dispatch) : this.#old.agentRpc(session, spec, method, request, dispatch, ctx);
       result = method === "tools/list" ? formTools(await rpc(params)) : await this.#forms.call(session, Boolean(target), params, rpc);
+      if (method === "tools/list" && !attachesToChrome(spec.env)) result = withBatchTool(result);
     } catch (error) {
       if (error instanceof ClaimRefused) return refuse(error.message);
       const reason = botReason(error instanceof Error ? error.message : "");

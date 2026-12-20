@@ -660,6 +660,8 @@ export interface OptionCardData extends WaitCardField, ComputerAskField, AccessR
   stopped?: boolean;
   /** Catalog key for held when it is one of the fixed notes. */
   heldCode?: string;
+  /** Host-verified built-in check-in status request. Display only, never an execution grant. */
+  checkinStatusApp?: "workbuddy-desktop" | "qoder-cn-desktop" | "trae-cn-desktop";
   /** the narrow grant "always allow" remembers for a harness-native card. */
   allowKey?: string;
   /** the provider can remember an allow for the rest of its session. */

@@ -99,7 +99,7 @@ describe("+ New", () => {
 });
 
 describe("the automation panel", () => {
-  it("explains an unread failure older than the recent runs and keeps it visible after marking it seen", () => {
+  it("keeps older failures in history without writing read state", () => {
     const runs = Array.from({ length: 6 }, (_, index) => ({ id: `success-${index}`, routineId: webhook.id, botId: botA.id, status: "completed", createdAt: now - index * 1_000, scheduledFor: now - index * 1_000, output: "Nothing new." }));
     const failure = { id: "old-failure", routineId: webhook.id, botId: botA.id, status: "failed", createdAt: now - 60_000, scheduledFor: now - 60_000, error: "Provider disconnected." };
     const [automation] = automationsFrom({ routines: [], webhooks: [webhook] as never, runs: [...runs, failure] as never });
@@ -107,11 +107,11 @@ describe("the automation panel", () => {
     const container = mount(createElement(AutomationPanel, props));
     expect(container.textContent).toContain("Provider disconnected.");
     expect(container.querySelectorAll("section ul li")).toHaveLength(6);
-    expect(fixture.dispatch).toHaveBeenCalledExactlyOnceWith({ type: "markRoutineRunSeen", runId: failure.id });
+    expect(fixture.dispatch).not.toHaveBeenCalled();
     const seen = { ...automation!, runs: automation!.runs.map((run) => ({ ...run, seenAt: now })) };
     flushSync(() => root!.render(createElement(AutomationPanel, { ...props, automation: seen })));
     expect(container.textContent).toContain("Provider disconnected.");
-    expect(fixture.dispatch).toHaveBeenCalledTimes(1);
+    expect(fixture.dispatch).not.toHaveBeenCalled();
   });
 
   it("shows the sentence, the status, an address to paste with Copy address, the recent runs and the four actions, in plain words", () => {
@@ -257,26 +257,37 @@ describe("the Automations list switch", () => {
     expect(toggle("Morning summary").getAttribute("aria-checked")).toBe("false");
   });
 
-  it("labels each automation by its name, with what it does beneath, and by what it does when it has no name", () => {
+  it("labels each automation by its name, with what it does on hover, and by what it does when it has no name", () => {
     fixture.state.routines = [routine, { ...routine, id: "unnamed", name: " " }];
     mountPage();
     expect(row("routine-1").querySelector("button")!.textContent).toBe("Morning summary");
-    expect(row("routine-1").textContent).toContain("sends you a summary of your inbox");
+    expect(row("routine-1").querySelector("button")!.title).toContain("sends you a summary of your inbox");
     expect(row("unnamed").querySelector("button")!.textContent).toContain("sends you a summary of your inbox");
   });
 
-  it("explains an old unread failure on its automation and acknowledges it only when the panel opens", () => {
+  it("clears a recovered failure from the list and keeps the history read-only", () => {
     fixture.state.routines = [routine];
     fixture.state.routineRuns = [
       ...Array.from({ length: 6 }, (_, index) => ({ id: `success-${index}`, routineId: routine.id, botId: botA.id, status: "completed", createdAt: now - index * 1_000, scheduledFor: now - index * 1_000 })),
       { id: "old-failure", routineId: routine.id, botId: botA.id, status: "failed", createdAt: now - 60_000, scheduledFor: now - 60_000, error: "Provider disconnected." },
     ];
     mountPage();
-    expect(row(routine.id).textContent).toContain("Provider disconnected.");
+    expect(row(routine.id).textContent).not.toContain("Provider disconnected.");
+    expect(row(routine.id).querySelector("[data-automation-owner]")?.textContent).toContain(botA.name);
     expect(fixture.dispatch).not.toHaveBeenCalledWith(expect.objectContaining({ type: "markRoutineRunSeen" }));
     flushSync(() => row(routine.id).querySelector("button")!.click());
     expect(container.querySelector('aside[aria-label="Automation"]')!.textContent).toContain("Provider disconnected.");
-    expect(fixture.dispatch).toHaveBeenCalledWith({ type: "markRoutineRunSeen", runId: "old-failure" });
+    expect(fixture.dispatch).not.toHaveBeenCalledWith(expect.objectContaining({ type: "markRoutineRunSeen" }));
+  });
+
+  it.each(["failed", "missed"])("shows the latest %s run even after viewing details", (status) => {
+    fixture.state.routines = [routine];
+    fixture.state.routineRuns = [{ id: "latest", routineId: routine.id, botId: botA.id, status, createdAt: now, scheduledFor: now, seenAt: now, error: "Provider disconnected." }];
+    mountPage();
+    expect(row(routine.id).querySelector("[data-automation-problem]")).not.toBeNull();
+    flushSync(() => row(routine.id).querySelector("button")!.click());
+    expect(row(routine.id).querySelector("[data-automation-problem]")).not.toBeNull();
+    expect(fixture.dispatch).not.toHaveBeenCalledWith(expect.objectContaining({ type: "markRoutineRunSeen" }));
   });
 
   it("offers no switch for a one-time automation that already happened, and lists no automation whose bot is gone", () => {
@@ -345,14 +356,16 @@ describe("the Automations list switch", () => {
       fixture.state.webhooks = [];
       fixture.state.routines = Array.from({ length: 9 }, (_, index) => ({ ...routine, id: `r-${index}`, name: `Check ${index}`, botId: index < 5 ? "bot-a" : "bot-b" }));
       mountPage();
-      const bots = () => container.querySelector<HTMLSelectElement>('select[aria-label="All bots"]')!;
-      const change = (select: HTMLSelectElement, value: string) => { select.value = value; select.dispatchEvent(new Event("change", { bubbles: true })); };
-      expect([...bots().options].map((option) => option.textContent)).toEqual(["All bots", "Scout", "Ledger", "Atlas"]);
-      flushSync(() => change(bots(), "bot-a"));
+      const filter = () => container.querySelector<HTMLButtonElement>("[data-automation-bot-filter]")!;
+      const choices = () => [...container.querySelectorAll('[aria-label="My bots"] button')].map((option) => option.textContent);
+      flushSync(() => filter().click());
+      expect(choices()).toEqual(["All bots", "Scout", "Ledger", "Atlas"]);
+      flushSync(() => button(container, "Scout").click());
       expect(container.querySelectorAll("[data-automation]")).toHaveLength(5);
       flushSync(() => pick("Dev"));
-      expect(bots().value).toBe("all");
-      expect([...bots().options].map((option) => option.textContent)).toEqual(["All bots", "Ledger"]);
+      expect(filter().textContent).toBe("All bots");
+      flushSync(() => filter().click());
+      expect(choices()).toEqual(["All bots", "Ledger"]);
       expect(container.querySelectorAll("[data-automation]")).toHaveLength(4);
     });
 
@@ -362,15 +375,16 @@ describe("the Automations list switch", () => {
       fixture.state.webhooks = [];
       fixture.state.routines = Array.from({ length: 9 }, (_, index) => ({ ...routine, id: `r-${index}`, name: `Check ${index}`, botId: index < 5 ? "bot-a" : "bot-b" }));
       mountPage();
-      const bots = () => container.querySelector<HTMLSelectElement>('select[aria-label="All bots"]')!;
+      const filter = () => container.querySelector<HTMLButtonElement>("[data-automation-bot-filter]")!;
       flushSync(() => pick("Dev"));
-      flushSync(() => { bots().value = "bot-b"; bots().dispatchEvent(new Event("change", { bubbles: true })); });
+      flushSync(() => filter().click());
+      flushSync(() => button(container, "Ledger").click());
       expect(container.querySelectorAll("[data-automation]")).toHaveLength(4);
       fixture.state.bots = sectioned.map((bot) => bot.id === "bot-b" ? { ...bot, section: "Social" } : bot);
       flushSync(() => root!.render(createElement(TriggersPage, { onBack: vi.fn(), onOpenRoom: vi.fn() })));
       await vi.waitFor(() => expect(container.querySelectorAll("[data-automation]")).toHaveLength(9));
       expect(department()!.value).toBe("all");
-      expect(bots().value).toBe("all");
+      expect(filter().textContent).toBe("All bots");
     });
   });
 });
@@ -416,7 +430,7 @@ describe("the calendar", () => {
     const at = new Date(2026, 9, 14, 17, 0).getTime();
     const daily = (id: string, name: string, botId = "bot-a") => ({ id, name, prompt: `${name}.`, target: "bot", botId, runOn: "maus", enabled: true,
       schedule: { type: "daily", time: "17:00", weekdays: [0, 1, 2, 3, 4, 5, 6] }, durationMinutes: 30, nextRunAt: at, createdAt: 0, updatedAt: 0 });
-    fixture.state.routines = [daily("failing", "Sales inbox check"), daily("fine", "Morning summary"), daily("orphan", "Orphan check", "deleted-bot")];
+    fixture.state.routines = [daily("failing", "Sales inbox check"), daily("fine", "Morning summary", "bot-b"), daily("orphan", "Orphan check", "deleted-bot")];
     // Last week's failure: its own receipt is off this week's grid, so only the future event can say Needs you.
     const failedAt = at - 8 * 86_400_000;
     fixture.state.routineRuns = [{ id: "run-1", routineId: "failing", botId: "bot-a", status: "failed", error: "Claude is signed out", scheduledFor: failedAt, startedAt: failedAt, createdAt: failedAt }];
@@ -427,6 +441,33 @@ describe("the calendar", () => {
     expect(dots("Morning summary").length).toBeGreaterThan(0);
     expect(dots("Morning summary").every((status) => status === "working")).toBe(true);
     expect(container.querySelector('[data-event-card][aria-label^="Orphan check"]')).toBeNull();
+  });
+
+  it("groups only the same bot and time in week view, opens a chosen task and separates them in day view", () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2026, 9, 14, 8));
+    const once = (id: string, botId: string, hour = 10) => {
+      const at = new Date(2026, 9, 14, hour).getTime();
+      return { id, name: id, botId, prompt: id, enabled: true, runOn: "maus", target: "bot", createdAt: 0, updatedAt: 0, durationMinutes: 30, schedule: { type: "once", at }, nextRunAt: at };
+    };
+    fixture.state.routines = [once("First", "bot-a"), once("Second", "bot-a"), once("Later", "bot-a", 11), once("Other", "bot-b")];
+    fixture.state.groups = [];
+    const onOpenAutomation = vi.fn();
+    const container = mount(createElement(AutomationsCalendar, { botFilter: "all", onOpenAutomation, onOpenRoom: vi.fn() }));
+    const cards = () => [...container.querySelectorAll<HTMLButtonElement>("[data-event-card]")];
+    expect(cards()).toHaveLength(3);
+    const grouped = cards().find((card) => card.textContent?.includes("2 tasks"))!;
+    expect(grouped.getAttribute("aria-label")).toContain("Scout");
+    flushSync(() => grouped.click());
+    const dialog = document.querySelector<HTMLElement>('[role="dialog"]')!;
+    expect(dialog.textContent).toContain("First");
+    expect(dialog.textContent).not.toContain("Other");
+    flushSync(() => button(dialog, "Second").click());
+    expect(onOpenAutomation).toHaveBeenCalledWith("Second");
+    expect(dialog.isConnected).toBe(false);
+    flushSync(() => button(container, "Day").click());
+    expect(cards()).toHaveLength(4);
+    expect(cards().some((card) => card.textContent?.includes("Second"))).toBe(true);
   });
 
   it("shows only the chosen department's events", () => {

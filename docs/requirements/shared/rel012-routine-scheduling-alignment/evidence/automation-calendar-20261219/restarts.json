@@ -1,0 +1,26 @@
+{
+  "errors": [],
+  "runs": [
+    "failed",
+    "completed",
+    "completed",
+    "completed",
+    "completed",
+    "completed",
+    "completed"
+  ],
+  "writes": [],
+  "checks": [
+    {
+      "restart": 1,
+      "history": true,
+      "sidebar": true
+    },
+    {
+      "restart": 2,
+      "history": true,
+      "sidebar": true
+    }
+  ],
+  "passed": true
+}

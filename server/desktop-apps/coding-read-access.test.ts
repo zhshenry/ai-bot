@@ -14,7 +14,7 @@ const toolScope = { deny: ["native:run_cli", "native:coding_session_control"] };
 test("WorkBuddy original status needs read access but no binding or run permission", async () => {
   const requests: string[] = [], approve = vi.fn(); let readable = true;
   const local: any = { allowed: () => readable, history: () => [{ id: "known-chat", cwd: "C:/fixture", title: "Known" }], control: {
-    state: () => ({ connected: true }), access: (_signal: unknown, check: () => void) => { check(); return { revision: "fixture", identity: "owned", assert: check,
+    state: () => ({ connected: true }), ensure: vi.fn(), access: (_signal: unknown, check: () => void) => { check(); return { revision: "fixture", identity: "owned", assert: check,
       request: async (method: string) => { check(); requests.push(method); return { processing: true, turnId: "original-turn" }; } }; },
   } };
   const dataDir = directory(); writeFileSync(join(dataDir, "workbuddy-chats.json"), "invalid saved bookmark");
@@ -28,7 +28,7 @@ test("WorkBuddy original status needs read access but no binding or run permissi
 
 test.each(["qoder-cn-desktop", "trae-cn-desktop"] as const)("%s status does not need a binding or write grant", async application => {
   const requests: string[] = [], approve = vi.fn();
-  const host: any = { allowed: () => true, connections: { [application]: { access: (_signal: unknown, check: () => void) => {
+  const host: any = { allowed: () => true, connections: { [application]: { ensure: vi.fn(), access: (_signal: unknown, check: () => void) => {
     check(); return { revision: "fixture", account: "fixture", identity: "owned", assert: check, request: async (method: string) => {
       check(); requests.push(method); return { id: "known-chat", project: "C:/fixture", title: "Known", status: "running", turnId: "original-turn" };
     } };
@@ -46,8 +46,8 @@ test.each(["workbuddy-desktop", "qoder-cn-desktop", "trae-cn-desktop"] as const)
     request: async (method: string) => { check(); requests.push(method); return { ...state }; } }; };
   const deps = { dataDir: directory(), bot: (id: string) => ({ id }) };
   const app = application === "workbuddy-desktop" ? createWorkBuddyCoding({ ...deps, local: { allowed: () => true,
-    history: () => [{ id: state.id, cwd: state.project, title: state.title }], control: { state: () => ({ connected: true }), access } } as any })
-    : createPeerCoding({ ...deps, host: { allowed: () => true, connections: { [application]: { access } } } as any });
+    history: () => [{ id: state.id, cwd: state.project, title: state.title }], control: { state: () => ({ connected: true }), ensure: vi.fn(), access } } as any })
+    : createPeerCoding({ ...deps, host: { allowed: () => true, connections: { [application]: { ensure: vi.fn(), access } } } as any });
   const parent = { botId: "manager" } as any, signal = new AbortController().signal;
   const before = JSON.parse((await app.control!({ application, action: "status", threadId: state.id }, parent, signal, vi.fn())).text);
   const result = await app.control!({ application, action: "interrupt", threadId: state.id, sessionKey: before.sessionKey, runtimeKey: before.runtimeKey }, parent, signal,

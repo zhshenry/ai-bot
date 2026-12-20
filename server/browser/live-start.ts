@@ -1,7 +1,7 @@
 // Whether an engine that left a view's status read unanswered has hung, or is only slow: starting on a busy machine, or
 // on a Cloud whose shared CPU is throttled. Only a hung one is reset.
 import { readFileSync } from "node:fs";
-import { availableParallelism, loadavg } from "node:os";
+import { availableParallelism, cpus, loadavg } from "node:os";
 
 import { browserDaemonFile } from "../browser-engine.ts";
 import { processAlive } from "../browser-processes.ts";
@@ -14,8 +14,44 @@ const ANSWERED_RECENTLY_MS = 60_000;
  * recently, and while it was silent for longer before. */
 const SLOW_LIMIT_MS = { progressing: 3 * 60_000, silent: 30_000 };
 
+interface CpuTimes { busy: number; total: number }
+
+function cpuTimes(): CpuTimes {
+  let busy = 0;
+  let total = 0;
+  for (const { times } of cpus()) {
+    const all = times.user + times.nice + times.sys + times.idle + times.irq;
+    total += all;
+    busy += all - times.idle;
+  }
+  return { busy, total };
+}
+
+const BUSY_SHARE = { calm: 0.5, full: 0.9 };
+
+/** Windows reports no load average (os.loadavg() is always 0 there), and a busy share never exceeds 1, so the share
+ * between two CPU samples maps straight to the status read's factor; this returns the load that gives that factor. */
+export function loadBetween(before: CpuTimes, after: CpuTimes, processors = availableParallelism()): number {
+  const total = after.total - before.total;
+  if (total <= 0) return 0;
+  const share = Math.max(0, Math.min(1, (after.busy - before.busy) / total));
+  const toward = Math.max(0, Math.min(1, (share - BUSY_SHARE.calm) / (BUSY_SHARE.full - BUSY_SHARE.calm)));
+  return (1 + (MOST_LOAD_FACTOR - 1) * toward) * Math.max(1, processors);
+}
+
+let lastSample: CpuTimes | undefined;
+let lastLoad = 0;
+
+function systemLoad(): number {
+  if (process.platform !== "win32") return loadavg()[0] ?? 0;
+  const now = cpuTimes();
+  if (lastSample && now.total > lastSample.total) lastLoad = loadBetween(lastSample, now);
+  lastSample = now;
+  return lastLoad;
+}
+
 /** The status read's limit: longer while the machine runs more work than it has processors for. */
-export function statusReadMs(load = loadavg()[0] ?? 0, processors = availableParallelism()): number {
+export function statusReadMs(load = systemLoad(), processors = availableParallelism()): number {
   const factor = Math.min(MOST_LOAD_FACTOR, Math.max(1, load / Math.max(1, processors)));
   return Math.round(STATUS_READ_MS * factor);
 }

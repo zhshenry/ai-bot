@@ -7,12 +7,13 @@ import type { NativeCliApps } from "../native-cli-apps.ts";
 import { lockNativeConversation } from "../native-conversations.ts";
 import { writeFileAtomic } from "../atomic.ts";
 import type { CodeAIConnection } from "./codeai-connection.ts";
+import { CodeAIError } from "./codeai-api.ts";
 import { codeAISelection } from "./codeai-models.ts";
 import { permitsCliSessionAction } from "../native-cli-control.ts";
 import { continueCodeAIChat } from "./codeai-chat.ts";
 
 const bindingSchema = z.object({ bot: z.string(), revision: z.string(), id: z.string(), project: z.string() }).strict();
-type Chat = { sessionId: string; projectPath: string; title: string; model?: string; updatedAt?: string };
+type Chat = { sessionId: string; projectPath: string; title: string; model?: string | null; updatedAt?: string | null };
 export type OpenCodeAIChat = (botId: string, id: string, project: string | undefined, signal: AbortSignal) => Promise<boolean>;
 export function createCodeAICoding(deps: { connection: CodeAIConnection; dataDir: string; bot(id: string): { id: string; mcpServers?: string[]; toolScope?: unknown } | null | undefined }): NativeCliApps & { openChat: OpenCodeAIChat } {
   const file = join(deps.dataDir, "codeai-chats.json");
@@ -24,10 +25,11 @@ export function createCodeAICoding(deps: { connection: CodeAIConnection; dataDir
     const bot = parent.botId ? deps.bot(parent.botId) : undefined;
     if (parent.guestConfined || !bot || !deps.connection.serves(bot.id) || bot.mcpServers && !bot.mcpServers.includes("codeai") || !canUseMcpServer(bot.toolScope, "codeai") || !allowsTool(bot.toolScope, { kind: "mcp", server: "codeai", name }) || write && !allowsTool(bot.toolScope, { kind: "native", name: "run_cli" })) throw new Error("This Bot cannot use the CodeAI Desktop connection.");
   };
-  const listed = async (signal: AbortSignal, check: () => void) => {
+  const listed = async (signal: AbortSignal, check: () => void, botId?: string) => {
     const all: Chat[] = []; let offset = 0;
     for (;;) {
-      const result = await deps.connection.read({ offset, limit: 50 }, signal, check) as { sessions: Chat[]; nextOffset: number | null };
+      const result = await deps.connection.read({ offset, limit: 50 }, signal, check, botId);
+      if (!("sessions" in result)) throw new CodeAIError("protocol");
       all.push(...result.sessions); if (result.nextOffset === null) return all; offset = result.nextOffset;
     }
   };
@@ -49,7 +51,7 @@ export function createCodeAICoding(deps: { connection: CodeAIConnection; dataDir
         const current = match();
         if (deps.connection.revision() !== revision || current.length !== 1 || current[0].project !== rows[0].project) throw new Error("CodeAI binding changed.");
       };
-      const access = await deps.connection.access(signal, check);
+      const access = await deps.connection.access(signal, check, true);
       return access.windowAction("open", id, rows[0].project);
     },
     list: () => deps.connection.revision() ? [{ id: "codeai-desktop", name: "CodeAI Desktop" }] : [],
@@ -77,31 +79,48 @@ export function createCodeAICoding(deps: { connection: CodeAIConnection; dataDir
     async conversations(query, parent, signal) {
       if (query.application !== "codeai-desktop") throw new Error("Unknown CodeAI application.");
       const check = () => allowed(parent, query.action === "list" || query.action === "models" ? "DESKTOP_SESSION_LIST" : "DESKTOP_SESSION_READ");
-      const access = await deps.connection.access(signal, check);
-      const mine = () => bindings().filter(row => row.bot === parent.botId && row.revision === access.revision);
       const reply = (value: unknown) => ({ ok: true, text: JSON.stringify(value) });
+      const limit = query.limit ?? 20, offset = query.cursor === undefined ? 0 : Number(query.cursor);
+      if (!Number.isInteger(limit) || limit < 1 || limit > 50 || !Number.isInteger(offset) || offset < 0 || offset > 100000) throw new Error("Invalid CodeAI history page.");
+      if (query.action === "list") {
+        const value = await deps.connection.read({ offset, limit }, signal, check, parent.botId);
+        if (!("sessions" in value)) throw new CodeAIError("protocol");
+        return reply({ threads: value.sessions.map(thread), nextCursor: value.nextOffset === null ? null : String(value.nextOffset), untrusted: true,
+          ...(value.offline && { offline: true, asOf: value.asOf, partial: value.partial, instruction: value.instruction }) });
+      }
+      const revision = deps.connection.revision();
+      const mine = () => bindings().filter(row => row.bot === parent.botId && row.revision === revision);
+      const access = await deps.connection.access(signal, check).catch(error => {
+        if (!(error instanceof CodeAIError && error.problem === "offline") || query.action === "models") throw error;
+        signal.throwIfAborted(); check();
+        if (revision !== deps.connection.retainedRevision()) throw new CodeAIError("changed");
+        return undefined;
+      });
+      signal.throwIfAborted(); check();
+      if (!revision || deps.connection.revision() !== revision) throw new CodeAIError("changed");
       if (query.action === "models") {
-        const { models } = await access.models();
+        const { models } = await access!.models();
         return reply({ models, scope: "Active provider only. aliasOnly means a native tier, not a verified model ID. Account availability and effort are not guaranteed. Use model values with run_cli." });
       }
       if (query.action === "bindings") return reply({ threads: mine().map(row => ({ id: row.id, cwd: row.project, modelPolicy: "current-default" })) });
       if (query.action === "unbind") {
         if (!mine().some(row => row.id === query.threadId)) throw new Error("This CodeAI chat is not bound to this Bot.");
-        access.assert(); writeFileAtomic(file, JSON.stringify(bindings().filter(row => !(row.bot === parent.botId && row.revision === access.revision && row.id === query.threadId)))); return reply({ unbound: query.threadId });
+        writeFileAtomic(file, JSON.stringify(bindings().filter(row => !(row.bot === parent.botId && row.revision === revision && row.id === query.threadId)))); return reply({ unbound: query.threadId });
       }
-      const limit = query.limit ?? 20, offset = query.cursor === undefined ? 0 : Number(query.cursor);
-      if (!Number.isInteger(limit) || limit < 1 || limit > 50 || !Number.isInteger(offset) || offset < 0 || offset > 100000) throw new Error("Invalid CodeAI history page.");
-      if (query.action === "list") {
-        const value = await deps.connection.read({ offset, limit }, signal, check) as { sessions: Chat[]; nextOffset: number | null };
-        return reply({ threads: value.sessions.map(thread), nextCursor: value.nextOffset === null ? null : String(value.nextOffset), untrusted: true });
-      }
-      const chat = selected(await listed(signal, check), query.threadId);
-      const history = await deps.connection.read({ sessionId: chat.sessionId, projectPath: chat.projectPath, offset, limit }, signal, check);
       if (query.action === "bind") {
+        if (!access) {
+          const rows = mine().filter(row => row.id === query.threadId);
+          if (rows.length !== 1) throw new CodeAIError("offline");
+          return reply({ bound: { id: rows[0].id, cwd: rows[0].project }, offline: true, instruction: "Saved association only. Verify the original chat live before sending." });
+        }
+        const chat = selected(await listed(signal, check), query.threadId);
+        await deps.connection.read({ sessionId: chat.sessionId, projectPath: chat.projectPath, offset, limit }, signal, check);
         access.assert(); mkdirSync(deps.dataDir, { recursive: true });
         writeFileAtomic(file, JSON.stringify([...bindings().filter(row => !(row.bot === parent.botId && row.id === chat.sessionId)), { bot: parent.botId!, revision: access.revision, id: chat.sessionId, project: chat.projectPath }]));
         return reply({ bound: thread(chat), instruction: "Finish the original task before handoff. Use the app default unless the user explicitly requested a model or effort. Native foreground activity cannot be queried reliably; do not send concurrently." });
       }
+      const chat = selected(await listed(signal, check, parent.botId), query.threadId);
+      const history = await deps.connection.read({ sessionId: chat.sessionId, projectPath: chat.projectPath, offset, limit }, signal, check, parent.botId);
       return reply({ thread: thread(chat), history, untrusted: true });
     },
     async run(id, task, parent, signal, answer, settled, activity, conversation) {
@@ -114,7 +133,7 @@ export function createCodeAICoding(deps: { connection: CodeAIConnection; dataDir
         const project = realpathSync(conversation.projectPath);
         if (!statSync(project).isDirectory()) throw new Error("The selected CodeAI project is not a directory.");
         const check = () => allowed(parent, "DESKTOP_SESSION_READ", true);
-        const access = await deps.connection.access(signal, check);
+        const access = await deps.connection.access(signal, check, true);
         const result = await continueCodeAIChat({ origin: access.origin, projectPath: project, task, selection: await prepare(access), signal: access.signal, assert: access.assert, beforeSend: access.verify, answer, settled, activity });
         access.assert();
         if (!result.sessionId) return result;
@@ -135,15 +154,19 @@ export function createCodeAICoding(deps: { connection: CodeAIConnection; dataDir
         }) };
       }
       if (id !== "codeai-desktop" || !conversation?.threadId || !task.trim() || task.length > 100000) throw new Error("Bind a user-chosen CodeAI chat with coding_threads, then pass its threadId and task. CodeAI does not create a temporary replacement chat.");
-      const check = () => allowed(parent, "DESKTOP_SESSION_READ", true);
-      const access = await deps.connection.access(signal, check);
-      const bound = bindings().find(row => row.bot === parent.botId && row.revision === access.revision && row.id === conversation.threadId);
+      const revision = deps.connection.revision();
+      const bound = bindings().find(row => row.bot === parent.botId && row.revision === revision && row.id === conversation.threadId);
       if (!bound) throw new Error("Bind this CodeAI chat to this Bot after connecting.");
+      const check = () => {
+        allowed(parent, "DESKTOP_SESSION_READ", true);
+        if (deps.connection.revision() !== revision || !bindings().some(row => row.bot === parent.botId && row.revision === revision && row.id === bound.id && row.project === bound.project)) throw new Error("CodeAI binding revoked.");
+      };
+      const access = await deps.connection.access(signal, check, true);
       const unlock = lockNativeConversation(`codeai:${access.source}`, bound.id);
       try {
         const chat = selected(await listed(signal, check), bound.id);
         if (chat.projectPath !== bound.project) throw new Error("The original CodeAI project changed. Bind it again.");
-        const validate = () => { access.assert(); if (!bindings().some(row => row.bot === parent.botId && row.revision === access.revision && row.id === bound.id && row.project === bound.project)) throw new Error("CodeAI binding revoked."); };
+        const validate = access.assert;
         const result = await continueCodeAIChat({ origin: access.origin, sessionId: bound.id, projectPath: bound.project, task, selection: await prepare(access), signal: access.signal, assert: validate, beforeSend: async () => { await access.verify(); validate(); }, answer, settled, activity });
         try {
           validate();

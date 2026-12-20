@@ -1,0 +1,229 @@
+
+ RUN  v4.1.11 C:/Users/henry/.codex/worktrees/handoff-h46RlB/ai_bot
+
+stdout | scripts/release/preflight.test.ts > partitions the full affected set once, preserving migration, flags and every required file guard (GITHUB_ACTIONS=false)
+Contract shard 1: 65/215 files, estimated seconds 688/688/688
+Contract shard 2: 74/215 files, estimated seconds 688/688/688
+Contract shard 3: 76/215 files, estimated seconds 688/688/688
+Contract shard 2: 0/1 files, estimated seconds 1/0/0
+
+stdout | scripts/release/preflight.test.ts > partitions the full affected set once, preserving migration, flags and every required file guard (GITHUB_ACTIONS=true)
+Contract shard 1: 65/215 files, estimated seconds 688/688/688
+Contract shard 2: 74/215 files, estimated seconds 688/688/688
+Contract shard 3: 76/215 files, estimated seconds 688/688/688
+Contract shard 2: 0/1 files, estimated seconds 1/0/0
+
+stdout | scripts/release/preflight.test.ts > stops on failing guard scripts/testing/store-read-ratchet.test.ts before any contract or helper runs
+PREFLIGHT ci-contracts
+PREFLIGHT locales
+PREFLIGHT model-manifest
+PREFLIGHT contrast
+PREFLIGHT lint
+PREFLIGHT announcements
+PREFLIGHT source-guards
+
+stdout | scripts/release/preflight.test.ts > stops on failing guard server/turn-prompt-budget.test.ts before any contract or helper runs
+PREFLIGHT ci-contracts
+PREFLIGHT locales
+PREFLIGHT model-manifest
+PREFLIGHT contrast
+PREFLIGHT lint
+PREFLIGHT announcements
+PREFLIGHT source-guards
+
+stdout | scripts/release/preflight.test.ts > delegates dependency-only consumers only to a complete full Windows matrix, retaining changed and critical tests
+PREFLIGHT ci-contracts
+PREFLIGHT locales
+PREFLIGHT model-manifest
+PREFLIGHT contrast
+PREFLIGHT lint
+PREFLIGHT announcements
+PREFLIGHT source-guards
+PREFLIGHT file-guard
+PREFLIGHT routine-contracts
+PREFLIGHT affected-contracts
+PREFLIGHT delegated-budget
+PREFLIGHT feedback-contracts
+PREFLIGHT release-tools
+
+stdout | scripts/release/preflight.test.ts > records removed tests without invoking missing files, while mandatory missing tests still fail
+PREFLIGHT ci-contracts
+PREFLIGHT locales
+PREFLIGHT model-manifest
+PREFLIGHT contrast
+PREFLIGHT lint
+PREFLIGHT announcements
+PREFLIGHT source-guards
+PREFLIGHT release-tools
+
+ ✓ scripts/release/preflight.test.ts (103 tests) 1028ms
+   ✓ stops on failing guard scripts/testing/store-read-ratchet.test.ts before any contract or helper runs  310ms
+   ✓ delegates dependency-only consumers only to a complete full Windows matrix, retaining changed and critical tests  301ms
+ ✓ scripts/release/preflight-vitest.test.ts (5 tests) 3557ms
+   ✓ runs a file-backed selection beyond the Windows command limit and propagates success=true  1282ms
+   ✓ runs a file-backed selection beyond the Windows command limit and propagates success=false  1058ms
+   ✓ preserves the named-test filter when arguments arrive through a file  1207ms
+ ✓ scripts/ci-workflow.test.ts (33 tests) 5875ms
+     ✓ fails closed for every required build outcome when selected  436ms
+     ✓ fails closed for every required vitest outcome when selected  439ms
+     ✓ fails closed for every required release-verification outcome when selected  320ms
+     ✓ fails closed for every required behavior-evals outcome when selected  338ms
+     ✓ fails closed for every required packaged-server outcome when selected  376ms
+     ✓ fails closed for every required windows-cua outcome when selected  309ms
+     ✓ accepts build skipped only when static left it out  370ms
+     ✓ accepts vitest skipped only when static left it out  480ms
+     ✓ accepts behavior-evals skipped only when static left it out  315ms
+     ✓ accepts packaged-server skipped only when static left it out  340ms
+     ✓ rejects failed preflight and missing or malformed selection  901ms
+ ✓ scripts/release/windows-regression.test.ts (25 tests) 1893ms
+     ✓ plans from the integrated diff and runs the suite for a manual candidate or unreadable base  1878ms
+ ✓ scripts/release-ci.test.ts (47 tests) 47ms
+ ✓ scripts/testing/regression-summary.test.ts (2 tests) 6ms
+ ✓ scripts/testing/verification-docs.test.ts (8 tests) 1953ms
+     ✓ use control:ai-bot verbs that help lists  426ms
+     ✓ cite source files that exist  408ms
+     ✓ cite test files that exist  310ms
+     ✓ cite API routes the server registers  521ms
+ ✓ scripts/ci-scope.test.ts (116 tests) 77190ms
+     ✓ runs every test outside the renderer that reads a translation other than English with the locale tests  25691ms
+     ✓ runs every test that reads the docs with the docs tests or in static  4172ms
+     ✓ never loads a test file from other code, so a test under scripts/ affects only the jobs that run it  5523ms
+     ✓ runs only the docs tests, without the build, for a docs-only pull request  935ms
+     ✓ ignores base-only server changes after the pull request diverges  1217ms
+     ✓ retains the original source path on delete  1248ms
+     ✓ retains the original source path on rename  993ms
+     ✓ runs a renderer pull request's tests on Windows, and a translation pull request's locale tests  2245ms
+     ✓ reads filenames with spaces without turning source into docs  800ms
+     ✓ falls back loudly for a missing diff  844ms
+     ✓ falls back loudly for a invalid diff  754ms
+     ✓ falls back loudly for a unavailable diff  657ms
+     ✓ falls back loudly for a empty diff  708ms
+     ✓ runs everything on every platform for schedule  825ms
+     ✓ runs everything on every platform for workflow_dispatch  661ms
+     ✓ runs main's checks for a merge group, whatever it changes  561ms
+     ✓ bounds the manual ui scope without weakening defaults  1038ms
+     ✓ bounds the manual all scope without weakening defaults  739ms
+     ✓ bounds the manual unknown scope without weakening defaults  673ms
+     ✓ skips the runtime jobs for the version bump after a green commit  1557ms
+     ✓ skips the runtime jobs for a docs-only merge after a green commit  1391ms
+     ✓ requires all eight shards before reusing a manual predecessor (complete: false)  1408ms
+     ✓ requires all eight shards before reusing a manual predecessor (complete: true)  1518ms
+     ✓ reuses the checks for a code change the merge queue already passed  1468ms
+     ✓ reuses the checks for the version bump the merge queue already passed  1389ms
+     ✓ runs main's checks for a commit whose merge-group run failed its gate  1258ms
+     ✓ runs main's checks for a commit whose merge-group run has not passed its gate yet  1276ms
+     ✓ runs main's checks for a version bump when the commit before it was replaced by this push  1807ms
+     ✓ runs main's checks for a version bump when the commit before it failed  1682ms
+     ✓ runs main's checks for a version bump when the commit before it never ran  1882ms
+     ✓ runs main's checks for a version bump when the commit before it only passed as a pull request  2489ms
+     ✓ runs main's checks when the pushed commit's CI cannot be read  1456ms
+     ✓ runs main's checks for a code change, asking GitHub only about the merge queue  1452ms
+     ✓ runs main's checks for a version bump with a dependency, asking GitHub only about the merge queue  1645ms
+     ✓ runs main's checks for a version bump with code, asking GitHub only about the merge queue  1172ms
+     ✓ falls back loudly to main's checks for a missing payload  667ms
+     ✓ falls back loudly to main's checks for a new branch  608ms
+     ✓ falls back loudly to main's checks for an unknown commit  688ms
+
+ Test Files  8 passed (8)
+      Tests  339 passed (339)
+   Start at  03:27:46
+   Duration  80.65s (transform 9.61s, setup 10.51s, import 7.45s, tests 91.55s, environment 1ms)
+
+stderr | scripts/release/windows-regression.test.ts > Windows acceptance > requires a current matching report for every shard
+Earlier Windows shard reports do not all match this image, architecture, Node and attempt; a full suite is required.
+
+stderr | scripts/release/windows-regression.test.ts > Windows acceptance > requires a current matching report for every shard
+Earlier Windows shard reports do not all match this image, architecture, Node and attempt; a full suite is required.
+
+stderr | scripts/release/windows-regression.test.ts > Windows acceptance > requires a current matching report for every shard
+Earlier Windows shard reports do not all match this image, architecture, Node and attempt; a full suite is required.
+
+stderr | scripts/release/windows-regression.test.ts > Windows acceptance > requires a current matching report for every shard
+Earlier Windows shard reports do not all match this image, architecture, Node and attempt; a full suite is required.
+
+stderr | scripts/release/windows-regression.test.ts > Windows acceptance > requires a current matching report for every shard
+Earlier Windows shard reports do not all match this image, architecture, Node and attempt; a full suite is required.
+
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/original.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/original.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/original.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/original.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/App.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/App.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/locales/de.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/locales/de.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/first second.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/first second.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it

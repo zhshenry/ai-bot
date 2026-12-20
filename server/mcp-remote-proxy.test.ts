@@ -15,6 +15,7 @@ import { gateServer, mcpStdioServer } from "./mcp-gate-config.ts";
 import { SERVER_ROOT } from "./proxy-paths.ts";
 import { removeTempDir } from "./testing/cleanup.ts";
 import { startFakeHttpMcp, type FakeHttpMcp } from "./testing/fake-http-mcp-server.ts";
+import { listenForFetch } from "./testing/http-listen.ts";
 import { makeTestTls, TEST_TLS_HOST } from "./testing/test-tls.ts";
 import { createPageSchema } from "./testing/oversized-tool-schema.ts";
 import { whopLikeCatalog } from "./testing/whop-like-catalog.ts";
@@ -94,7 +95,7 @@ async function remoteFixture(mode: "http" | "event-stream" | "sse", options: { s
       }
     })().catch(() => res.destroy());
   });
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  await listenForFetch(server);
   const { port } = server.address() as AddressInfo;
   return {
     spec: { type: mode === "sse" ? "sse" as const : "http" as const, url: `http://127.0.0.1:${port}/mcp`, headers: { Authorization: `Bearer ${TOKEN}` } },

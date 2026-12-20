@@ -18,7 +18,7 @@ export function IslandSettings() {
     {settings && state && <SettingsRows>
       <SettingRow title={t("island.show")}><Switch aria-label={t("island.show")} checked={settings.enabled} disabled={busy || !!state.error} onClick={() => void patch({ enabled: !settings.enabled })} /></SettingRow>
       <SettingRow title={t("island.display")}>{state.displays.length > 1 ? <Select aria-label={t("island.display")} value={state.displays.some(d => d.id === settings.displayId) ? String(settings.displayId) : ""} disabled={busy} onChange={event => void patch({ displayId: event.target.value ? Number(event.target.value) : null })}>
-        <option value="">{t("island.primaryDisplay")}</option>{state.displays.map(d => <option key={d.id} value={d.id}>{d.label}</option>)}</Select> : <span>{state.displays[0]?.label}</span>}</SettingRow>
+        <option value="">{t("island.primaryDisplay")}</option>{state.displays.map(d => <option key={d.id} value={d.id}>{d.label}</option>)}</Select> : <span className="text-[14px]">{state.displays[0]?.label}</span>}</SettingRow>
       {([["hoverPreview", "island.hover"], ["hideFullscreen", "island.hideFullscreen"], ["reducedMotion", "island.reduceMotion"], ["clearFilesOnExit", "island.clearOnExit"]] as const).map(([key, label]) =>
         <SettingRow key={key} title={t(label)}><Switch aria-label={t(label)} checked={settings[key]} disabled={busy || !!state.error || key === "hideFullscreen" && !state.fullscreenDetection} onClick={() => void patch({ [key]: !settings[key] })} /></SettingRow>)}
     </SettingsRows>}

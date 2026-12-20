@@ -1,10 +1,11 @@
-import { mkdtempSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 
 import { removeTempDir } from "../testing/cleanup.ts";
 import { forbiddenCommand } from "./cdp/testing/real-chrome.ts";
+import { profileDir } from "./chrome/profile.ts";
 import { BROWSER_CONTROL_REFUSAL } from "./control.ts";
 import { REDDIT_REFUSAL } from "./egress/reddit.ts";
 import { BROWSER_STARTING, BrowserService, type BrowserServiceOptions } from "./service.ts";
@@ -64,6 +65,85 @@ function setup(options: Partial<BrowserServiceOptions> = {}, startUrls?: string[
   const text = (result: { content: Array<{ type: string; text?: string }> }) => result.content.map((part) => part.text ?? `[${part.type}]`).join("\n");
   return { service, backend, target, call, text, dataDir };
 }
+
+describe("local Chrome session sign-ins", () => {
+  const sid = { name: "sid", value: "fixture-session-value", domain: "app.test", path: "/", secure: true, httpOnly: true, sameSite: "Lax", session: true };
+
+  it("restores only missing session cookies for the same profile and respects sign-out", async () => {
+    const { service, backend, target, call, dataDir } = setup();
+    const file = join(profileDir(dataDir, target.key), "session-cookies.enc");
+    await call("agent_browser_status");
+    backend.chrome.cookies = [sid, { ...sid, name: "partition", partitionKey: {} }, { ...sid, name: "expired", session: false, expires: 1 }];
+    await service.close(target.session);
+    expect(readFileSync(file).includes(sid.value)).toBe(false);
+    const other = { session: "second", key: "shared:second" };
+    await call("agent_browser_status", {}, other);
+    expect(backend.chrome.cookies).toEqual([]);
+    await call("agent_browser_status");
+    expect(backend.chrome.cookies).toEqual([{ name: "sid", value: sid.value, url: "https://app.test/", path: "/", secure: true, httpOnly: true, sameSite: "Lax" }]);
+    backend.chrome.cookies = [];
+    await service.close(target.session);
+    expect(existsSync(file)).toBe(false);
+    await call("agent_browser_status");
+    expect(backend.chrome.cookies).toEqual([]);
+  });
+
+  it("does not replace newer login state, restore a damaged backup or save a guest session", async () => {
+    const { service, backend, target, call, dataDir } = setup();
+    const file = join(profileDir(dataDir, target.key), "session-cookies.enc");
+    await call("agent_browser_status");
+    backend.chrome.cookies = [sid];
+    await service.close(target.session);
+    const open = backend.open.bind(backend);
+    vi.spyOn(backend, "open").mockImplementationOnce(async request => {
+      const result = await open(request);
+      backend.chrome.cookies = [{ ...sid, value: "new" }];
+      return result;
+    });
+    await call("agent_browser_status");
+    expect(backend.chrome.cookies).toEqual([{ ...sid, value: "new" }]);
+    await service.close(target.session);
+    writeFileSync(file, "damaged");
+    expect((await call("agent_browser_status")).isError).not.toBe(true);
+    expect(backend.chrome.cookies).toEqual([]);
+    const guest = { session: "guest", key: "temp:guest" };
+    await call("agent_browser_status", {}, guest);
+    backend.chrome.cookies = [sid];
+    await service.close(guest.session);
+    expect(backend.chrome.sent.some(({ method }) => method === "Storage.getCookies")).toBe(false);
+  });
+
+  it("saves after panel input even if Chrome dies before another bot call", async () => {
+    const { service, backend, target, call, dataDir } = setup();
+    await call("agent_browser_status");
+    backend.chrome.cookies = [sid];
+    service.profile(target).hub.personUsed();
+    await vi.waitFor(() => expect(existsSync(join(profileDir(dataDir, target.key), "session-cookies.enc"))).toBe(true), { timeout: 8000 });
+    backend.chrome.exit("disconnected");
+    await vi.waitFor(() => expect(service.runs(target.session)).toBe(false));
+    await call("agent_browser_status");
+    expect(backend.chrome.cookies).toMatchObject([{ value: sid.value }]);
+    await service.erase(target.key);
+    expect(existsSync(profileDir(dataDir, target.key))).toBe(false);
+  });
+
+  it("drops the previous backup immediately when the user signs out just before a crash", async () => {
+    const { service, backend, target, call, dataDir } = setup();
+    const file = join(profileDir(dataDir, target.key), "session-cookies.enc");
+    await call("agent_browser_status");
+    backend.chrome.cookies = [sid];
+    const { hub } = service.profile(target);
+    hub.personUsed();
+    await vi.waitFor(() => expect(existsSync(file)).toBe(true), { timeout: 8000 });
+    backend.chrome.cookies = [];
+    hub.personUsed();
+    expect(existsSync(file)).toBe(false);
+    backend.chrome.exit("disconnected");
+    await vi.waitFor(() => expect(service.runs(target.session)).toBe(false));
+    await call("agent_browser_status");
+    expect(backend.chrome.cookies).toEqual([]);
+  });
+});
 
 describe("the bots' browser tools", () => {
   it("advertises 21 tools and restart_browser, with AI Bot's names and no launch settings", async () => {

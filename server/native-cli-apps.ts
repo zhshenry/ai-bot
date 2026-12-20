@@ -6,7 +6,7 @@ import type { AnyProviderDriver, DriverCreateInput, InstanceConfigMap, RuntimeEv
 import type { ChatToolResult } from "./drivers/chat-mcp-tools.ts";
 import { createNativeCliInstance } from "./native-cli-provider.ts";
 import { nativeAppPrograms } from "./native-apps.ts";
-import { renameCodexConversation, assertCodexConversationIdle, codexNativeModels, withCodexConversationRpc, codexBindings, codexConversationSource, lockCodexConversation, readCodexConversations, setCodexBinding, type CodexConversation, type CodexConversationQuery } from "./codex-conversations.ts";
+import { sharedHome, renameCodexConversation, assertCodexConversationIdle, codexNativeModels, withCodexConversationRpc, codexBindings, codexConversationSource, lockCodexConversation, readCodexConversations, setCodexBinding, type CodexConversation, type CodexConversationQuery } from "./codex-conversations.ts";
 import { assertNativeConversation, lockNativeConversation, nativeBindings, nativeConversationSource, setNativeBinding, type NativeConversation, type NativeConversationQuery } from "./native-conversations.ts";
 import { readNativeFiles } from "./native-conversation-files.ts";
 import { nativeCliConfig } from "./native-cli-config.ts";
@@ -100,6 +100,17 @@ export function createNativeCliApps(configs: () => InstanceConfigMap, driverFor:
             setCodexBinding(botId, query.application, source, { ...prior, title: query.title }, true);
           }
         } finally { unlock(); }
+      } else if ((query.application === "codex-desktop" || query.application === "codex") && query.action === "status") {
+        const source = codexConversationSource(input.environment);
+        const assertCurrent = () => {
+          if (codexConversationSource(current()) !== source) throw new Error("Codex source changed. Select the conversation again.");
+        };
+        const live = query.application === "codex" && sharedHome(input.environment)
+          ? await controlCodexCli({ ...base, assertCurrent }, query, undefined, approve).catch(() => undefined) : undefined;
+        assertCurrent();
+        result = live && "activeTurnId" in live && live.status !== "notLoaded" ? live
+          : await readCodexConversations(base.cli, base.environment, { action: "status", threadId: query.threadId }, signal);
+        assertCurrent();
       } else if (query.application === "codex" && query.action !== "rename") {
         const source = codexConversationSource(input.environment), botId = parent.botId;
         const existing = isCliSessionRead(query.action) ? undefined : codexBindings(botId, query.application, source).find(thread => thread.id === query.threadId);

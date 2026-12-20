@@ -17,5 +17,6 @@ export interface ChatToolMountOptions {
   conversation?: string;
   notice?: (line: { message: string; text: ServerText }) => void;
   background?: boolean;
+  quickRemoteDirectory?: boolean;
   onSettled?: (server: string) => void;
 }

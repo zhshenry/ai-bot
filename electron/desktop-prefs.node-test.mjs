@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
 import vm from "node:vm";
-import { createDesktopPrefs, createDesktopText, DESKTOP_NOTICES, DESKTOP_PORTS, jsonFile, registerDesktopPrefs } from "./desktop-prefs.mjs";
+import { selectHighlights, createDesktopPrefs, createDesktopText, DESKTOP_NOTICES, DESKTOP_PORTS, jsonFile, registerDesktopPrefs } from "./desktop-prefs.mjs";
 import { ONBOARDING_CLOUD_HINT, onboardingHints, WELCOME_VERSION } from "./onboarding-record.mjs";
 
 const require = createRequire(import.meta.url);
@@ -110,12 +110,14 @@ test("a write that fails leaves the last whole record on disk, language preferen
 });
 
 const WELCOMED = { onboarding: { completedAt: "2026-10-01T09:00:00.000Z", version: WELCOME_VERSION, hintsSeen: [] } };
-function desktopMain({ offered = true, page = event => event.page, config = () => WELCOMED, record = null } = {}) {
+function desktopMain({ offered = true, page = event => event.page, config = () => WELCOMED, record = null, upgrade } = {}) {
   const handlers = new Map(), listeners = new Map(), calls = [], told = [], languages = [];
   let saved = record, now = NOON;
+  const prefs = createDesktopPrefs({ read: () => saved, write: value => { saved = structuredClone(value); } });
+  if (upgrade) prefs.prepareHighlights(upgrade.from, upgrade.to);
   registerDesktopPrefs({
     ipcMain: { handle: (channel, handler) => handlers.set(channel, handler), on: (channel, listener) => listeners.set(channel, listener) },
-    read: () => saved, write: value => { saved = structuredClone(value); }, page,
+    prefs, page,
     cloudOffered: async () => { calls.push("offered"); return offered; },
     localConfig: () => config(),
     languageChanged: (language, sender) => told.push([language, sender]),
@@ -127,6 +129,55 @@ function desktopMain({ offered = true, page = event => event.page, config = () =
   const answer = channel => page => { const event = { page }; listeners.get(channel)(event); return event.returnValue; };
   return { ask, language: answer("desktop-language:read"), told, languages, calls, channels: [...handlers.keys()], saved: () => saved, later: ms => { now += ms; } };
 }
+
+test("combines approved releases once, with the latest copy and only explicitly retained older items", () => {
+  const batches = [
+    { id: "a", first: "0.2.4-rc.10", version: "0.2.4", through: "0.2.5", items: ["memory", "calendar", "vault", "routines"], carry: ["memory", "vault", "routines"] },
+    { id: "b", first: "0.2.5-rc.2", version: "0.2.5", items: ["codex", "vault"] },
+  ];
+  assert.deepEqual(selectHighlights(batches, {}, "0.2.3", "0.2.5"), {
+    id: "b+a", version: "0.2.5", previousVersion: "0.2.4", previous: ["memory", "routines"], items: ["codex", "vault", "memory", "routines"],
+  });
+  assert.deepEqual(selectHighlights(batches, { a: true }, "0.2.3", "0.2.5").items, ["codex", "vault"]);
+  assert.deepEqual(selectHighlights(batches, {}, "0.2.4", "0.2.5").items, ["codex", "vault"]);
+  assert.equal(selectHighlights(batches, { a: true, b: true }, "0.2.3", "0.2.5"), undefined);
+  assert.equal(selectHighlights([], {}, "0.2.3", "0.2.5"), undefined);
+});
+
+test("only an approved desktop upgrade queues highlights, surviving a hidden launch and ending with that release", async () => {
+  const launch = (from, to, record) => desktopMain({ upgrade: { from, to }, record });
+  const shown = async (main, page = "local") => (await main.ask("desktop-notices:state", page)).highlights;
+  const rc = "0.2.4-rc.10", stable = "0.2.4", old = "0.2.4-rc.9";
+  for (const [from, to] of [[null, rc], ["bad", rc], [rc, rc], [old, old], [rc, stable], [stable, rc], [old, "0.2.6-rc.1"], ["0.2.5", "0.2.4"], [stable, "0.2.5"]]) {
+    assert.equal(await shown(launch(from, to)), undefined, `${from} -> ${to}`);
+  }
+  const pending = launch(old, rc);
+  const expected = { id: "memory-routines-v1", version: stable, items: ["memory", "routines", "vault", "calendar", "connections", "codex", "filter"], previous: [] };
+  const carry = { ...expected, version: "0.2.5", previousVersion: stable, items: ["memory", "routines", "vault", "connections"] };
+  carry.previous = carry.items;
+  assert.deepEqual(await shown(launch("0.2.3", "0.2.5")), carry);
+  assert.deepEqual(await shown(launch(old, "0.2.4-rc.11")), expected);
+  assert.equal(await shown(launch(old, rc, { highlights: { id: expected.id, seen: true } })), undefined);
+  assert.deepEqual(await shown(launch(rc, stable, { highlights: { id: expected.id, seen: false } })), expected);
+  assert.deepEqual(await shown(pending), expected);
+  assert.deepEqual(await shown(launch("0.2.2", stable)), expected);
+  assert.equal(await shown(pending, "cloud"), undefined);
+  assert.equal(await shown(pending, "server"), undefined);
+  assert.deepEqual(await shown(launch(rc, "0.2.5-rc.1", pending.saved())), carry);
+  assert.equal(await shown(launch(rc, "0.2.6-rc.1", pending.saved())), undefined);
+  assert.equal(await shown(launch("0.2.5", stable, pending.saved())), undefined);
+  await pending.ask("desktop-notices:seen", "local", "unknown");
+  assert.deepEqual(await shown(pending), expected);
+  await pending.ask("desktop-notices:seen", "server", expected.id);
+  const retry = launch(rc, rc, pending.saved());
+  assert.deepEqual(await shown(retry), expected);
+  await retry.ask("desktop-notices:seen", "local", expected.id);
+  assert.equal(await shown(retry), undefined);
+  assert.equal(await shown(launch(rc, rc, retry.saved())), undefined);
+  assert.equal(await shown(launch(rc, stable, retry.saved())), undefined);
+  assert.equal(await shown(launch(old, stable, retry.saved())), undefined);
+  assert.equal(await shown(launch(old, "0.2.5", retry.saved())), undefined);
+});
 
 test("every page of this desktop's window reads and records the same notices; nothing else is answered", async () => {
   const main = desktopMain();

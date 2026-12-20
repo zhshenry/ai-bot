@@ -19,15 +19,18 @@ export class CodeAIResponseError extends CodeAIError {
   }
 }
 export interface CodeAISource { origin: string; installation: string; profile: string }
-export function codeAISource(): CodeAISource {
+export function codeAIProfile() {
   const installation = discoverDesktopApp("codeai-desktop").installations[0]?.executable;
   if (!installation) throw new CodeAIError("offline");
-  const profile = join(process.env.USERPROFILE || homedir(), ".codeai"), file = join(profile, "runtime-port.json");
+  return { installation, profile: join(process.env.USERPROFILE || homedir(), ".codeai") };
+}
+export function codeAISource(): CodeAISource {
+  const { installation, profile } = codeAIProfile(), file = join(profile, "runtime-port.json");
   try {
     if (statSync(file).size > 4096) throw new Error();
     const { port } = z.object({ port: z.number().int().min(1).max(65535) }).parse(JSON.parse(readFileSync(file, "utf8")));
     return { origin: `http://127.0.0.1:${port}`, installation, profile };
-  } catch { throw new CodeAIError("offline"); }
+  } catch (error) { throw new CodeAIError((error as NodeJS.ErrnoException).code === "ENOENT" ? "offline" : "protocol"); }
 }
 const runtimeSchema = z.object({ runtime: z.literal("electron"), hostname: z.string().min(1), agentEngines: z.array(z.string()).refine(value => value.includes("codeai")), agentSdkVersion: z.string().min(1) });
 const sessionSchema = z.object({ id: z.string().min(1).max(256), name: z.string().nullish(), summary: z.string().nullish(), projectPath: z.string().nullish(), model: z.string().nullish(), agentProvider: z.string().optional(), updatedAt: z.string().nullish(), isInternal: z.boolean().optional(), isSubAgent: z.boolean().optional() });

@@ -1,0 +1,50 @@
+{
+  "errors": [],
+  "rows": [
+    {
+      "name": "checkin-log-master-4.csv",
+      "box": {
+        "x": 150,
+        "y": 90,
+        "width": 1100,
+        "height": 720
+      },
+      "returnedFocus": true,
+      "draftPreserved": true,
+      "previewDownloads": 0
+    },
+    {
+      "name": "checkin.TSV",
+      "box": {
+        "x": 19.203125,
+        "y": 48.296875,
+        "width": 441.59375,
+        "height": 593.390625
+      },
+      "returnedFocus": true,
+      "draftPreserved": true,
+      "previewDownloads": 0
+    }
+  ],
+  "requests": [
+    {
+      "path": "/store/checkin-log-master-4.csv"
+    },
+    {
+      "path": "/store/checkin-log-master-4.csv",
+      "listFolder": true
+    },
+    {
+      "path": "/store/checkin.TSV"
+    },
+    {
+      "path": "/store/checkin.TSV",
+      "listFolder": true
+    }
+  ],
+  "downloads": [
+    "checkin-log-master-4.csv",
+    "checkin.TSV"
+  ],
+  "passed": true
+}

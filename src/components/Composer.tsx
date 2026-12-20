@@ -5,6 +5,7 @@ import { isIslandChat } from "@/lib/composer-surface";
 import { useComposerDictation } from "@/lib/use-composer-dictation";
 import { ComposerForkError, useComposerFork } from "./ComposerFork";
 import { useCallback, useEffect, useMemo, useRef, useState, type SetStateAction } from "react";
+import { createPortal } from "react-dom";
 import { Mic, Square } from "lucide-react";
 import { sameFields, useStoreDispatch, useStoreSelector } from "@/state/store-select"; import { useStoreRef } from "@/state/store-ref"; import { sameDrawnBots } from "@/lib/drawn-bots";
 import { visibleMessages, currentTaskBot, type Action, type Bot, type Group, type InstanceInfo, type Message } from "@/state/store";
@@ -23,7 +24,7 @@ import { draftRevision, appendDraftAttachments, changeDraftAttachmentPending, fo
 import { MentionMenu, teammateChoices, type MentionChoice } from "./MentionMenu"; import { useTeammates } from "@/state/team-people"; import { hiddenFromSidebar, useViewerEmail } from "@/lib/default-bot"; import { useMayAct } from "./SharedQueueLine";
 import { SlashCommandMenu } from "./SlashCommandMenu"; import { ComposerFailedSends } from "./ComposerFailedSends";
 import { MentionTextarea } from "./MentionTextarea";
-import { ComposerAttachments, PastedTextAttachment, pathForFile } from "./ComposerAttachments";
+import { ComposerAttachments, ComposerImages, PastedTextAttachment, pathForFile } from "./ComposerAttachments";
 import { useCodeHubReview } from "./CodeHub";
 import { codeHubQuery } from "../../shared/codehub";
 import { PointedChips } from "./app/PointedChips"; import { SetupRequestChip, setupRequestPlaceholder } from "./SetupOffer";
@@ -49,7 +50,7 @@ import { ComposerReplyStrip } from "./ReplyQuote";
 import { CitationBadge } from "./CitationUI";
 import { escapeCancelsReply } from "@/lib/replies";
 import { useThreadRefs } from "./ThreadRefs";
-import { QueuedComposerMessages, composerCanSteerQueuedMessages, doubleEnterSteerWindowExpiresAt, doubleEnterSteersQueue, roomSteersQueued } from "./ComposerQueuedMessages";
+import { DeliveringMessages, QueuedComposerMessages, composerCanSteerQueuedMessages, doubleEnterSteerWindowExpiresAt, doubleEnterSteersQueue, roomSteersQueued } from "./ComposerQueuedMessages";
 import { skillAuthoringEnabled } from "@/lib/feature-flags";
 import { mentionChoicesForQuery, mentionQueryAt } from "@/lib/mentions"; import { mentionPicksFor, restoreMentionPicks } from "@/lib/mention-picks";
 import { serializeThreadRefs, threadTokenFromPaste, threadTokenSpacing } from "@/lib/thread-refs";
@@ -74,6 +75,7 @@ export function Composer({
   onConsumeReply,
   onRestoreReply,
   buttonColors,
+  deliveryTarget,
   locked: setupLocked = false, onSendGroup,
 }: {
   bot?: Bot;
@@ -85,6 +87,7 @@ export function Composer({
   onConsumeReply?: () => void;
   onRestoreReply?: (message: Message, threadId: string) => void;
   buttonColors?: { fill: string; ink: string };
+  deliveryTarget?: HTMLElement | null;
   locked?: boolean;
   /** Takes a room's send instead of the store: the room feed starts a new thread with it. */
   onSendGroup?: (action: Extract<Action, { type: "sendGroup" }>) => void;
@@ -112,8 +115,8 @@ export function Composer({
   const steerInstanceId = group
     ? members?.find((member) => member.id === groupBusyBotId)?.modelSelection.instanceId
     : bot?.modelSelection.instanceId;
-  const canSteer =
-    state.instances.find((i) => i.instanceId === steerInstanceId)?.capabilities?.queueing === true;
+  const steerInstance = state.instances.find((i) => i.instanceId === steerInstanceId);
+  const canSteer = steerInstance?.capabilities?.queueing === true;
   const composerTask = profile?.tasks?.find((task) => task.threadId === threadId);
   // Visible branch only: an approval left on an abandoned branch must not block the composer.
   const approvals = pendingApprovals(group ? group.messages : bot ? visibleMessages(bot) : []);
@@ -198,6 +201,8 @@ export function Composer({
   const shellRef = useRef<HTMLDivElement>(null);
   const tall = useTallPill(shellRef, simpleDock);
   const pastedText = attachments.filter((item): item is PasteAttachment => item.kind === "paste");
+  const images = attachments.filter(item => item.kind === "image");
+  const withImages = images.length > 0;
   const multiline = simpleDock && (tall || text.includes("\n"));
   const [highlight, setHighlight] = useState(0);
   const [dismissedAt, setDismissedAt] = useState<number | null>(null);
@@ -380,7 +385,10 @@ export function Composer({
 
   const sharedChat = Boolean(state.config?.team && !group && profile?.tasks?.some((task) => task.threadId === threadId && !task.private));
   const queuedMessages = sharedChat ? [] : state.queued ?? [];
-  const pendingCount = queuedMessages.length;
+  const preparing = queuedMessages.some(item => item.reason === "steering");
+  const showDelivery = deliveryTarget && preparing && !group;
+  const waiting = showDelivery ? queuedMessages.filter(item => item.reason !== "steering") : queuedMessages;
+  const pendingCount = waiting.length;
   const canSteerQueued = composerCanSteerQueuedMessages(
     busy,
     locked,
@@ -393,7 +401,11 @@ export function Composer({
     if (group) dispatch({ type: "interruptGroup", groupId: group.id, threadId });
     else if (bot) dispatch({ type: "interrupt", botId: bot.id, threadId });
   };
-  const queueHeadId = queuedMessages.some(item => item.reason === "steering") ? undefined : queuedMessages[0]?.queueId;
+  const queueHeadId = preparing ? undefined : queuedMessages[0]?.queueId;
+  const cancelQueued = (queueId: string) => {
+    if (group) dispatch({ type: "cancelGroupQueued", groupId: group.id, threadId, queueId });
+    else if (bot) dispatch({ type: "cancelQueued", botId: bot.id, threadId, queueId });
+  };
   const steerQueued = () => {
     if (!queueHeadId) return;
     setSteering(true);
@@ -487,8 +499,9 @@ export function Composer({
   const slot = slotColors(bot?.color, Boolean(group), buttonColors);
   // A bot at work: Enter does the chosen follow-up and Ctrl/⌘ with it the other one. A room joins in when its speaking engine can steer,
   // without the send menu: a room's turn has no restart.
-  const followUpFor = (alternate: boolean) => resolveFollowUp({ running: busy && (group ? roomSteers : Boolean(bot)), alternate, preferred: followUpDefault, canSteer }) ?? undefined;
-  const steersNow = followUpFor(false) === "steer";
+  const carryPreference = bot && !group && !sharedChat && canSteer && steerInstance?.driverKind === PI_AGENT_DRIVER && effectiveChannelMode === "chat" && !attachments.length;
+  const followUpFor = (alternate: boolean) => resolveFollowUp({ running: Boolean(carryPreference) || (busy && (group ? roomSteers : Boolean(bot))), alternate, preferred: followUpDefault, canSteer }) ?? undefined;
+  const steersNow = busy && followUpFor(false) === "steer";
   const sendNames = fork.command ? { label: t("composer.command.forkDesc"), title: t("composer.command.forkDesc") }
     : sendLabels({ simple: true, busy, canSteer: steersNow, name: busyName, sendLabel });
   const retryFailedSend = (failed: FailedComposerSend) => {
@@ -729,19 +742,20 @@ export function Composer({
           onPendingChange={(pending) => changeDraftAttachmentPending(draftId, pending)}
           uploadImage={uploadImage}
         />
+        {showDelivery && createPortal(
+          <DeliveringMessages items={queuedMessages} colors={buttonColors} onCancel={cancelQueued} onEdit={locked ? undefined : editQueued} />,
+          deliveryTarget,
+        )}
         <QueuedComposerMessages
-          items={queuedMessages}
+          items={waiting}
           oneThreadPerBot={state.config?.cloudStarter === true}
           onSeePlans={() => dispatch({ type: "toggleAppSettings", open: true, section: "cloudAccount" })}
-          onSteer={canSteerQueued && (!group || roomSteers) ? steerQueued : undefined}
+          onSteer={!preparing && canSteerQueued && (!group || roomSteers) ? steerQueued : undefined}
           steerInterrupts={!group && !canSteer}
           held={Boolean(group) && busy && !roomSteers}
           steerMode={group ? "next" : "all"}
           steering={steering}
-          onCancel={(queueId) => {
-            if (group) dispatch({ type: "cancelGroupQueued", groupId: group.id, threadId, queueId });
-            else if (bot) dispatch({ type: "cancelQueued", botId: bot.id, threadId, queueId });
-          }}
+          onCancel={cancelQueued}
           onEdit={locked ? undefined : editQueued}
         /><TeamAudienceLabel bot={bot} group={group} />
         <div className="relative">
@@ -752,7 +766,7 @@ export function Composer({
             data-composer-backdrop
             className={cn("pointer-events-none absolute -left-4 -right-4 bg-app", cn("top-0", simpleDock ? "-bottom-4" : "-bottom-3"))}
           />
-        <div ref={shellRef} data-tour="composer" data-look="composer" data-multiline={multiline ? "" : undefined} className={cn("@container/composer relative z-[1]", singleRow ? "flex items-end gap-2" : simpleDock ? cn(SIMPLE_COMPOSER, pastedText.length ? "rounded-[24px] p-3.5" : multiline ? "rounded-[18px]" : "rounded-[22px]") : cn("rounded-[18px] px-2 pb-2 pt-2.5", ELEVATED_COMPOSER))}>
+        <div ref={shellRef} data-tour="composer" data-look="composer" data-multiline={multiline ? "" : undefined} className={cn("@container/composer relative z-[1]", singleRow ? "flex items-end gap-2" : simpleDock ? cn(SIMPLE_COMPOSER, pastedText.length ? "rounded-[24px] p-3.5" : withImages ? "rounded-[20px]" : multiline ? "rounded-[18px]" : "rounded-[22px]") : cn("rounded-[18px] px-2 pb-2 pt-2.5", ELEVATED_COMPOSER))}>
         {singleRow && !locked && (
           <div className="flex shrink-0 items-center">
             <PhonePlus
@@ -765,6 +779,7 @@ export function Composer({
           </div>
         )}
         <div className={singleRow ? cn("min-w-0 flex-1 rounded-[26px] px-3 py-1.5", ELEVATED_FLOAT) : "contents"}>
+        {withImages && <ComposerImages images={images} onRemove={removeAttachment} />}
         {pastedText.length > 0 && <div data-composer-pastes className={cn("flex min-w-0 flex-wrap gap-2", simpleDock ? "mb-6" : "mb-3")}>
           {pastedText.map((attachment) => <PastedTextAttachment key={attachment.id} attachment={attachment}
             onRemove={() => removeAttachment(attachment.id)} onDisplayInChatBox={displayPasteInChatBox} />)}
@@ -782,7 +797,7 @@ export function Composer({
           </div>
         )}
         {replyTo && <ComposerReplyStrip message={replyTo} fallbackName={bot?.name} onClear={onClearReply} />}
-        <div data-composer-row className={cn("flex items-end", simpleDock ? "gap-1.5" : stacked ? "flex-wrap gap-x-1 gap-y-1.5" : "gap-1", simpleDock && pastedText.length > 0 && "min-h-10")}>
+        <div data-composer-row className={cn("flex items-end", withImages ? "flex-wrap gap-y-1" : simpleDock ? "gap-1.5" : stacked ? "flex-wrap gap-x-1 gap-y-1.5" : "gap-1", simpleDock && pastedText.length > 0 && "min-h-10")}>
           <input
             ref={fileInput}
             type="file"
@@ -803,7 +818,7 @@ export function Composer({
           )}
           <MentionTextarea
           data-composer-draft={draftId}
-          wrapperClassName={stacked ? "basis-full" : undefined}
+          wrapperClassName={withImages ? "order-first basis-full" : stacked ? "basis-full" : undefined}
           inputRef={inputRef}
           peers={[...(group ? members ?? [] : bots.filter((member) => member.id !== bot?.id)), ...teammates.peers]}
           everyone={Boolean(group && !group.dm)}
@@ -901,7 +916,7 @@ export function Composer({
           disabled={blocking || locked}
           aria-busy={bot?.awaitingThreadSnapshot || undefined}
           placeholder={composerPlaceholder({
-            simple: true, locked: setupLocked, approval: blocking, attaching: attachmentPending, listening: recording,
+            simple: true, locked: setupLocked, approval: blocking, attaching: attachmentPending, listening: recording, withImages,
             replying: Boolean(replyTo), busy, canSteer: steersNow, queued: pendingCount > 0, busyName, sendLabel, group, members: members ?? [],
             jevOn: jevRoomRoutingOn(state.config), goal: channelMode === "goal", botName: bot?.name ?? "",
             setupHint: group ? null : setupRequestPlaceholder(bot, threadId), startsThread: Boolean(onSendGroup),
@@ -910,7 +925,7 @@ export function Composer({
             className={cn(
               "block max-h-[9rem] w-full resize-none overflow-y-auto bg-transparent placeholder:text-ink-tertiary focus:outline-none",
               !simpleDock && cn(stacked ? "px-2" : "px-1", "text-[15px]"),
-              simpleDock ? "min-h-7 px-0.5 py-1 text-[14px] leading-5" : "min-h-6 py-1 leading-6",
+              simpleDock ? cn("min-h-7 py-1 text-[14px] leading-5", withImages ? "px-1" : "px-0.5") : "min-h-6 py-1 leading-6",
             )}
           />
           {stacked && (
@@ -919,7 +934,7 @@ export function Composer({
               callBotId={callShown && bot && !group ? bot.id : undefined}
               onPin={pinPlace} />
           )}
-          <div data-composer-actions className={cn("flex items-center", simpleDock ? "gap-2" : "gap-1", stacked && "ms-auto")}>
+          <div data-composer-actions className={cn("flex items-center", simpleDock ? "gap-2" : "gap-1", (stacked || withImages) && "ms-auto")}>
           {(simpleDock ? stoppable : busy && mayStop) && !locked && (
           <button
             onClick={interruptTurn}
@@ -959,7 +974,7 @@ export function Composer({
         {(hasContent || islandComposer) && !locked && (
           <ComposerSendButton compact={simpleDock} waits={!fork.command && busy && !steersNow} label={sendNames.label} title={sendNames.title} look={slot.button}
             disabled={attachmentPending || (islandComposer && !hasContent)} onSend={(alternate) => send(followUpFor(alternate))} onChoose={send}
-            menu={!fork.command && !group && followUpFor(false) ? { choices: followUpChoices(followUpDefault, canSteer), name: busyName, sendKey: sendLabel, alternateKey: alternateSendLabel(sendKey) } : undefined} />
+            menu={!fork.command && !group && busy && followUpFor(false) ? { choices: followUpChoices(followUpDefault, canSteer), name: busyName, sendKey: sendLabel, alternateKey: alternateSendLabel(sendKey) } : undefined} />
           )}
           </div>
         </div>

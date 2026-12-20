@@ -1,10 +1,11 @@
-import { ArrowRight, ChevronDown, CircleCheck, Loader2, Zap } from "lucide-react";
+import { ArrowRight, ChevronDown, CircleCheck, Loader2, ShieldCheck, Zap } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 import { RoutineRecordAction } from "./RoutineRecordAction";
 import { RoutineFailureActions } from "./routines/RoutineFailureActions";
 import { isQuestionCard } from "@/lib/question-card";
-import { isToolApproval } from "@/lib/tool-approvals";
+import { isToolApproval, toolApprovalState } from "@/lib/tool-approvals";
+import { isRoutineApproval, isRoutineReport } from "@/lib/routine-approvals";
 import { communicationDraft } from "@/lib/communication-card-data";
 import "./routine-interaction.css";
 import { cn } from "@/lib/cn";
@@ -193,7 +194,7 @@ export function RoutineProgress({ bot, messages }: { bot: Bot; messages: Message
       (run.resultsThreadId ?? run.sourceThreadId) !== bot.threadId || run.threadId === bot.threadId ||
       (run.status !== "running" && run.status !== "waiting" && run.status !== "queued")) return null;
     if (messages.some(m => m.routineRun?.runId === run.id || (m.automation?.runId === run.id &&
-      (!m.automation.copyOf || (m.automation.needsYou && (!m.card || liveCardKind(m.card))))))) return null;
+      (!m.automation.copyOf || isRoutineApproval(m) || (m.automation.needsYou && (!m.card || liveCardKind(m.card))))))) return null;
     return <div key={run.id} data-routine-progress={run.id} className="w-full">
       <RoutineRunRow message={{ id: run.id, kind: "routine.run", role: "bot", at: run.createdAt, routineRun: {
         runId: run.id, routineId: run.routineId, routineName: run.routineName, scheduledFor: run.scheduledFor,
@@ -203,9 +204,51 @@ export function RoutineProgress({ bot, messages }: { bot: Bot; messages: Message
   });
 }
 
-function isRoutineReport(message: Message) {
-  const line = message.automation;
-  return line && !line.copyOf && !message.card && message.kind === "text" && (line.trigger === "schedule" || line.trigger === "manual" || line.trigger === "startup");
+function ApprovalHistory({ records, expanded, children }: { records: Message[]; expanded: boolean; children: ReactNode }) {
+  const [open, setOpen] = useState(expanded);
+  const allowed = records.every(m => toolApprovalState(m.card!) === "allowed");
+  return <div className="mt-3 min-w-0">
+    <button type="button" data-run-approvals="" aria-expanded={open} onClick={() => setOpen(!open)}
+      className="inline-flex min-h-7 items-center gap-1.5 rounded-lg px-1 text-[13px] text-ink-secondary hover:bg-inset hover:text-ink focus-visible:outline-2 focus-visible:outline-accent pointer-coarse:min-h-11">
+      <ShieldCheck size={16} aria-hidden="true" className={allowed ? "text-success" : undefined} />
+      {t(allowed ? "chat.automation.allowedActions" : "toolApproval.records", { count: records.length })}
+      <ChevronDown size={14} aria-hidden="true" className={open ? "rotate-180" : undefined} />
+    </button>
+    {open && children}
+  </div>;
+}
+
+export function RoutineApprovalRun({ message, tools, botId, threadId, focusedId, renderTool, children }: {
+  message: Message; tools: Message[]; botId: string; threadId: string; focusedId?: string | null;
+  renderTool: (message: Message) => ReactNode; children: ReactNode;
+}) {
+  const line = message.automation!;
+  const report = isRoutineReport(message);
+  const run = useStoreSelector(state => state.routineRuns.find(r => r.id === line.runId && r.botId === botId &&
+    r.threadId === line.executionThreadId && (r.resultsThreadId ?? r.sourceThreadId) === threadId));
+  const { toggle, details } = useRunDetails(line.executionThreadId, line.runId, line.name, {
+    trigger: line.trigger, scheduledFor: line.scheduledFor, reply: report ? message.text : undefined,
+  });
+  const past: Message[] = [], pending: Message[] = [];
+  for (const tool of tools) (toolApprovalState(tool.card!) === "pending" ? pending : past).push(tool);
+  const finished = report || (run && !["queued", "waiting", "running"].includes(run.status));
+  const status = pending.length ? { label: "chat.automation.authorize" as const, tone: "text-warning" }
+    : report ? automationStatus(message, line, Boolean(line.needsYou), true)
+    : run ? COPY[run.status] : automationStatus(message, line, false, false);
+  const item = (tool: Message) => <div key={tool.id} data-run-content="" data-mid={tool === message ? undefined : tool.id}>
+    <RoutineRecordAction.Provider value={null}>{renderTool(tool)}</RoutineRecordAction.Provider>
+  </div>;
+  const focus = past.some(tool => tool.id === focusedId);
+  return <section data-routine-interaction={line.runId} data-routine-report={report ? line.runId : undefined} data-approval-run="" className={CARD}>
+    <RunHeader name={line.name} at={line.scheduledFor} status={status} runId={line.runId} />
+    {past.length > 0 && <ApprovalHistory key={focus ? focusedId : finished ? "finished" : "active"} records={past}
+      expanded={focus || !finished}>{past.map(item)}</ApprovalHistory>}
+    {pending.map(item)}
+    {report && <div data-run-result="" className="mt-3 min-w-0 border-t border-ink/10 pt-3">{children}</div>}
+    {report && line.failed && !line.partial && <RoutineFailureActions botId={botId} runId={line.runId} />}
+    {toggle && <div className={FOOTER}><RecordButton name={line.name} toggle={toggle} expanded={Boolean(details)} /></div>}
+    {details}
+  </section>;
 }
 
 export function AutomationCaption({ message, line, botId, children }: { message: Message; line: AutomationLine; botId: string; children: ReactNode }) {

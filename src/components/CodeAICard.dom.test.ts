@@ -24,11 +24,43 @@ test.each(["en", "zh"] as const)("highlights chat reading and accurately limits 
   expect(fixture.api.mock.calls.every(([, init]) => (init.method ?? "GET") === "GET")).toBe(true);
 });
 
+test("a desktop reopened independently recovers in the detail view with GET requests only", async () => {
+  vi.useFakeTimers();
+  try {
+    vi.stubGlobal("ogb", { platform: "win32" });
+    fixture.api.mockResolvedValueOnce({ ...empty, configured: true, standby: true, problem: "offline" })
+      .mockResolvedValueOnce({ ...empty, configured: true, connected: true });
+    await act(async () => root.render(createElement(DesktopAppCard, { id: "codeai-desktop" })));
+    expect(host.textContent).toContain(t("codeai.standby"));
+    await act(async () => vi.advanceTimersByTimeAsync(5000));
+    expect(host.textContent).toContain(t("codeai.serviceOnly"));
+    expect(host.textContent).not.toContain(t("codeai.standby"));
+    expect(fixture.api.mock.calls.map(([, init]) => init.method ?? "GET")).toEqual(["GET", "GET"]);
+  } finally { vi.useRealTimers(); }
+});
+
 test("compact listing opens details and reports only verified state", async () => {
   const connected = vi.fn(), open = vi.fn(); fixture.api.mockResolvedValue({ ...empty, configured: true, connected: true });
   await act(async () => root.render(createElement(DesktopAppCard, { id: "codeai-desktop", onOpen: open, onConnection: connected })));
   expect(host.textContent).toContain(t("apps.connected")); expect(connected).toHaveBeenCalledWith(true); expect(fixture.api).toHaveBeenCalledTimes(1);
   await act(async () => host.querySelector<HTMLButtonElement>("button")!.click()); expect(open).toHaveBeenCalledOnce();
+});
+
+test("a saved connection stays in the catalog while stopped and can be removed without launching", async () => {
+  vi.stubGlobal("ogb", { platform: "win32" });
+  const report = vi.fn(), offline = { ...empty, configured: true, standby: true, problem: "offline" };
+  fixture.api.mockResolvedValueOnce(offline).mockResolvedValueOnce(offline);
+  await act(async () => root.render(createElement(DesktopAppCard, { id: "codeai-desktop", onOpen: vi.fn(), onConnection: report })));
+  expect(report).toHaveBeenCalledWith(true);
+  expect(host.textContent).toContain(t("apps.connected"));
+  await act(async () => root.render(createElement(DesktopAppCard, { id: "codeai-desktop", key: "detail" })));
+  expect(host.textContent).toContain(t("codeai.standby"));
+  expect(host.querySelectorAll("button")).toHaveLength(1);
+  const button = host.querySelector<HTMLButtonElement>("button")!;
+  expect(button.textContent).toBe(t("connectors.disconnect"));
+  await act(async () => button.click());
+  expect(fixture.api.mock.calls.map(([, init]) => init.method ?? "GET")).toEqual(["GET", "GET", "DELETE"]);
+  expect(button.textContent).toBe(t("connectors.action.connect"));
 });
 
 test.each(["en", "zh"] as const)("one explicit desktop action handles launch, pending, disconnect and reconnect in %s", async locale => {

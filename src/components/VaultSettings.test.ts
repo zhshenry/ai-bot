@@ -55,6 +55,32 @@ async function submit() {
   await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
 }
 
+it("saves multiple contact numbers without a Bot picker or Bot list", async () => {
+  fixture.api.mockResolvedValue({ logins: [], secrets: [], onePassword: OFF });
+  await render();
+  await click("Add");
+  await click(t("contact.add"));
+  const form = document.querySelector<HTMLFormElement>("[data-vault-contact]")!;
+  expect(form.querySelector("[name=bots]")).toBeNull();
+  await act(async () => { form.requestSubmit(); });
+  expect(document.body.textContent).toContain(t("contact.empty"));
+  await type("name", "Alice");
+  await type("phones", "12345678");
+  await click(t("contact.addPhone"));
+  const phones = form.querySelectorAll<HTMLInputElement>("[name=phones]");
+  expect(phones).toHaveLength(2);
+  phones[1].value = "87654321";
+  await type("emails", "alice@example.org");
+  await act(async () => { form.requestSubmit(); });
+  expect(fixture.api.mock.calls[1][0]).toBe("/api/vault/contacts");
+  const saved = JSON.parse(fixture.api.mock.calls[1][1].body);
+  expect(saved).not.toHaveProperty("bots");
+  expect(saved).toMatchObject({
+    name: "Alice", phones: ["12345678", "87654321"], emails: ["alice@example.org"],
+  });
+  expect(document.querySelector("[data-vault-contact]")).toBeNull();
+});
+
 describe("Settings → Vault: logins", () => {
   it.each([
     { connected: false },
@@ -129,12 +155,12 @@ describe("Settings → Vault: logins", () => {
     await act(async () => { [...host.querySelectorAll<HTMLInputElement>('input[type="radio"]')][1]!.click(); });
     await act(async () => { host.querySelector<HTMLInputElement>('fieldset input[type="checkbox"]')!.click(); });
     await submit();
-    expect(fixture.api).toHaveBeenNthCalledWith(2, "/api/logins", { method: "POST", body: JSON.stringify({ site: "crm.example.org", username: "team", password: "fake-typed-pass", bots: ["pepper"] }) });
+    expect(fixture.api).toHaveBeenNthCalledWith(2, "/api/logins", { method: "POST", body: JSON.stringify({ site: "crm.example.org", username: "team", password: "fake-typed-pass", bots: ["pepper"], exactHost: true }) });
     expect(host.querySelector("[data-login-form]")).toBeNull();
     expect(host.innerHTML).not.toContain("fake-typed-pass");
   });
 
-  it("keeps a new login to its exact address when asked", async () => {
+  it("only allows sibling hosts when explicitly requested", async () => {
     fixture.api.mockResolvedValueOnce({ logins: [], onePassword: OFF }).mockResolvedValueOnce({ login: TENANT_LOGIN }).mockResolvedValueOnce({ logins: [TENANT_LOGIN], onePassword: OFF });
     await render();
     await click("Add");
@@ -142,11 +168,32 @@ describe("Settings → Vault: logins", () => {
     await type("site", "acme.okta.com");
     await type("password", "fake-tenant-pass");
     const exact = host.querySelector<HTMLInputElement>('input[name="exactHost"]')!;
-    expect(exact.checked).toBe(false);
-    expect(exact.closest("label")!.textContent).toBe("Only on this exact address, not elsewhere on its site");
+    expect(exact.checked).toBe(true);
+    expect(exact.closest("label")!.textContent).toBe("Only fill on this host");
     await act(async () => { exact.click(); });
     await submit();
-    expect(fixture.api).toHaveBeenNthCalledWith(2, "/api/logins", { method: "POST", body: JSON.stringify({ site: "acme.okta.com", username: "", password: "fake-tenant-pass", bots: "all", exactHost: true }) });
+    expect(fixture.api).toHaveBeenNthCalledWith(2, "/api/logins", { method: "POST", body: JSON.stringify({ site: "acme.okta.com", username: "", password: "fake-tenant-pass", bots: "all", exactHost: false }) });
+  });
+
+  it("names a login and clears the name without sending the password again", async () => {
+    const named = { ...TENANT_LOGIN, name: "Production" };
+    fixture.api.mockResolvedValueOnce({ logins: [] }).mockResolvedValueOnce({ login: named })
+      .mockResolvedValueOnce({ logins: [named] }).mockResolvedValueOnce({ login: TENANT_LOGIN }).mockResolvedValueOnce({ logins: [TENANT_LOGIN] });
+    await render();
+    await click("Add");
+    await click("Add a login");
+    await type("site", "acme.okta.com");
+    await type("loginName", " Production ");
+    await type("password", "fake-tenant-pass");
+    await submit();
+    expect(JSON.parse(fixture.api.mock.calls[1]![1].body)).toMatchObject({ name: "Production", exactHost: true });
+    expect(host.querySelector("[data-login-row]")!.textContent).toContain("Only on acme.okta.com");
+    await click("Change the login for Production");
+    expect(host.querySelector<HTMLInputElement>('input[name="loginName"]')!.value).toBe("Production");
+    await type("loginName", "");
+    await submit();
+    expect(JSON.parse(fixture.api.mock.calls[3]![1].body)).toEqual({ name: "", bots: "all" });
+    expect(button("Change the login for acme.okta.com")).toBeDefined();
   });
 
   it("replaces a password, keeps the 2FA key unless asked, and changes who may use it", async () => {
@@ -174,7 +221,7 @@ describe("Settings → Vault: logins", () => {
   it("moves a login to another site, and sends the site only when it changed", async () => {
     fixture.api.mockResolvedValueOnce({ logins: [SHARED_LOGIN], onePassword: OFF }).mockResolvedValueOnce({ login: SHARED_LOGIN }).mockResolvedValueOnce({ logins: [SHARED_LOGIN], onePassword: OFF });
     await render();
-    await click("Change the login for example.org");
+    await click("Change the login for crm.example.org");
     expect(host.querySelector<HTMLInputElement>('input[name="site"]')!.value).toBe("crm.example.org");
     await type("site", "d1abc.cloudfront.net");
     await submit();
@@ -245,6 +292,19 @@ describe("Settings → Vault: keys and secrets", () => {
     await act(async () => { host.querySelector<HTMLFormElement>(`[data-${form}]`)!.requestSubmit(); });
     await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
   }
+
+  it("finds named logins by name or host even with a shared suffix", async () => {
+    const first = { ...TENANT_LOGIN, name: "Payroll" };
+    const second = { ...TENANT_LOGIN, id: "l4", hosts: ["other.okta.com"], name: "Warehouse" };
+    fixture.api.mockResolvedValueOnce({ logins: [first, second], secrets: [] });
+    await render();
+    expect(host.querySelectorAll("[data-login-row]")).toHaveLength(2);
+    await fill("[data-vault-search]", "payroll");
+    expect(host.querySelector("[data-login-row]")!.textContent).toContain("acme.okta.com");
+    expect(host.querySelectorAll("[data-login-row]")).toHaveLength(1);
+    await fill("[data-vault-search]", "other.okta.com");
+    expect(host.querySelector("[data-login-row]")!.textContent).toContain("Warehouse");
+  });
 
   it("lists saved secrets beside logins, filters retired linked values, and preserves search and kind filters", async () => {
     fixture.api.mockResolvedValueOnce(listed());

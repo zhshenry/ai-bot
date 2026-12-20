@@ -105,6 +105,8 @@ test("cancelled sign-in and stale requests cannot create a connection", async ()
 test("TRAE's callback requires the exact trace and website origin", async () => {
   const f = await fixture("trae-cn-desktop", false), id = randomUUID(), login = await f.use.signin!.start(id), url = new URL(login.login!.url!);
   const callback = new URL(url.searchParams.get("auth_callback_url")!);
+  expect(callback.hostname).toBe("127.0.0.1");
+  expect(Number(callback.port)).toBeGreaterThanOrEqual(49152);
   callback.search = new URLSearchParams({ loginTraceID: "wrong", authCodeInfo: JSON.stringify({ AuthCode: "fixture-auth-code" }) }).toString();
   expect((await fetch(callback)).status).toBe(400);
   expect((await fetch(callback, { headers: { origin: "https://untrusted.example" } })).status).toBe(403);

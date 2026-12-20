@@ -30,7 +30,7 @@ import {
 } from "./diagnostics.mjs";
 import { migrateWorkspaceConfigFile, workspaceCredentialEnv } from "./workspace-credentials.mjs";
 import { loadDesktopVaultKey, windowsVaultEncryption } from "./vault-key.mjs";
-import { evictStartupCacheOnce } from "./startup-cache-eviction.mjs";
+import { evictStartupCacheOnce, readLastRunVersion } from "./startup-cache-eviction.mjs";
 import { activateExistingWindow, releaseSingleInstanceLock } from "./single-instance.mjs";
 import { bootFailureMessage, listeningSignal, pollServerIdentity, SERVER_BOOT_TIMEOUT_MS, SERVER_LISTENING_GRACE_MS } from "./server-boot-probe.mjs";
 import { createServerSupervisor } from "./server-supervisor.mjs";
@@ -1937,6 +1937,7 @@ setCuaStateListener((connection) => {
 });
 
 app.whenReady().then(async () => { launchRecord.mark("ready");
+  if (app.isPackaged) nativeText.prefs.prepareHighlights(readLastRunVersion(app.getPath("userData")), app.getVersion());
   await evictStartupCacheOnce({
     userData: app.getPath("userData"),
     currentVersion: app.getVersion(),

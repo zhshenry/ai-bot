@@ -12,7 +12,12 @@ test.each(["codex", "claude", "grok", "cursor", "pi", "deepseek", "hermes", "wor
 });
 
 test.each(["codex", "codex-desktop"])("%s limits shared execution evidence to exact loaded IDs", application => {
+  expect(permitsCliSessionAction({ deny: ["native:run_cli", "native:coding_session_control"] }, application, "status")).toBe(true);
+  expect(permitsCliSessionAction({ deny: ["native:codex_threads"] }, application, "status")).toBe(false);
+  const offline = result(application, "status", { source: "saved-history", thread: { id: "known", status: "idle", latestTurn: { status: "failed" }, activityHints: ["approvalRequested"] } });
+  expect(offline).toMatchObject({ execution: { state: "unknown" }, observation: { source: "saved-history" }, thread: { execution: { state: "unknown" } } });
   const thread = { id: "known", status: "notLoaded" };
+  expect(result(application, "list", { threads: [{ ...thread, latestTurn: { status: "unavailable" } }] }).observation).toMatchObject({ complete: false, missingTurns: 1 });
   const row = { id: thread.id, status: "active", activeFlags: ["waitingOnApproval"] };
   const sharedRuntime = { scope: "matching-loaded-threads-only", sessions: [row] };
   const list = result(application, "list", { threads: [thread, { id: "other" }], sharedRuntime });

@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob: file:; style-src 'self' 'unsafe-inline' file:; script-src 'self' 'unsafe-inline' file:; connect-src 'none'">
+<title>AI Bot · 问题反馈（交互原型）</title>
+<link rel="stylesheet" href="feedback.css">
+</head>
+<body>
+<div class="backdrop"></div>
+<button class="primary" id="open">问题反馈</button>
+<dialog aria-labelledby="heading" id="feedback"></dialog>
+<input type="file" multiple accept="image/png,image/jpeg,image/webp,image/gif" hidden id="picker">
+<script src="icons.js"></script>
+<script src="feedback.js"></script>
+</body></html>

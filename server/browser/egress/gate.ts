@@ -386,7 +386,7 @@ export function openGate(options: GateOptions): Promise<EgressGate> {
     // was free once but is taken now is given up for any free one.
     let wanted = options.port ?? 0;
     const failed = (error: NodeJS.ErrnoException) => {
-      if (wanted === 0 || error.code !== "EADDRINUSE") return fail(error);
+      if (wanted === 0 || (error.code !== "EADDRINUSE" && error.code !== "EACCES")) return fail(error);
       wanted = 0;
       server.listen(0, "127.0.0.1");
     };

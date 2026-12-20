@@ -1,0 +1,6 @@
+[BABEL] Note: The code generator has deoptimised the styling of C:\Myself\vibe_coding\ai_bot\.aibot-scratch\verify-evidence\vault-contact\cache\deps\react-dom_client.js?v=54d36e94 as it exceeds the max of 500KB.
+22:21:14 [vite] (client) hmr update /src/styles.css
+22:21:14 [vite] (client) hmr update /src/styles.css
+22:21:14 [vite] (client) hmr update /src/styles.css
+22:21:14 [vite] (client) hmr update /src/styles.css
+PASS browser + real isolated vault: create, grant, search, edit, revoke, desktop and narrow

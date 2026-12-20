@@ -1,13 +1,20 @@
+import { randomUUID } from "node:crypto";
 import { connectWorkBuddyBridge, WorkBuddyBridgeError, type WorkBuddyBridge, type WorkBuddyLaunch } from "./workbuddy-bridge.ts";
 import type { WorkBuddyHistorySource } from "./workbuddy-history.ts";
 import type { WorkBuddyBridgeOperation } from "./workbuddy-renderer.ts";
 import type { WorkBuddyLocalStatus } from "../../shared/workbuddy-local.ts";
 
-export interface WorkBuddyBoundSource { revision: string; identity: string; account: string; source: WorkBuddyHistorySource }
+export interface WorkBuddyBoundSource { onDemand?: boolean; revision: string; identity: string; account: string; source: WorkBuddyHistorySource }
 export type WorkBuddyControlState = NonNullable<WorkBuddyLocalStatus["control"]>;
-export function createWorkBuddyControl(deps: { current(): WorkBuddyBoundSource; launch?: WorkBuddyLaunch }) {
+export function createWorkBuddyControl(deps: { current(): WorkBuddyBoundSource; pause?(revision: string): void; launch?: WorkBuddyLaunch }) {
+  let startup: Promise<void> | undefined;
   let bridge: WorkBuddyBridge | undefined, bound: WorkBuddyBoundSource | undefined;
   let pending: { id: string; controller: AbortController } | undefined, problem: WorkBuddyControlState["problem"], closed = false;
+  const failed = (reason: WorkBuddyControlState["problem"], saved: WorkBuddyBoundSource) => {
+    problem = reason;
+    bridge?.disconnect();
+    if (saved.onDemand && (reason === "account" || reason === "login")) deps.pause?.(saved.revision);
+  };
   const cancelled = new Set<string>();
   const same = (a: WorkBuddyBoundSource, b: WorkBuddyBoundSource) => a.revision === b.revision && a.identity === b.identity && a.source.installation === b.source.installation;
   const state = (): WorkBuddyControlState => {
@@ -24,7 +31,7 @@ export function createWorkBuddyControl(deps: { current(): WorkBuddyBoundSource; 
       if (state().connected) return state();
       const saved = deps.current(), controller = new AbortController();
       pending = { id, controller }; problem = undefined;
-      void (async () => {
+      startup = (async () => {
         let candidate: WorkBuddyBridge | undefined;
         try {
           if (bridge && !bridge.closed && bound?.identity === saved.identity && bound.source.installation === saved.source.installation) { candidate = bridge; await candidate.reconnect(controller.signal); }
@@ -35,11 +42,22 @@ export function createWorkBuddyControl(deps: { current(): WorkBuddyBoundSource; 
           bridge = candidate; bound = saved;
         } catch (error) {
           if (candidate && candidate !== bridge) candidate.dispose();
-          if (pending?.id === id) { bridge?.disconnect(); problem = controller.signal.aborted ? undefined : error instanceof WorkBuddyBridgeError ? error.problem : "protocol"; }
+          if (pending?.id === id) failed(controller.signal.aborted ? undefined : error instanceof WorkBuddyBridgeError ? error.problem : "protocol", saved);
         }
         finally { if (pending?.id === id) pending = undefined; }
       })();
       return state();
+    },
+    async ensure(signal: AbortSignal, check: () => void) {
+      signal.throwIfAborted(); check();
+      if (state().connected) return;
+      const saved = deps.current();
+      if (!saved.onDemand) throw new Error("Enable WorkBuddy desktop control in Apps.");
+      if (!pending) this.start(randomUUID());
+      await startup;
+      signal.throwIfAborted(); check();
+      const current = deps.current(), result = state();
+      if (!current.onDemand || !same(saved, current) || !result.connected) throw new Error(result.problem === "restart" ? "Save work and quit WorkBuddy normally, then retry." : "WorkBuddy desktop unavailable: " + (result.problem ?? "changed"));
     },
     disconnect(id?: string) {
       if (id) { cancelled.add(id); if (cancelled.size > 128) cancelled.delete(cancelled.values().next().value!); }
@@ -58,7 +76,7 @@ export function createWorkBuddyControl(deps: { current(): WorkBuddyBoundSource; 
       return { ...saved, assert, request: async <T = any>(operation: WorkBuddyBridgeOperation, args: Record<string, unknown>, callSignal = signal): Promise<T> => {
         assert();
         try { const result = await selected!.request<T>(operation, args, callSignal); assert(); return result; }
-        catch (error) { if (error instanceof WorkBuddyBridgeError && selected === bridge && !callSignal.aborted) { problem = error.problem; selected!.disconnect(); } throw error; }
+        catch (error) { if (error instanceof WorkBuddyBridgeError && selected === bridge && !callSignal.aborted) failed(error.problem, saved); throw error; }
       } };
     },
     close() { closed = true; pending?.controller.abort(); pending = undefined; bridge?.dispose(); },

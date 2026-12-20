@@ -4,7 +4,7 @@ import { api } from "@/state/api";
 import { t } from "@/lib/i18n";
 import type { Routine } from "@/lib/routines";
 
-type Authorization = { authorized: boolean; fingerprint: string; updatedAt: number };
+type Authorization = { effective?: string; authorized: boolean; fingerprint: string; updatedAt: number };
 
 export function RoutineAuthorization({ routine, shownPrompt }: { routine: Routine; shownPrompt: string }) {
   const path = "/api/routines/" + routine.id + "/authorization";
@@ -28,7 +28,7 @@ export function RoutineAuthorization({ routine, shownPrompt }: { routine: Routin
     <h3 className="flex items-center gap-1.5 font-medium"><ShieldCheck size={16} aria-hidden="true" />{t("routines.authorization.title")}</h3>
     <p className="leading-relaxed text-ink-secondary">{t("routines.authorization.hint")}</p>
     {(shownPrompt !== routine.prompt || !!routine.attachments?.length) && <div className="max-h-44 overflow-auto whitespace-pre-wrap rounded-lg bg-inset p-2 leading-relaxed [overflow-wrap:anywhere]" tabIndex={0}>
-      {routine.prompt}
+      {record.effective ?? routine.prompt}
       {routine.attachments?.map(file => <div key={file.id}>{file.name}</div>)}
     </div>}
     <button type="button" disabled={busy} className="min-h-9 rounded-full bg-accent px-3 font-medium text-accent-ink disabled:opacity-50"
@@ -37,6 +37,7 @@ export function RoutineAuthorization({ routine, shownPrompt }: { routine: Routin
         try {
           const body = { fingerprint: record.fingerprint, updatedAt: routine.updatedAt };
           setRecord(await api<Authorization>(path, { method: "POST", body: JSON.stringify(body) }));
+          window.dispatchEvent(new Event("routine-upgrade-changed"));
         } catch { setError(true); } finally { setBusy(false); }
       }}>{t("routines.authorization.confirm")}</button>
   </section>;

@@ -32,6 +32,12 @@ describe("fonts", () => {
     }
   });
 
+  it("shares each font override with its menu preview", () => {
+    for (const id of FONT_IDS.filter((font) => font !== DEFAULT_FONT)) {
+      expect(css.replace(/\s+/g, " ")).toContain(`option[data-font-preview="${id}"], :root[data-font="${id}"]`);
+    }
+  });
+
   it("registers every stylesheet block", () => {
     for (const id of blocks) expect(FONT_IDS).toContain(id as (typeof FONT_IDS)[number]);
   });

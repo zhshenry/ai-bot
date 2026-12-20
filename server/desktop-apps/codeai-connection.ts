@@ -10,8 +10,9 @@ import type { McpConfig } from "../host/mcp-config.ts";
 import { SPAWNED_PROXIES } from "../proxy-paths.ts";
 import { mcpServerServes } from "../mcp-registry.ts";
 import { codeAIModels } from "./codeai-models.ts";
-import { CodeAIApi, CodeAIError, codeAISource, type CodeAISource } from "./codeai-api.ts";
-import { startCodeAIWindow, type CodeAIWindow } from "./codeai-window.ts";
+import { CodeAIApi, CodeAIError, codeAIProfile, codeAISource, type CodeAISource } from "./codeai-api.ts";
+import { startCodeAIWindow, verifyCodeAIPort, type CodeAIWindow } from "./codeai-window.ts";
+import { CodeAIHistory, codeAIList, type CodeAIPage } from "./codeai-history.ts";
 
 const bindingSchema = z.object({ revision: z.string().uuid(), host: z.string(), identity: z.string(), origin: z.string(), installation: z.string(), profile: z.string() }).strict();
 type Binding = z.infer<typeof bindingSchema>;
@@ -20,7 +21,9 @@ export class CodeAIOpenError extends Error {
   constructor(problem: CodeAIOpenError["problem"]) { super("CodeAI: " + problem); this.problem = problem; }
 }
 export class CodeAIConnection {
-  private readonly deps: { supported: boolean; dataDir: string; server(): unknown; config: Pick<McpConfig, "add" | "replace" | "remove">; locate?: () => CodeAISource; api?: CodeAIApi; host?: string };
+  private readonly deps: { supported: boolean; dataDir: string; server(): unknown; config: Pick<McpConfig, "add" | "replace" | "remove">; locate?: () => CodeAISource; api?: CodeAIApi; host?: string;
+    verifyPort?: typeof verifyCodeAIPort; start?: typeof startCodeAIWindow };
+  private readonly history: CodeAIHistory;
   private readonly file: string;
   private readonly api: CodeAIApi;
   private readonly host: string;
@@ -30,6 +33,7 @@ export class CodeAIConnection {
   private starting = false;
   constructor(deps: CodeAIConnection["deps"]) {
     this.deps = deps; this.file = join(deps.dataDir, "codeai.json"); this.api = deps.api ?? new CodeAIApi();
+    this.history = new CodeAIHistory(deps.dataDir);
     this.host = deps.host ?? createHash("sha256").update(`${process.platform}:${hostname()}`).digest("hex");
   }
   private binding(): Binding | undefined {
@@ -76,12 +80,12 @@ export class CodeAIConnection {
       this.starting = false;
     }
   }
-  async access(signal: AbortSignal, allowed: () => void) {
-    const binding = this.binding(); if (!binding) throw new CodeAIError("changed");
+  async access(signal: AbortSignal, allowed: () => void, wake = false) {
     const combined = AbortSignal.any([signal, this.lifetime.signal]);
+    const binding = await this.ready(combined, allowed, wake);
     const assert = () => { allowed(); this.assert(binding); };
     const verify = async (checkSignal = combined) => { assert(); await this.verify(binding, checkSignal); assert(); };
-    await verify();
+    assert();
     const source = createHash("sha256").update(JSON.stringify([binding.host, binding.installation, binding.profile])).digest("hex");
     return { revision: binding.revision, source, origin: binding.origin, signal: combined, assert, verify,
       windowAction: async (kind: "sync" | "open", id: string, project: string) => {
@@ -158,23 +162,96 @@ export class CodeAIConnection {
       },
     };
   }
-  private assert(binding: Binding): void {
+  private assertSaved(binding: Binding): void {
     const server = this.deps.server() as { enabled?: boolean; args?: string[]; runsOn?: unknown } | undefined;
     if (!this.deps.supported || this.lifetime.signal.aborted || this.binding()?.revision !== binding.revision || binding.host !== this.host || !isCodeAIServer(server) || server?.enabled !== true || server.args?.[2] !== binding.revision || server.runsOn !== undefined) throw new CodeAIError("changed");
+  }
+  retainedRevision() {
+    const saved = this.binding();
+    if (!saved) throw new CodeAIError("changed");
+    this.assertSaved(saved);
+    if (!this.deps.locate) {
+      const local = codeAIProfile();
+      if (local.installation !== saved.installation || local.profile !== saved.profile) throw new CodeAIError("changed");
+    }
+    return saved.revision;
+  }
+  private assert(binding: Binding): void {
+    this.assertSaved(binding);
     const source = (this.deps.locate ?? codeAISource)();
     if (source.origin !== binding.origin || source.installation !== binding.installation || source.profile !== binding.profile) throw new CodeAIError("changed");
   }
   private async verify(binding: Binding, signal: AbortSignal): Promise<void> {
     this.assert(binding);
-    if (await this.api.identity(binding, signal) !== binding.identity) throw new CodeAIError("changed");
+    const identity = await this.api.identity(binding, signal);
     this.assert(binding);
+    if (identity !== binding.identity) {
+      this.history.clear();
+      throw new CodeAIError("changed");
+    }
+  }
+  private async restore(binding: Binding, signal: AbortSignal, allowed: () => void) {
+    const check = () => { signal.throwIfAborted(); allowed(); this.assertSaved(binding); };
+    check();
+    const source = (this.deps.locate ?? codeAISource)();
+    if (source.installation !== binding.installation || source.profile !== binding.profile) throw new CodeAIError("changed");
+    if (source.origin === binding.origin) {
+      await this.verify(binding, signal); check();
+      return binding;
+    }
+    if (!/^http:\/\/127\.0\.0\.1:[1-9]\d{0,4}$/.test(source.origin)) throw new CodeAIError("changed");
+    await (this.deps.verifyPort ?? verifyCodeAIPort)(source, signal);
+    check();
+    const updated = { ...binding, origin: source.origin };
+    await this.verify(updated, signal);
+    check();
+    const current = this.binding();
+    if (current?.origin === binding.origin) writeFileAtomic(this.file, JSON.stringify(updated, null, 2));
+    else if (current?.origin !== updated.origin) throw new CodeAIError("changed");
+    return updated;
+  }
+  private async ready(signal: AbortSignal, allowed: () => void, wake = false) {
+    const binding = this.binding();
+    if (!binding) throw new CodeAIError("changed");
+    try { return await this.restore(binding, signal, allowed); }
+    catch (error) {
+      if (!(error instanceof CodeAIError && error.problem === "offline") || !wake) throw error;
+      const start = this.deps.start ?? (!this.deps.locate && process.env.AI_BOT_DESKTOP_PARENT === "1" ? startCodeAIWindow : undefined);
+      if (!start || this.starting || this.window?.alive || this.retainedRevision() !== binding.revision) throw error;
+      const generation = this.generation;
+      const deadline = AbortSignal.any([signal, AbortSignal.timeout(45_000)]);
+      const check = () => {
+        deadline.throwIfAborted(); allowed(); this.assertSaved(binding);
+        if (generation !== this.generation) throw new CodeAIError("changed");
+      };
+      check();
+      this.starting = true;
+      let bridge: CodeAIWindow | undefined;
+      try {
+        try { bridge = await start(deadline, binding.installation, check); }
+        catch (failure) {
+          if (!(failure instanceof CodeAIError && failure.problem === "running")) throw failure;
+        }
+        check();
+        const restored = await this.restore(binding, deadline, check);
+        check();
+        if (bridge) {
+          if (!bridge.alive || bridge.origin !== restored.origin || bridge.installation !== restored.installation) throw new CodeAIError("changed");
+          this.window = bridge;
+        }
+        return restored;
+      } finally {
+        if (bridge !== this.window) bridge?.dispose();
+        this.starting = false;
+      }
+    }
   }
   async status(): Promise<CodeAIStatus> {
     const status: CodeAIStatus = { supported: this.deps.supported, configured: false, connected: false };
     try {
-      const binding = this.binding(); if (!binding) return status;
+      const saved = this.binding(); if (!saved) return status;
       status.configured = true;
-      await this.verify(binding, this.lifetime.signal);
+      const binding = await this.restore(saved, this.lifetime.signal, () => {});
       const bridge = this.window;
       if (!bridge?.alive || bridge.origin !== binding.origin || bridge.installation !== binding.installation) return { ...status, connected: true };
       const windowCapabilities = await bridge.probe(() => this.assert(binding)).catch(() => undefined);
@@ -182,7 +259,14 @@ export class CodeAIConnection {
       if (!bridge.alive || this.window !== bridge) return { ...status, connected: true };
       return { ...status, connected: true, windowLinked: true, windowCapabilities };
     }
-    catch (error) { return { ...status, problem: error instanceof CodeAIError ? error.problem : "protocol" }; }
+    catch (error) {
+      const problem = error instanceof CodeAIError ? error.problem : "protocol";
+      if (status.configured && problem === "offline") {
+        try { this.retainedRevision(); return { ...status, problem, standby: true }; }
+        catch (failure) { return { ...status, problem: failure instanceof CodeAIError ? failure.problem : "protocol" }; }
+      }
+      return { ...status, problem };
+    }
   }
   async connect(signal: AbortSignal, desktop?: CodeAIWindow | "running"): Promise<CodeAIStatus> {
     const bridge = desktop === "running" ? undefined : desktop;
@@ -209,25 +293,41 @@ export class CodeAIConnection {
       const result = server ? this.deps.config.replace("codeai", spec) : this.deps.config.add("codeai", spec);
       if (!("body" in result)) throw new CodeAIError("conflict");
     } catch (error) { if (previous) writeFileAtomic(this.file, JSON.stringify(previous, null, 2)); else unlinkSync(this.file); throw error; }
+    this.history.clear();
     return this.status();
   }
   async disconnect(): Promise<CodeAIStatus> {
     this.window?.dispose(); this.window = undefined;
     this.generation++; const server = this.deps.server();
     if (server) { if (!isCodeAIServer(server) || !("body" in this.deps.config.remove("codeai"))) throw new CodeAIError("conflict"); }
-    if (existsSync(this.file)) unlinkSync(this.file); return this.status();
+    if (existsSync(this.file)) unlinkSync(this.file);
+    this.history.clear();
+    return this.status();
   }
-  async read(args: { sessionId?: string; projectPath?: string; offset: number; limit: number }, signal: AbortSignal, allowed: () => void) {
-    const binding = this.binding(); if (!binding) throw new CodeAIError("changed");
-    const combined = AbortSignal.any([signal, this.lifetime.signal]); allowed(); await this.verify(binding, combined); allowed();
+  async read(args: CodeAIPage, signal: AbortSignal, allowed: () => void, botId?: string) {
+    const combined = AbortSignal.any([signal, this.lifetime.signal]);
+    const revision = this.revision();
+    let binding: Binding;
+    try { binding = await this.ready(combined, allowed); }
+    catch (error) {
+      combined.throwIfAborted(); allowed();
+      if (botId && revision && error instanceof CodeAIError && error.problem === "offline" && revision === this.retainedRevision()) {
+        const saved = this.history.read(revision, botId, args);
+        if (saved) return saved;
+      }
+      throw error;
+    }
+    combined.throwIfAborted(); allowed(); this.assert(binding);
     const sessions = await this.api.sessions(binding.origin, combined); allowed(); this.assert(binding);
-    let value: unknown;
+    let history: Awaited<ReturnType<CodeAIApi["messages"]>> | undefined;
     if (args.sessionId) {
       const found = sessions.filter(session => session.id === args.sessionId && session.projectPath === args.projectPath);
       if (found.length !== 1) throw new CodeAIError("changed");
-      value = { sessionId: found[0].id, projectPath: found[0].projectPath, ...await this.api.messages(binding.origin, found[0], args.offset, args.limit, combined) };
-    } else value = { sessions: sessions.slice(args.offset, args.offset + args.limit).map(session => ({ sessionId: session.id, projectPath: session.projectPath, title: (session.summary || session.name || session.id).slice(0, 300), model: session.model, engine: session.agentProvider ?? null, updatedAt: session.updatedAt, status: "unknown" })), total: sessions.length, nextOffset: args.offset + args.limit < sessions.length ? args.offset + args.limit : null, untrusted: true };
-    await this.verify(binding, combined); allowed(); return value;
+      history = await this.api.messages(binding.origin, found[0], args.offset, args.limit, combined);
+    }
+    await this.verify(binding, combined); combined.throwIfAborted(); allowed();
+    if (botId) this.history.remember(binding.revision, botId, sessions, args, history);
+    return history ? { sessionId: args.sessionId, projectPath: args.projectPath, ...history } : codeAIList(sessions, args);
   }
   close(): void { this.generation++; this.lifetime.abort(); this.window?.dispose(); this.window = undefined; }
 }

@@ -118,3 +118,15 @@ test("Electron gets its runtime flag at spawn rather than through a saved secret
   expect("env" in stored && stored.env).toEqual({});
   if ("command" in stored) expect(resolveCliSpawn(stored.command, stored.args).env).toEqual({ ELECTRON_RUN_AS_NODE: "1" });
 });
+
+test("same-account login keeps the original Bot restriction and routine authorization", async () => {
+  const f = await fixture(); await f.login();
+  f.servers.workbuddy.bot = "reader";
+  const saved = f.connection.actionTarget();
+  const before = f.connection.revision();
+  await f.login();
+  await expect.poll(() => f.connection.revision()).not.toBe(before);
+  expect(f.servers.workbuddy.bot).toBe("reader");
+  expect(f.connection.serves("other")).toBe(false);
+  expect(f.connection.actionTarget()).toEqual(saved);
+});

@@ -218,6 +218,26 @@ const codex = (overrides: Partial<InstanceInfo> = {}) => instance({
   instanceId: "codex", driverKind: "codex", displayName: "Codex", cliDefault: "codex", cliCandidates: [STANDALONE_CODEX, DESKTOP_CODEX], ...overrides,
 });
 
+it.each(["codex", "codex-desktop"])("shows native hook trust for %s without silently installing or trusting", async instanceId => {
+  fx.instances = [codex({ instanceId, cliConnected: true })];
+  const route = `/api/instances/${instanceId}/status-plugin`;
+  fx.api.mockResolvedValueOnce({ state: "absent" }).mockResolvedValueOnce({ state: "needsTrust" })
+    .mockResolvedValueOnce({ state: "enabled" }).mockResolvedValueOnce({ state: "absent" });
+  await draw();
+  expect(fx.api).not.toHaveBeenCalled();
+  await expand();
+  expect(fx.api).toHaveBeenCalledWith(route, expect.objectContaining({ signal: expect.anything() }));
+  expect(cli().textContent).toContain(t("nativeCli.activity.privacy"));
+  await act(async () => button(t("nativeCli.activity.install")).click());
+  expect(fx.api).toHaveBeenLastCalledWith(route, { method: "POST", body: JSON.stringify({ action: "install" }) });
+  expect(cli().textContent).toContain(t("nativeCli.activity.needsTrust"));
+  await act(async () => button(t("nativeCli.activity.refresh")).click());
+  expect(cli().textContent).toContain(t("nativeCli.activity.enabled"));
+  await act(async () => button(t("nativeCli.activity.remove")).click());
+  expect(fx.api).toHaveBeenLastCalledWith(route, { method: "POST", body: JSON.stringify({ action: "remove" }) });
+  expect(button(t("nativeCli.activity.install"))).toBeTruthy();
+});
+
 it("keeps Desktop programs out of the independent Codex CLI connection", async () => {
   fx.instances = [codex()]; await draw();
   expect(host.querySelectorAll('[data-native-cli="codex"]')).toHaveLength(1);

@@ -38,6 +38,18 @@ function findElement(tree: ReactNode, attribute: string): ReactElement<ElementPr
 beforeEach(() => { fixture.dispatch.mockClear(); fixture.showThreads = true; });
 
 describe("ThreadChip", () => {
+  it.each([["pending", "Pending"], ["timeout", "Approval timed out"], ["approved", "Approved"], ["denied", "Denied"], ["closed", "Ended"]] as const)("opens the same helper for %s without duplicating the approval", (status, label) => {
+    const message: Message = { ...receipt(), tool: { name: "Waiting", peerApproval: { status, tool: "mcp__workbuddy__APP_CHECKIN_STATUS" } } };
+    let tree: ReactNode;
+    function Capture() { tree = ThreadChip({ message }); return tree; }
+    const html = renderToStaticMarkup(createElement(Capture));
+    expect(html).toContain("Check WorkBuddy check-in status");
+    expect(html).toContain(label);
+    expect(html).not.toMatch(/ui-pill|mcp__|Waiting/);
+    findElement(tree, "data-thread-chip")!.props.onClick!();
+    expect(fixture.dispatch.mock.calls).toEqual([[{ type: "select", id: "scout" }]]);
+  });
+
   it("opens the helper's main chat for a pending review without switching to its work thread", () => {
     let tree: ReactNode;
     const message: Message = { ...receipt(), from: { botId: scout.id, name: scout.name, color: scout.color },

@@ -33,12 +33,14 @@ describe("browser work in Pi",()=>{
     check().record?.({ok:false});
     expect(check().reason).toContain("停止");
     expect(calls.check("agent_browser_click",{},"为什么停了？").reason).toContain("进展");
+    expect(calls.check("agent_browser_batch",{},"为什么停了？").reason).toContain("进展");
     expect(calls.check("agent_browser_snapshot",{},"为什么停了？").reason).toBeUndefined();
   });
   it("requires confirmation under full access and only allows structured inspection on authorized reads",()=>{
     const view = {title:"browser",kind:"browser" as const,operation:"agent_browser_snapshot",input:{inspect:{scope:"#bug"}},ask:true};
     expect(piToolDecision("auto",view,true)).toBe("allow");
     expect(piToolDecision("auto",view,false)).not.toBe("allow");
+    expect(piToolDecision("auto",{...view,operation:"agent_browser_batch"},true)).toBe("review");
     expect(piToolDecision("full",{...view,operation:"agent_browser_click",alwaysConfirm:true})).toBe("ask");
   });
   it("checks conversation skill references, leaving imports and generic examples alone",()=>{

@@ -65,7 +65,7 @@ export function delegatedApprovalMode(input: {
 
 // Tools that ask a person: a malformed AskUserQuestion falls back to the permission path, and approving it runs the tool with
 // no answer ("The user did not answer the questions."), so no mode may answer one.
-const ASKS_A_PERSON = new Set(["askuserquestion", "ask_user"]);
+const ASKS_A_PERSON = new Set(["askuserquestion", "ask_user", "request_contact_info"]);
 
 // Approve for me allows these names and nothing wider: a page fetch and every other tool stay a prompt.
 const WEB_SEARCH = new Set(["websearch", "web_search", "web-search", "search_web"]);

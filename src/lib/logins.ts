@@ -5,6 +5,7 @@ import { api } from "@/state/store";
 
 /** What the person typed into a login form. Kept only until it is sent. */
 export interface LoginFieldsInput {
+  name?: string;
   username: string;
   password: string;
   totp: string;
@@ -14,18 +15,19 @@ export async function listLogins(): Promise<{ logins: LoginSummary[] }> {
   return await api<{ logins: LoginSummary[] }>("/api/logins");
 }
 
-export async function addLogin(site: string, fields: LoginFieldsInput, bots: LoginBots, exactHost = false): Promise<LoginSummary> {
+export async function addLogin(site: string, fields: LoginFieldsInput, bots: LoginBots, exactHost = true): Promise<LoginSummary> {
   return (await api<{ login: LoginSummary }>("/api/logins", {
     method: "POST",
-    body: JSON.stringify({ site, username: fields.username, password: fields.password, ...(fields.totp.trim() ? { totp: fields.totp } : {}), bots, ...(exactHost ? { exactHost } : {}) }),
+    body: JSON.stringify({ site, ...(fields.name ? { name: fields.name } : {}), username: fields.username, password: fields.password, ...(fields.totp.trim() ? { totp: fields.totp } : {}), bots, exactHost }),
   })).login;
 }
 
-export async function changeLogin(id: string, change: { site?: string; password?: string; totp?: string; removeTotp?: boolean; bots?: LoginBots; exactHost?: boolean }): Promise<LoginSummary> {
+export async function changeLogin(id: string, change: { site?: string; name?: string; password?: string; totp?: string; removeTotp?: boolean; bots?: LoginBots; exactHost?: boolean }): Promise<LoginSummary> {
   return (await api<{ login: LoginSummary }>(`/api/logins/${encodeURIComponent(id)}`, {
     method: "PATCH",
     body: JSON.stringify({
       ...(change.site === undefined ? {} : { site: change.site }),
+      ...(change.name === undefined ? {} : { name: change.name }),
       ...(change.password ? { password: change.password } : {}),
       ...(change.removeTotp ? { totp: null } : change.totp?.trim() ? { totp: change.totp } : {}),
       ...(change.bots ? { bots: change.bots } : {}),

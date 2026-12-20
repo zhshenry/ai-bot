@@ -151,3 +151,88 @@ test("a signed scheduled grant cannot be reused by another app with the same acc
   expect(actions.allowsBotRun(run, routine)).toBe(true);
   expect(actions.allowsBotRun({ ...run, appAction: { ...run.appAction, connectionId: "qoder-cn-desktop" } }, routine)).toBe(false);
 });
+
+test.each(["trae-cn-desktop", "qoder-cn-desktop"] as const)("%s check-in alone never opens Desktop, on-demand consent survives closing the app and can be revoked", async id => {
+  const f = await fixture(id);
+  f.use.disconnect();
+  const previous = f.bridge;
+  expect(f.use.available("DESKTOP_SESSION_LIST")).toBe(false);
+  expect(await f.call("DESKTOP_SESSION_LIST")).toMatchObject({ isError: true });
+  f.use.enableOnDemand();
+  expect(f.use.status()).toMatchObject({ connected: false, onDemand: true });
+  expect(f.use.available("DESKTOP_SESSION_LIST")).toBe(true);
+  await f.call("APP_CHECKIN_STATUS");
+  expect(f.bridge).toBe(previous);
+  const result = await f.call("DESKTOP_SESSION_LIST");
+  expect(JSON.stringify(result)).toContain("Original");
+  expect(f.bridge).not.toBe(previous);
+  f.bridge.dispose();
+  expect(JSON.stringify(await f.call("DESKTOP_SESSION_LIST"))).toContain("Original");
+  f.bridge.dispose();
+  f.account("changed");
+  expect(await f.call("DESKTOP_SESSION_LIST")).toMatchObject({ isError: true });
+  expect(f.use.status().problem).toBe("account");
+  f.use.disconnect();
+  expect(f.use.available("DESKTOP_SESSION_LIST")).toBe(false);
+});
+
+test("a denied Bot cannot auto-launch even when the desktop permission is enabled", async () => {
+  const f = await fixture();
+  f.use.disconnect();
+  f.use.enableOnDemand();
+  const previous = f.bridge;
+  f.deny();
+  expect(await f.call("DESKTOP_SESSION_LIST")).toMatchObject({ isError: true });
+  expect(f.bridge).toBe(previous);
+});
+
+test.each(["trae-cn-desktop", "qoder-cn-desktop"] as const)("%s resumes the same consent once and pauses automatic starts on login loss or account drift", async id => {
+  const f = await fixture(id);
+  f.use.enableOnDemand();
+  const revision = f.use.revision();
+  f.request.mockRejectedValueOnce(new PeerBridgeError("login"));
+  expect(await f.call("DESKTOP_SESSION_LIST")).toMatchObject({ isError: true });
+  const loggedOut = f.bridge;
+  expect(f.use.available("DESKTOP_SESSION_LIST")).toBe(false);
+  expect(await f.call("DESKTOP_SESSION_LIST")).toMatchObject({ isError: true });
+  expect(f.bridge).toBe(loggedOut);
+  expect(f.use.available("APP_CHECKIN_STATUS")).toBe(true);
+  f.use.enableOnDemand();
+  f.account("another");
+  expect(await f.call("DESKTOP_SESSION_LIST")).toMatchObject({ isError: true });
+  const changed = f.bridge;
+  f.account("owner");
+  expect(await f.call("DESKTOP_SESSION_LIST")).toMatchObject({ isError: true });
+  expect(f.bridge).toBe(changed);
+  f.use.enableOnDemand();
+  expect(JSON.stringify(await f.call("DESKTOP_SESSION_LIST"))).toContain("Original");
+  expect(f.use.revision()).toBe(revision);
+});
+
+test("a desktop-only grant resumes after AI Bot restarts without bringing up the app during discovery", async () => {
+  const f = await fixture();
+  f.use.enableOnDemand();
+  f.use.disconnectSignin();
+  const revision = f.use.revision();
+  f.use.close();
+  const connect = vi.fn(async () => ({ identity: { account: "owner", version: "3.4.25" }, bridge: f.bridge }));
+  const restored = createPeerConnection({ id: "trae-cn-desktop", supported: true, dataDir: f.dataDir, server: f.server,
+    config: { add: vi.fn(), replace: vi.fn(), remove: vi.fn() }, discover: () => ({ id: "trae-cn-desktop", executable: "C:\\fixture\\app.exe", version: "3.4.25" }), connect });
+  expect(restored.available("DESKTOP_SESSION_LIST")).toBe(true);
+  expect(restored.available("APP_CHECKIN_STATUS")).toBe(false);
+  expect(connect).not.toHaveBeenCalled();
+  await f.bridge.reconnect(AbortSignal.timeout(3000));
+  await Promise.all([1, 2].map(() => restored.ensure(AbortSignal.timeout(3000), () => {})));
+  expect(connect).toHaveBeenCalledOnce();
+  expect(restored.revision()).toBe(revision);
+  restored.close();
+});
+
+test("an account change during a native operation pauses access without replay", async () => {
+  const f = await fixture();
+  f.use.enableOnDemand();
+  f.request.mockResolvedValueOnce({ account: "owner", version: "3.4.25" }).mockRejectedValueOnce(new PeerBridgeError("account"));
+  expect(await f.call("DESKTOP_SESSION_LIST")).toMatchObject({ isError: true });
+  expect(f.use.available("DESKTOP_SESSION_LIST")).toBe(false);
+  expect(f.request).toHaveBeenCalledTimes(2);
+});

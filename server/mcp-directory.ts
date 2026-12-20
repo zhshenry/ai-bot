@@ -465,7 +465,7 @@ export class ToolDirectory {
     return [
       {
         name: SEARCH_TOOL,
-        description: [
+        description: this.tools.length === 0 ? `Search ${who} by intent. The catalog is loading. Use ${DESCRIBE_TOOL} for exact inputs and ${CALL_TOOL} to run a match.` : [
           `Search the ${this.tools.length} tools of ${who}. There are too many to list, so find the one you need here: say what you want to do in a few words. Each match comes with what it does and its input fields. Run a match with ${CALL_TOOL}.`,
           `Areas (tools in each): ${areaSummary(this.tools)}.`,
           ...(about ? [`About this server: ${about}`] : []),

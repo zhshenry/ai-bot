@@ -41,3 +41,25 @@ test("an actual Pi Bot reads only the granted Desktop account without WorkBuddy 
     writeFileSync(join(output, "result.json"), JSON.stringify(report, null, 2)); writeFileSync(join(output, "server.log"), readFileSync(fixture.info.logPath)); await fixture.close();
   }
 }, 120000);
+
+test("Pi waits for explicit WorkBuddy history consent even in Full and lists in the same turn", async () => {
+  const fixture = await launchVerificationServer({ AI_BOT_TEST_WORKBUDDY_LOCAL: "1" }, undefined, undefined, undefined, undefined, { scripted: true });
+  try {
+    createWorkBuddyHistoryFixture(join(fixture.info.dataDir, "workbuddy-local-fixture"));
+    const { request } = localFixtureClient(fixture.info.url);
+    const { bot } = await request("POST", "/api/bots", { name: "WB reader" }, 201);
+    await request("PATCH", "/api/bots/" + bot.id + "/tasks/" + bot.threadId, { approvalMode: "full", acknowledgeLocalAuto: true });
+    const tool = "request_workbuddy_history", plan = join(fixture.info.dataDir, "room-plan.json");
+    writeFileSync(plan, JSON.stringify({ [bot.id]: { steps: [{ tool, arguments: {} }], reply: "Listed local chats." } }));
+    await request("POST", "/api/bots/" + bot.id + "/messages", { threadId: bot.threadId, text: "List my WorkBuddy chats." }, 202);
+    const pending = async () => (await request("GET", "/api/threads/" + bot.threadId + "/messages?limit=100")).messages.find((row: any) => row.card?.requestId && !row.card.answered)?.card;
+    await expect.poll(pending, { timeout: 30000 }).toBeTruthy();
+    expect(await request("GET", "/api/workbuddy/desktop")).toMatchObject({ configured: false });
+    await request("POST", "/api/threads/" + bot.threadId + "/respond", { requestId: (await pending()).requestId, behavior: "allow" });
+    await runControlAiBot(["wait", "--url", fixture.info.url, "--bot", bot.id, "--task", bot.threadId, "--timeout", "30"]);
+    const [run] = readFileSync(plan + ".evidence.jsonl", "utf8").trim().split("\n").map(line => JSON.parse(line));
+    expect(run.evidence[0].message.content).toContain("native-chat");
+    expect(await request("GET", "/api/workbuddy/desktop")).toMatchObject({ connected: true, control: { connected: false } });
+    expect(await request("GET", "/api/workbuddy")).toMatchObject({ configured: false });
+  } finally { await fixture.close(); }
+}, 120000);

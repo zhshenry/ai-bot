@@ -603,6 +603,7 @@ export function agentBrowserIntegration(input: {
     AGENT_BROWSER_SESSION: input.session,
     // agent-browser's MCP server runs child CLI commands without its own global flags, so these go through the env.
     AGENT_BROWSER_NO_WEBMCP: "1",
+    AGENT_BROWSER_NO_VERSION_CHECK: "1",
     AGENT_BROWSER_ENCRYPTION_KEY: input.encryptionKey,
     // A user's native agent-browser config must not inject a shared Chrome profile or another saved-state path.
     AGENT_BROWSER_CONFIG: managedBrowserConfigPath(browserRuntimeEnv({

@@ -29,8 +29,18 @@ describe("files a page may receive", () => {
 
   it("refuses any other file, including one reached through a symlink or a ..", () => {
     const { attachments, outside, roots } = folders();
-    symlinkSync(join(outside, "secret.txt"), join(attachments, "looks-attached.txt"));
-    for (const file of [join(outside, "secret.txt"), join(attachments, "looks-attached.txt"), join(attachments, "..", "outside", "secret.txt"), process.execPath]) {
+    const secret = join(outside, "secret.txt");
+    let linked = join(attachments, "looks-attached.txt");
+    try {
+      symlinkSync(secret, linked);
+    } catch (error) {
+      if (process.platform !== "win32" || (error as NodeJS.ErrnoException).code !== "EPERM") throw error;
+      const junction = join(attachments, "linked-folder");
+      symlinkSync(outside, junction, "junction");
+      linked = join(junction, "secret.txt");
+    }
+    expect(realpathSync.native(linked)).toBe(secret);
+    for (const file of [secret, linked, join(attachments, "..", "outside", "secret.txt"), process.execPath]) {
       expect(uploadableFiles([file], roots)).toEqual({ error: expect.stringMatching(/cannot be uploaded/) });
     }
   });

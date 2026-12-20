@@ -28,7 +28,7 @@ import { DesktopAppCard } from "./DesktopAppCard";
 import { DESKTOP_APPS, type DesktopAppId } from "../../shared/desktop-apps";
 import { nativeCliName } from "@/lib/native-cli-name";
 import { grokCliSources, preferredGrokCli } from "@/lib/grok-cli-app";
-import { NATIVE_APPS, type NativeAppDefinition } from "../../shared/native-cli";
+import { NATIVE_APPS, nativeApp, type NativeAppDefinition } from "../../shared/native-cli";
 import type { ConnectorSetup } from "@/lib/app-catalog-cache";
 export { ServiceIcon, type ToolkitCard } from "./ServiceIcon";
 export { preloadConnectedApps, type ConnectorInventory } from "@/lib/connected-apps";
@@ -117,7 +117,11 @@ export function PluginsPanel() {
   const dialogRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null), backButtonRef = useRef<HTMLButtonElement>(null);
   const listPosition = useRef(0), detailTrigger = useRef<HTMLElement | null>(null);
-  const [detail, setDetail] = useState<AppDetail | null>(null);
+  const initialDetail = useStoreSelector(state => state.pluginsDetail);
+  const [detail, setDetail] = useState<AppDetail | null>(() => {
+    const definition = initialDetail && nativeApp(initialDetail);
+    return definition ? { kind: "native", definition } : null;
+  });
   const currentDetail = useRef(detail); currentDetail.current = detail;
   const [typed, setSearch] = useState("");
   const search = useDeferredValue(typed).trim().toLowerCase();

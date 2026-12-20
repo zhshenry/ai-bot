@@ -377,4 +377,40 @@ describe("the Chrome launcher", () => {
     chrome.stopped("bot-1");
     expect(attached.forget).toHaveBeenCalledWith("bot-1");
   });
+
+  it("falls back to Microsoft Edge on Windows when installed Google Chrome fails headless calibration", async () => {
+    const root = mkdtempSync(join(tmpdir(), "aibot-launcher-win-edge-"));
+    folders.push(root);
+    const chromeExe = join(root, "chrome.exe");
+    const edgeExe = join(root, "msedge.exe");
+    writeFileSync(chromeExe, "MZ");
+    writeFileSync(edgeExe, "MZ");
+    const dataDir = join(root, "data");
+    const env = { USERPROFILE: root };
+    const real = chromeHost({ dataDir, env, platform: "win32", arch: "x64" });
+    const host = {
+      ...real,
+      exists: (path: string) => path === chromeExe || path === edgeExe,
+      list: () => [],
+      registryValue: (key: string) => key.endsWith("chrome.exe") ? chromeExe : key.endsWith("msedge.exe") ? edgeExe : null,
+      registryKeyExists: () => false,
+    };
+    const calibrate = vi.fn(async (executable: string) => {
+      if (executable === chromeExe) throw new Error("chrome exited early");
+      return identity("159", "Microsoft Edge");
+    });
+    const lines: string[] = [];
+    const chrome = new ChromeLauncher({
+      dataDir, env, platform: "win32", arch: "x64", host, engine: () => ({ managed: true }),
+      calibrate, screen: async () => ({ width: 1536, height: 864 }),
+      sidecars: sidecars(), log: (line) => lines.push(line),
+    });
+    const spec = headless(chrome.path);
+    await chrome.ready(spec);
+    expect(calibrate).toHaveBeenNthCalledWith(1, chromeExe, env);
+    expect(calibrate).toHaveBeenNthCalledWith(2, edgeExe, env);
+    expect(spec.env.AGENT_BROWSER_EXECUTABLE_PATH).toBe(edgeExe);
+    expect(chrome.describe()).toBe("Microsoft Edge 159 (installed)");
+    expect(lines).toContainEqual(expect.stringContaining("trying Microsoft Edge"));
+  });
 });

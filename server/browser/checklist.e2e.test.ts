@@ -12,6 +12,7 @@ import { CHROME, testRoot } from "./cdp/testing/real-chrome.ts";
 import { browserRoot, profileDir, profileHash, workspaceId } from "./chrome/profile.ts";
 import { BROWSER_CONTROL_REFUSAL } from "./control.ts";
 import { BrowserEgress } from "./egress/registry.ts";
+import { runBatch } from "./batch.ts";
 import type { BrowserTarget } from "./service.ts";
 import { startService, until, type RealService } from "./testing/real-service.ts";
 
@@ -94,6 +95,18 @@ suite("the bots' browser service on real Chrome", () => {
     expect(Date.now() - started).toBeLessThan(5_000);
   }, hostTimeout(120_000));
 
+  it("performs a search as one batch, but stops before the remaining clicks on a refusal", async () => {
+    const target = bot();
+    const url = page("/search", `<input id="q"><button onclick="document.querySelector('p').textContent=document.querySelector('input').value">Find</button><p></p>`);
+    const batch = (steps: unknown[]) => runBatch({ steps }, () => false, (request) => real.service.agentRpc(target, "tools/call", request));
+    const result = await batch([{ action: "open", url }, { action: "fill", selector: "#q", text: "sample" }, { action: "click", selector: "button" },
+      { action: "wait_for_text", text: "sample" }, { action: "get_text", selector: "p" }]);
+    expect(result.content[0]!.text).toMatch(/Step 5 \(get_text\): t1: "search" at [^\n]+\nsample$/);
+    const refusal = await batch([{ action: "click", selector: "#missing" }, { action: "fill", selector: "#q", text: "should not run" }]);
+    expect(refusal).toMatchObject({ isError: true });
+    expect(await real.read(target, "document.querySelector('#q').value")).toBe("sample");
+  }, hostTimeout(90_000));
+
   it("keeps a bot's sign-in when its browser closes and starts again", async () => {
     const target = bot();
     const url = fx.route("/sign-in", { body: "<!doctype html><title>signed in</title><p>in</p>", headers: { "set-cookie": "sid=kept; Max-Age=3600; Path=/" } });
@@ -101,6 +114,21 @@ suite("the bots' browser service on real Chrome", () => {
     await real.service.close(target.session);
     await real.call(target, "agent_browser_open", { url: page("/after", "<p>after</p>") });
     expect(await real.read<string>(target, "document.cookie")).toContain("sid=kept");
+  }, hostTimeout(90_000));
+
+  it("restores a session-only login after a fresh start, then keeps a sign-out", async () => {
+    const target = bot();
+    const url = fx.route("/session", { body: "<p>signed in</p>", headers: { "set-cookie": "session=kept; Path=/" } });
+    const next = page("/session-check", "<p>next</p>");
+    await real.call(target, "agent_browser_open", { url });
+    await real.service.close(target.session);
+    expect(existsSync(join(profileDir(real.dataDir, target.key), "session-cookies.enc"))).toBe(true);
+    await real.call(target, "agent_browser_open", { url: next });
+    expect(await real.read<string>(target, "document.cookie")).toContain("session=kept");
+    await real.read(target, "document.cookie='session=; Max-Age=0; Path=/'");
+    await real.call(target, "restart_browser");
+    await real.call(target, "agent_browser_open", { url: next });
+    expect(await real.read<string>(target, "document.cookie")).not.toContain("session=kept");
   }, hostTimeout(90_000));
 
   it("erases a shared profile's folder, downloads and screenshots", async () => {

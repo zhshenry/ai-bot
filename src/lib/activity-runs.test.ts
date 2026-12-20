@@ -13,6 +13,34 @@ const running = (name: string): Message =>
   ({ id: `t${++seq}`, at: seq, role: "bot", kind: "activity", tool: { name } });
 const text = (body: string): Message => ({ id: `m${++seq}`, at: seq, role: "bot", kind: "text", text: body });
 
+describe("peer approval reminders", () => {
+  const threadRef = { botId: "scout", threadId: "work", title: "QA" };
+  const timeout: Message = { ...tool("Missed", false), threadRef, tool: { name: "Missed", peerApproval: { status: "timeout" } } };
+  const retry: Message = { ...tool("Retry"), threadRef, tool: { name: "Retry", peerApproval: { status: "timeout", retryFor: timeout.id } } };
+
+  it("only folds the linked retry when its original row is present, keeping distinct requests", () => {
+    const other = { ...timeout, id: "other" };
+    const question = { ...tool("CSV or Excel?"), threadRef };
+    for (const group of [groupTranscript, groupActivityRuns]) {
+      expect(group([timeout, other, question, retry]).map(item => item.kind === "message" && item.message.id)).toEqual([timeout.id, other.id, question.id]);
+      expect(group([other, retry])).toHaveLength(2);
+    }
+  });
+
+  it("recognizes adjacent legacy records without changing history or merging genuine questions", () => {
+    const old = { ...timeout, tool: { ok: false, nameCode: "chat.notice.waitingApprovalElsewhere", nameParams: { name: "Scout" },
+      name: "Nobody answered @Scout's approval in time — that step did not run" } };
+    const follow = { ...retry, tool: { name: "Retry", nameCode: "chat.notice.teammateNeedsInput", nameParams: { name: "Scout",
+      question: "Scout needed your approval for “mcp__workbuddy__APP_CHECKIN_STATUS: private”, but nobody answered in time, so it did not run. Let it try again? It will ask you once more when it runs." } } };
+    expect(groupTranscript([old, follow])).toMatchObject([{ message: { id: old.id, tool: { peerApproval: { status: "timeout", tool: "mcp__workbuddy__APP_CHECKIN_STATUS" } } } }]);
+    expect(old.tool).not.toHaveProperty("peerApproval");
+    const clipped = follow.tool.nameParams.question.replace("private", "x".repeat(200)).slice(0, 180);
+    expect(groupTranscript([old, { ...follow, tool: { ...follow.tool, nameParams: { name: "Scout", question: clipped } } }])).toHaveLength(1);
+    expect(groupTranscript([old, { ...follow, threadRef: { ...threadRef, threadId: "another" } }])).toHaveLength(2);
+    expect(groupTranscript([old, { ...follow, tool: { ...follow.tool, nameParams: { name: "Scout", question: "CSV or Excel?" } } }])).toHaveLength(2);
+  });
+});
+
 describe("a reaction's own line", () => {
   it("draws no bubble in a conversation or a room: the reaction shows on the message it answered", () => {
     const asked = text("Shall I send it?");

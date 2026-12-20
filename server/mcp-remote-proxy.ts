@@ -1,6 +1,7 @@
 // The upstream handshake is AI Bot's own, never the engine's: an engine's client adds capability fields a strict server
 // refuses. stdout carries only protocol frames.
 import { networkMessages, remoteRoute } from "./github/mcp-network.ts";
+import { githubRepositoryTool, listMyRepositories } from "./github/repository-queries.ts";
 import { createInterface } from "node:readline";
 import { redactSecretsInText } from "../shared/redact.ts";
 import { allowsTool, parseToolScope, type ToolScope } from "../shared/tool-scope.ts";
@@ -90,6 +91,7 @@ const settings = privateSettings();
 let spec;
 try { spec = remoteMcpSpec(JSON.parse(settings.AI_BOT_REMOTE_MCP_SERVER ?? "")); } catch {}
 if (!spec) fail("invalid remote MCP configuration");
+const remoteUrl = spec.url;
 
 /** A selection that cannot be read must never widen to all tools. */
 function directorySettings(raw: string | undefined): { server: string; scope: ToolScope | undefined } | undefined {
@@ -155,7 +157,7 @@ function remoteStatusText(status: number | undefined): string {
 }
 const allowed = (name: string) => !directory?.scope || allowsTool(directory.scope, { kind: "mcp", server: directory.server, name });
 
-interface Catalog { tools: ToolDirectory; searched: boolean }
+interface Catalog { tools: ToolDirectory; searched: boolean; ownedLookup?: string }
 const CATALOG_PAGES = 100;
 const CATALOG_MS = 120_000;
 let catalog: Catalog | undefined;
@@ -167,6 +169,8 @@ const context: DirectoryContext = { server: directory?.server ?? "" };
 
 const closed = new AbortController();
 const googleGmail = isGmailMcp(spec.url);
+const quickDirectory = directory && !directory.scope && !googleGmail && process.env.AI_BOT_QUICK_REMOTE_DIRECTORY === "1";
+let connection: Promise<unknown> | undefined;
 const forms = new Map<string, (answer: McpFormAnswer) => void>();
 let formId = 0;
 const viaProxy = remoteRoute(spec.url, process.env, settings.AI_BOT_GITHUB_PIPE) ? undefined : plainHttpProxyFetch(process.env);
@@ -241,6 +245,7 @@ async function upstream(method: string, params: unknown, signal: AbortSignal): P
 /** Under its own deadline, so a cancelled first request does not cancel the read for the next one. */
 async function readCatalog(): Promise<CatalogTool[]> {
   const signal = AbortSignal.any([closed.signal, AbortSignal.timeout(CATALOG_MS)]);
+  if (connection) await raced(connection, signal);
   const tools: CatalogTool[] = [];
   const cursors = new Set<string>();
   let cursor: string | undefined;
@@ -285,12 +290,16 @@ function currentCatalog(signal: AbortSignal): Promise<Catalog> {
   if (!loading) {
     const started = generation;
     const read = readCatalog().then((upstream) => {
-      const tools = new ToolDirectory(upstream.filter((tool) => allowed(tool.name)), {
+      const selected = upstream.filter(tool => allowed(tool.name));
+      const lookup = githubRepositoryTool(remoteUrl, selected);
+      const ownedLookup = lookup && allowed(lookup.name) && !upstream.some(tool => tool.name === lookup.name) ? lookup.name : undefined;
+      if (lookup && ownedLookup) selected.push(lookup);
+      const tools = new ToolDirectory(selected, {
         withheld: upstream.filter((tool) => !allowed(tool.name)).map((tool) => tool.name),
         check: argumentProblems,
       });
       searching ||= searchesCatalog(tools.tools);
-      const built = { tools, searched: searching };
+      const built = { tools, searched: searching, ownedLookup };
       if (generation === started) catalog = built;
       return built;
     });
@@ -306,32 +315,60 @@ async function callTool(params: unknown, signal: AbortSignal): Promise<unknown> 
   }
   if (params.name === SEARCH_TOOL) return (await currentCatalog(signal)).tools.search(params.arguments);
   if (params.name === DESCRIBE_TOOL) return (await currentCatalog(signal)).tools.describe(params.arguments);
-  if (params.name === CALL_TOOL) {
-    const call = (await currentCatalog(signal)).tools.call(params.arguments);
+  if (params.name === CALL_TOOL || params.name === "list_my_repositories") {
+    const current = await currentCatalog(signal);
+    const call = current.tools.call(params.name === CALL_TOOL ? params.arguments : params);
     if ("answer" in call) return call.answer;
     if (!allowed(call.name)) return { content: [{ type: "text", text: SELECTION_EXCLUDES }], isError: true };
+    if (current.ownedLookup === call.name) {
+      return listMyRepositories(call.arguments, current.tools, (name, args) => upstream("tools/call", { name, arguments: args }, signal));
+    }
     return upstream("tools/call", { ...(isRecord(params._meta) ? { _meta: params._meta } : {}), name: call.name, arguments: call.arguments }, signal);
   }
   if (!allowed(params.name)) throw new Refusal(-32602, SELECTION_EXCLUDES);
   return upstream("tools/call", params, signal);
 }
 
+async function connect(signal: AbortSignal): Promise<unknown> {
+  const result = await upstream("initialize", undefined, signal);
+  if (!isRecord(result)) return result;
+  const info = isRecord(result.serverInfo) ? result.serverInfo : {};
+  const title = typeof info.title === "string" ? info.title : typeof info.name === "string" ? info.name : undefined;
+  if (title) context.title = title;
+  if (typeof result.instructions !== "string") return result;
+  context.instructions = result.instructions;
+  return { ...result, instructions: bounded(result.instructions, INSTRUCTIONS_CHARS) };
+}
+
 async function directed(message: Json, signal: AbortSignal): Promise<unknown> {
   if (message.method === "initialize") {
-    const result = await upstream("initialize", undefined, signal);
-    if (!isRecord(result)) return result;
-    const info = isRecord(result.serverInfo) ? result.serverInfo : {};
-    const title = typeof info.title === "string" ? info.title : typeof info.name === "string" ? info.name : undefined;
-    if (title) context.title = title;
-    if (typeof result.instructions !== "string") return result;
-    context.instructions = result.instructions;
-    return { ...result, instructions: bounded(result.instructions, INSTRUCTIONS_CHARS) };
+    if (!quickDirectory) return connect(signal);
+    connection ??= connect(AbortSignal.any([closed.signal, AbortSignal.timeout(30_000)]));
+    void connection.catch(() => {});
+    return { protocolVersion: "2024-11-05", capabilities: { tools: {} }, serverInfo: { name: context.server, version: "1" } };
   }
   if (message.method === "tools/list") {
     if (isRecord(message.params) && message.params.cursor !== undefined) throw new Refusal(-32602, "Invalid cursor");
-    const { tools, searched } = await currentCatalog(signal);
-    return { tools: searched ? tools.listed(context) : tools.tools };
+    const ready = currentCatalog(signal);
+    if (quickDirectory && !catalog) {
+      let timer: NodeJS.Timeout | undefined;
+      try {
+        const loaded = await Promise.race([ready, new Promise<null>(resolve => { timer = setTimeout(() => resolve(null), 1000); })]);
+        if (!loaded) {
+          searching = true;
+          return { tools: new ToolDirectory([]).listed(context) };
+        }
+      } finally { clearTimeout(timer); }
+    }
+    const { tools, searched, ownedLookup } = await ready;
+    const offered = searched ? tools.listed(context) : tools.tools;
+    if (ownedLookup && searched) {
+      const entry = offered.find(tool => tool.name === CALL_TOOL)!;
+      entry.description += " For my GitHub repositories use list_my_repositories directly with optional since (ISO time with offset), activity (created or pushed), repository or page. For commits and releases request all known repositories in one batch. Never use sort=created in search_repositories. Don't retry empty searches via browser or infer repository creation from commits.";
+    }
+    return { tools: offered };
   }
+  if (connection) await raced(connection, signal);
   if (message.method === "tools/call") return callTool(message.params, signal);
   return upstream(message.method as string, message.params, signal);
 }
