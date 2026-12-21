@@ -8,7 +8,7 @@
     {
       "requirement": "REL007",
       "scope": "公网 27 项独立连接器、签名分发、应用安装升级和业务脚本，限开发交接。未操作用户账号或发布 AI Bot。",
-      "receiptSha256": "0014b50e26e1a8a4b011286af7ef11bf51556af2e98e9d34b20f9b63f063786e",
+      "receiptSha256": "569f5e4daecd9e0ee0856bad655ce1fa8eaf75bbb6473cd459d9027619069d43",
       "files": [
         "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/plan.md",
         "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/proposal.md",
@@ -170,7 +170,7 @@
     {
       "requirement": "REL002",
       "scope": "本批共享语言资源与需求总表",
-      "receiptSha256": "b9715d3c0573f8f053d08eaa0bff80ed2d45f6b5b5a381fdf58e8af17ce2995d",
+      "receiptSha256": "b736b568b3298bf258faf66eee96adede1ade926d758ee4fd66657867e1e4187",
       "files": [
         "docs/requirements/README.md",
         "src/locales/en.json",
@@ -193,5 +193,5 @@
     "REL020": "仅含 v0.2.4 正式版的文档收尾，无本轮产品改动。"
   },
   "cumulativeSha256": "c95e32b42f0c84c5a9142c482c8a8087a0a463f88b3eccf418975af1beedf931",
-  "reviewed": "d400848be0074b26be3a8cafdaee6d3af7167c1539c31491b1fdcf40988e1827"
+  "reviewed": "d3c4953198173d87906508f59e9df586c80af1a720609188c8ba00e5fe9c13a9"
 }
