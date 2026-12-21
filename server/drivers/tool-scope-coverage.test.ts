@@ -4,6 +4,7 @@ import { PROVIDER_DRIVERS } from "./builtIn.ts";
 
 it("covers every registered adapter and refuses unsupported native restrictions", () => {
   expect(Object.keys(TOOL_SCOPE_SUPPORT)).toEqual(expect.arrayContaining(PROVIDER_DRIVERS.map((driver) => driver.driverKind)));
+  for (const kind of ["traeAgent", "qoderCnAgent", "workbuddyCodeAgent"] as const) expect(TOOL_SCOPE_SUPPORT[kind]).toBe("mcp");
   for (const [engine, support] of Object.entries(TOOL_SCOPE_SUPPORT)) {
     expect(assertToolScopeSupported(engine, undefined)).toBeUndefined();
     expect(() => assertToolScopeSupported(engine, { allow: "all" })).toThrow();

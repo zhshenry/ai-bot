@@ -17,20 +17,22 @@ beforeEach(() => { home = mkdtempSync(join(tmpdir(), "ai-bot-native-drivers-"));
 afterEach(async () => { vi.restoreAllMocks();await removeTempDir(home); });
 
 describe("native connection driver isolation", () => {
-  it("loads an explicitly configured API with its own models while the default CLI fleet stays at seven", async () => {
+  it("loads an explicitly configured API with its own models without changing the default CLI fleet", async () => {
     const registry = new ProviderRegistry(PROVIDER_DRIVERS);
     try {
       await registry.load({ "fixture-api": { driver: "openai-compat", config: { url: "https://fixture.invalid/v1", key: "fixture-only", managedModels: ["private-one", "private-two"] } } });
       const instance = registry.get("fixture-api")!;
-      expect(BUILT_IN_DRIVERS).toHaveLength(7);
+      expect(BUILT_IN_DRIVERS.map((driver) => driver.driverKind)).toEqual([
+        "claudeAgent", "codex", "grokAgent", "cursorAgent", "piAgent", "deepseekAgent", "hermesAgent", "traeAgent", "qoderCnAgent", "workbuddyCodeAgent",
+      ]);
       expect(instance.models.options.map((model) => model.id)).toEqual(["private-one", "private-two"]);
       expect(instance.nativeConfig).toBeUndefined();
     } finally { await registry.disposeAll(); }
   });
 
-  it("does not start seven agents or discover models while creating the default fleet", async () => {
+  it("does not start agents or discover models while creating the default fleet", async () => {
     const spawn = vi.spyOn(procs, "spawnCli"), exec = vi.spyOn(procs, "execCli");
-    expect(BUILT_IN_DRIVERS).toHaveLength(7);
+    expect(BUILT_IN_DRIVERS).toHaveLength(10);
     for (const driver of BUILT_IN_DRIVERS) {
       expect(driver.metadata.nativeConfig).toBe(true);
       const instance = await driver.create({ instanceId: `fixture-${driver.driverKind}`, displayName: undefined, enabled: true, nativeConfig: true,

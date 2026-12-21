@@ -861,6 +861,35 @@
       "releaseNotes": {
         "internalReason": "汇总共享文件，功能说明保留在各需求交接。"
       }
+    },
+    {
+      "requirement": "REL006",
+      "scope": "核对三款新 CLI 的运行能力、工具限制、默认实例与设置页计数",
+      "receiptSha256": "3593e803dac0e72464db31c969d8004aa5da09dd3798485cd2a46923ece4026a",
+      "files": [
+        "server/runtime/capabilities.ts",
+        "server/runtime/capabilities.test.ts",
+        "shared/tool-scope-support.ts",
+        "server/drivers/tool-scope-coverage.test.ts",
+        "server/native-cli-drivers.test.ts",
+        "server/built-in-instances.test.ts",
+        "src/components/settings/PlaceStatusRows.dom.test.ts"
+      ],
+      "releaseNotes": {
+        "internalReason": "补齐本版三个 ACP 驱动的能力声明和工具范围覆盖，校验完整名单、隔离和默认实例。"
+      }
+    },
+    {
+      "requirement": "REL002",
+      "scope": "Windows 对话引用查询完成前释放数据库文件",
+      "receiptSha256": "784b98a4b8ea980a25a2d39ae798717ff75ba8bf38157e8a9ee9f06b2aaf3070",
+      "files": [
+        "server/host/transcript-mentions.ts",
+        "server/host/transcript-mentions.test.ts"
+      ],
+      "releaseNotes": {
+        "internalReason": "读取对话引用时，工作线程先关闭只读数据库再通知调用方，测试在收到结果后立即重命名文件。"
+      }
     }
   ],
   "previous": [
@@ -868,6 +897,6 @@
     "连接器更新增加的权限默认关闭。停用或卸载连接器会保留账号和历史记录，依赖它的任务可能暂停。"
   ],
   "excludedRequirements": {},
-  "cumulativeSha256": "04e81f74fb058e46206281e446d366af5cf31449789026d24cc1ee0da18ef28d",
-  "reviewed": "85cd13e472cdc2f675c8c94c0b60a782f7134a6f0daed7c0e20df7d2111d558c"
+  "cumulativeSha256": "e7094e54ba724696e319875e6f3ec064137c58611f74d104bf55c84c54eddb97",
+  "reviewed": "97b4a1946967bd37fe2d411b10db676260d145ded1887425f2716ae9dc48956e"
 }

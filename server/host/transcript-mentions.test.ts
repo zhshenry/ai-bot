@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, renameSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -31,6 +31,7 @@ describe("which conversations mention a word", () => {
       ["gone1", { text: "my own folder gone1" }],
     ]);
     const found = await threadsMentioning(file, ["gone1", "gone2", "gone1"]);
+    renameSync(file, file + ".released");
     expect([...found.get("gone1")!].sort()).toEqual(["gone1", "live"]);
     expect([...found.get("gone2")!]).toEqual([]);
   });

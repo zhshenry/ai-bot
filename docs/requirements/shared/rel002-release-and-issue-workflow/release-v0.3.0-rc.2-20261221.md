@@ -42,6 +42,13 @@
 - REL002 RC2 跨需求选测规则、回归覆盖和共享文件核验
 - REL002 本批共享语言资源与需求总表
 
+## 候选补验
+
+首轮 [main](https://github.com/zhshenry/ai-bot/actions/runs/50813910107) 和 [dev](https://github.com/zhshenry/ai-bot/actions/runs/50813912777) 回归发现驱动登记和数量预期遗漏，另有一次 Windows 测试清理失败。原提交未发布，未复用其 Windows 结果。补齐下列交接后，以新提交重新验收。
+
+- REL006 核对三款新 CLI 的运行能力、工具限制、默认实例与设置页计数
+- REL002 Windows 对话引用查询完成前释放数据库文件
+
 ## 应用内说明
 
 ### 新增功能

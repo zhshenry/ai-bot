@@ -7,24 +7,25 @@ import { Worker } from "node:worker_threads";
 const WORKER = `
 const { parentPort, workerData } = require("node:worker_threads");
 const { DatabaseSync } = require("node:sqlite");
-let db;
+let db, reply;
 try {
   db = new DatabaseSync(workerData.file, { readOnly: true });
   if (workerData.threads) {
-    parentPort.postMessage({ threads: db.prepare("SELECT DISTINCT thread_id FROM messages").all().map((row) => row.thread_id) });
+    reply = { threads: db.prepare("SELECT DISTINCT thread_id FROM messages").all().map((row) => row.thread_id) };
   } else {
     const words = workerData.words;
     const where = words.map(() => "instr(json, ?) > 0").join(" OR ");
     const rows = db.prepare("SELECT thread_id, json FROM messages WHERE " + where).all(...words);
     const found = {};
     for (const row of rows) for (const word of words) if (row.json.includes(word)) (found[word] ??= new Set()).add(row.thread_id);
-    parentPort.postMessage({ found: Object.fromEntries(Object.entries(found).map(([word, ids]) => [word, [...ids]])) });
+    reply = { found: Object.fromEntries(Object.entries(found).map(([word, ids]) => [word, [...ids]])) };
   }
 } catch (error) {
-  parentPort.postMessage({ error: String(error && error.message || error) });
+  reply = { error: String(error && error.message || error) };
 } finally {
-  try { db && db.close(); } catch {}
+  db?.close();
 }
+parentPort.postMessage(reply);
 `;
 
 const MAX_WORDS = 200;

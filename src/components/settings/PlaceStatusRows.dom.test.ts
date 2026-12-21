@@ -74,7 +74,7 @@ afterEach(async () => {
 it("on this computer's own page in the desktop app, the runtime rows retain their status and CLI connection entry", async () => {
   await mount();
   expect(rows()).toEqual(["cli", "screen-control"]);
-  expect(row("cli").textContent).toBe("Local AI applications3 / 11 programs detected");
+  expect(row("cli").textContent).toBe("Local AI applications3 / 14 programs detected");
   expect(tone("cli")).toBe("success");
   expect(row("screen-control").textContent).toBe("Screen controlRunning");
   expect(row("screen-control").querySelector("button"), "nothing to start while it runs").toBeNull();
