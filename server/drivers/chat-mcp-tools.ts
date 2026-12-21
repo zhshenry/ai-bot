@@ -1,7 +1,7 @@
 import { isNativeOfficeWrite, nativeOfficeApp, officeTurnDescriptor } from "../../shared/native-office.ts";
 import { welinkMailTool, type WelinkMailOwner } from "../../shared/welink-mail.ts";
 import { isWelinkSend } from "../../shared/welink-send.ts";
-import { withWelinkTool, type WelinkBinding } from "../native-office/welink-auth.ts";
+import { bindOfficeChat } from "../native-office/enterprise-chat.ts";
 import { WelinkReadBudget } from "./welink-read-budget.ts";
 import { remoteToolDefinition, type ChatToolCallView, type ChatToolDefinition } from "./remote-tool-review.ts";
 export type { ChatToolCallView, ChatToolDefinition } from "./remote-tool-review.ts";
@@ -146,7 +146,7 @@ export function chatMcpEnvironment(serverEnv: Record<string, string>, source: No
 }
 
 export class ChatMcpClient {
-  readonly officeBinding?: WelinkBinding;
+  get officeBinding() { return this.office?.binding; }
   private readonly frameBytes: number;
   private child: ReturnType<typeof spawnCli>;
   private buffer = "";
@@ -159,14 +159,14 @@ export class ChatMcpClient {
   private readonly configured: string[];
   private readonly elicit: McpElicitation | undefined;
   private waitingForInput = false;
-  private readonly officeOwner?: WelinkMailOwner;
+  private readonly office: ReturnType<typeof bindOfficeChat>;
   private readonly inputAbort = new AbortController();
   private pending = new Map<number, { method: string; resolve(value: unknown): void; reject(error: Error): void; pause(): void; resume(): void }>();
 
   /** `configured`: a server the person set up, whose own environment passes the bot box as theirs. */
   constructor(server: Server, computerUse = false, configured = false, elicit?: McpElicitation, officeOwner?: WelinkMailOwner, quickDirectory = false) {
-    this.officeOwner = officeOwner;
-    if (nativeOfficeApp(server) === "welink") this.officeBinding = { executable: server.args[2]!, account: server.args[3]! };
+    this.office = bindOfficeChat(server, officeOwner);
+    if (this.office) server = { ...server, args: this.office.args };
     this.elicit = elicit;
     this.frameBytes = computerUse ? 32 * 1024 * 1024 : FRAME_BYTES;
     this.configured = Object.values(server.env).filter((value) => value.length >= 6);
@@ -190,6 +190,7 @@ export class ChatMcpClient {
       setTimeout(stop, 200).unref();
     });
     this.child.stdin.on("error", () => this.fail(new Error("MCP server input closed")));
+    this.office?.watch(this.inputAbort.signal, () => this.close());
   }
 
   /** The last line the server wrote to stderr, for saying why it stopped. Stderr can hold credentials, so its configured
@@ -286,10 +287,11 @@ export class ChatMcpClient {
     if (Buffer.byteLength(this.buffer) > this.frameBytes) this.fail(new Error("MCP response exceeds the frame limit"));
   }
 
-  async call(method: string, params: unknown, signal: AbortSignal, timeout: number, keepOnRefusal = false, timedOut = REQUEST_TIMED_OUT, welinkRequestId?: string): Promise<unknown> {
-    return withWelinkTool(this.officeBinding, method, params, signal, () => this.request(method, params, signal, timeout, keepOnRefusal, timedOut), this.officeOwner, welinkRequestId);
+  async call(method: string, params: unknown, signal: AbortSignal, timeout: number, keepOnRefusal: boolean | "review" = false, timedOut = REQUEST_TIMED_OUT, welinkRequestId?: string): Promise<unknown> {
+    const invoke = () => this.request(method, params, signal, timeout, keepOnRefusal, timedOut);
+    return this.office ? this.office.call(method, params, signal, invoke, welinkRequestId) : invoke();
   }
-  private async request(method: string, params: unknown, signal: AbortSignal, timeout: number, keepOnRefusal: boolean, timedOut: string): Promise<unknown> {
+  private async request(method: string, params: unknown, signal: AbortSignal, timeout: number, keepOnRefusal: boolean | "review", timedOut: string): Promise<unknown> {
     if (signal.aborted) { await this.close(); throw aborted(); }
     if (this.closed) throw new Error(this.failure ?? "MCP session closed");
     const id = this.nextId++;
@@ -305,12 +307,12 @@ export class ChatMcpClient {
         const cancel = () => {
           try { this.write({ jsonrpc: "2.0", method: "notifications/cancelled", params: { requestId: id, reason: "Cancelled" } }); }
           catch {}
-          finish(aborted());
+          finish(signal.aborted ? aborted() : undefined);
         };
         const resume = () => {
           clearTimeout(timer);
           if (this.waitingForInput) return;
-          timer = setTimeout(() => finish(new Error(timedOut)), timeout);
+          timer = setTimeout(keepOnRefusal === "review" ? cancel : () => finish(new Error(timedOut)), timeout);
           timer.unref();
         };
         resume();

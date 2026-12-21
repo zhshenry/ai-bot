@@ -10,7 +10,7 @@ import { publicConnectorIds, type PublicConnectorId, type ConnectorPackageStatus
 import { HOSTED_MCP_ENDPOINTS } from "../../shared/hosted-mcp.ts";
 import { listenForFetch } from "../testing/http-listen.ts";
 import { makeTestTls } from "../testing/test-tls.ts";
-import { profile } from "./format.ts";
+import { profile, verifyCatalog } from "./format.ts";
 
 function source(id: PublicConnectorId, version = "1.0.0") {
   const spec = profile(id);
@@ -25,6 +25,28 @@ function source(id: PublicConnectorId, version = "1.0.0") {
   }, changes: "Fixture " + version };
 }
 
+it("keeps the old host catalog compatible through migration, updates and revocations", context => {
+  const output = mkdtempSync(join(tmpdir(), "dual-catalog-"));
+  context.onTestFinished(() => rmSync(output, { recursive: true, force: true }));
+  const { publicKey, privateKey } = generateKeyPairSync("ed25519");
+  const trust = { key: publicKey, base: "", keyId: "test", platform: "win32-x64", hostVersion: "0.3.0" };
+  const options = { key: privateKey, output, keyId: trust.keyId };
+  const legacy = publicConnectorIds.slice(0, 27);
+  const initial = stageCatalog({ ...options, packages: legacy.map(id => source(id)) });
+  const read = (file: string) => verifyCatalog(JSON.parse(readFileSync(join(output, file), "utf8")), trust);
+  stageCatalog({ ...options, dualPublicCatalog: true, packages: publicConnectorIds.slice(27).map(id => source(id)) });
+  expect(read("connectors.json").entries.map(item => item.manifest.id)).toEqual(legacy);
+  expect(read("connectors.json").sequence).toBeGreaterThan(initial.sequence);
+  expect(read("connectors-v2.json").sequence).toBeGreaterThan(read("connectors.json").sequence);
+  expect(read("connectors-v2.json").entries).toHaveLength(30);
+  stageCatalog({ ...options, dualPublicCatalog: true, packages: [source("github", "1.0.1")], revoke: [initial.entries[1].sha256] });
+  for (const file of ["connectors.json", "connectors-v2.json"]) {
+    expect(read(file).entries[0].manifest.version).toBe("1.0.1");
+    expect(read(file).revoked).toContain(initial.entries[1].sha256);
+  }
+  expect(read("connectors-v2.json").entries).toHaveLength(29);
+});
+
 it("installs all public packages through the isolated owner API and keeps MCP identities distinct", async context => {
   const root = mkdtempSync(join(tmpdir(), "connector-api-"));
   context.onTestFinished(() => rmSync(root, { recursive: true, force: true }));
@@ -33,11 +55,13 @@ it("installs all public packages through the isolated owner API and keeps MCP id
   const { publicKey, privateKey } = generateKeyPairSync("ed25519");
   const options = { key: privateKey, keyId: "test", output: join(root, "assets") };
   const first = stageCatalog({ ...options, packages: publicConnectorIds.map(id => source(id)) });
-  expect(first.entries).toHaveLength(27);
+  expect(first.entries).toHaveLength(30);
   const bodies: string[] = [];
+  let catalogs = 0;
   const server = createServer(tls, (req, res) => {
     if (req.headers.authorization || req.headers.cookie) return res.writeHead(403).end();
     const path = req.url!.slice(1);
+    if (path === "connectors.json") catalogs++;
     if (path !== "connectors.json") {
       if (!/^[a-z-]+\/[a-z-]+-\d+\.\d+\.\d+\.aibot$/.test(path)) return res.writeHead(404).end();
       bodies.push(path);
@@ -66,6 +90,11 @@ it("installs all public packages through the isolated owner API and keeps MCP id
   }
   const github = "connector-packages/github";
   expect((await api("mcp/servers")).connectorPackages).toBe(true);
+  expect(await api(github + "/local")).toMatchObject({ configured: true });
+  await api(github + "/local", { action: "refresh" }, 405);
+  expect(catalogs).toBe(0);
+  await api(github);
+  expect(catalogs).toBe(1);
   const old = { name: "github", type: "http", url: HOSTED_MCP_ENDPOINTS.github, enabled: false };
   await api("mcp/servers", old, 201);
   const pending = await api(github, { action: "prepare" });
@@ -78,8 +107,11 @@ it("installs all public packages through the isolated owner API and keeps MCP id
     const result = await api(path, { action: "install", token: plan.token });
     expect(result.installed).toEqual({ version: "1.0.0", enabled: true, revoked: false });
   }
-  expect(new Set(bodies).size).toBe(27);
-  expect(bodies).toHaveLength(27);
+  const before = catalogs;
+  expect((await api(github + "/local")).installed?.version).toBe("1.0.0");
+  expect(catalogs).toBe(before);
+  expect(new Set(bodies).size).toBe(30);
+  expect(bodies).toHaveLength(30);
   await api("mcp/servers", { ...old, name: "github-2", connectorId: "github" }, 201);
   await api("mcp/servers", { ...old, name: "conflict", connectorId: "gmail" }, 409);
   const rows = (await api("mcp/servers")).servers;
@@ -97,7 +129,7 @@ it("installs all public packages through the isolated owner API and keeps MCP id
   });
   expect(JSON.stringify(result)).not.toContain("synthetic-secret");
   const next = stageCatalog({ ...options, packages: [source("github", "1.0.1")] });
-  expect(next.entries).toHaveLength(27);
+  expect(next.entries).toHaveLength(30);
   expect((await api(github, { action: "refresh" })).installed?.version).toBe("1.0.0");
   const plan = await api(github, { action: "prepare" });
   expect((await api(github, { action: "install", token: plan.token })).installed?.version).toBe("1.0.1");

@@ -4,11 +4,12 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameS
 import { join, resolve } from "node:path";
 import test from "node:test";
 import { parse } from "yaml";
-import { cloudRegression, createHandoff, checkHandoffs, handoffBatch, handoffInput, inspectHandoffs, localTestReview, verifiedHandoff } from "./handoff.mjs";
+import { cloudRegression, createHandoff, checkHandoffs, handoffBatch, handoffInput, inspectHandoffs, localTestReview, verifiedHandoff, verifyCandidateTests } from "./handoff.mjs";
 import { developmentStatus, releaseStatus } from "./status.mjs";
 import { frozenInputs } from "./cloud-dispatch.mjs";
 import { capacity, checkWeight, withCapacity, withQueue } from "./handoff-queue.mjs";
 import { sharedChanges, sharedConflicts, splitShared } from "./handoff-shared.mjs";
+import { checkRuleScope } from "./handoff-reuse.mjs";
 import { command, git, hash, readJson, readTogether, writeJson } from "./runner-io.mjs";
 import { copyOriginals, releaseDriver, renderDocuments, requestedRun, syncDevelopment, waitForWorkflow } from "./run-actions.mjs";
 import { discoverRelatedTests, preflightSteps } from "./preflight.mjs";
@@ -214,6 +215,58 @@ test("partially overlapping contracts execute only missing files and preserve th
   assert.equal(parts[0].sha256, first.checks.find(c => c.argv.includes("server/one.test.js")).sha256);
   assert.ok(second.reuse.count > 0);
   assert.ok(second.reuse.originalMs >= common(first).durationMs);
+});
+
+test("quick checks reject rules referring to a test only present outside the candidate", async t => {
+  const f = await fixture(t);
+  const absent = "server/other-feature.test.ts";
+  const files = new Set(["server/source.test.js"]);
+  const steps = [{args: ["exec", "vitest", "run", ...files, absent]}];
+  assert.throws(() => verifyCandidateTests(files, steps), /other-feature\.test\.ts/);
+  files.add(absent);
+  verifyCandidateTests(files, steps);
+  mkdirSync(join(f.root, "scripts/release"), {recursive: true});
+  writeFileSync(join(f.root, "scripts/release/preflight.mjs"), "");
+  await git(f.root, ["add", "scripts/release/preflight.mjs"]);
+  await git(f.root, ["commit", "-qm", "partial rules"]);
+  await assert.rejects(inspectHandoffs({root: f.root, candidate: "HEAD", base: f.base, receipts: [f.output]}), /outside the candidate/);
+});
+
+test("a new rule for an unrelated feature is blocked even if its test already exists", () => {
+  const row = '  { source: /^server\\/memory\\.ts$/,\n    files: ["server/memory.test.ts"] },\n';
+  assert.throws(() => checkRuleScope("", row, ["server/connectors.ts"]), /no matching source/);
+  checkRuleScope("", row, ["server/memory.ts"]);
+  checkRuleScope("", row, ["server/memory.test.ts"]);
+  checkRuleScope(row, row.replaceAll("\n", "\r\n"), ["server/connectors.ts"]);
+});
+
+test("a corrected selection on the same base reuses only unchanged development test files", async t => {
+  const f = await fixture(t);
+  const selector = "scripts/release/preflight.mjs";
+  const names = ["server/direct.test.ts", "server/independent.test.ts", "server/added.test.ts"];
+  for (const name of names) writeFileSync(join(f.root, name), "");
+  mkdirSync(join(f.root, "scripts/release"), {recursive: true});
+  const rules = 'const rows = [\n  { source: /^server\\/a$/,\n    files: ["server/direct.test.ts"] },\n];\n';
+  writeFileSync(join(f.root, selector), rules);
+  f.input.base = f.base;
+  await createHandoff({...f, discover: () => names.slice(0, 2)});
+  await git(f.root, ["add", selector]);
+  await git(f.root, ["commit", "-qm", "freeze selector"]);
+  const revised = rules.replace("direct", "added");
+  writeFileSync(join(f.root, selector), revised);
+  const verify = name => createHandoff({...f, output: join(f.root, ".receipts", name, "receipt.json"), reuse: [f.output],
+    discover: ({files}) => files.includes(selector) ? [names[0]] : names});
+  const result = await verify("corrected");
+  assert.deepEqual(result.changedDependencies[names[0]], [selector]);
+  const related = result.checks.find(row => row.argv.includes(names[1]));
+  assert.deepEqual(related.reused.tests.filter(file => !related.reused.remaining.includes(file)).sort(), [names[1], "server/source.test.js"]);
+  assert.ok(!result.checks[0].reused);
+  assert.deepEqual([...related.reused.remaining].sort(), [names[2], names[0]]);
+  writeFileSync(join(f.root, selector), revised + "run();");
+  assert.equal((await verify("runner")).avoided.files, 0);
+  writeFileSync(join(f.root, selector), revised);
+  writeFileSync(join(f.root, "pnpm-lock.yaml"), "changed");
+  assert.equal((await verify("deps")).avoided.files, 0);
 });
 
 test("independent handoffs share identical checks but never reuse explicit checks, changed sources or invalid logs", async t => {

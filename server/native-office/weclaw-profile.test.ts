@@ -50,13 +50,20 @@ function fixture() {
 
 async function online() {
   const f = fixture(), sent: unknown[] = [], writes: string[] = [];
+  const directories: (string | null)[] = [];
+  const sessions = [{ id: "ses_a", directory: link.directory }, { id: "ses_b", directory: "C:/other", title: "secret" }];
   const server = createServer(async (req, res) => {
     const path = req.url!.split("?")[0]!;
     const reply = (v: unknown) => res.end(JSON.stringify(v));
     if (req.method !== "GET") writes.push(req.method + " " + path);
     if (path === "/doc") return reply({ paths: { "/session": { get: {} }, "/session/status": { get: {} } } });
-    if (path === "/session") return reply([{ id: "ses_a", directory: link.directory }, { id: "ses_b", directory: "C:/other", title: "secret" }]);
-    if (path === "/session/status") return reply({ ses_a: { type: "busy" } });
+    if (path === "/session") return reply(sessions);
+    if (path === "/session/status") {
+      const dir = new URL(req.url!, "http://localhost").searchParams.get("directory");
+      directories.push(dir);
+      if (dir === "C:/offline") { res.statusCode = 503; return reply({}); }
+      return reply(dir === link.directory ? { ses_a: { type: "busy" }, ses_c: { type: "retry" } } : {});
+    }
     if (path.endsWith("/messages")) return reply([{ info: { role: "assistant", id: "msg_a", sessionID: "ses_a", time: { created: 1 }, providerID: "lab", modelID: "large" }, parts: [] }]);
     if (path.endsWith("/global/models")) return reply({ models: [{ providerID: "lab", modelID: "small", key: "secret" }] });
     if (path.endsWith("/queue")) return reply({ ok: true, agent_id: "a", queue: [{ trace_id: "wait", text: "secret" }] });
@@ -78,8 +85,28 @@ async function online() {
   });
   cleanup.push(() => client.close());
   const call = async (name: string, args: object) => client.call("WECLAW_" + name, args, new AbortController().signal);
-  return { ...f, call, state, sent, writes };
+  return { ...f, call, state, sent, writes, sessions, directories };
 }
+
+test("only the current page's owned projects are queried once each and an unreachable snapshot stays unknown", async () => {
+  const f = await online();
+  for (const [id, dir] of [["ses_c", link.directory], ["ses_d", "C:/项目 & 工作"], ["ses_e", "C:/offline"]] as const) {
+    f.sessions.push({ id, directory: dir });
+    f.mapping.prepare("INSERT INTO AgentSession(agent_id,groupId,session_id,directory) VALUES ('a',?,?,?)").run(id, id, dir);
+  }
+  const list = await f.call("SESSION_LIST", {}) as { sessions: { sessionId?: string; sessionStatus: string }[] };
+  expect(Object.fromEntries(list.sessions.map(row => [row.sessionId ?? "home", row.sessionStatus]))).toEqual({
+    ses_a: "busy", ses_c: "retry", ses_d: "idle", ses_e: "unknown", home: "history-only",
+  });
+  expect(f.directories.sort()).toEqual(["C:/offline", link.directory, "C:/项目 & 工作"]);
+  f.directories.length = 0;
+  await f.call("SESSION_LIST", { limit: 1 });
+  expect(f.directories).toHaveLength(1);
+  f.directories.length = 0;
+  expect(await f.call("SESSION_SEND", { sessionId: "ses_e", text: "One" })).toMatchObject({ status: "queued", completion: "unverified" });
+  expect(f.directories).toEqual([]);
+  expect(f.sent).toHaveLength(1);
+});
 
 test("Home history requires the current composite identity, omits orphans and private parts", async () => {
   const f = await online();

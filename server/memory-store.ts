@@ -4,6 +4,7 @@ import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSy
 import { dirname, join, sep } from "node:path";
 
 import { writeFileAtomic } from "./atomic.ts";
+import { forgetTopicReads } from "./memory-navigation.ts";
 import { redactSecretsInText } from "./redact.ts";
 import {
   MEMORY_FILE_MAX_BYTES,
@@ -262,6 +263,7 @@ export function deleteMemoryDoc(botId: string, path: string): { path: string; be
   const absolute = resolveMemoryPath(botId, path);
   const current = readMemoryDoc(botId, path);
   if (current.exists) unlinkSync(absolute);
+  if (ref.kind === "topic") forgetTopicReads(botId, path);
   return { path, before: current.exists ? current.text : null };
 }
 

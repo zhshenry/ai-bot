@@ -42,6 +42,7 @@ import { isRemoteMcpServer, mcpServerServes, parseStoredMcpServer } from "./mcp-
 import { activeConnector } from "./connector-packages/runtime.ts";
 import { nativeOfficeApp } from "../shared/native-office.ts";
 import { tmeetToolEnvironment } from "./connector-packages/meeting.ts";
+import { enterpriseOfficeArgs } from "./native-office/enterprise.ts";
 import { parseJson, schemaIssue, type JsonObject, type JsonValue } from "./schema.ts";
 import { deciderConfigSchema, type DeciderConfig } from "./decider/config.ts";
 import { liveConfigSchema, liveConfigWithEnv, liveSettingEnv, type LiveConfig } from "./live-config.ts";
@@ -1175,9 +1176,11 @@ export function customMcpServers(cfg: AppConfig, only?: string[], botId?: string
         ...(server.githubRepositories && { githubRepositories: true as const }),
         ...(connector && { connectorTools: [...connector.tools] }) };
     } else {
-      const meeting = nativeOfficeApp(server) === "tmeet";
-      if (meeting && activeConnector("tmeet") === null) continue;
-      out[name] = { command: server.command, args: server.args, env: meeting ? { ...server.env, ...tmeetToolEnvironment() } : server.env };
+      const office = nativeOfficeApp(server);
+      if (office && activeConnector(office) === null) continue;
+      const args = office === "welink" || office === "weclaw" ? enterpriseOfficeArgs(office, server) : server.args;
+      if (!args) continue;
+      out[name] = { command: server.command, args, env: office === "tmeet" ? { ...server.env, ...tmeetToolEnvironment() } : server.env };
     }
   }
   return out;

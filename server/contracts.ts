@@ -154,6 +154,10 @@ export interface SendTurnInput {
   /** Scoped to the current direct turn and its authorized Feishu tables. */
   workbuddyHistory?: (signal: AbortSignal, approve: (preview: string) => Promise<boolean>) => Promise<{ ok: boolean; text: string }>;
   feishuBase?: ReturnType<typeof import("./im-channels/feishu-base-tool.ts").tableRunner>;
+  /** Local, attended user turns only. The host owns the destination and lifetime. */
+  codingJobs?: import("./coding-jobs.ts").CodingJobs;
+  onNativeExecution?: (sessionId: string, steer?: (text: string) => Promise<SteerOutcome>) => void;
+  codingWatch?: (application: string, sessionId: string | undefined, start: boolean, signal: AbortSignal, approve: (preview: object) => Promise<boolean>) => Promise<boolean>;
   /** Fresh owner selection, independent of execution approval and resume state. */
   toolScope?: ToolScope;
   /** A guest turn: no shell or command execution, no reads outside its folder. Sent only to drivers whose guestTurns is "confined". */

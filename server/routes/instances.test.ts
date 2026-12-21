@@ -2,6 +2,8 @@
 import { createServer, type RequestListener, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterEach, describe, expect, it } from "vitest";
+import { localConnectorGuard } from "../desktop-apps/connector.ts";
+import { createNativeCliApps } from "../native-cli-apps.ts";
 import { PiAgentDriver } from "../drivers/pi-agent.ts";
 
 import { instanceConfigs, type AppConfig } from "../config.ts";
@@ -262,7 +264,7 @@ describe("explicit CLI application connections", () => {
     let writes = 0;
     const { base } = await serve({ cfg, registry, describeInstances: () => registry.describe(), persistProviderInstance: async (_id, instances) => { writes++;cfg.instances = instances; } }, auth);
     const patch = (body: unknown) => fetch(`${base}/api/instances/claude`, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
-    return { cfg, patch, base, registry, writes: () => writes };
+    return { cfg, patch, base, registry, driver: fake.driver, writes: () => writes };
   }
 
   it("saves explicit connections and exposes the saved flag without replacing CLI settings", async () => {
@@ -275,6 +277,19 @@ describe("explicit CLI application connections", () => {
     expect(cfg.instances!.claude).toMatchObject({ cliConnected: true, config: { cli: "fixture-cli" } });
     expect((await patch({ cliConnected: false })).status).toBe(200);
     expect(cfg.instances!.claude.cliConnected).toBe(false);expect(writes()).toBe(2);
+  });
+
+  it("revokes pending approvals on reconnect even when the CLI and account stay the same", async () => {
+    const { patch, cfg, driver } = await cliConnection();
+    const apps = createNativeCliApps(() => cfg.instances!, () => driver);
+    expect((await patch({ cliConnected: true })).status).toBe(200);
+    const original = apps.captureSource!("claude")!, desktop = localConnectorGuard("claude-desktop", "session");
+    expect(original()).toBe(true);
+    expect((await patch({ cliConnected: false })).status).toBe(200);
+    expect((await patch({ cliConnected: true })).status).toBe(200);
+    expect(original()).toBe(false);
+    expect(apps.captureSource!("claude")!()).toBe(true);
+    expect(desktop()).toBe(true);
   });
 
   it("refuses an unavailable CLI without recording a connection", async () => {

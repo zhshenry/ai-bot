@@ -30,8 +30,9 @@ import { NativeCliAppCard } from "./NativeCliAppCard";
 import { DesktopAppCard } from "./DesktopAppCard";
 import { DESKTOP_APPS, type DesktopAppId } from "../../shared/desktop-apps";
 import { nativeCliName } from "@/lib/native-cli-name";
-import { grokCliSources, preferredGrokCli } from "@/lib/grok-cli-app";
-import { NATIVE_APPS, nativeApp, type NativeAppDefinition } from "../../shared/native-cli";
+import { nativeProducts } from "@/lib/native-products";
+import { nativeApp, type NativeAppDefinition } from "../../shared/native-cli";
+import { Select } from "./Select";
 import type { ConnectorSetup } from "@/lib/app-catalog-cache";
 export { ServiceIcon, type ToolkitCard } from "./ServiceIcon";
 export { preloadConnectedApps, type ConnectorInventory } from "@/lib/connected-apps";
@@ -138,7 +139,7 @@ export function PluginsPanel() {
   const [appsFilter, setAppsFilter] = useState<AppsFilter>("all");
   const [hostedConnected, setHostedConnected] = useState<HostedConnections | null>(null);
   const [mcpServers, setMcpServers] = useState<McpServerListing[]>([]);
-  const [packages, setPackages] = useState<boolean>();
+  const [packages, setPackages] = useState<{ public: boolean; enterprise: boolean }>();
   const [startAdding, setStartAdding] = useState(false);
   const [managerBusy, setManagerBusy] = useState(false);
   const [issues, setIssues] = useState<Set<string>>(() => new Set());
@@ -180,20 +181,29 @@ export function PluginsPanel() {
   const showEmail = shown("email", "email mail imap smtp mailbox " + t("email.title") + " " + t("email.description"), emailConnected, "email");
   const shownOffice = NATIVE_OFFICE_APPS.filter(id => shown(id, [id, t(`nativeOffice.${id}`), t(`nativeOffice.${id}Description`)].join(" "), !!officeConnected[id] && !issues.has(id), officeCategory(id)));
   const showCodeHub = shown("codehub", "CodeHub MR Issue 代码仓 合并请求 merge request repository", codeHubConnected, "company");
-  const grokSources = grokCliSources(instances);
-  const cliApps = NATIVE_APPS.filter(definition => definition.instanceId !== "cursor").map((definition) => ({ definition,
-    instance: definition.instanceId === "grok" ? preferredGrokCli(grokSources)
-      : instances.find((instance) => instance.instanceId === definition.instanceId && instance.driverKind === definition.driverKind),
-    words: `${definition.name} ${nativeCliName(definition.name)} ${definition.command} ${definition.instanceId === "grok" ? "cursor-agent agent" : ""} ${t(definition.source === "cli" ? "nativeCli.cliGroup" : "nativeCli.desktopGroup")} ${t("piAgent.cliApps")}`,
-  }));
-  const shownClis = cliApps.filter(({ definition, words, instance }) => shown("cli-" + definition.instanceId, words, instance?.cliConnected === true, "local-ai"));
-  const shownDesktopApps = DESKTOP_APPS.filter(app => shown(app.id, `${app.name} ${app.keywords} ${t("desktopApps.group")} ${t("piAgent.cliApps")}`, app.id === "workbuddy-desktop" ? workbuddyConnected : app.id === "codeai-desktop" ? codeaiConnected : peerConnected[app.id] ?? null, "local-ai"));
+  const cliApps = nativeProducts(instances);
+  const desktopConnected = (id: DesktopAppId) => id === "workbuddy-desktop" ? workbuddyConnected : id === "codeai-desktop" ? codeaiConnected : peerConnected[id];
+  const pairedCli = (id: DesktopAppId) => cliApps.find(app => app.external?.id === id)?.preferred;
+  const shownClis = cliApps.filter(({ id, name, sources, preferred, external }) => {
+    if (external) return false;
+    const words = [name, t("piAgent.cliApps"), id === "grok" ? "cursor-agent agent" : "",
+      ...sources.flatMap(({ definition }) => [definition.name, nativeCliName(definition.name), definition.command, appCaption("cli-" + definition.instanceId),
+        t(definition.source === "cli" ? "nativeCli.cliGroup" : "nativeCli.desktopGroup")])];
+    return shown("cli-" + id, words.join(" "), preferred.instance?.cliConnected === true, "local-ai");
+  }).sort((a, b) => b.sources.length - a.sources.length);
+  const shownDesktopApps = DESKTOP_APPS.filter(app => {
+    const cli = pairedCli(app.id);
+    const keywords = cli ? [cli.definition.command, cli.definition.name, t("nativeCli.cliGroup")] : [];
+    return shown(app.id, [app.name, app.keywords, t("desktopApps.group"), t("piAgent.cliApps"), ...keywords].join(" "),
+      !!desktopConnected(app.id) || !!cli?.instance?.cliConnected, "local-ai");
+  });
   const ownServers = mcpServers.filter(ownMcpServer);
   const attentionCount = attention.size + ownServers.filter(server => mcpHealth(server) === "attention").length;
   const ownServerShown = (server: McpServerListing) => filter === mcpHealth(server) && matchesCatalogSearch(`${server.name} ${isRemoteMcpListing(server) ? server.url : [server.command, ...server.args].join(" ")}`, search);
   const connectedCount = HOSTED_MCP_APPS.filter((app) => hostedConnected?.[app.id] === true).length + ownServers.filter(server => mcpHealth(server) === "connected").length
     + Number(codeHubConnected === true) + channels.filter(id => channelStates[id] === "connected").length
-    + NATIVE_OFFICE_APPS.filter(id => officeConnected[id] === true && !issues.has(id)).length + Number(emailConnected === true) + Number(workbuddyConnected === true) + Number(codeaiConnected === true) + Object.values(peerConnected).filter(Boolean).length + cliApps.filter(({ instance }) => instance?.cliConnected === true).length;
+    + NATIVE_OFFICE_APPS.filter(id => officeConnected[id] === true && !issues.has(id)).length + Number(emailConnected === true) + DESKTOP_APPS.filter(app => desktopConnected(app.id) || pairedCli(app.id)?.instance?.cliConnected).length
+    + cliApps.filter(({ preferred, external }) => !external && preferred.instance?.cliConnected === true).length;
   const hasOtherCards = shownHosted.size > 0 || showEmail || showCodeHub || shownOffice.length > 0 || shownChannels.length > 0
     || ownServers.some(ownServerShown);
   const hasCards = hasOtherCards || shownClis.length > 0 || shownDesktopApps.length > 0;
@@ -242,8 +252,9 @@ export function PluginsPanel() {
       dialogRef.current?.querySelector<HTMLButtonElement>('[data-apps-filter="mcp"]')?.focus({ preventScroll: true });
       return;
     }
-    if (detail) backButtonRef.current?.focus({ preventScroll: true });
-    else if (detailTrigger.current) {
+    if (detail) {
+      if (!dialogRef.current?.querySelector("[data-product-source]:focus")) backButtonRef.current?.focus({ preventScroll: true });
+    } else if (detailTrigger.current) {
       if (listRef.current) listRef.current.scrollTop = listPosition.current;
       if (detailTrigger.current.isConnected && !detailTrigger.current.closest("[hidden], [inert], .hidden")) detailTrigger.current.focus({ preventScroll: true });
       else dialogRef.current?.querySelector<HTMLInputElement>("input")?.focus({ preventScroll: true });
@@ -287,27 +298,27 @@ export function PluginsPanel() {
     };
   }, [dispatch]);
 
-  const packageId = !detail || detail.kind === "mcp" || detail.kind === "codehub" ? ""
+  const packageId = !detail || detail.kind === "mcp" ? ""
     : detail.kind === "native" ? detail.definition.instanceId === "cursor" ? "grok" : detail.definition.instanceId
-    : detail.kind === "hosted" ? detail.app.id : detail.kind === "email" ? "email" : detail.id;
+    : detail.kind === "hosted" ? detail.app.id : detail.kind === "email" || detail.kind === "codehub" ? detail.kind : detail.id;
+  const product = cliApps.find(app => app.external?.id === packageId || app.sources.some(source => source.definition.instanceId === packageId));
+  const selected = product?.sources.find(source => source.definition.instanceId === packageId);
   const localVisible = shownClis.length > 0 || shownDesktopApps.length > 0 || filter === "local-ai";
-  const localAiSection = <section key="local-ai" hidden={!localVisible} data-apps-section="apps-local-ai-title" aria-labelledby="apps-local-ai-title" className={localVisible ? "flex min-w-0 flex-col gap-2 border-b border-hairline/60 pb-3" : "hidden"}>
-    <h2 id="apps-local-ai-title" className="px-2 text-[14px] font-semibold text-ink">{t("piAgent.cliApps")}</h2>
-    {(["desktop", "cli"] as const).map((source) => {
-      const apps = shownClis.filter(({ definition }) => definition.source === source);
-      return (apps.length > 0 || source === "desktop") && <div className={apps.length || shownDesktopApps.length ? source === "desktop" ? "[&_section>div:first-child]:sr-only" : undefined : "hidden"} key={source} data-native-app-group={source}>
-        <AppsSection id={`apps-native-${source}-title`} title={t(source === "cli" ? "nativeCli.cliGroup" : "desktopApps.group")}>
-          {source === "desktop" && DESKTOP_APPS.map(app => <div key={app.id} className={shownDesktopApps.includes(app) ? "contents" : "hidden"}><DesktopAppCard id={app.id} refreshKey={cardsRefresh} onConnection={desktopConnection(app.id)} onOpen={() => openDetail({ kind: "desktop-app", id: app.id })} /></div>)}
-          {apps.map(({ definition, instance }) => <NativeCliAppCard key={definition.instanceId} definition={definition} instance={instance}
-            sources={definition.instanceId === "grok" ? grokSources : undefined} onOpen={() => openDetail({ kind: "native", definition })} />)}
-        </AppsSection>
-      </div>;
-    })}
-    {localVisible && shownClis.length === 0 && shownDesktopApps.length === 0 && <div className="flex min-h-40 flex-col items-center justify-center text-center" role="status">
-      <div className="text-[14px] font-medium text-ink">{t("connectors.noAppsFound")}</div>
-      <button type="button" className="mt-2 text-[13px] text-accent-text" onClick={() => setSearch("")}>{t("hub.clear")}</button>
-    </div>}
-  </section>;
+  const localAiSection = <div key="local-ai" hidden={!localVisible} className="min-w-0 border-b border-hairline/60 pb-3">
+    <AppsSection id="apps-local-ai-title" title={t("piAgent.cliApps")}>
+      {DESKTOP_APPS.map(app => <div key={app.id} className={shownDesktopApps.includes(app) ? "contents" : "hidden"}><DesktopAppCard id={app.id} refreshKey={cardsRefresh} cliConnected={pairedCli(app.id)?.instance?.cliConnected} onConnection={desktopConnection(app.id)} onOpen={() => {
+        const cli = pairedCli(app.id);
+        openDetail(cli && !desktopConnected(app.id) && (cli.instance?.cliConnected || cli.detected)
+          ? { kind: "native", definition: cli.definition } : { kind: "desktop-app", id: app.id });
+      }} /></div>)}
+      {shownClis.map(app => <NativeCliAppCard key={app.id} product={app} definition={app.preferred.definition} instance={app.preferred.instance}
+        onOpen={() => openDetail({ kind: "native", definition: app.preferred.definition })} />)}
+      {localVisible && shownClis.length === 0 && shownDesktopApps.length === 0 && <div className="col-span-full flex min-h-40 flex-col items-center justify-center text-center" role="status">
+        <div className="text-[14px] font-medium text-ink">{t("connectors.noAppsFound")}</div>
+        <button type="button" className="mt-2 text-[13px] text-accent-text" onClick={() => setSearch("")}>{t("hub.clear")}</button>
+      </div>}
+    </AppsSection>
+  </div>;
   return (
     <div className="glass-popup-frame" style={glassPopupFrameStyle()} onMouseDown={(event) => event.target === event.currentTarget && close()}>
       <div aria-hidden="true" className="glass-scrim pointer-events-none absolute inset-0" />
@@ -377,11 +388,22 @@ export function PluginsPanel() {
           </div>}
         </div>
         {detail && <div data-app-detail={detail.kind} className="min-h-0 flex-1 overflow-y-auto px-5 pb-7 pt-3 sm:px-7">
-          <ConnectorPackage key={packageId} id={packageId} name={appDetailName(detail)} enabled={packages}>
+          {product && (product.external || product.sources.length > 1) && <label className="mb-5 flex flex-wrap items-center justify-between gap-2 text-[13px] text-ink-secondary">
+            {t("nativeCli.codexSource")}
+            <Select popup="menu" data-product-source value={packageId} className="max-w-full" onChange={event => {
+              const source = product.sources.find(item => item.definition.instanceId === event.currentTarget.value);
+              if (source) setDetail({ kind: "native", definition: source.definition });
+              else if (product.external?.id === event.currentTarget.value) setDetail({ kind: "desktop-app", id: product.external.id });
+            }}>
+              {product.external && <option value={product.external.id}>{product.external.name} Desktop · {t(desktopConnected(product.external.id) ? "apps.connected" : "apps.detail.disconnected")}</option>}
+              {product.sources.map(({ definition, instance }) => <option key={definition.instanceId} value={definition.instanceId}>
+                {nativeCliName(definition.name)} · {t(instance?.cliConnected ? "apps.connected" : "apps.detail.disconnected")}
+              </option>)}
+            </Select>
+          </label>}
+          <ConnectorPackage key={packageId} id={packageId} name={appDetailName(detail)} enabled={packages?.public} enterpriseEnabled={packages?.enterprise}>
           {detail.kind === "native" && <NativeCliAppCard key={detail.definition.instanceId} definition={detail.definition} page
-            instance={detail.definition.instanceId === "grok" ? preferredGrokCli(grokSources)
-              : instances.find(instance => instance.instanceId === detail.definition.instanceId && instance.driverKind === detail.definition.driverKind)}
-            sources={detail.definition.instanceId === "grok" ? grokSources : undefined} onHost={window.ogb?.remoteClient?.active === true} />}
+            instance={selected?.instance} sources={selected?.legacy} onHost={window.ogb?.remoteClient?.active === true} />}
           {detail.kind === "office" && <NativeOfficeCard key={detail.id} id={detail.id} page refreshKey={cardsRefresh} onConnection={(id, connected) => setOfficeConnected(current => current[id] === connected ? current : { ...current, [id]: connected })} />}
           {detail.kind === "codehub" && <CodeHubCard refreshKey={cardsRefresh} onConnection={setCodeHubConnected} />}
           {detail.kind === "desktop-app" && <DesktopAppCard key={detail.id} id={detail.id} refreshKey={cardsRefresh} onConnection={desktopConnection(detail.id)} />}

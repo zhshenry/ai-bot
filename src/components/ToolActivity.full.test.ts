@@ -25,6 +25,20 @@ const toggle = async (open: boolean) => {
 const shown = () => [...host.querySelectorAll("pre")].at(-1)?.textContent;
 
 describe("ToolActivity: a clipped step", () => {
+  it("only enters while running and keeps the same open step on completion", async () => {
+    act(() => root.render(createElement(ToolActivity, { tool: { name: "Bash" }, live: true, source })));
+    const details = host.querySelector("details")!;
+    expect(details.classList.contains("turn-tool-enter")).toBe(true);
+    await toggle(true);
+    render({ output: "Done" });
+    expect(host.querySelector("details")).toBe(details);
+    expect(details.open).toBe(true);
+    expect(shown()).toBe("Done");
+    act(() => root.render(null));
+    render({ output: "Done" });
+    expect(host.querySelector(".turn-tool-enter")).toBeNull();
+  });
+
   it("loads its whole output once, when first opened", async () => {
     api.mockResolvedValue({ output: whole });
     render({ output: preview, clipped: true });

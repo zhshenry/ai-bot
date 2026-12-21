@@ -260,6 +260,18 @@ export async function accountKey(request: Request) {
   return digest(JSON.stringify([account.email, account.accountId ?? null]));
 }
 
+export function codexProfileKey(environment: Record<string, string>, key: string) {
+  return digest(JSON.stringify([codexConversationSource(environment), key]));
+}
+
+export async function codexExecution(request: Request, profile: string | undefined, thread: any) {
+  if (!profile || !hasStoredIdentity(thread) || thread.status?.type !== "active") return;
+  const result = await request("thread/turns/list", { threadId: thread.id, itemsView: "notLoaded", sortDirection: "desc", limit: 1 });
+  const turn = result?.data?.[0];
+  if (!turn?.id || typeof turn.id !== "string" || turn.status !== "inProgress") return;
+  return { executionKey: digest(JSON.stringify([profile, thread.cwd, thread.id, thread.path, thread.createdAt, turn.id])), activeTurnId: turn.id };
+}
+
 function hasStoredIdentity(thread: any) {
   return !!thread && !thread.ephemeral && typeof thread.path === "string" && isAbsolute(thread.path) && Number.isFinite(thread.createdAt);
 }
@@ -376,7 +388,7 @@ async function withLatestTurns(request: Request, threads: CodexConversation[], s
   return rows;
 }
 
-export async function readCodexConversations(cli: string, environment: Record<string, string>, query: Query, signal: AbortSignal): Promise<any> {
+export async function readCodexConversations(cli: string, environment: Record<string, string>, query: Query, signal: AbortSignal, observe = false): Promise<any> {
   const saved: any[] = [];
   let key: string | undefined;
   const source = codexConversationSource(environment);
@@ -389,15 +401,18 @@ export async function readCodexConversations(cli: string, environment: Record<st
   }
   const result = await withCodexConversationRpc(cli, environment, signal, async (request, reportedHome) => {
     const home = codexHome(nativeCliEnvironment(environment));
-    if (directory && (!home || !reportedHome || relative(home, reportedHome))) directory = undefined;
+    if (!home || !reportedHome || relative(home, reportedHome)) {
+      if (observe) throw new Error("The selected Codex profile could not be verified.");
+      directory = undefined;
+    }
     const limit = Math.max(1, Math.min(50, Math.trunc(query.limit || 20)));
     if (query.action === "list") {
       // Codex 0.167 defaults to CLI/VS Code sources; Desktop app-server history needs an explicit source filter.
       const result = await request("thread/list", { cursor: query.cursor, limit, modelProviders: [], sortKey: "updated_at",
         sourceKinds: ["cli", "vscode", "exec", "appServer", "subAgent", "subAgentReview", "subAgentCompact", "subAgentThreadSpawn", "subAgentOther", "unknown"] });
-      if (result.data?.length && (directory || sharedHome(environment))) {
+      if (observe || result.data?.length && (directory || sharedHome(environment))) {
         key = await accountKey(request).catch(() => undefined);
-        saved.push(...result.data);
+        saved.push(...(result.data ?? []));
       }
       const threads = await withLatestTurns(request, (result.data ?? []).slice(0, limit).map(codexConversation), signal);
       return { threads, nextCursor: result.nextCursor ?? null, order: "updatedAt-desc" };
@@ -407,13 +422,13 @@ export async function readCodexConversations(cli: string, environment: Record<st
     const thread = codexConversation(result.thread);
     if (thread.id !== query.threadId) throw new Error("Codex returned a different conversation. No conversation was changed.");
     if (query.action === "inspect") return thread;
-    if (directory || sharedHome(environment)) {
+    if (observe || directory || sharedHome(environment)) {
       key = await accountKey(request).catch(() => undefined);
       saved.push(result.thread);
     }
     if (query.action === "status") {
       const [row] = await withLatestTurns(request, [thread], signal);
-      return { source: "saved-history", thread: { id: row.id, status: row.status, latestTurn: row.latestTurn }, canControlCurrentTurn: false };
+      return { source: "saved-history", thread: { id: row.id, status: row.status, latestTurn: row.latestTurn, ...(observe ? { cwd: row.cwd } : {}) }, canControlCurrentTurn: false };
     }
     let history;
     try { history = await request("thread/turns/list", { threadId: thread.id, cursor: query.cursor, limit, itemsView: "full", sortDirection: "desc" }); }
@@ -436,6 +451,8 @@ export async function readCodexConversations(cli: string, environment: Record<st
     throw error;
   });
   if (!key) return result;
+  const profileKey = codexProfileKey(environment, key);
+  if (observe) Object.assign(result, { profileKey });
   if (directory && source === codexConversationSource(environment)) {
     const events = recentCodexSignals(directory, key);
     const rows = "threads" in result && result.threads ? result.threads : "thread" in result && result.thread ? [result.thread] : [];
@@ -455,7 +472,8 @@ export async function readCodexConversations(cli: string, environment: Record<st
       const live = (await request("thread/read", { threadId: row.id, includeTurns: false })).thread;
       if (sameLoadedThread(row, live)) {
         const { id, status, activeFlags } = codexConversation(live);
-        sessions.push({ id, status, activeFlags });
+        const execution = observe ? await codexExecution(request, profileKey, live).catch(() => undefined) : undefined;
+        sessions.push({ id, status, activeFlags, ...execution });
       }
     }
     return sessions.length ? { scope: "matching-loaded-threads-only", sessions, desktopSync: "unverified" } : undefined;

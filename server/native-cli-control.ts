@@ -2,7 +2,8 @@ import { createHash, randomUUID } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
 import { stripVTControlCharacters } from "node:util";
 import { allowsTool, parseToolScope } from "../shared/tool-scope.ts";
-import { codexConversation, withCodexConversationRpc, type CodexConversation } from "./codex-conversations.ts";
+import { accountKey, codexExecution, codexProfileKey, sharedHome, codexConversation, withCodexConversationRpc, type CodexConversation } from "./codex-conversations.ts";
+import { codexHome } from "./drivers/codex-identity.ts";
 import { resolveClaudeConfigDir } from "./drivers/claude.ts";
 import { userHome } from "./env-path.ts";
 import { nativeCliEnvironment } from "./native-cli-environment.ts";
@@ -29,12 +30,17 @@ type RenameControl = { application: "codex" | "codex-desktop" | "codeai-desktop"
 type DesktopCodexStatus = { application: "codex-desktop"; action: "status"; threadId: string };
 export type CliControl = DesktopCodexStatus | RenameControl | CodexControl | ClaudeControl | GrokCliControl | HermesCliControl | LiveControl | WorkBuddySessionControl | PeerSessionControl;
 export type CliControlApproval = (details: Record<string, unknown>) => Promise<boolean>;
+export type CodexTarget = { profileKey: string; project: string };
 interface ControlSource {
   cli: string; environment: Record<string, string>; signal: AbortSignal; assertCurrent(): void;
 }
 
 export function permitsCliControl(scope: unknown, id: string): id is CliControl["application"] {
   if (id !== "codex" && id !== "codex-desktop" && id !== "codeai-desktop" && id !== "claude" && id !== "grok" && id !== "cursor" && id !== "hermes" && id !== "pi" && id !== "deepseek" && id !== "workbuddy-desktop" && !isDesktopPeer(id)) return false;
+  return permitsManagedJob(scope, id);
+}
+
+export function permitsManagedJob(scope: unknown, id: string) {
   const permitted = (name: string) => allowsTool(scope, { kind: "native", name });
   if (!permitted(CODING_SESSION_CONTROL) || !permitted("run_cli")) return false;
   if (id !== "codex" && id !== "codex-desktop") return permitted("coding_threads");
@@ -103,7 +109,7 @@ export function parseCliControl(raw: unknown): CliControl | null {
   return null;
 }
 
-export async function controlCodexCli(source: ControlSource, query: CodexControl, bound: CodexConversation | undefined, approve: CliControlApproval) {
+export async function controlCodexCli(source: ControlSource, query: CodexControl, bound: CodexConversation | undefined, approve: CliControlApproval, observe = false, expected?: CodexTarget) {
   const { action, threadId, turnId, message } = query;
   const shared = action !== "queue" && action !== "queue_status";
   const writing = action === "queue" || action === "steer" || action === "interrupt";
@@ -111,7 +117,10 @@ export async function controlCodexCli(source: ControlSource, query: CodexControl
   if (writing && !await approve({ application: "Codex CLI", action, threadId, title: bound!.title, project: bound!.cwd,
     ...(turnId ? { turnId } : {}), ...(message !== undefined ? { message } : {}) })) throw new Error("Permission denied or expired. Leave the session as it is.");
   source.assertCurrent();
-  return withCodexConversationRpc(source.cli, source.environment, source.signal, async request => {
+  return withCodexConversationRpc(source.cli, source.environment, source.signal, async (request, home) => {
+    const key = (observe || expected) && home && home === (shared ? sharedHome(source.environment) : codexHome(nativeCliEnvironment(source.environment))) ? await accountKey(request).catch(() => undefined) : undefined;
+    const profileKey = key && codexProfileKey(source.environment, key);
+    if (expected && (profileKey !== expected.profileKey || bound?.cwd !== expected.project)) throw new Error("The selected Codex account or project changed.");
     if (action === "active_list") {
       const limit = query.limit ?? 20;
       let page;
@@ -125,13 +134,15 @@ export async function controlCodexCli(source: ControlSource, query: CodexControl
       for (const id of page.data.slice(0, limit)) {
         if (!codexId(id)) { unavailable++; continue; }
         try {
-          const thread = codexConversation((await request("thread/read", { threadId: id, includeTurns: false })).thread);
+          const live = (await request("thread/read", { threadId: id, includeTurns: false })).thread;
+          const thread = codexConversation(live);
           if (thread.id !== id) throw new Error("Codex returned another session.");
-          sessions.push(thread);
+          const execution = profileKey ? await codexExecution(request, profileKey, live).catch(() => undefined) : undefined;
+          sessions.push({ ...thread, ...execution });
         } catch { source.signal.throwIfAborted(); unavailable++; }
       }
       source.assertCurrent();
-      return { sessions, nextCursor: page.nextCursor ?? null, truncated: page.data.length > limit, unavailable,
+      return { sessions, ...(observe ? { profileKey } : {}), nextCursor: page.nextCursor ?? null, truncated: page.data.length > limit, unavailable,
         scope: "connected-shared-local-server", complete: !page.nextCursor && page.data.length <= limit && unavailable === 0,
         hint: "These are loaded sessions in this shared service, not every terminal on the computer. Check each runtime status; a loaded session can be idle." };
     }
@@ -163,6 +174,10 @@ export async function controlCodexCli(source: ControlSource, query: CodexControl
       }
     }
     if (action === "queue") {
+      if (turnId || expected) {
+        const [latest] = await latestTurns();
+        if (!turnId || latest?.id !== turnId || latest.status !== "inProgress") throw new Error("The selected Codex turn changed or ended.");
+      }
       const receiptId = randomUUID();
       source.assertCurrent();
       try {
@@ -177,7 +192,7 @@ export async function controlCodexCli(source: ControlSource, query: CodexControl
     const [latest] = await latestTurns();
     const activeTurnId = thread.status === "active" && latest?.status === "inProgress" && codexId(latest.id) ? latest.id : null;
     source.assertCurrent();
-    if (action === "status") return { threadId, status: thread.status, activeFlags: thread.activeFlags ?? [], activeTurnId,
+    if (action === "status") return { threadId, ...(observe ? { profileKey, project: thread.cwd } : {}), status: thread.status, activeFlags: thread.activeFlags ?? [], activeTurnId,
       canControlCurrentTurn: !!activeTurnId,
       ...(thread.status === "active" && !activeTurnId ? { controlReason: "The service reports activity but has not verified the exact active turn. Refresh status before controlling it." } : {}),
       latestTurn: latest ? { id: latest.id, status: latest.status } : null };

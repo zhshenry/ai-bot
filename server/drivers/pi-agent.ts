@@ -38,7 +38,10 @@ import { promptHalves, readPromptSplitReceipt, splitSessionNote, withContextNote
 import { writeTurnHandoff, type HandoffInput } from "../turn-continuation.ts";
 import type { ApplicationReceipt } from "../../shared/application-task.ts";
 import type { CodexConversationQuery } from "../codex-conversations.ts";
-import { cliControlActions, CODING_SESSION_CONTROL, parseCliControl, permitsCliSessionAction, permitsCliSessionRead } from "../native-cli-control.ts";
+import { nativeTaskDefaults, nativeProductRoutes } from "../../shared/native-products.ts";
+import { cliControlActions, CODING_SESSION_CONTROL, parseCliControl, permitsCliSessionAction, permitsCliSessionRead, permitsManagedJob } from "../native-cli-control.ts";
+import { codingOverview } from "../coding-overview.ts";
+import { nativeApp } from "../../shared/native-cli.ts";
 import { codingSessionEvidence } from "../coding-session-evidence.ts";
 import { appendDecision } from "../decision-log.ts";
 import { piCompaction } from "./pi-compaction.ts";
@@ -372,24 +375,38 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
         const receipts = new Map<string, ApplicationReceipt>();
         const occupied = new Set<string>();
         const codexApp = (id: string) => id === "codex" || id === "codex-desktop";
-        if (input.cliApps && input.cliApps.list().length > 0 && !turn.guestConfined && allowsTool(parsed.scope, { kind: "native", name: "run_cli" })) {
+        const nativeApps = input.cliApps?.list() ?? [];
+        const routes = nativeProductRoutes(nativeApps.map(app => app.id));
+        const jobSources = turn.codingJobs && turn.botId && !turn.guestConfined && allowsTool(parsed.scope, { kind: "native", name: "coding_threads" })
+          ? nativeApps.filter(app => nativeApp(app.id) && permitsManagedJob(parsed.scope, app.id)).map(app => app.id) : [];
+        if (input.cliApps && nativeApps.length > 0 && !turn.guestConfined && allowsTool(parsed.scope, { kind: "native", name: "run_cli" })) {
           const apps = input.cliApps;
-          const modelFields = apps.list().some(app => codexApp(app.id) || app.id === "codeai-desktop") ? {
+          const ids = nativeApps.map(app => app.id);
+          const defaults = nativeTaskDefaults(ids);
+          const preferred = defaults.length ? `New defaults: ${defaults.join(", ")}. ` : "";
+          const modelFields = nativeApps.some(app => codexApp(app.id) || app.id === "codeai-desktop") ? {
             model: { type: "string", minLength: 1, maxLength: 200, description: "Exact same-provider ID from models." },
             effort: { type: "string", minLength: 1, maxLength: 40, description: "Listed level. May reset on resume." },
           } : {};
           const nativeAskId = (threadId: string, requestId: string) => `native-${threadId}-${requestId}`;
-          registered.push({ name: "run_cli", label: "CLI 应用", description: `Resume: threadId only. Create: newConversation=true + existing projectPath. Neither: temporary. Do not ask the person to copy a known ID. Clarify ambiguity. Keep project/config/permissions. Codex/CodeAI model or effort only if requested, on first or idle task. No dummy tasks, replacements or uncertain replays. Use controls while active. Desktop visibility unknown. Report here.`,
-            parameters: { type: "object", properties: { application: { type: "string", enum: apps.list().map((app) => app.id) }, task: { type: "string", minLength: 1 }, threadId: { type: "string", minLength: 1 }, newConversation: { type: "boolean" }, projectPath: { type: "string", minLength: 1 }, ...modelFields }, required: ["application", "task"],
+          registered.push({ name: "run_cli", label: "CLI 应用", description: `${preferred}${routes.size ? "Use auto:product for new tasks unless a source is specified. " : ""}${jobSources.length ? "background on request; persistent only, no prompts. " : ""}Keep source/project/config/grants. Resume threadId or newConversation+existing projectPath, else temporary. Do not ask the person to copy a known ID. Clarify ambiguity.${"model" in modelFields ? " Model/effort on request if new/idle." : ""} Active: use controls. No probes/replays. Report here; Desktop visibility unknown.`,
+            parameters: { type: "object", properties: { application: { type: "string", enum: [...ids, ...routes.keys()] }, ...(jobSources.length ? { background: { type: "boolean" } } : {}), task: { type: "string", minLength: 1 }, threadId: { type: "string", minLength: 1 }, newConversation: { type: "boolean" }, projectPath: { type: "string", minLength: 1 }, ...modelFields }, required: ["application", "task"],
               dependencies: {
                 projectPath: { required: ["newConversation"], properties: { newConversation: { const: true } }, not: { required: ["threadId"] } },
                 newConversation: { anyOf: [{ properties: { newConversation: { const: false } } }, { required: ["projectPath"] }] },
               }, additionalProperties: false }, replay: "never",
             execute: async (_id, params) => {
-              const args = params as { application: string; task: string; threadId?: string; newConversation?: boolean; projectPath?: string; model?: string; effort?: string };
+              const raw = params as { application: string; task: string; threadId?: string; newConversation?: boolean; projectPath?: string; model?: string; effort?: string; background?: boolean };
+              const selected = routes.get(raw.application);
+              if (selected && raw.threadId !== undefined || !selected && !ids.includes(raw.application)) return textResult({ ok: false, text: "Choose the original connected application. Auto selection is for new tasks only." });
+              const args = selected ? { ...raw, application: selected } : raw;
+              if (args.background && (!jobSources.includes(args.application) || !args.newConversation && !args.threadId))
+                return textResult({ ok: false, text: "Choose a connected CLI and a new or existing session with control permission." });
               const selection = { ...(args.model !== undefined ? { model: args.model } : {}), ...(args.effort !== undefined ? { effort: args.effort } : {}) };
               if (Object.keys(selection).length && (!codexApp(args.application) && args.application !== "codeai-desktop" || !args.newConversation && !args.threadId)) return textResult({ ok: false, text: "Model and effort require a new or existing Codex or CodeAI conversation." });
               if (args.threadId !== undefined && !args.threadId.trim() || (args.newConversation ? args.threadId !== undefined || !args.projectPath?.trim() : args.projectPath !== undefined)) return textResult({ ok: false, text: "Continue with threadId only. Create with newConversation=true and projectPath only." });
+              const sameSource = apps.captureSource?.(args.application);
+              const sourceChanged = () => textResult({ ok: false, text: "The selected source changed. Not sent. Check the original connection. Do not resend or switch applications." });
               const reason = await delegatedStorageRefusal(args.task, args.projectPath ?? turn.cwd);
               if (reason) return textResult({ ok: false, text: reason });
               const sessionId = args.threadId;
@@ -409,12 +426,23 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
               const summary = safe(JSON.stringify(args)), shown = { title: "run_cli", permissionTool: "run_cli", input: args, ask: true };
               const full = (turn.approvalModeNow?.() ?? turn.approvalMode) === "full";
               const blocked = approval.floored({ full, threadId: turn.threadId, botId: turn.botId, shown, summary });
+              if (sameSource && !sameSource()) return sourceChanged();
+              let boundCwd: string | undefined;
               if (!blocked && args.threadId) {
                 if (!apps.conversations || !permitsCliSessionRead(parsed.scope, args.application)) return textResult({ ok: false, text: "Reading the selected conversation is outside this Bot's permissions." });
                 const prepared = await apps.conversations({ application: args.application, action: "bind", threadId: args.threadId }, parent, abort.signal);
                 if (!prepared.ok) return textResult(prepared);
+                if (sameSource && !sameSource()) return sourceChanged();
+                boundCwd = prepared.boundCwd;
+                if (boundCwd) shown.input = { ...args, projectPath: boundCwd };
               }
-              if (blocked || !await authorize(shown)) { denials.push("run_cli");return textResult({ ok: false, text: refusal(blocked, (message) => emit({ ...base(), type: "runtime.notice", message })) }); }
+              if (args.background && !blocked && sameSource && turn.codingJobs) {
+                if (!await approval.ask("run_cli", safe(JSON.stringify(shown.input)), undefined, undefined, true) || abort.signal.aborted || !sameSource())
+                  return textResult({ ok: false, text: "Background delegation not sent." });
+                return textResult(turn.codingJobs.start({ ...args, projectPath: boundCwd ?? args.projectPath }, sameSource));
+              }
+              if (args.background || blocked || !await authorize(shown)) { denials.push("run_cli");return textResult({ ok: false, text: refusal(blocked, (message) => emit({ ...base(), type: "runtime.notice", message })) }); }
+              if (sameSource && !sameSource()) return sourceChanged();
               const checking = new Map<string, { settle?: () => void }>();
               return textResult(await apps.run(args.application, args.task, parent, abort.signal, async (request) => {
                 const requestId = request.requestId;
@@ -427,8 +455,9 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
                 const check: { settle?: () => void } = {};
                 checking.set(id, check);
                 try {
-                  if (await delegatedStorageRefusal(request.command?.command ?? request.commandLine ?? request.summary, request.command?.cwd ?? args.projectPath ?? turn.cwd)) return { behavior: "deny" };
+                  if (await delegatedStorageRefusal(request.command?.command ?? request.commandLine ?? request.summary, request.command?.cwd ?? boundCwd ?? args.projectPath ?? turn.cwd)) return { behavior: "deny" };
                 } finally { checking.delete(id); }
+                if (sameSource && !sameSource()) return { behavior: "deny" };
                 const decision = approval.ask(request.tool ?? "run_cli", safe(request.summary), undefined, id, request.requiresExplicitApproval, { command: request.command, commandLine: request.commandLine, reads: request.reads, approvalScope: request.approvalScope });
                 check.settle?.();
                 return { behavior: await decision ? "allow" : "deny" };
@@ -445,11 +474,10 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
                 if (event.type === "item.started") emit({ ...item, type: event.type, title: event.title ? safe(event.title) : undefined,
                   summary: event.summary ? safe(event.summary) : undefined, input: event.input ? safe(event.input) : undefined });
                 else emit({ ...item, type: event.type, ok: event.ok, output: event.output ? safe(event.output) : undefined });
-              }, ...(args.threadId ? [{ threadId: args.threadId, ...selection }] as const : args.newConversation ? [{ create: true, projectPath: args.projectPath, ...selection }] as const : [] as const)));
+              }, ...(args.threadId ? [{ threadId: args.threadId, boundCwd, ...selection }] as const : args.newConversation ? [{ create: true, projectPath: args.projectPath, ...selection }] as const : [] as const)));
             },
           });
         }
-        const nativeApps = input.cliApps?.list() ?? [];
         const permitsAlias = (name: string) => allowsTool({ deny: parsed.scope?.deny ?? [] }, { kind: "native", name });
         for (const { name, apps } of [
           { name: "coding_threads", apps: nativeApps.filter(app => !codexApp(app.id) || permitsAlias("codex_threads")) },
@@ -461,6 +489,14 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
               .filter(id => turn.botId && apps.some(app => app.id === id) && cliControlActions[id as keyof typeof cliControlActions].some(action => permitsCliSessionAction(parsed.scope, id, action))) as Array<keyof typeof cliControlActions>;
             const control = targets.length ? input.cliApps.control?.bind(input.cliApps) : undefined;
             const historyActions = ["list", "read", "bind", "unbind", "bindings"];
+            const available = apps.map(app => app.id);
+            const sources = turn.botId ? available.filter(id => nativeApp(id) && permitsCliSessionRead(parsed.scope, id)) : [];
+            const managed = name === "coding_threads" && jobSources.length > 0 && turn.codingJobs?.hasJobs();
+            if (managed) historyActions.push("jobs", "job_stop", "job_append");
+            if (sources.length) historyActions.push("overview");
+            const canWatch = !!turn.codingWatch && sources.length > 0;
+            if (canWatch) historyActions.push("track", "untrack", "watch_new", "unwatch_new");
+            if (sources.length > 1) available.push("all");
             if (apps.some(app => codexApp(app.id) || app.id === "codeai-desktop")) historyActions.push("models");
             const canRename = targets.some(id => (codexApp(id) || id === "codeai-desktop") && permitsCliSessionAction(parsed.scope, id, "rename"));
             const grokControl = targets.some(id => id === "grok" || id === "cursor");
@@ -475,20 +511,40 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
               ...(grokControl || hermesControl || liveControl || workbuddyControl || targets.includes("officeace-desktop") ? { sessionKey: { type: "string" }, runtimeKey: { type: "string" }, title: { type: "string", maxLength: 200 } } : {}),
             };
             const controlHelp = !control ? "" : (targets.includes("codex")
-              ? " Codex CLI: active_list covers the shared local service only. status can fall back to history. Neither needs binding or execution grants; loaded is not necessarily running. queue_status checks receiptId. queue does not start a turn. steer/interrupt require the verified active turnId and write permission. Confirm writes; do not infer global idle from history." : "")
-              + (targets.some(codexApp) ? " Start with Codex list for recent sessions, then status for the latest turn without chat bodies. Reuse the known threadId for status. Report saved outcomes and recent event hints separately from live execution." : "")
+              ? " Codex active_list: shared service only. Loaded isn't running. queue starts no turn; queue_status by receiptId. Confirm writes; steer/interrupt need verified active turnId." : "")
+              + (targets.some(codexApp) ? " Codex list then status by threadId (no bodies). Separate history, events and live evidence." : "")
               + (canRename ? " Codex/CodeAI rename: confirm threadId and title. Verify readback; never retry uncertain writes." : "")
-              + (targets.includes("claude") ? " Claude CLI: background_list after /bg; logs/stop use jobId+jobKey." : "")
+              + (targets.includes("claude") ? " Claude /bg logs/stop: jobId+jobKey." : "")
               + (grokControl ? " Grok CLI: active_list/status uses its shared leader. status supplies sessionKey and runtimeKey for rename/delete/steer/interrupt. Controls target that session. Confirm writes; never repeat unknown results." : "")
               + (hermesControl ? " Hermes CLI: active_list/status attaches to its existing local gateway. status supplies sessionKey/runtimeKey for rename/delete/steer/interrupt. Titles use at most 100 characters. Confirm writes; queued is not completed; never repeat unknown results." : "")
               + (liveControl ? " Pi/DSH: enable_control installs an opt-in native bridge; reload Pi or load its patch in the original DSH Web/Remote Host. active_list/status supply sessionKey/runtimeKey for steer/queue/interrupt/rename. Confirm writes; unknown results must not be replayed. Native approvals remain in the original app." : "")
               + (targets.includes("officeace-desktop") ? " OfficeAce (果办): use status and its sessionKey for confirmed rename. Use run_cli to continue the selected local chat or create one in a project. Queued or accepted is not completed. Read the chat for later replies. Cloud history may be incomplete. Only on explicit cloud requests use cloud_create with title, then status and its sessionKey/runtimeKey for the available cloudAction: cloud_send with message or cloud_stop for the whole cloud chat. Each needs confirmation. Never use run_cli for cloud. Interrupt only a single verified local agent with fresh status keys and confirmation. Delete only checks impact and is blocked when incomplete. Never replay uncertain writes." : "")
               + (workbuddyControl ? " Desktop chats: status supplies sessionKey/runtimeKey for rename/delete/interrupt. Confirm writes. run_cli prepares the association for the selected existing chat or explicitly creates one in a registered native project. Native permissions are confirmed in the original app; never replay unknown results." : "");
             registered.push({ name, label: name === "codex_threads" ? "Codex 会话" : "Coding Agent 会话", replay: "never",
-              description: "Page native chats. Resolve this/latest/project from dialogue/list; reuse IDs, clarify ambiguity by title/project/time. Titles are not contents. Reads need no bind; bind/unbind are bookmarks, not grants. Follow observation/execution: saved status or prior turns are not live proof; updatedAt is activity, not creation. State unknown reasons and coverage limits. run_cli prepares association. CLI/Desktop differ. Never guess or replace." + (historyActions.includes("models") ? " models lists Codex or CodeAI choices for run_cli. Report any fallback; CodeAI effort is requested only." : "") + controlHelp,
-              parameters: { type: "object", properties: { application: { type: "string", enum: apps.map(app => app.id) }, action: { type: "string", enum: control ? [...new Set([...historyActions, ...targets.flatMap(target => cliControlActions[target].filter(action => permitsCliSessionAction(parsed.scope, target, action)))])] : historyActions }, threadId: { type: "string", minLength: 1, description: "Reuse the exact ID from dialogue/results; no manual copying." }, cursor: { type: "string" }, limit: { type: "integer", minimum: 1, maximum: 50 }, ...controlFields }, required: ["application", "action"], additionalProperties: false },
+              description: (managed ? "jobs lists background work; jobId for result, job_stop or job_append(message). " : "") + (canWatch ? "Explicit only (24h): track current threadId turn or watch_new per source. " : "") + (sources.length ? "overview: live and recent. " : "") + (sources.length > 1 ? "all only for multi-app requests. " : "") + "Reuse IDs. Disambiguate by project/title/time. Read before citing. Bind only bookmarks. Report execution gaps. History is not live. updatedAt means activity. Never switch source." + (historyActions.includes("models") ? " models: Codex/CodeAI; disclose fallback, effort unverified." : "") + controlHelp,
+              parameters: { type: "object", properties: { application: { type: "string", enum: available }, action: { type: "string", enum: control ? [...new Set([...historyActions, ...targets.flatMap(target => cliControlActions[target].filter(action => permitsCliSessionAction(parsed.scope, target, action)))])] : historyActions }, threadId: { type: "string", minLength: 1 }, cursor: { type: "string" }, limit: { type: "integer", minimum: 1, maximum: 50 }, ...controlFields, ...(managed ? { jobId: { type: "string" }, message: { type: "string", maxLength: 4000 } } : {}) }, required: ["application", "action"], additionalProperties: false },
               execute: async (_id, params) => {
                 const args = params as CodexConversationQuery;
+                const action = (params as { action: string }).action;
+                if (managed && turn.codingJobs && ["jobs", "job_stop", "job_append"].includes(action) && available.includes(args.application)
+                  && (jobSources.includes(args.application) || args.application === "all" && action === "jobs")) {
+                  return textResult(await turn.codingJobs.command(params as { application: string; action: string }, abort.signal,
+                    preview => approval.ask(name, safe(JSON.stringify(preview)), undefined, undefined, true)));
+                }
+                if (["track", "untrack", "watch_new", "unwatch_new"].includes(action)) {
+                  const sourceOnly = action.endsWith("_new");
+                  const start = action === "track" || action === "watch_new";
+                  if (!canWatch || !turn.codingWatch || !sources.includes(args.application) || (sourceOnly ? args.threadId !== undefined : !args.threadId?.trim())) {
+                    return textResult({ ok: false, text: "Choose one authorized source and an exact session for task tracking." });
+                  }
+                  const ok = await turn.codingWatch(args.application, args.threadId, start, abort.signal,
+                    preview => approval.ask(name, safe(JSON.stringify(preview)), undefined, undefined, true));
+                  return textResult({ ok, text: ok ? JSON.stringify({ tracking: start, application: args.application, threadId: args.threadId })
+                    : "Tracking unchanged. Check the selected source, permissions and original execution." });
+                }
+                if (action === "overview" && sources.length && available.includes(args.application)) {
+                  return textResult(await codingOverview(input.cliApps!, turn, abort.signal, args.application, sources));
+                }
                 if (!apps.some(app => app.id === args.application)) return textResult({ ok: false, text: "This native application is outside the conversation tool's permissions." });
                 if (!historyActions.includes(args.action)) {
                   const query = parseCliControl(params);
@@ -502,9 +558,11 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
                   } catch (error) { return textResult(codingSessionEvidence({ ok: false, text: error instanceof Error ? error.message : String(error) }, query.application, query.action)); }
                 }
                 if (args.action === "bind" || args.action === "unbind") {
+                  const sameSource = input.cliApps?.captureSource?.(args.application);
                   const summary = safe(JSON.stringify(args)), full = (turn.approvalModeNow?.() ?? turn.approvalMode) === "full", shown = { title: name, permissionTool: name, input: { ...args }, ask: true };
                   const blocked = approval.floored({ full, threadId: turn.threadId, botId: turn.botId, shown, summary });
                   if (blocked || !await authorize(shown)) { denials.push(name); return textResult({ ok: false, text: refusal(blocked, message => emit({ ...base(), type: "runtime.notice", message })) }); }
+                  if (sameSource && !sameSource()) return textResult({ ok: false, text: "The selected source changed. No binding was changed." });
                 }
                 return textResult(codingSessionEvidence(await conversations(args, turn, abort.signal), args.application, args.action));
               },
@@ -638,8 +696,10 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
               if (message.stopReason === "error" && !budgetFailure) providerFailure = failure;
             }
           } else if (event.type === "tool_execution_start") {
-            if (event.toolName === "run_cli" && codexApp(event.args?.application)) receipts.set(event.toolCallId, { status: "unsent", reason: "invalidArgs" });
-            emit({ ...base(), type: "item.started", itemType: "tool", itemId: event.toolCallId, title: event.toolName, input: safe(JSON.stringify(event.args)) });
+            const resolved = event.toolName === "run_cli" && !event.args?.threadId && routes.get(event.args?.application);
+            const shownArgs = resolved ? { ...event.args, application: resolved } : event.args;
+            if (event.toolName === "run_cli" && codexApp(shownArgs?.application)) receipts.set(event.toolCallId, { status: "unsent", reason: "invalidArgs" });
+            emit({ ...base(), type: "item.started", itemType: "tool", itemId: event.toolCallId, title: event.toolName, input: safe(JSON.stringify(shownArgs)) });
           } else if (event.type === "tool_execution_end") {
             lastToolFailed = event.isError;
             const result = event.result as { content?: Array<{ type: string; text?: string }> };

@@ -1,13 +1,14 @@
 import assert from "node:assert/strict";
-import { randomBytes, randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import test from "node:test";
 import { parse } from "yaml";
 import { closingOriginals, packagePlan, repo, scopeStatus, seal, unseal, unpackPlan, verifyScope, workflow } from "./cloud-input.mjs";
-import { checkpointFiles, restoreCheckpoint, saveCheckpoint } from "./cloud-checkpoint.mjs";
+import { checkpointFiles, publication, publishPacket, restoreCheckpoint, saveCheckpoint, storeRehearsal, verifiedRehearsal } from "./cloud-checkpoint.mjs";
 import { cloudRequest, rehearse } from "./cloud-run.mjs";
-import { completedAttempt, frozenInputs, releaseRoute, verifyRehearsal } from "./cloud-dispatch.mjs";
+import { completedAttempt, followPublication, frozenInputs, releaseRoute, verifyRehearsal } from "./cloud-dispatch.mjs";
+import { inspectReleaseFiles, releaseFiles } from "./release-assets.mjs";
 import { checkpointArtifact, resumeArchive } from "./cloud-archive.mjs";
 import { hash, readJson, writeJson } from "./runner-io.mjs";
 
@@ -43,9 +44,93 @@ test("only a main dispatch of the exact approved candidate may reach the protect
   const write = yaml.jobs.rc.steps.filter(step => JSON.stringify(step).includes("AI_BOT_RELEASE_TOKEN"));
   assert.equal(write.length, 1);
   assert.equal(write[0].if, "inputs.mode == 'publish'");
+  assert.match(yaml.jobs.rc.steps.find(step => step.id === "checkpoint").if, /inputs.mode == 'rehearse' && success\(\)/);
   const probe = yaml.jobs.rc.steps.find(step => step.if?.includes("inputs.mode == 'probe'"));
   assert.equal(probe.env.GH_TOKEN, "${{ github.token }}");
   assert.equal(probe.run, "pnpm release:cloud:run");
+});
+
+test("follow waits for the exact original publication and stops on failure or ambiguity", async () => {
+  const inputs = {mode: "publish", candidate, request: randomUUID()};
+  const run = {id: 52, run_attempt: 1, repository: {full_name: repo}, path: ".github/workflows/" + workflow,
+    event: "workflow_dispatch", head_branch: "main", head_sha: candidate, display_title: "RC publish " + inputs.request,
+    status: "completed", conclusion: "success"};
+  const steps = [new Error("offline"), {workflow_runs: []}, {workflow_runs: [run]}, {...run, status: "queued"},
+    {...run, status: "in_progress"}, run];
+  const states = [], delays = [];
+  const id = await followPublication(inputs, async () => {
+    const next = steps.shift();
+    if (next instanceof Error) throw next;
+    return next;
+  }, row => states.push(row.status), async ms => delays.push(ms));
+  assert.equal(id, "52");
+  assert.deepEqual(states, ["queued", "in_progress", "completed"]);
+  assert.deepEqual(delays, [2000, 10000, 45000, 20000]);
+  for (const change of [{head_sha: "b".repeat(40)}, {conclusion: "failure"}, {run_attempt: 0}, {head_branch: "dev"}]) {
+    await assert.rejects(followPublication(inputs, async path => path.includes("?") ? {workflow_runs: [run]} : {...run, ...change},
+      () => {}), /publication identity|successful cloud release/i);
+  }
+  await assert.rejects(followPublication(inputs, async () => ({workflow_runs: [run, run]})), /Ambiguous/);
+  await assert.rejects(followPublication(inputs, async () => ({workflow_runs: []}), () => {}, async () => {}), /never redispatch/);
+});
+
+test("only authenticated, unchanged full rehearsals supply the original installer", async t => {
+  const root = directory(t), archive = join(root, "archive"), folder = join(root, "input");
+  const ref = {run: 55, attempt: 2, request: randomUUID(), blob: "d".repeat(40)};
+  const plan = {tag, candidate, base: "c".repeat(40), ciRun: 123};
+  const packet = randomBytes(100), key = randomBytes(32), environment = ["windows", "22"];
+  assert.deepEqual(publication(publishPacket(packet, ref)), {rehearsal: ref, packet});
+  assert.equal(publication(publishPacket(packet)).rehearsal, null);
+  assert.throws(() => publication(publishPacket(packet, {...ref, run: -1})), /identity/);
+  const version = tag.slice(1), release = join(root, "release");
+  const [exe, block, meta, sums] = releaseFiles(version);
+  const report = {phase: "full", workers: 1, status: "passed", steps: [{status: "passed"}],
+    candidate, base: plan.base, dirty: false, relatedInWindowsMatrix: true, finishedAt: new Date().toISOString()};
+  let builds = 0;
+  const driver = {
+    authorize() {}, checkWindows() {}, checkHandoffs() {}, handoffs() {}, checkAssets() {},
+    preflight() {
+      writeJson(join(root, ".aibot-scratch/verify-evidence/release-preflight/report.json"), report);
+      return {candidate, finishedAt: report.finishedAt};
+    },
+    windows() { return {candidate, runId: plan.ciRun, attempt: 1}; },
+    build() {
+      builds++;
+      mkdirSync(release);
+      for (const name of [exe, block]) writeFileSync(join(release, name), "fixture");
+      const sha = createHash("sha512").update("fixture").digest("base64");
+      writeFileSync(join(release, meta), ["version: " + version, "files:", "  - url: " + exe, "    sha512: " + sha,
+        "    size: 7", "path: " + exe, "sha512: " + sha].join("\n"));
+      writeFileSync(join(release, sums), [exe, block, meta].map(name => hash(readFileSync(join(release, name))) + " *" + name).join("\n"));
+      return inspectReleaseFiles(release, version);
+    },
+  };
+  const proof = await rehearse(driver);
+  const identity = [repo, candidate, "rehearse", ref.request, ref.blob, ref.run, ref.attempt].join("/");
+  storeRehearsal({root, folder, archive, identity, key, packet, plan, proof, environment});
+  const run = {id: ref.run, run_attempt: ref.attempt, repository: {full_name: repo}, head_repository: {full_name: repo},
+    path: ".github/workflows/" + workflow, head_branch: "main", head_sha: candidate, event: "workflow_dispatch",
+    display_title: "RC rehearse " + ref.request, status: "completed", conclusion: "success"};
+  const artifact = {name: "rc-state-55-2", id: 11, workflow_run: run, size_in_bytes: 500, digest: "sha256:" + "c".repeat(64)};
+  const read = async endpoint => endpoint.includes("artifacts") ? {artifacts: [artifact]} : run;
+  const target = join(root, "publish");
+  const check = overrides => verifiedRehearsal({ref, root: target, folder: mkdtempSync(join(root, "verify-")), plan,
+    packet, key, environment, read, download: async () => archive, ...overrides});
+  const verified = await check();
+  assert.deepEqual(verified.windows, proof.windows);
+  assert.deepEqual(verified.preflight.rehearsal, ref);
+  await assert.rejects(verified.prepare({checkBuildTarget() {throw new Error("existing release");}}), /existing/);
+  const assets = await verified.prepare({checkBuildTarget() {}, checkAssets: saved => assert.deepEqual(saved, proof.assets)});
+  assert.deepEqual(assets.map(item => item.sha256), proof.assets.map(item => item.sha256));
+  assert.equal(builds, 1);
+  assert.equal(await check({environment: ["changed"]}), null);
+  await assert.rejects(check({ref: {...ref, attempt: 3}}), /attempt/);
+  await assert.rejects(check({packet: randomBytes(100)}), /inputs/);
+  await assert.rejects(check({plan: {...plan, ciRun: 124}}), /inputs/);
+  await assert.rejects(check({key: randomBytes(32)}));
+  await assert.rejects(check({download: async () => {artifact.id++; return archive;}}), /artifact changed/);
+  writeFileSync(join(archive, exe + ".bin"), "corrupt");
+  await assert.rejects(check(), /Damaged/);
 });
 
 test("later requests do not replace approved work or override an explicit wait for everyone", () => {

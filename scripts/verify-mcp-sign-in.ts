@@ -6,6 +6,7 @@ import { join, resolve } from "node:path";
 import { promisify } from "node:util";
 import { launchVerificationServer, runControlAiBot } from "./control-ai-bot.ts";
 import { ensureUiBrowser } from "./testing/control-ai-bot-ui.ts";
+import { windowsShellEnvironment } from "../server/browser-engine.ts";
 import { fixtureApi, mountPreview, type MountedPreview } from "./testing/preview-fixture.ts";
 import { startFakeOAuth } from "../server/testing/fake-oauth-server.ts";
 import { startFakeHttpMcp } from "../server/testing/fake-http-mcp-server.ts";
@@ -54,8 +55,9 @@ try {
     AGENT_BROWSER_HEADLESS: "1", AGENT_BROWSER_NO_WEBMCP: "1",
     ...(chrome ? { AGENT_BROWSER_EXECUTABLE_PATH: chrome } : {}),
   };
+  Object.assign(env, windowsShellEnvironment(binary, env));
   const command = async (...args: string[]) => {
-    const { stdout } = await promisify(execFile)(binary, [...args, "--json"], { env, timeout: 30_000, maxBuffer: 4 * 1024 * 1024 });
+    const { stdout } = await promisify(execFile)(binary, [...args, "--json"], { env, timeout: 30_000, windowsHide: true, maxBuffer: 4 * 1024 * 1024 });
     const result = JSON.parse(stdout);
     assert.equal(result.success, true, JSON.stringify(result.error));
     return result.data;

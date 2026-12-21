@@ -1,4 +1,5 @@
 import { validRepositoryQuery } from "../github/repository-queries.ts";
+import { githubRead } from "../github/mcp-network.ts";
 import { lenientToolValidator, schemaProblems } from "../mcp-schema-validator.ts";
 import type { ChatToolCallView, ChatToolSession } from "./chat-mcp-tools.ts";
 
@@ -39,7 +40,7 @@ export class GitHubReadPlan {
   attempt(call: ChatToolCallView, request: string) {
     const page = call.kind === "browser" && call.operation === "agent_browser_open" && typeof call.input.url === "string"
       && URL.parse(call.input.url)?.origin === "https://github.com";
-    if (!page && !(call.github && ["get_me", "list_my_repositories", "search_repositories", "search_commits", "list_commits", "list_releases"].includes(call.definition?.name ?? ""))) return;
+    if (!page && !(call.github && githubRead(call.definition?.name ?? call.permissionTool?.split("__").at(-1)))) return;
     const key = JSON.stringify([request, call.github, call.permissionTool, call.input]);
     if (this.failed.has(key)) return { reason: "This GitHub lookup already failed. Do not repeat it. Report the limitation or ask for the repository link." };
     return { record: (result: { ok: boolean }) => { if (!result.ok) this.failed.add(key); } };

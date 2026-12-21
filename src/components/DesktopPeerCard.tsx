@@ -10,7 +10,7 @@ import { AppDetailSection } from "./AppDetailSection";
 import { AppDisconnect, ConnectionList, ConnectionRow, CapabilityLine, ConnectionHeader, ConnectionTips, DisconnectDialog, PeerConnections } from "./DesktopConnections";
 import type { WorkBuddyStatus } from "../../shared/workbuddy";
 import { openExternalLink } from "@/lib/app-links";
-import { useConnectorPackage } from "./ConnectorPackage";
+import { ConnectorStatus, useConnectorPackage } from "./ConnectorPackage";
 
 const CAPSULE = "inline-block max-w-full rounded-full px-2.5 py-[3px] text-[12px] font-medium leading-[18px]";
 const TONE_CLASS = {
@@ -31,7 +31,7 @@ function connectionTone(failed: boolean, status: DesktopPeerStatus | null): Conn
   return "neutral";
 }
 
-export function DesktopPeerCard({ id, icon, onOpen, onConnection, refreshKey = 0 }: { id: DesktopPeerId; icon: ReactNode; onOpen?(): void; onConnection?(connected: boolean): void; refreshKey?: number }) {
+export function DesktopPeerCard({ id, icon, onOpen, cliConnected, onConnection, refreshKey = 0 }: { id: DesktopPeerId; icon: ReactNode; onOpen?(): void; cliConnected?: boolean; onConnection?(connected: boolean): void; refreshKey?: number }) {
   useActiveLocale();
   const [status, setStatus] = useState<DesktopPeerStatus | null>(null);
   const connector = useConnectorPackage();
@@ -108,7 +108,7 @@ export function DesktopPeerCard({ id, icon, onOpen, onConnection, refreshKey = 0
     if (disconnectAll) return setDisconnectTarget("all");
     return choice === "desktop" ? change(false, true) : changeSignin(false, choice === "all");
   };
-  if (onOpen) return <AppCatalogRow attention={!!configured && !connectingNow && !signinWaiting && !!(status?.problem || signin?.problem)} partial={!officeAce && !connectingNow && !signinWaiting && desktop !== !!signin?.connected} id={id} name={name} icon={icon} connected={desktop || signin?.connected === true} statusLabel={status?.state === "connecting" || signinWaiting ? t("desktopPeer.connecting") : officeAce ? undefined : connectionSummary(!!signin?.connected, desktop, desktop)} onOpen={onOpen} />;
+  if (onOpen) return <AppCatalogRow attention={!!configured && !connectingNow && !signinWaiting && !!(status?.problem || signin?.problem)} partial={!officeAce && !connectingNow && !signinWaiting && desktop !== !!signin?.connected} id={id} name={name} icon={icon} connected={cliConnected || desktop || signin?.connected === true} statusLabel={cliConnected && !desktop && !signin?.connected ? "CLI" : status?.state === "connecting" || signinWaiting ? t("desktopPeer.connecting") : officeAce ? undefined : connectionSummary(!!signin?.connected, desktop, desktop)} onOpen={onOpen} />;
   const loginLink = signinWaiting && signin?.login?.url && <button type="button" className="mt-2 text-accent-text underline" onClick={() => void openExternalLink(signin.login!.url!).catch(() => setFailed(true))}>{t("workbuddy.openLogin")}</button>;
   return <div data-app-tile={id} className="flex min-w-0 flex-col gap-5">
     <ConnectionHeader name={name} icon={icon} disconnect={officeAce ? !!status?.connected && !connectingNow : disconnectAll}
@@ -122,7 +122,7 @@ export function DesktopPeerCard({ id, icon, onOpen, onConnection, refreshKey = 0
       <PeerConnections protocol={qoder ? "0.6.9" : "3.4.25 / 3.4.33"} status={status} busy={busy} loginLink={loginLink} onCheckin={() => signinWaiting ? void changeSignin() : connector.connect(() => void changeSignin(), !!configured)}
         onDesktop={onDemand => connectingNow ? void change() : connector.connect(() => void change(false, onDemand), !!configured)} onDisconnect={setDisconnectTarget} />
     </> : <>
-      {officeAce && status?.supported && !failed && !status.problem ? <ConnectionList>
+      {officeAce && status?.supported && !failed && !status.problem ? <ConnectionList connector>
         <ConnectionRow title={t("desktopPeer.signin.desktop")} caption={status.account}
           tone={status.connected ? "ready" : connectingNow ? "progress" : "neutral"} label={t(`desktopPeer.state.${status.state}`)}>
           {status.account && <p>{t("desktopPeer.account", { account: status.account, version: status.version ?? "" })}</p>}
@@ -131,6 +131,7 @@ export function DesktopPeerCard({ id, icon, onOpen, onConnection, refreshKey = 0
       </ConnectionList> : <div role={failed || status?.problem ? "alert" : "status"} aria-live="polite">
       <span data-connection-tone={tone} className={`${CAPSULE} ${TONE_CLASS[tone]}`}>{failed ? t("desktopPeer.error") : !status ? t("desktopApps.checking") : !status.supported ? t("nativeOffice.windowsOnly") : status.problem ? t(`desktopPeer.problem.${status.problem}`, { version: status.version ?? "" }) : t(`desktopPeer.state.${status.state}`)}</span>
       {status?.account && <p className="mt-2 break-all text-[13px] leading-5 text-ink-secondary">{t("desktopPeer.account", { account: status.account, version: status.version ?? "" })}</p>}
+      <ConnectorStatus standalone />
     </div>}
     {officeAce && (status?.desktopConfigured ?? (status?.configured && !signin?.configured)) && !status?.connected && status?.state !== "connecting" && <button type="button" className="ui-button ui-button-sm self-start rounded-full" disabled={busy} onClick={() => setDisconnectTarget("desktop")}>{t("connectors.disconnect")}</button>}
     </>}

@@ -33,7 +33,7 @@ import { HealthShown, pageHealthLine } from "./health.ts";
 import type { HoldLimits } from "./hold.ts";
 import { errorResult, shapeResult, textResult, withParts, type ToolResult } from "./shape.ts";
 import { TabRegistry, type Tab } from "./tabs.ts";
-import { formWarning, uncheckedFormAction } from "./form-workflow.ts";
+import { formWarning, observationRef, uncheckedFormAction } from "./form-workflow.ts";
 import { parseToolCall, RESTART_TOOL, TOOL_LIST } from "./tools.ts";
 import { ViewerHub, type Viewer, type ViewerOptions, type ViewerOutput } from "./viewers/core.ts";
 
@@ -532,7 +532,7 @@ export class BrowserService {
     if (!readsDuringHold(parsed.call)) run.cookies?.invalidate();
     control.call = parsed.call.name;
     try {
-      const result = await executeTool(this.#context(profile, run, deadline), parsed.call);
+      const result = await executeTool(this.#context(profile, run, deadline), parsed.call, observationRef(params));
       beforeDispatch?.();
       return shapeResult(result, parsed.call.name);
     } catch (error) {

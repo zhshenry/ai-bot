@@ -10,6 +10,19 @@ import { nativeOfficeRoutes } from "../routes/native-office.ts";
 import { PASS } from "../routes/table.ts";
 import { autoVerdict } from "../auto-approve.ts";
 import { resolveCliSpawn } from "../env-path.ts";
+import { switchConnector } from "../connector-packages/runtime.ts";
+import { ChatMcpClient } from "../drivers/chat-mcp-tools.ts";
+import { enterpriseOfficeArgs, officeToolAllowed } from "./enterprise.ts";
+import { generateKeyPairSync } from "node:crypto";
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+import { ConnectorHost } from "../connector-packages/host.ts";
+import { buildConnector, signCatalog } from "../../scripts/release/connector-package.ts";
+import { removeTempDir } from "../testing/cleanup.ts";
+import { customMcpServers } from "../config.ts";
+import { perTurnCustomMcp } from "../mcp-registry.ts";
 
 const cleanup: Array<() => unknown> = [];
 afterEach(async () => { delete process.env.AI_BOT_TEST_OFFICE_ORIGIN; for (const fn of cleanup.splice(0).reverse()) await fn(); });
@@ -38,6 +51,95 @@ function host(mailSource?: ConstructorParameters<typeof NativeOfficeConnections>
 }
 
 describe("native office connections", () => {
+  test.each(["welink", "weclaw"] as const)("disabling %s blocks an open MCP session and keeps legacy account and CLI settings", async id => {
+    const f = await fixture(), { connection, servers } = host();
+    await connection.connect(id);
+    const saved = JSON.stringify(servers);
+    connection.start();
+    const tools = id === "welink" ? ["read"] : ["discover"];
+    const adapter = '(op, input) => op === "model-list" ? input.candidates[0] : input.fields[0]';
+    const home = realpathSync(mkdtempSync(join(tmpdir(), "aibot-office-package-")));
+    cleanup.push(() => removeTempDir(home));
+    cleanup.push(() => switchConnector(id, undefined));
+    const { privateKey, publicKey } = generateKeyPairSync("ed25519");
+    const pkg = buildConnector({
+      "manifest.json": { id, source: "enterprise", version: "1.0.0", minHost: "0.2.4", api: 1, platform: "win32-x64",
+        runtime: "enterprise", entry: "connector.json", dependencies: [id], tools },
+      "connector.json": { service: id, transport: "native" }, "adapter.js": adapter,
+    }, "Fixture", privateKey);
+    const signed = signCatalog({ source: "enterprise", keyId: "office", sequence: 1, issuedAt: Date.now() - 1000,
+      expiresAt: Date.now() + 120000, entries: [pkg.item], revoked: [] }, privateKey);
+    mkdirSync(join(home, id));
+    writeFileSync(join(home, pkg.path), pkg.bytes);
+    writeFileSync(join(home, "connectors.json"), JSON.stringify(signed));
+    const packages = new ConnectorHost({ dataDir: home, changed: () => {}, source: { base: pathToFileURL(home).href,
+      kind: "enterprise", key: publicKey, keyId: "office", platform: "win32-x64", hostVersion: "0.2.4" } });
+    const plan = await packages.prepare(id);
+    await packages.install(id, plan.token, new AbortController().signal);
+    const server = servers[id];
+    expect(enterpriseOfficeArgs(id, { ...server, command: "external" })).toBeUndefined();
+    const custom = customMcpServers({ mcpServers: servers });
+    const configured = perTurnCustomMcp({ integrations: { custom } }).integrations.custom[id]!;
+    if (!("command" in configured)) throw new Error("Expected native command");
+    expect(configured.env).toEqual(server.env);
+    expect(JSON.stringify(configured)).not.toContain(adapter);
+    const other = new ChatMcpClient({ ...configured, args: ["--experimental-strip-types", ...configured.args] });
+    cleanup.push(() => other.close());
+    const stale = (method: string, params: object = {}) => other.call(method, params, new AbortController().signal, 15000);
+    const client = new ChatMcpClient(server);
+    cleanup.push(() => client.close());
+    const rpc = (method: string, params: object) => client.call(method, params, new AbortController().signal, 15000);
+    const listing = await rpc("tools/list", {}) as { tools: { name: string }[] };
+    expect(await stale("tools/list")).toEqual(listing);
+    const names = listing.tools.map(row => row.name);
+    const allowed = id === "welink" ? "WELINK_HELP" : "WECLAW_AGENT_MODELS";
+    const denied = id === "welink" ? "WELINK_WRITE" : "WECLAW_AGENT_TASK";
+    expect(names).toContain(allowed);
+    expect(names).not.toContain(denied);
+    if (id === "weclaw") {
+      f.receipt('{"data":{"providers":[{"id":"fixture","models":["fixture:demo"],"secret":"hidden"}]}}');
+      const result = await rpc("tools/call", { name: allowed, arguments: {} });
+      expect(JSON.stringify(result)).toContain("fixture:demo");
+      expect(JSON.stringify(result)).not.toContain("hidden");
+    }
+    const before = f.calls.length;
+    await expect(rpc("tools/call", { name: denied, arguments: {} })).rejects.toThrow();
+    const path = join(home, "connector-packages", id + ".json");
+    const contents = readFileSync(path, "utf8"), tampered = JSON.parse(contents);
+    tampered.installed.bytes = Buffer.from("unexpected package").toString("base64");
+    writeFileSync(path, JSON.stringify(tampered));
+    expect(await stale("tools/list")).toEqual({ tools: [] });
+    writeFileSync(path, contents);
+    packages.manage(id, "disable");
+    expect(customMcpServers({ mcpServers: servers })).toEqual({});
+    expect(await stale("tools/call", { name: allowed, arguments: {} })).toMatchObject({ isError: true });
+    await expect(rpc("tools/call", { name: allowed, arguments: {} })).rejects.toThrow();
+    await expect(connection.connect(id)).rejects.toThrow("disabled");
+    expect((await connection.check(id)).connected).toBe(false);
+    expect(f.calls).toHaveLength(before);
+    expect(JSON.stringify(servers)).toEqual(saved);
+    packages.manage(id, "enable");
+    expect(await stale("tools/list")).toEqual({ tools: [] });
+    expect((await connection.check(id)).connected).toBe(true);
+    packages.manage(id, "uninstall");
+    expect(connection.status(id).connected).toBe(false);
+    expect(JSON.stringify(servers)).toEqual(saved);
+  }, 30000);
+
+  test("send, other writes and mail aliases have separate package grants", () => {
+    cleanup.push(() => switchConnector("welink", undefined));
+    const grant = (tool: string) => switchConnector("welink", {
+      instance: tool, config: { service: "welink", transport: "native" }, tools: ["read", tool],
+    });
+    for (const tool of ["write", "send"]) {
+      grant(tool);
+      expect(officeToolAllowed("welink", "WELINK_WRITE", { service: "im", subcommand: "send-to-user" })).toBe(tool === "send");
+      expect(officeToolAllowed("welink", "WELINK_READ", { service: "mail", subcommand: "send" })).toBe(tool === "send");
+      expect(officeToolAllowed("welink", "WELINK_MAIL_SEND_MESSAGE")).toBe(tool === "send");
+      expect(officeToolAllowed("welink", "WELINK_WRITE", { service: "meeting", subcommand: "cancel" })).toBe(tool === "write");
+      expect(officeToolAllowed("welink", "WELINK_MAIL_SAVE_ATTACHMENT")).toBe(tool === "write");
+    }
+  });
   test("mail availability stays closed without evidence and does not invoke mail commands", async () => {
     const f = await fixture(), { connection } = host();
     expect(connection.mailAvailability()).toEqual({ mailbox: null, send: false });

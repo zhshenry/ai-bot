@@ -11,10 +11,10 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildErrorPage, desktopViewerErrorPage, showBootFailure } from "./error-pages.mjs";
-import { startCua, stopCua, registerCuaIpc, requestComputerUse, setCuaStateListener, grantLocalComputer } from "./cua.mjs";
+import { startCua, stopCua, pauseCuaForUpdate, registerCuaIpc, requestComputerUse, setCuaStateListener, grantLocalComputer } from "./cua.mjs";
 import { finishSpeech, speechBusy, startSpeech, stopSpeech } from "./speech.mjs";
 import { checkUpdateWork } from "./update-work.mjs";
-import { confirmUpdateStart, updateDirectoryBlock } from "./update-stage.mjs";
+import { confirmUpdateStart, leaveInstallDirectory, updateDirectoryBlock } from "./update-stage.mjs";
 import { installTalk } from "./talk-main.mjs";
 import { openBlankTerminal } from "./terminal-launch.mjs";
 
@@ -100,6 +100,7 @@ else {
   fs.mkdirSync(profile, { recursive: true });
   app.setPath("userData", profile);
 }
+if (app.isPackaged && process.platform === "win32") leaveInstallDirectory(process.resourcesPath);
 const { desktopCapabilities, nativeDesktopActions } = capabilitiesModule;
 const nativeActions = nativeDesktopActions(process.platform);
 const require = createRequire(import.meta.url);
@@ -2112,18 +2113,18 @@ app.whenReady().then(async () => { launchRecord.mark("ready");
   if (credentialStoreUnavailable) {
     slog("skipping connected-apps registration: the credential store was unreadable this launch");
   }
-  async function canSwitchDirectory() {
-    if (process.platform !== "win32" || !app.isPackaged) return true;
-    const block = await updateDirectoryBlock(process.resourcesPath, new Set(app.getAppMetrics().map(item => item.pid)))
-      .catch(() => ({ key: "native.update.directoryCheckFailed" }));
-    if (!block) return true;
+  async function showUpdateBlock(block) {
     const options = { type: "warning", message: nativeT("native.update.restartBlocked"), detail: nativeT(block.key, { apps: block.apps }) };
     if (mainWindow && !mainWindow.isDestroyed()) await dialog.showMessageBox(mainWindow, options);
     else await dialog.showMessageBox(options);
-    return false;
   }
   startUpdater(lock => checkUpdateWork(() => serverReady ? serverProc : null,
-    () => desktopShutdownStarted || localSwitchInFlight || speechBusy(), lock, canSwitchDirectory));
+    () => desktopShutdownStarted || localSwitchInFlight || speechBusy(), lock, app.isPackaged && process.platform === "win32" ? {
+      pause: pauseCuaForUpdate,
+      check: () => updateDirectoryBlock(process.resourcesPath, new Set(app.getAppMetrics().map(item => item.pid)))
+        .catch(() => ({ key: "native.update.directoryCheckFailed" })),
+      notify: showUpdateBlock,
+    } : undefined));
   if (app.isPackaged && serverReady && mainWindow) {
     if (mainWindow.webContents.isLoadingMainFrame()) mainWindow.webContents.once("did-finish-load", confirmUpdateStart);
     else confirmUpdateStart();

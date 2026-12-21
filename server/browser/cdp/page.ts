@@ -4,7 +4,7 @@ import { sessionKindOf, type CdpSession, type Params } from "./connection.ts";
 import { AuthChallenges, type AuthChallenge } from "./auth.ts";
 import { Dialogs, type PendingDialog } from "./dialogs.ts";
 import { DriverError, parseNetError } from "./errors.ts";
-import { evaluate, valueInWorld, type EvaluateOptions } from "./evaluate.ts";
+import { callOnNode, evaluate, valueInWorld, type EvaluateOptions } from "./evaluate.ts";
 import { FileChoosers, setInputFiles } from "./files.ts";
 import { FrameTree, type FrameTreeNode } from "./frames.ts";
 import { PageHealth, type HealthReport } from "./health.ts";
@@ -354,9 +354,10 @@ export class CdpPage implements ActionContext, WaitContext {
     return captureScreenshot(this.session, (await this.devicePixelRatio()) * (this.#emulated?.zoom ?? 1), { ...options, ...(clip ? { clip } : {}) });
   }
 
-  async evaluate(expression: string, options: EvaluateOptions = {}): Promise<unknown> {
+  async evaluate(expression: string, options: EvaluateOptions = {}, ref?: string): Promise<unknown> {
     this.#ready();
     await this.secrets.refuseWhilePresent(this.frames);
+    if (ref) return callOnNode(this.frames, this.refs.resolve(ref), "function () { return " + expression + "; }");
     return evaluate(this.frames, expression, options);
   }
 

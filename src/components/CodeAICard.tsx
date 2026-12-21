@@ -72,7 +72,7 @@ export function CodeAICard({ icon, onOpen, onConnection, refreshKey = 0 }: { ico
       label={t(label)} onClick={() => disconnect ? setConfirm(true) : connector.connect(change, status?.configured)} />
     <AppDetailSection kind="capabilities"><CapabilityLine title={t("appDetails.sessions")} line={t("codeai.description")} /></AppDetailSection>
     <AppDetailSection kind="status">
-      <ConnectionList>
+      <ConnectionList connector>
         <ConnectionRow icon={Server} title={t("appDetails.service")} expanded={!disconnect || status?.standby}
           tone={busy || !status && !failed ? "progress" : disconnect ? status?.standby ? "neutral" : "ready" : failed || status?.problem ? "attention" : "neutral"}
           label={t(busy ? label : failed ? "desktopDetail.attention" : !status ? "common.checking" : status.standby ? "appDetails.standby" : disconnect ? "apps.connected" : "apps.detail.disconnected")}>

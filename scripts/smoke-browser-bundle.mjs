@@ -13,6 +13,7 @@ import { createInterface } from "node:readline";
 import { parseArgs } from "node:util";
 import { inflateSync } from "node:zlib";
 import { browserBundlePaths, browserBundleSpec } from "../server/browser-bundle-release.ts";
+import { watchBrowserStartup } from "./testing/browser-startup.ts";
 
 const { values } = parseArgs({ options: {
   resources: { type: "string" }, target: { type: "string" },
@@ -99,6 +100,7 @@ let failure;
 let fixtureRequests = 0;
 let phase = "runtime discovery";
 let closeBrowserSession;
+let checkStartup;
 
 function child(command, args, childEnv) {
   const proc = spawn(command, args, { cwd: fixture, env: childEnv, windowsHide: true, stdio: ["pipe", "pipe", "pipe"] });
@@ -282,6 +284,7 @@ try {
   const rules = { host: "desktop", ownPort: () => false, botPort: async () => false, localNetwork: true, allowed: () => false };
   gate = await openGate({ decide: (target, addresses) => refusalFor(target, addresses, rules) });
   const existing = process.platform === "win32" ? new Set(await browserTerminals()) : null;
+  if (existing) checkStartup = await watchBrowserStartup(paths.chrome);
   async function openBrowser(client) {
     await client.tool("agent_browser_open", { url });
     if (existing) assert.deepEqual((await browserTerminals()).filter(id => !existing.has(id)), [], "Browser opened a visible Windows terminal");
@@ -384,6 +387,12 @@ finally {
   })));
   if (server?.listening) { server.closeAllConnections(); await new Promise((done) => server.close(done)); }
   await gate?.close();
+  if (checkStartup) {
+    try {
+      await checkStartup();
+      report?.checks.push("no new Chromium GPU initialization errors or visible browser terminals during the run");
+    } catch (error) { failure ??= error; }
+  }
   process.removeListener("SIGINT", interrupt);
   process.removeListener("SIGTERM", interrupt);
   if (cleanupErrors.length) failure = new Error(`${failure?.message ?? "Browser test passed"}; browser cleanup failed, isolated fixture retained at ${fixture}: ${cleanupErrors.join("; ")}`);

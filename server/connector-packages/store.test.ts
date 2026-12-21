@@ -7,7 +7,8 @@ import { afterEach, expect, it, vi } from "vitest";
 import { buildConnector, signCatalog } from "../../scripts/release/connector-package.ts";
 import { HOSTED_MCP_ENDPOINTS } from "../../shared/hosted-mcp.ts";
 import { ToolDirectory } from "../mcp-directory.ts";
-import { connectorTransport, readPublicAsset } from "./download.ts";
+import { publicConnectorSource } from "./source.ts";
+import { connectorTransport, readAsset, readPublicAsset } from "./download.ts";
 import { maxPackageBytes, sha256, type GithubRead, type PackageEntry } from "./format.ts";
 import { readGithubRepositories, type GithubBinding } from "./github.ts";
 import { PublicConnectorStore } from "./store.ts";
@@ -16,6 +17,19 @@ const { privateKey, publicKey } = generateKeyPairSync("ed25519");
 const source = { base: "https://example.invalid/packages/", keyId: "fixture", key: publicKey, platform: "win32-x64", hostVersion: "0.2.4" };
 const signal = new AbortController().signal;
 const directories: string[] = [];
+
+it("uses the expanded public catalog, falling back only for an unpublished file", async () => {
+  vi.stubEnv("NO_PROXY", "*");
+  const official = { ...source, base: publicConnectorSource.base };
+  const fetch = vi.fn().mockResolvedValueOnce(new Response(null, { status: 404 }))
+    .mockResolvedValueOnce(new Response("original")).mockResolvedValueOnce(new Response(null, { status: 403 }));
+  vi.stubGlobal("fetch", fetch);
+  const load = () => readAsset(official, "connectors.json", 100, signal);
+  expect((await load()).toString()).toBe("original");
+  expect(fetch.mock.calls.map(([url]) => url.href)).toEqual([official.base + "connectors-v2.json", official.base + "connectors.json"]);
+  await expect(load()).rejects.toThrow();
+  expect(fetch).toHaveBeenCalledTimes(3);
+});
 
 function files(version = "1.0.0", tools: GithubRead[] = ["get_me", "search_repositories"]) {
   return {

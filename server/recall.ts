@@ -4,6 +4,8 @@ import { parseTopicHeader, readTopicHead, topicBody, topicWords } from "./memory
 import { listMemoryTopics, memoryDate, readMemoryTopic, searchMemoryFiles, workspaceDir } from "./workspace.ts";
 import { memoryContextSnippet, memoryContextText, withoutExpired, withoutSuperseded } from "./memory-entries.ts";
 import { hasCjk } from "./cjk-search.ts";
+import { topicPriority } from "./memory-navigation.ts";
+import { withoutCheckinReceipts } from "./memory-write-policy.ts";
 import { join } from "node:path";
 import { isForgotten } from "./profile-learned.ts";
 
@@ -143,17 +145,31 @@ function sameWord(term: string, word: string): boolean {
   return word.startsWith(stem) || (stem.startsWith(word) && stem.length - word.length <= 3);
 }
 
-export function topicPassages(botId: string, query: string): RecallPassage[] {
+function matchingTopics(botId: string, query: string) {
   const terms = recallTerms(query);
   if (!terms.length) return [];
   const dir = join(workspaceDir(botId), "memory");
+  const priority = topicPriority(botId);
+  return listMemoryTopics(botId).flatMap(({ name }) => {
+    if (name === "archive.md") return [];
+    const header = parseTopicHeader(readTopicHead(join(dir, name)));
+    const words = topicWords(name, header);
+    const matched = terms.filter(term => words.some(word => sameWord(term, word)));
+    if (!matched.length) return [];
+    const stem = name.slice(0, -3);
+    const exact = terms.includes(stem.toLowerCase());
+    const alias = header.aliases.some(a => terms.includes(a.toLowerCase()));
+    return [{ name, exact, hits: matched.length, priority: priority.get(name) ?? 0,
+      expand: alias && !exact && /^[\p{L}][\p{L}\p{N}]{3,39}$/u.test(stem) ? stem : undefined }];
+  }).sort((a, b) => Number(b.exact) - Number(a.exact) || b.hits - a.hits || b.priority - a.priority);
+}
+
+export function topicPassages(botId: string, query: string, topics = matchingTopics(botId, query)): RecallPassage[] {
   const out: RecallPassage[] = [];
   try {
-    for (const topic of listMemoryTopics(botId)) {
-      if (topic.name === "archive.md") continue;
-      const words = topicWords(topic.name, parseTopicHeader(readTopicHead(join(dir, topic.name))));
-      if (!terms.some((term) => words.some((word) => sameWord(term, word)))) continue;
-      const body = memoryContextText(topicBody(withoutSuperseded(withoutExpired(readMemoryTopic(botId, topic.name) ?? "", memoryDate()).text)));
+    for (const topic of topics) {
+      const active = withoutSuperseded(withoutExpired(readMemoryTopic(botId, topic.name) ?? "", memoryDate()).text);
+      const body = memoryContextText(topicBody(withoutCheckinReceipts(active)));
       if (!body) continue;
       out.push({ source: "memory", label: `memory/${topic.name}`, snippet: body.length > TOPIC_PASSAGE_CHARS ? `${body.slice(0, TOPIC_PASSAGE_CHARS)}…` : body });
       if (out.length >= MEMORY_HITS) break;
@@ -173,10 +189,14 @@ export function memoryPassages(botId: string, query: string): RecallPassage[] {
   }
   return hits
     .filter((hit) => recalled(hit.file) && enoughMatches(query, hit.snippet))
-    .map((hit) => ({
-      source: "memory" as const, label: hit.file, at: hit.at,
-      snippet: memoryContextSnippet(readMemoryTopic(botId, hit.file.slice("memory/".length)) ?? "", plain(hit.snippet)),
-    }));
+    .flatMap(hit => {
+      const raw = readMemoryTopic(botId, hit.file.slice("memory/".length));
+      if (!raw) return [];
+      const visible = withoutCheckinReceipts(raw);
+      const snippet = plain(hit.snippet);
+      if (visible !== raw && !visible.replace(/\s+/g, " ").includes(snippet.replace(/^…|…$/g, "").trim())) return [];
+      return [{ source: "memory" as const, label: hit.file, at: hit.at, snippet: memoryContextSnippet(visible, snippet) }];
+    });
 }
 
 export function conversationPassages(input: RecallInput, query: string): RecallPassage[] {
@@ -206,9 +226,16 @@ export function buildRecall(input: RecallInput): RecallResult | null {
   const query = recallQuery(input.message);
   if (!query) return null;
   const memoryIds = input.memoryIds?.length ? input.memoryIds : [input.botId];
-  const topics = memoryIds.flatMap((id) => topicPassages(id, query));
-  const notes = selectMemoryPassages(memoryIds.flatMap((id) => memoryPassages(id, query)), topics);
-  return renderRecall([...notes, ...conversationPassages(input, query)]);
+  const layers = memoryIds.map(id => {
+    const matches = matchingTopics(id, query);
+    const topics = topicPassages(id, query, matches);
+    return { topics, passages: memoryPassages(id, query), expand: matches.length === 1 && topics.length ? matches[0]?.expand : undefined };
+  });
+  const notes = selectMemoryPassages(layers.flatMap(layer => layer.passages), layers.flatMap(layer => layer.topics));
+  const history = conversationPassages(input, query);
+  const expand = layers.length === 1 && memoryIds[0] === input.botId ? layers[0]?.expand : undefined;
+  if (!history.length && expand && !isForgotten(expand)) history.push(...conversationPassages(input, expand));
+  return renderRecall([...notes, ...history]);
 }
 
 export function selectMemoryPassages(matches: readonly RecallPassage[], topics: readonly RecallPassage[]): RecallPassage[] {

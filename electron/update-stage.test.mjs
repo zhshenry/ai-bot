@@ -17,12 +17,60 @@ it("refuses a changed cached installer before launching it", async () => {
   await expect(prepareWindowsUpdate({ downloadedFile: new URL("./update-stage.mjs", import.meta.url), sha512: "invalid" }, new AbortController().signal)).rejects.toThrow("checksum");
 });
 
-it("checks the directory only on restart and before taking a task lock", async () => {
-  const allow = vi.fn(async () => false), busy = () => true;
-  expect(await checkUpdateWork(() => null, busy, false, allow)).toMatchObject({ tasks: [{ kind: "desktop" }] });
-  expect(allow).not.toHaveBeenCalled();
-  expect(await checkUpdateWork(() => null, busy, true, allow)).toEqual({ tasks: [], installBlocked: true });
-  expect(allow).toHaveBeenCalledOnce();
+function workFixture(tasks = []) {
+  const events = [];
+  const child = new EventEmitter();
+  child.postMessage = ({ action, id }) => {
+    events.push(action);
+    if (action !== "release") child.emit("message", {
+      type: "ai-bot:update-work-result", id, tasks, locked: action === "lock" && !tasks.length,
+    });
+  };
+  const directory = {
+    pause: async () => { events.push("pause"); return () => events.push("resume"); },
+    check: async () => { events.push("check"); return null; },
+    notify: block => events.push(block.key),
+  };
+  return { events, directory, run: (lock, busy = () => false) => checkUpdateWork(() => child, busy, lock, directory) };
+}
+
+it("leaves computer control running during inspection and while the desktop or a task is busy", async () => {
+  const { events, run } = workFixture([{ id: "bot", kind: "computer" }]);
+  expect(await run(false)).toMatchObject({ tasks: [{ kind: "computer" }] });
+  expect(await run(true, () => true)).toEqual({ tasks: [{ id: "desktop", kind: "desktop" }] });
+  expect(await run(true)).toMatchObject({ tasks: [{ kind: "computer" }] });
+  expect(events).toEqual(["inspect", "lock"]);
+});
+
+it("pauses only after locking admission and restores control before warning about a real blocker", async () => {
+  const { events, run, directory } = workFixture();
+  directory.check = async () => { events.push("check"); return { key: "native.update.closeApps" }; };
+  expect(await run(true)).toEqual({ tasks: [], installBlocked: true });
+  expect(events).toEqual(["lock", "pause", "check", "release", "resume", "native.update.closeApps"]);
+});
+
+it("releases admission if the driver cannot stop and rechecks desktop work after the directory probe", async () => {
+  const { events, run, directory } = workFixture();
+  let busy = false;
+  directory.check = async () => { busy = true; return null; };
+  expect(await run(true, () => busy)).toMatchObject({ tasks: [{ kind: "desktop" }] });
+  expect(events).toEqual(["lock", "pause", "release", "resume"]);
+  directory.pause = async () => { throw new Error("stop failed"); };
+  await expect(run(true)).rejects.toThrow("stop failed");
+  expect(events.slice(-2)).toEqual(["lock", "release"]);
+});
+
+it("restores the driver on a lost installer acknowledgement but keeps it paused for a successful quit", async () => {
+  for (const fail of [false, true]) {
+    const { events, run } = workFixture();
+    const h = harness({ prepare: async () => async () => {
+      events.push("commit");
+      if (fail) throw new Error("lost");
+    }, checkWork: run });
+    await receive(h);
+    expect(await h.coordinator.install()).toBe(!fail);
+    expect(events).toEqual(["inspect", "lock", "pause", "check", "commit", ...(fail ? ["release", "resume"] : [])]);
+  }
 });
 
 it("keeps the prepared installer available when another application blocks the directory", async () => {

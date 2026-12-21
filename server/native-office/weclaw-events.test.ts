@@ -22,6 +22,34 @@ function controlledEvents() {
   return { hub, state, channels, snapshot, fire(ms: number) { const timer = timers.find(row => row.ms === ms && !row.cancelled); if (!timer) throw new Error(`Missing timer ${ms}`); timer.cancelled = true; state.now += ms; timer.fn(); } };
 }
 
+test("native properties link activity, retry, abort and idle only to the selected session", async () => {
+  const f = controlledEvents(); f.hub.lease("ses_fixture");
+  await vi.waitFor(() => expect(f.hub.hint("ses_fixture")?.source).toBe("snapshot"));
+  const send = async (type: string, data: object) => {
+    const channel = f.channels[0]!, next = channel.delivered + 1;
+    channel.push("data: " + JSON.stringify({ type, properties: { sessionID: "ses_fixture", ...data } }) + "\n\n");
+    await vi.waitFor(() => expect(channel.delivered).toBe(next));
+  };
+  await send("session.status", { status: { type: "retry", attempt: 1 } });
+  expect(f.hub.hint("ses_fixture")?.sessionStatus).toBe("retry");
+  await send("session.status", { status: { type: "busy" } });
+  await send("message.updated", { info: { sessionID: "ses_fixture", id: "msg_r", role: "assistant", parentID: "msg_u", time: { created: 1 } } });
+  expect(f.hub.active("ses_fixture", "msg_r")).toBe(true);
+  const interrupted = f.hub.watchAbort("ses_fixture");
+  await send("session.error", { sessionID: "ses_other", error: { name: "MessageAbortedError" } });
+  expect(interrupted()).toBe(false);
+  expect(f.hub.hint("ses_fixture")?.sessionStatus).toBe("busy");
+  await send("session.error", { error: { name: "MessageAbortedError" } });
+  expect(f.hub.hint("ses_fixture")?.reason).toBe("MessageAbortedError");
+  expect(f.hub.active("ses_fixture", "msg_r")).toBe(false);
+  await send("session.idle", {});
+  expect(f.hub.hint("ses_fixture")?.sessionStatus).toBe("idle");
+  expect(interrupted()).toBe(true);
+  expect(f.hub.watchAbort("ses_fixture")()).toBe(false);
+  await f.hub.close();
+  expect(interrupted()).toBe(false);
+});
+
 test("CRLF split between chunks remains one line ending, with SSE id and retry fields ignored safely", () => {
   const state = createSseState(), events: SseEvent[] = [], dropped: string[] = [];
   for (const byte of new TextEncoder().encode("id: 1\r\nretry: 1000\r\ndata: first\r\ndata: second\r\n\r\n")) pushSse(state, Uint8Array.of(byte), event => events.push(event), reason => dropped.push(reason));

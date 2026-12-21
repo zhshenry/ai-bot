@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Threading.Tasks;
 
 public static class BrowserTerminals
 {
@@ -12,8 +14,9 @@ public static class BrowserTerminals
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     private static extern int GetWindowText(IntPtr window, StringBuilder title, int size);
 
-    public static void List()
+    private static HashSet<IntPtr> Visible()
     {
+        var handles = new HashSet<IntPtr>();
         var buffer = new StringBuilder(2048);
         if (!EnumWindows((window, data) => {
             if (!IsWindowVisible(window)) return true;
@@ -24,8 +27,26 @@ public static class BrowserTerminals
             string title = buffer.ToString();
             if (title.IndexOf("chrome-headless-shell", StringComparison.OrdinalIgnoreCase) >= 0 ||
                 title.IndexOf("aibot-headless.exe", StringComparison.OrdinalIgnoreCase) >= 0)
-                Console.WriteLine(window);
+                handles.Add(window);
             return true;
         }, IntPtr.Zero)) throw new InvalidOperationException("Cannot enumerate visible browser terminals");
+        return handles;
+    }
+
+    public static void List()
+    {
+        foreach (var window in Visible()) Console.WriteLine(window);
+    }
+
+    public static void Watch()
+    {
+        var existing = Visible();
+        var stop = Task.Factory.StartNew(() => Console.ReadLine());
+        Console.WriteLine("ready");
+        do {
+            foreach (var window in Visible())
+                if (existing.Add(window)) Console.WriteLine(window);
+        } while (!stop.Wait(50));
+        Console.WriteLine("stopped");
     }
 }

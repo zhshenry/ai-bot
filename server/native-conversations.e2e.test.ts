@@ -5,11 +5,11 @@ import { expect, it } from "vitest";
 import { nativeAppFixture } from "./testing/native-app-fixture.ts";
 
 const cli = fileURLToPath(new URL("./testing/fake-native-conversations.ts", import.meta.url));
-it.each(["claude", "cursor", "grok", "deepseek", "hermes", "pi"] as const)("a custom Bot manages its %s native conversation across a server restart", async application => {
+it.each(["claude", "cursor", "grok", "deepseek", "hermes", "pi", "trae-cn", "qoder-cn", "workbuddy-code"] as const)("a custom Bot manages its %s native conversation across a server restart", async application => {
   let threadId = "chosen-native-chat", file = "";
   const fixture = await nativeAppFixture(application, dataDir => {
     const home = join(dataDir, "native-home"), project = join(home, "project"); mkdirSync(project, { recursive: true });
-    const folders = { claude: ".claude", cursor: ".cursor", grok: ".grok", deepseek: ".dsh", hermes: ".hermes", pi: ".pi/agent" };
+    const folders = { "trae-cn": ".trae", "qoder-cn": ".qoder-cn", "workbuddy-code": ".codebuddy", claude: ".claude", cursor: ".cursor", grok: ".grok", deepseek: ".dsh", hermes: ".hermes", pi: ".pi/agent" };
     const nativeHome = join(home, folders[application]); mkdirSync(nativeHome, { recursive: true });
     const model = application === "pi" || application === "deepseek" ? "fixture/native-model" : "native-model";
     let transcript: string | undefined;
@@ -60,6 +60,9 @@ it.each(["claude", "cursor", "grok", "deepseek", "hermes", "pi"] as const)("a cu
     expect(native.turns.map((turn: any) => turn.text)).toEqual(["first continuation", "second continuation"]);
     expect(native.turns.every((turn: any) => turn.model === native.model && turn.cwd === native.cwd)).toBe(true);
     expect(native.instructions).toBe("original native persona");
+    if (["trae-cn", "qoder-cn", "workbuddy-code"].includes(application)) {
+      for (const turn of native.turns) expect(turn.args).toEqual([application === "trae-cn" ? "acp" : "--acp"]);
+    }
     const calls = readFileSync(join(fixture.dataDir, "native-calls.jsonl"), "utf8").trim().split("\n").map(line => JSON.parse(line));
     expect(calls.some(call => call.method === "session/new" || call.method === "new_session")).toBe(false);
   } finally { await fixture.close(); }

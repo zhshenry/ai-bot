@@ -21,7 +21,7 @@ test.runIf(process.platform === "win32")("CodeHub only migrates grants and proje
     writeFileSync(file, JSON.stringify(saved));
     writeFileSync(saved.executable, "external");
     const read = vi.fn().mockResolvedValueOnce({ username: "owner", id: 2 }).mockResolvedValue({ username: "owner", id: 1 });
-    vi.spyOn(cli, "codeHubCli").mockReturnValue({ read, version: async () => "1.1.0" });
+    vi.spyOn(cli, "codeHubCli").mockReturnValue({ read, login: vi.fn(), version: async () => "1.1.0" });
     const install = vi.spyOn(CompanyCliInstaller.prototype, "install").mockImplementation(async options => {
       try {
         await options!.activate!(managed, "1.1.0");
@@ -74,4 +74,27 @@ test("local discovery returns only unique company hosts from CLI and approved Gi
     folders.assert.mockRejectedValue(new Error("revoked"));
     expect(await discoverSites(home, ["bot"], folders)).toEqual(candidates);
   } finally { rmSync(home, { recursive: true, force: true }); }
+});
+
+test.each([
+  ["MFA required but no callback provided\n401\nhttp2: response body closed", "mfa_required"],
+  ["credentials have expired, please run 'codehub-cli auth login'", "login_expired"],
+  ["token expired", "login_expired"], ["not logged in", "login"],
+  ["please run 'codehub-cli auth login'", "login"], ["401 unauthorized", "login"],
+  ["failed to get token", "auth_failed"], ["failed to get credentials", "auth_failed"],
+  ["403 forbidden", "denied"], ["404", "missing"],
+  ["dial tcp: lookup host: no such host", "unavailable"],
+  ["dial tcp host:443: connect: connection refused", "unavailable"],
+  ["http2: response body closed", "request_failed"], ["", "request_failed"]
+])("classifies CLI diagnostics without forwarding raw output: %s", (info, code) => {
+  expect(cli.cliFailure("secret-stub " + info)).toBe(code);
+});
+
+test("missing CLI and malformed identities cannot establish a connection", async () => {
+  const site = "codehub-g.huawei.com";
+  const absent = cli.codeHubCli(join(tmpdir(), "missing-" + crypto.randomUUID(), "codehub-cli.exe"), site, AbortSignal.timeout(5000));
+  await expect(absent.version()).rejects.toThrow("component");
+  const { identity } = await import("./read.ts");
+  await expect(identity(async () => ({ body: { username: "reader" } }))).rejects.toThrow();
+  await expect(identity(async () => ({ body: { id: 7, username: "reader" } }))).resolves.toEqual({ id: 7, username: "reader" });
 });

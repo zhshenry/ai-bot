@@ -3,7 +3,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { z } from "zod";
-import { CODEHUB_SITES, codeHubAddress, codeHubLinks, codeHubQuery, isCodeHubSite, type CodeHubGrant, type CodeHubStatus } from "../../shared/codehub.ts";
+import { CODEHUB_SITES, CODEHUB_USERNAME, codeHubNeedsLogin, codeHubAddress, codeHubLinks, codeHubQuery, isCodeHubSite, type CodeHubGrant, type CodeHubStatus } from "../../shared/codehub.ts";
 import { CompanyCliInstaller } from "../../shared/welink-cli-install.mjs";
 import { PI_AGENT_DRIVER } from "../../shared/pi-agent.ts";
 import { writeFileAtomic } from "../atomic.ts";
@@ -11,7 +11,7 @@ import type { ProviderInstance } from "../contracts.ts";
 import { loopbackOrigin } from "../im-channels/transport.ts";
 import { fromPairedDevice, ownerOrAdmin } from "../request-auth.ts";
 import { PASS, type RouteHandler } from "../routes/table.ts";
-import { codeHubCli, CodeHubError, component } from "./cli.ts";
+import { codeHubAccess, codeHubCli, codeHubEnabled, CodeHubError, component } from "./cli.ts";
 import { discoverSites } from "./discovery.ts";
 import { identity, materials, project, target } from "./read.ts";
 
@@ -43,7 +43,7 @@ function load(file: string): Settings {
   return { revision, executable, version, sites: [{ site, binding }] };
 }
 
-const failure = (error: unknown) => error instanceof CodeHubError ? error.message : error instanceof z.ZodError ? "format" : "unavailable";
+const failure = (error: unknown) => error instanceof CodeHubError ? error.message : error instanceof z.ZodError ? "format" : "request_failed";
 function verifyAccount(binding: Binding, user: Awaited<ReturnType<typeof identity>>) {
   if (binding.user !== user.id || binding.account !== user.username) throw new CodeHubError("account");
 }
@@ -71,8 +71,10 @@ export function codeHubRoutes(deps: {
   if (supported && existsSync(file)) {
     try { saved = load(file); } catch { invalid = true; }
   }
+  const versions = new Map<string, string>();
   const problems = new Map<string, string>();
   for (const entry of saved.sites) if (entry.binding) problems.set(entry.site, "check");
+  let signingIn = "";
   let active = new AbortController();
   const invalidate = () => { active.abort(); active = new AbortController(); };
   const update = (next: Settings) => {
@@ -82,17 +84,19 @@ export function codeHubRoutes(deps: {
     saved = next;
   };
   const choices = () => deps.bots().flatMap(bot => choice(bot, deps.selection(bot)) ?? []);
-  const status = (executable = saved.executable ?? (supported ? locate() : undefined)): CodeHubStatus => {
+  const status = (executable?: string): CodeHubStatus => {
+    const enabled = supported && codeHubEnabled();
+    executable ??= saved.executable ?? (enabled ? locate() : undefined);
     const sites = saved.sites.map(({ site, binding }) => ({
-      site, account: binding?.account, connected: !!binding && !problems.has(site), problem: problems.get(site),
+      site, cliVersion: versions.get(site), account: binding?.account, connected: enabled && !!binding && !problems.has(site), problem: problems.get(site),
       projects: binding?.projects.map(p => p.name) ?? [], grants: binding?.grants ?? []
     }));
     const configured = sites.some(s => s.account);
     return {
       supported, sites, connected: sites.some(s => s.connected), configured,
       version: saved.version, executable, managed: executable === installer.file,
-      cliInstall: supported && !fixture ? installer.snapshot() : undefined,
-      revision: saved.revision, choices: configured ? choices() : [],
+      cliInstall: enabled && !fixture ? installer.snapshot() : undefined,
+      revision: saved.revision, choices: configured && enabled ? choices() : [],
     };
   };
   return async ({ path, req, res, auth, json, method, readBody }) => {
@@ -100,23 +104,29 @@ export function codeHubRoutes(deps: {
     res.setHeader("Cache-Control", "no-store");
     if (!ownerOrAdmin(auth) || fromPairedDevice(req, auth)) return json(res, 403, { error: "denied" });
     if (invalid) return json(res, 400, { error: "format" });
+    const available = codeHubAccess();
+    const check = () => { if (!available()) throw new CodeHubError("denied"); };
     if (method === "GET") {
-      const discover = supported && !fixture && req.url?.includes("?discover=1");
+      const discover = supported && available() && !fixture && req.url?.includes("?discover=1");
       const discovered = discover ? await discoverSites(homedir(), deps.bots(), deps.folders) : undefined;
-      return json(res, 200, { ...status(), discovered });
+      return json(res, 200, { ...status(), discovered: available() ? discovered : undefined });
     }
     if (method !== "POST" || !supported) return json(res, 403, { error: "denied" });
     const controller = new AbortController();
     res.once("close", () => controller.abort());
-    const signal = AbortSignal.any([controller.signal, active.signal, AbortSignal.timeout(150000)]);
-    let checking = false, affected = "";
+    const revisionSignal = active.signal;
+    let signal = AbortSignal.any([controller.signal, revisionSignal, AbortSignal.timeout(150000)]);
+    let checking = false, interactive = false, affected = "";
     try {
-      const input = z.object({ action: z.enum(["save", "checkAll", "connect", "install", "updates", "upgrade", "scan", "disconnect", "check", "add", "remove", "grant", "read"]),
+      const input = z.object({ action: z.enum(["save", "checkAll", "connect", "login", "install", "updates", "upgrade", "scan", "disconnect", "check", "add", "remove", "grant", "read"]),
+        username: z.string().trim().regex(CODEHUB_USERNAME).optional(),
         revision: z.string(), expected: z.string().max(64).optional(), site: host.optional(), executable: z.string().trim().max(2048).optional(),
         text: z.string().trim().max(8000).optional(), bot: z.string().optional(), thread: z.string().optional(), key: z.string().optional(),
         previous: z.object({ version: z.string().max(80), text: z.string().max(8000) }).strict().optional(),
       }).strict().parse(await readBody(req));
       const { action, text = "", bot = "" } = input;
+      if (action !== "disconnect") check();
+      if (action === "login") signal = AbortSignal.any([controller.signal, revisionSignal, AbortSignal.timeout(300000)]);
       if (input.revision !== saved.revision) throw new CodeHubError("stale");
       signal.throwIfAborted();
       const sites = saved.sites;
@@ -125,9 +135,11 @@ export function codeHubRoutes(deps: {
       if (links.length && (!linked || !linked.name || input.site && linked.site !== input.site)) throw new CodeHubError("link");
       const fallback = !sites.length && action === "connect" ? CODEHUB_SITES[0] : "";
       const site = (linked && linked.site) || input.site || (sites.length === 1 ? sites[0]!.site : fallback);
+      if (signingIn && (action !== "read" || site === signingIn)) throw new CodeHubError("login_busy");
       const entry = sites.find(s => s.site === site);
       const before = entry?.binding;
       const bind = (binding: Binding, executable = saved.executable, version = saved.version) => {
+        check();
         const next = { site, binding };
         update({ ...saved, executable, version, sites: entry ? sites.map(s => s === entry ? next : s) : [...sites, next] });
         problems.delete(site);
@@ -140,6 +152,7 @@ export function codeHubRoutes(deps: {
         const rest = sites.filter(s => s !== entry);
         update(rest.some(s => s.binding) ? { ...saved, sites: rest } : { revision: "", sites: rest });
         problems.delete(site);
+        versions.delete(site);
       } else if (action === "checkAll") {
         const results = new Map<string, string>();
         for (const item of sites) {
@@ -150,6 +163,7 @@ export function codeHubRoutes(deps: {
             const cli = codeHubCli(executable, item.site, signal, fixture);
             verifyAccount(item.binding, await identity(cli.read));
           } catch (error) { results.set(item.site, failure(error)); }
+          check();
           signal.throwIfAborted();
         }
         for (const item of sites) {
@@ -165,6 +179,7 @@ export function codeHubRoutes(deps: {
         if (action === "scan" || action === "updates") {
           if (!path && (saved.executable || input.executable || action === "updates")) throw new CodeHubError("component");
           if (path) await installer.inspect(path, action === "updates", signal);
+          check();
           return json(res, 200, status(path));
         }
         if (action === "install" ? saved.executable || locate() : !path || !input.expected) throw new CodeHubError("stale");
@@ -172,29 +187,49 @@ export function codeHubRoutes(deps: {
         const result = await installer.install({
           from: action === "upgrade" ? path : undefined, expected: input.expected, signal: installSignal,
           activate: async (executable, version) => {
+            check();
             installSignal.throwIfAborted();
             if (!saved.executable) return;
             for (const item of sites) {
               if (!item.binding) continue;
               const cli = codeHubCli(executable, item.site, installSignal);
               verifyAccount(item.binding, await identity(cli.read));
+              check();
               installSignal.throwIfAborted();
             }
             update({ ...saved, executable, version });
+            versions.clear();
             for (const item of sites) if (item.binding) problems.delete(item.site);
           }
         });
+        check();
         return json(res, 200, status(result.phase === "done" ? installer.file : path));
-      } else if (action === "connect" || action === "check") {
-        if (!site || !!before !== (action === "check")) throw new CodeHubError("stale");
+      } else if (action === "connect" || action === "check" || action === "login") {
+        if (action === "login") {
+          if (!input.site || !entry || !input.username) throw new CodeHubError("format");
+        } else if (!site || !!before !== (action === "check")) throw new CodeHubError("stale");
         affected = site;
         checking = true;
         const executable = locate(saved.executable || input.executable);
         if (!executable) throw new CodeHubError("component");
         const cli = codeHubCli(executable, site, signal, fixture);
+        if (action === "login") {
+          interactive = true;
+          signingIn = site;
+          problems.set(site, "check");
+        }
         const version = await cli.version();
+        check();
+        signal.throwIfAborted();
+        versions.set(site, version);
+        if (action === "login") {
+          await cli.login(input.username!);
+          check();
+          signal.throwIfAborted();
+        }
         const user = await identity(cli.read);
         signal.throwIfAborted();
+        if (action === "login" && input.username !== user.username) throw new CodeHubError("account");
         if (before) verifyAccount(before, user);
         bind({ account: user.username, user: user.id, projects: before?.projects ?? [], grants: before?.grants ?? [] }, executable, version);
       } else {
@@ -212,6 +247,7 @@ export function codeHubRoutes(deps: {
           bind({ ...before, projects: projects.filter(p => p.name !== text) });
         } else {
           const selected = () => {
+            check();
             signal.throwIfAborted();
             const current = input.thread && deps.selection(bot, input.thread);
             const key = current && choice(bot, current)?.key;
@@ -229,7 +265,9 @@ export function codeHubRoutes(deps: {
           if (action === "read" && !authorized) throw new CodeHubError("denied");
           const cli = codeHubCli(executable, site, signal, fixture);
           const verify = async () => {
+            check();
             const user = await identity(cli.read);
+            check();
             verifyAccount(before, user);
           };
           await verify();
@@ -261,11 +299,13 @@ export function codeHubRoutes(deps: {
       return json(res, 200, status());
     } catch (error) {
       const code = failure(error);
-      if (affected && !signal.aborted && (checking || ["login", "account", "unavailable"].includes(code))) {
+      if (affected && available() && !signal.aborted && (checking || codeHubNeedsLogin(code) || ["account", "unavailable"].includes(code))) {
         problems.set(affected, code);
         invalidate();
       }
       return json(res, 400, { error: code });
+    } finally {
+      if (interactive) signingIn = "";
     }
   };
 }

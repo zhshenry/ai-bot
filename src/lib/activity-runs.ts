@@ -8,6 +8,7 @@ import { isStoppedTurnName } from "../../shared/client-cancel";
 import { localDay } from "@/lib/transcript-derivations";
 import { isCommunicationActivity } from "./communication-card-data";
 import { applicationRequest } from "../../shared/application-task";
+import { weclawCreations } from "./application-sessions";
 
 export type ActivityTranscriptItem =
   | { kind: "message"; message: Message; queries?: Message[] }
@@ -137,6 +138,8 @@ function group(messages: Message[], foldAssistantTurns: boolean): TranscriptItem
     ? toolStepFolds(messages)
     : { byAnchorId: new Map<string, TurnFold>(), hiddenIds: new Set<string>() };
   const queries = new Map<string, Extract<ActivityTranscriptItem, { kind: "message" }>>();
+  const creations = weclawCreations(messages);
+  const paired = new Set(creations.values());
   const timeouts = new Set<string>();
   let run: Message[] = [];
   const flush = () => {
@@ -151,7 +154,7 @@ function group(messages: Message[], foldAssistantTurns: boolean): TranscriptItem
       items.push(turn);
       continue;
     }
-    if (folds.hiddenIds.has(message.id) || message.reaction) continue;
+    if (folds.hiddenIds.has(message.id) || message.reaction || paired.has(message)) continue;
     if (foldable(message)) {
       const first = run[0];
       if (
@@ -182,6 +185,11 @@ function group(messages: Message[], foldAssistantTurns: boolean): TranscriptItem
       }
     }
     if (message.kind === "options" || message.role === "user" || message.turnTerminal) queries.clear();
+    const creation = creations.get(message.id);
+    if (creation) {
+      items.push({ kind: "message", message, queries: [creation, message] });
+      continue;
+    }
     if (message.turnId && isCommunicationActivity(message)) {
       const key = JSON.stringify([message.turnId, message.from?.botId, message.role]);
       const anchor = queries.get(key);

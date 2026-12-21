@@ -1,21 +1,24 @@
 import { join } from "node:path";
-import { publicConnectorIds, isPublicConnectorId, type PublicConnectorId } from "../../shared/connector-packages.ts";
+import { publicConnectorIds, enterpriseConnectorIds, isConnectorId, isEnterpriseConnectorId, type ConnectorId } from "../../shared/connector-packages.ts";
 import type { PrivateMessageChannel } from "../im-channels/private-channel.ts";
-import { ConnectorHost, publicSource } from "../connector-packages/host.ts";
+import { ConnectorHost, enterpriseSource, publicSource } from "../connector-packages/host.ts";
 import { activeConnector, switchConnector } from "../connector-packages/runtime.ts";
 import { previouslyManaged } from "../connector-packages/store.ts";
 import { fromPairedDevice, isLoopbackHost, isProxied, ownerOrAdmin } from "../request-auth.ts";
 import { PASS, type RouteHandler } from "./table.ts";
 
-export function createConnectorRoutes(host: ConnectorHost | undefined,
-  affected: (id: PublicConnectorId) => { bots: number; tasks: number }): RouteHandler {
+export function createConnectorRoutes(publicHost: ConnectorHost | undefined,
+  affected: (id: ConnectorId) => { bots: number; tasks: number }, enterpriseHost?: ConnectorHost): RouteHandler {
   return async ({ path, auth, method, req, res, json, readBody }) => {
-    const match = /^\/api\/connector-packages\/([a-z-]+)$/.exec(path);
-    if (!match || !isPublicConnectorId(match[1])) return PASS;
+    const match = /^\/api\/connector-packages\/([a-z-]+)(\/local)?$/.exec(path);
+    if (!match || !isConnectorId(match[1])) return PASS;
     const id = match[1];
+    if (isEnterpriseConnectorId(id) && !enterpriseHost) return PASS;
+    const host = isEnterpriseConnectorId(id) ? enterpriseHost : publicHost;
     res.setHeader("Cache-Control", "no-store");
     if (!ownerOrAdmin(auth) || isProxied(req) || fromPairedDevice(req, auth) || !isLoopbackHost(req.headers.host))
       return json(res, 403, { error: "Only the local owner can manage connector packages." });
+    if (match[2] && method !== "GET") return json(res, 405, { error: "Read-only status." });
     if (!host) return json(res, method === "GET" ? 200 : 409, { configured: false });
     const controller = new AbortController();
     const abort = () => controller.abort();
@@ -32,8 +35,9 @@ export function createConnectorRoutes(host: ConnectorHost | undefined,
           case "refresh": await host.refresh(true); break;
           default: return json(res, 400, { error: "Invalid connector action" });
         }
-      } else if (method === "GET") await host.refresh();
-      else return json(res, 405, { error: "Invalid connector method" });
+      } else if (method === "GET") {
+        if (!match[2]) await host.refresh();
+      } else return json(res, 405, { error: "Invalid connector method" });
       return json(res, 200, { ...await host.status(id), affected: affected(id) });
     } catch {
       if (!controller.signal.aborted) return json(res, 409, { error: "Connector unavailable or changed. Refresh and try again." });
@@ -53,7 +57,7 @@ export function connectorRoutes(options: {
   servers: () => Record<string, unknown> | undefined;
 }) {
   const { channels, logins, dataDir } = options;
-  const changed = (id: PublicConnectorId) => {
+  const changed = (id: ConnectorId) => {
     if (id !== "feishu" && id !== "weixin" && id !== "qq") return;
     const current = activeConnector(id);
     if (!current && id !== "qq") logins[id].cancel();
@@ -73,11 +77,21 @@ export function connectorRoutes(options: {
     switchConnector(id, null);
     changed(id);
   }
+  let enterprise: ConnectorHost | undefined;
+  try {
+    const source = enterpriseSource(options.version);
+    if (source) enterprise = new ConnectorHost({ dataDir, source, changed });
+  } catch {
+    console.warn("Enterprise connector source unavailable. Managed connections are paused.");
+  }
+  if (!enterprise) for (const id of enterpriseConnectorIds) {
+    if (previouslyManaged(join(dataDir, "connector-packages"), id)) switchConnector(id, null);
+  }
   return createConnectorRoutes(host, id => {
     const names = Object.entries(options.servers() ?? {}).filter(([, raw]) =>
       raw && typeof raw === "object" && "connectorId" in raw && raw.connectorId === id).map(([name]) => name);
     const bots = options.bots().filter(bot => !names.length || !bot.mcpServers || names.some(name => bot.mcpServers?.includes(name)));
     const ids = new Set(bots.map(bot => bot.id));
     return { bots: bots.length, tasks: options.routines().filter(task => ids.has(task.botId)).length };
-  });
+  }, enterprise);
 }

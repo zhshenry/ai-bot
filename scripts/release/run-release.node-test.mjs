@@ -50,6 +50,31 @@ function fixture(options = {}) {
   return {plan: plan(), state, driver, events, dispatches, saves, save: value => saves.push(structuredClone(value))};
 }
 
+test("cloud preflight overlaps CI and both must pass before tagging", {timeout: 5000}, async () => {
+  for (const failure of ["preflight", "windows", null]) {
+    const f = fixture();
+    const ready = Promise.withResolvers();
+    f.driver.preflight = async () => {
+      await ready.promise;
+      if (failure === "preflight") throw new Error("preflight stopped");
+    };
+    f.driver.windows = async () => {
+      ready.resolve();
+      if (failure === "windows") throw new Error("windows stopped");
+      return {runId: 10, attempt: 1};
+    };
+    const result = runRelease({...f, parallelGates: true});
+    if (failure) {
+      await assert.rejects(result, /stopped/);
+      assert.equal(f.state.steps[failure].status, "failed");
+      assert.ok(!f.events.includes("tag"));
+    } else {
+      await result;
+      assert.equal(f.state.status, "complete");
+    }
+  }
+});
+
 test("the complete release orders gates and runs all three public verifications concurrently", {timeout: 10_000}, async () => {
   const f = fixture(); await runRelease(f);
   assert.equal(f.state.status, "complete");

@@ -22,12 +22,12 @@ export class PeerCheckinApi {
     this.request = deps.request ?? peerCheckinRequest(id); this.device = deps.device ?? peerCheckinDevice; this.native = deps.native ?? qoderCheckinDevice; this.now = deps.now ?? Date.now;
   }
   private deviceInfo(auth: PeerCheckinCredential) {
-    if (!auth.keys || !auth.registeredId) throw new WorkBuddyError("blocked");
+    if (!auth.keys || !auth.registeredId) throw new WorkBuddyError("auth");
     return { DeviceID: auth.registeredId, MachineID: auth.machineId, PlatformCode: "IDE_PC", DeviceType: "PC", DeviceName: hostname(), DeviceModel: "", ClientVersion: this.source().version, DevicePublicKey: auth.keys.publicKey, DeviceBrand: "", DeviceCPU: "", OSInfo: "Windows", OSVersion: release() };
   }
   begin(signal: AbortSignal) {
     const source = this.source(), device = this.device(source);
-    if (this.id === "trae-cn-desktop" && !device.registeredId) throw new WorkBuddyError("blocked");
+    if (this.id === "trae-cn-desktop" && !device.registeredId) throw new WorkBuddyError("device");
     return beginPeerCheckin(this.id, device, source.version, this.request, auth => this.deviceInfo(auth), signal);
   }
   async prepare(auth: PeerCheckinCredential, account: string, signal: AbortSignal): Promise<PeerCheckinCredential> {
@@ -42,7 +42,7 @@ export class PeerCheckinApi {
       if (!auth.native) throw new WorkBuddyError("blocked");
       return { Authorization: `Bearer ${auth.accessToken}`, "User-Agent": "Qoder", "Cosy-ClientType": "10", "cosy-version": this.source().version, "cosy-machineid": auth.machineId, "cosy-machinetoken": auth.native.machineToken, "cosy-machinetype": auth.native.machineType, "cosy-machinecode": auth.native.machineCode, "cosy-machineos": "windows" };
     }
-    if (!auth.registeredId) throw new WorkBuddyError("blocked");
+    if (!auth.registeredId) throw new WorkBuddyError("auth");
     return { Authorization: `Cloud-IDE-JWT ${auth.accessToken}`, "x-device-id": auth.registeredId, "X-User-Region": "CN", "x-device-brand": "PC", "x-device-type": "PC", "x-os-version": "Windows", "x-app-version": this.source().version };
   }
   async account(auth: PeerCheckinCredential, signal: AbortSignal): Promise<{ id: string; name: string }> {

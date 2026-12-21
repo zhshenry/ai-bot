@@ -398,6 +398,25 @@ function completePackage(bundle: NonNullable<ReturnType<typeof packagedBrowser>>
   return [bundle.manifest, bundle.engine, bundle.chrome, bundle.launcher, bundle.licenses].every(exists);
 }
 
+export function windowsShellEnvironment(binaryPath: string, env: NodeJS.ProcessEnv, platform = process.platform, resources?: string) {
+  const executable = env.AGENT_BROWSER_EXECUTABLE_PATH;
+  if (platform !== "win32" || !executable) return {};
+  const path = resolve(executable).toLowerCase();
+  const bundle = browserBundlePaths(resolve(dirname(executable), "../.."), "win32-x64");
+  const same = (file: string) => file.toLowerCase() === path;
+  if (!same(bundle.chrome) && !same(bundle.launcher)) return {};
+  // Only substitute a launcher from the selected engine's own bundle or the app's resources.
+  const packaged = resources && resolve(resources, "browser-engine").toLowerCase() === bundle.directory.toLowerCase();
+  if (!packaged && (resolve(binaryPath).toLowerCase() !== bundle.engine.toLowerCase() || !existsSync(bundle.manifest))) return {};
+  if (!completePackage(bundle, existsSync)) throw new Error("Incomplete Windows browser bundle. Check the silent launcher and Chromium files.");
+  // Chrome Headless Shell 153 can select SwANGLE without the Windows Vulkan surface extensions.
+  const args = env.AGENT_BROWSER_ARGS ?? "";
+  return {
+    AGENT_BROWSER_EXECUTABLE_PATH: bundle.launcher,
+    AGENT_BROWSER_ARGS: /^--use-angle=/m.test(args) ? args : [args, "--use-angle=default"].filter(Boolean).join("\n"),
+  };
+}
+
 export function resolveAgentBrowserBinary(options: BrowserLookupOptions = {}): string | null {
   const env = options.env ?? process.env;
   const platform = options.platform ?? process.platform;
@@ -637,16 +656,12 @@ export function agentBrowserIntegration(input: {
   if (!input.attach) {
     // Chrome keeps up to six pages a tab left alive for Back, each cross-site one in a renderer process of its own.
     const launch = { ...env, ...input.launcher, AGENT_BROWSER_ARGS: [input.launcher?.AGENT_BROWSER_ARGS, NO_BACK_FORWARD_CACHE].filter(Boolean).join("\n") };
-    // Chrome Headless Shell 153 can select SwANGLE without the Windows Vulkan surface extensions.
-    if (bundle && bundle.launcher !== bundle.chrome && env.AGENT_BROWSER_EXECUTABLE_PATH === bundle.launcher &&
-        !input.launcher?.AGENT_BROWSER_EXECUTABLE_PATH && !/^--use-angle=/m.test(launch.AGENT_BROWSER_ARGS)) {
-      launch.AGENT_BROWSER_ARGS += "\n--use-angle=default";
-    }
+    Object.assign(launch, windowsShellEnvironment(input.binaryPath, launch, input.platform, sourceEnv.AI_BOT_RESOURCES_PATH));
     // A kept profile's disk cache would otherwise grow to Chrome's default of several hundred megabytes per profile.
     if (env.AGENT_BROWSER_PROFILE) launch.AGENT_BROWSER_ARGS = [launch.AGENT_BROWSER_ARGS, PROFILE_CACHE_ARG].filter(Boolean).join("\n");
     // agent-browser 0.37 adds this itself only where it recognises Docker, and a container platform leaves no such mark.
     if (input.smallShm ?? devShmIsSmall(input.platform ?? process.platform)) launch.AGENT_BROWSER_ARGS = [launch.AGENT_BROWSER_ARGS, "--disable-dev-shm-usage"].filter(Boolean).join("\n");
-    Object.assign(env, input.launcher, agentBrowserEgressEnv(launch, input.egressPort ?? 0, input.platform ?? process.platform));
+    Object.assign(env, launch, agentBrowserEgressEnv(launch, input.egressPort ?? 0, input.platform ?? process.platform));
   }
   return { command: input.binaryPath, args: ["mcp", "--tools", "core", "--no-webmcp"], env };
 }

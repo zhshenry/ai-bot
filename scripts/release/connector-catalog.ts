@@ -5,26 +5,33 @@ import { parseArgs } from "node:util";
 import { pathToFileURL } from "node:url";
 import { writeFileAtomic } from "../../server/atomic.ts";
 import { compareVersions, packagePath, sha256, verifyCatalog, verifyPackage } from "../../server/connector-packages/format.ts";
+import { legacyPublicConnectorIds } from "../../shared/connector-packages.ts";
 import { buildConnector, signCatalog } from "./connector-package.ts";
 
 export function stageCatalog(options: {
   output: string;
+  source?: "public" | "enterprise";
   key: KeyObject;
   keyId: string;
   packages: { files: unknown; changes: string }[];
   revoke?: string[];
+  dualPublicCatalog?: boolean;
 }) {
   const { output, key, keyId } = options;
-  const trust = { base: "", keyId, key: createPublicKey(key), platform: "win32-x64", hostVersion: "99999999.0.0" };
+  const source = options.source ?? "public";
+  const trust = { kind: source, base: "", keyId, key: createPublicKey(key), platform: "win32-x64", hostVersion: "99999999.0.0" };
   const builds = options.packages.map(({ files, changes }) => buildConnector(files, changes, key));
   const ids = builds.map(build => build.item.manifest.id);
   if (new Set(ids).size !== ids.length) throw new Error("Duplicate connector");
   mkdirSync(output, { recursive: true });
-  const file = join(output, "connectors.json");
+  if (options.dualPublicCatalog && source !== "public") throw new Error("Expected public source");
+  const legacy = join(output, "connectors.json");
+  const file = options.dualPublicCatalog ? join(output, "connectors-v2.json") : legacy;
   const lock = join(output, ".catalog.lock");
   const fd = openSync(lock, "wx", 0o600);
   try {
-    const current = existsSync(file) ? verifyCatalog(JSON.parse(readFileSync(file, "utf8")), trust) : undefined;
+    const previous = existsSync(file) ? file : legacy;
+    const current = existsSync(previous) ? verifyCatalog(JSON.parse(readFileSync(previous, "utf8")), trust) : undefined;
     const revoked = new Set([...(current?.revoked ?? []), ...options.revoke ?? []]);
     const entries = new Map(current?.entries.map(item => [item.manifest.id, item]));
     for (const build of builds) {
@@ -36,7 +43,7 @@ export function stageCatalog(options: {
     }
     for (const [id, item] of entries) if (revoked.has(item.sha256)) entries.delete(id);
     const issuedAt = Date.now();
-    const signed = signCatalog({ source: "public", keyId, sequence: (current?.sequence ?? 0) + 1, issuedAt,
+    const signed = signCatalog({ source, keyId, sequence: (current?.sequence ?? 0) + (options.dualPublicCatalog ? 2 : 1), issuedAt,
       expiresAt: issuedAt + 30 * 86400000, entries: [...entries.values()], revoked: [...revoked] }, key);
     const next = verifyCatalog(signed, trust);
     for (const build of builds) {
@@ -46,6 +53,13 @@ export function stageCatalog(options: {
       else if (sha256(readFileSync(path)) !== build.item.sha256) throw new Error("Asset already exists with different bytes");
     }
     for (const item of next.entries) verifyPackage(readFileSync(join(output, packagePath(item))), item, trust);
+    // Hosts with a closed set of connector IDs reject the entire catalog on any unknown ID.
+    if (options.dualPublicCatalog) {
+      const entries = next.entries.filter(item => legacyPublicConnectorIds.some(id => id === item.manifest.id));
+      const compatible = signCatalog({ ...next, sequence: next.sequence - 1, entries }, key);
+      verifyCatalog(compatible, trust);
+      writeFileAtomic(legacy, JSON.stringify(compatible));
+    }
     writeFileAtomic(file, JSON.stringify(signed));
     return next;
   } finally {
@@ -54,7 +68,7 @@ export function stageCatalog(options: {
   }
 }
 
-if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
+if (process.argv[1]?.endsWith("connector-catalog.ts") && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
   const { values, positionals } = parseArgs({ allowPositionals: true, options: {
     output: { type: "string" }, key: { type: "string" }, "key-id": { type: "string" }, revoke: { type: "string", multiple: true },
   } });

@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, utimesSync, writeFileSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
@@ -6,6 +6,9 @@ import { spawn, type ChildProcess } from "node:child_process";
 import { once } from "node:events";
 import { afterEach, expect, test, vi } from "vitest";
 import { peerCheckinDevice, qoderCheckinDevice } from "./peer-checkin-device.ts";
+import { PeerCheckinApi } from "./peer-checkin-api.ts";
+import { peerCheckinRequest } from "./peer-checkin-http.ts";
+import { startFakePeerCheckin } from "../testing/fake-peer-checkin.ts";
 
 const directories: string[] = [];
 const children: ChildProcess[] = [];
@@ -24,11 +27,45 @@ test("TRAE reuses the initialized registered ID and current product metadata wit
   expect(peerCheckinDevice(f.source, f.profile)).toEqual({ machineId: "fixture-machine-1234567890", registeredId: "12345678901234", pluginVersion: "2.3.116726" });
 });
 
-test.each(["missing", "old", "after-budget"])("TRAE never substitutes a missing registered ID with a machine ID or an older log: %s", mode => {
+test("TRAE skips empty sessions and uses the newest registration for the current machine", () => {
+  const f = fixture();
+  for (const [stamp, registration] of [["20261214T120000", ""], ["20261213T120000", "12345678901234"], ["20261212T120000", "98765432101234"]]) {
+    const dir = join(f.profile, "logs", stamp); mkdirSync(dir);
+    writeFileSync(join(dir, "main.log"), registration ? `[ICDRS] (init) initialization done, did: ${registration}\n` : "");
+  }
+  expect(peerCheckinDevice(f.source, f.profile)).toEqual({ machineId: "fixture-machine-1234567890", registeredId: "12345678901234", pluginVersion: "2.3.116726" });
+  utimesSync(join(f.profile, "machineid"), new Date(), new Date(Date.now() + 5000));
+  expect(() => peerCheckinDevice(f.source, f.profile)).toThrow("device");
+});
+
+test("TRAE checks the saved device before HTTP access after an empty startup", async () => {
+  const f = fixture(), provider = await startFakePeerCheckin(f.source.id);
+  try {
+    const api = new PeerCheckinApi(f.source.id, () => f.source, {
+      device: source => peerCheckinDevice(source, f.profile),
+      request: peerCheckinRequest(f.source.id, provider.origin), now: () => provider.state.now,
+    });
+    const auth = { machineId: provider.state.machine, registeredId: provider.state.device, accessToken: provider.state.access, refreshToken: provider.state.refresh, expiresAt: provider.state.now + 60000 };
+    const status = () => api.status(auth, provider.state.account, AbortSignal.timeout(3000));
+    expect(() => api.begin(AbortSignal.timeout(3000))).toThrow("device");
+    const old = join(f.profile, "logs", "20261214T120000"); mkdirSync(old);
+    writeFileSync(join(old, "main.log"), `[ICDRS] (init) initialization done, did: ${auth.registeredId}\n`);
+    await expect(status()).resolves.toMatchObject({ value: { status: "ready" } });
+    writeFileSync(join(f.latest, "main.log"), "[ICDRS] (init) initialization done, did: 99999999999999\n");
+    await expect(status()).rejects.toMatchObject({ problem: "changed" });
+    writeFileSync(join(f.latest, "main.log"), "");
+    auth.machineId = "other-machine-1234567890";
+    await expect(status()).rejects.toMatchObject({ problem: "changed" });
+    expect(provider.calls).toHaveLength(1);
+    expect(provider.state.claims).toBe(0);
+  } finally { await provider.close(); }
+});
+
+test.each(["missing", "old", "after-budget"])("TRAE never substitutes a machine ID or skips a nonempty unverified log: %s", mode => {
   const f = fixture();
   if (mode === "old") { const old = join(f.profile, "logs", "20261214T120000"); mkdirSync(old); writeFileSync(join(old, "main.log"), "[ICDRS] (init) initialization done, did: 12345678901234\n"); }
   writeFileSync(join(f.latest, "main.log"), mode === "after-budget" ? `${" ".repeat(256 * 1024)}[ICDRS] (init) initialization done, did: 12345678901234\n` : "No device initialization marker\n");
-  expect(() => peerCheckinDevice(f.source, f.profile)).toThrow("blocked");
+  expect(() => peerCheckinDevice(f.source, f.profile)).toThrow("device");
 });
 
 test("Qoder reads only its own product machine identity and does not manufacture a replacement", () => {

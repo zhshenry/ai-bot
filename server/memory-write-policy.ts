@@ -1,4 +1,4 @@
-import { factIdentity, notebookIdentities } from "./memory-entries.ts";
+import { factIdentity, notebookIdentities, parseMemoryEntries } from "./memory-entries.ts";
 import { redactSecretsInText } from "./redact.ts";
 
 export const MEMORY_VALUE = " Skip Bot setup, rosters, live status and one-off receipts like renames or Bot creation. Keep lasting decisions, safety rules, nicknames and preferences.";
@@ -61,6 +61,21 @@ export function automaticReceipt(text: string) {
 
 const botReceipt = /^[\p{L}\p{N}_ -]{0,40}(?:已创建|创建了|已删除|删除了)\s*(?:(?:职务为)?「[^」\n]{1,64}」的?\s*)?(?:Bot\b|机器人|助手)|^创建「[^」\n]{1,64}」[（(].*(?:连接|Bot)|^(?:created|deleted) (?:the |a )?[\w -]{0,48}bot\b/iu;
 
+function checkinReceipt(body: string) {
+  if (protectedRule(body) || /每天|每日|每周|规则|流程|如果|当.*时|\b(?:daily|weekly|whenever|if)\b/iu.test(body)) return false;
+  return /(?:今天|今日|昨天|昨日|本次|这次|\d{4}-\d\d-\d\d|\b(?:today|yesterday)\b)/iu.test(body)
+    && /(?:签到|打卡).{0,30}(?:成功|失败|超时|已领取|奖励|未执行)|\bcheck[ -]?in\b.{0,40}\b(?:claimed|failed|succeeded|timed out)\b/iu.test(body);
+}
+
+export function withoutCheckinReceipts(text: string) {
+  if (!text.includes("(noticed)")) return text;
+  const lines = text.split("\n");
+  for (const entry of parseMemoryEntries(text)) {
+    if (entry.prefix.includes("(noticed)") && entry.end === entry.line + 1 && checkinReceipt(entry.body)) lines[entry.line] = "";
+  }
+  return lines.join("\n");
+}
+
 function receiptReason(body: string) {
   if (standing.test(body)) return;
   if (/^用户(?:已)?(?:决定)?将(?:该)?(?:助手|Bot|机器人)的?(?:显示)?名(?:称|字)?改为「[^」\n]{1,64}」$/iu.test(body)) return "rename";
@@ -76,6 +91,7 @@ export function memoryFilter(bot: MemoryProfile | undefined, mode: "write" | "re
   return (text: string) => {
     const identity = factIdentity(text);
     const body = identity.replace(/。$/u, "");
+    if (mode === "write" && checkinReceipt(body)) return "event";
     if (automaticReceipt(body)) return "event";
     const receipt = receiptReason(body);
     if (receipt) return receipt;

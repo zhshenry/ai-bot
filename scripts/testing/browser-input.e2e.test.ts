@@ -5,11 +5,13 @@
 import { execFile } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { promisify } from "node:util";
 import { afterAll, beforeAll, describe, expect, it, onTestFailed } from "vitest";
 
 import { resolveAgentBrowserBinary } from "../../server/browser-engine.ts";
+import { WINDOWS_BROWSER_LAUNCHER } from "../../server/browser-bundle-release.ts";
+import { watchBrowserStartup } from "./browser-startup.ts";
 import type { PreviewStreamInput } from "../../src/lib/browser-stream-client.ts";
 import { liveAction } from "../../src/lib/browser-live-action.ts";
 import { launchVerificationServer, runControlAiBot, type VerificationServer } from "../control-ai-bot.ts";
@@ -82,6 +84,7 @@ describe("input to a page on the default browser engine", () => {
   let url = "";
   let bot: { id: string; threadId: string };
   let binary = "";
+  let checkStartup: (() => Promise<void>) | undefined;
   const seen: string[] = [];
   const closers: Array<() => void> = [];
 
@@ -107,10 +110,19 @@ describe("input to a page on the default browser engine", () => {
     if (!enabled) return;
     const browser = await ensureUiBrowser(process.env, () => {}, UI_TOOLS_DIR);
     binary = browser.binary;
+    if (process.platform === "win32" && browser.chrome &&
+        [WINDOWS_BROWSER_LAUNCHER, "chrome-headless-shell.exe"].includes(basename(browser.chrome).toLowerCase())) {
+      checkStartup = await watchBrowserStartup(browser.chrome);
+    }
     pages = createServer((req, res) => {
       const at = new URL(req.url ?? "/", "http://fixture.invalid");
       if (at.pathname === "/seen") { seen[Number(at.searchParams.get("order"))] = at.searchParams.get("what") ?? ""; res.writeHead(204); res.end(); return; }
       res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" });
+      if (at.pathname === "/cloudreq/list") {
+        res.end('<table><tr><td>Issue</td></tr></table><div hidden><button class="entry">New issue</button></div>' +
+          '<button class="entry" type="button" onclick="document.title+=1"><span>New issue</span></button><form><button id="submit">Save</button></form>');
+        return;
+      }
       res.end(PAGE);
     });
     await new Promise<void>((resolve) => pages.listen(0, "127.0.0.1", resolve));
@@ -127,9 +139,13 @@ describe("input to a page on the default browser engine", () => {
     if (!enabled) return;
     for (const close of closers) close();
     // A failed test can leave the engine's daemon running: close --all is scoped to this fixture's HOME.
-    if (fixture) await promisify(execFile)(binary, ["close", "--all"], { env: { HOME: fixture.info.dataDir, USERPROFILE: fixture.info.dataDir, PATH: process.env.PATH }, timeout: 15_000 }).catch(() => undefined);
-    await fixture?.close();
-    await new Promise((resolve) => pages?.close(resolve));
+    try {
+      if (fixture) await promisify(execFile)(binary, ["close", "--all"], { env: { HOME: fixture.info.dataDir, USERPROFILE: fixture.info.dataDir, PATH: process.env.PATH }, timeout: 15_000, windowsHide: true }).catch(() => undefined);
+      await fixture?.close();
+      if (pages?.listening) await new Promise((resolve) => pages.close(resolve));
+    } finally {
+      await checkStartup?.();
+    }
   }, 60_000);
 
   /** One connection of the live view: its event stream read, each frame acknowledged. */
@@ -347,4 +363,24 @@ describe("input to a page on the default browser engine", () => {
     expect(seen).not.toContain("off-click");
     expect(seen).not.toContain("fresh:eve");
   }, 300_000);
+
+  run("opens a protected list entry and pauses after two different failed selectors", async () => {
+    showServerLog();
+    const planPath = join(fixture.info.dataDir,"room-plan.json");
+    const evidence = () => existsSync(planPath+".evidence.jsonl") ? readFileSync(planPath+".evidence.jsonl","utf8").trim().split("\n").filter(Boolean).map(line=>JSON.parse(line)) : [];
+    const earlier = evidence().filter(t=>t.botId === bot.id).map(()=>({steps:[],reply:"Done."}));
+    const step = (selector:string,expectError=false)=>({server:"browser",tool:"agent_browser_click",arguments:{selector},expectError});
+    writeFileSync(planPath,JSON.stringify({[bot.id]:{turns:[...earlier,{steps:[
+      {server:"browser",tool:"agent_browser_open",arguments:{url:base+"/cloudreq/list"}},
+      {server:"browser",tool:"agent_browser_snapshot",arguments:{},capture:{entry:'button "New issue" \\[ref=(e\\d+)\\]'}},
+      step("@{{entry}}"),step(".entry span"),step("#gone",true),step("#other",true),
+    ],reply:"Paused."}]}}));
+    await runControlAiBot(["send","--bot",bot.id,"--task",bot.threadId,"--text","Open the list entry.","--url",url]);
+    const answers = () => evidence().filter(t=>t.botId===bot.id)[earlier.length]?.evidence;
+    await expect.poll(()=>answers()?.length,{timeout:120_000,interval:300}).toBe(6);
+    const events = answers().map((item:{event:{output:string;ok:boolean}})=>item.event);
+    expect(events.map((event:{ok:boolean})=>event.ok),JSON.stringify(events)).toEqual([true,true,true,true,false,false]);
+    expect(events[4].output).toContain("target_missing");
+    expect(events[5].output).toContain("已邀请用户接管");
+  }, 180_000);
 });

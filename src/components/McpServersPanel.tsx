@@ -25,7 +25,7 @@ import { reserveConnectionPage } from "@/lib/connector-oauth";
 import { completeMcpSignIn, mcpSignInLink, runMcpSignIn, type McpSignInStatus } from "@/lib/mcp-sign-in";
 import { listenLiveFrames } from "@/lib/live-events";
 import { api, useStore } from "@/state/store";
-import { useConnectorPackage } from "./ConnectorPackage";
+import { ConnectorActions, useConnectorPackage } from "./ConnectorPackage";
 import { HostedConnector, type HostedCardsProps } from "./HostedConnector";
 
 import { McpAppsSwitch } from "./McpAppsSwitch";
@@ -192,7 +192,7 @@ export function McpServersPanel({ embedded = false, startAdding = false, onBusy,
         if (generation === loadGeneration.current) {
           setServers(result.servers ?? []);
           updateMcpServers(result.servers ?? []);
-          onPackages?.(result.connectorPackages === true);
+          onPackages?.({ public: result.connectorPackages === true, enterprise: result.enterpriseConnectorPackages === true });
         }
       })
       .catch((cause) => {
@@ -656,7 +656,7 @@ export function McpServersPanel({ embedded = false, startAdding = false, onBusy,
   }
 
   const headerClass = hostedCards?.page
-    ? "flex items-center gap-2 sm:gap-4 max-sm:[&>:first-child]:size-9 max-sm:[&>button]:px-2! max-sm:[&>button]:text-[12px]!"
+    ? "flex flex-wrap items-center gap-2 sm:gap-4 max-sm:[&>:first-child]:size-9 max-sm:[&>button]:px-2! max-sm:[&>button]:text-[12px]!"
     : "flex items-center gap-3";
   const nameClass = hostedCards?.page
     ? "min-w-0 [overflow-wrap:anywhere] text-[16px] font-semibold leading-6 text-ink sm:text-[20px] sm:leading-7"
@@ -680,14 +680,14 @@ export function McpServersPanel({ embedded = false, startAdding = false, onBusy,
     return <div data-app-tile={app.id} className={page ? "flex min-w-0 flex-col gap-5" : "flex min-w-0 flex-col rounded-xl px-2 py-2 transition-colors hover:bg-raised/40"}>
       <div className={headerClass}>
         <HostedMcpIcon app={app} large={page} />
-        <div className="min-w-0 flex-1">
+        <div className={page ? "min-w-0 flex-auto" : "min-w-0 flex-1"}>
           <div className="flex min-w-0 items-center gap-1.5">
             <span className={nameClass}>{app.label}</span>
             {!page && connected && <Check size={13} strokeWidth={2.5} className="shrink-0 text-success" aria-label={t("apps.connected")} />}
           </div>
           {!page && <p className="truncate text-[13px] leading-[18px] text-ink-secondary" title={t(app.description)}>{t(app.description)}</p>}
         </div>
-        {server && signingIn === server.name ? <button type="button" data-app-action={page || undefined} onClick={() => signInAbort.current?.abort()} className="inline-flex h-7 shrink-0 items-center rounded-full bg-control/80 px-3 text-[13px] font-medium leading-5 text-ink">{t("mcp.auth.cancel")}</button> :
+        <ConnectorActions>{server && signingIn === server.name ? <button type="button" data-app-action={page || undefined} onClick={() => signInAbort.current?.abort()} className="inline-flex h-7 shrink-0 items-center rounded-full bg-control/80 px-3 text-[13px] font-medium leading-5 text-ink">{t("mcp.auth.cancel")}</button> :
           <button type="button" data-app-action={page || undefined} data-app-connect={page && !connected && !setupOpen || undefined} aria-label={page && savedKey && !setupOpen ? t("githubMcp.changeKey") : t(connected ? "hostedMcp.disconnect" : setupOpen ? "hostedMcp.cancelSetup" : "hostedMcp.connect", { service: app.label })}
             aria-expanded={("key" in app || app.oauth) && !connected ? setupOpen : undefined} aria-controls={setupOpen ? `hosted-${oauthSetupOpen ? "oauth" : "key"}-${app.id}` : undefined}
             disabled={pending || (servers !== null && !connected && blocked)}
@@ -697,7 +697,7 @@ export function McpServersPanel({ embedded = false, startAdding = false, onBusy,
             }}
             className={page ? "ui-button shrink-0 rounded-full px-4" : "inline-flex h-7 min-w-[64px] shrink-0 items-center justify-center gap-2 rounded-full bg-control/80 px-3 text-[13px] font-medium leading-5 text-ink hover:bg-raised-hover disabled:opacity-40"}>
             {pending && (mine || busy === "load") && !setupOpen ? <Loader2 size={14} className="animate-spin" /> : servers === null ? t("connectors.action.retry") : setupOpen ? t("mcp.auth.cancel") : page && savedKey ? t("githubMcp.changeKey") : t(connected ? "connectors.disconnect" : "connectors.action.connect")}
-          </button>}
+          </button>}</ConnectorActions>
       </div>
       <McpAppDetails page={page} app={app} server={server} connected={connected} attention={Boolean(failed || savedKey)} pending={mine || servers === null}
         label={t(servers === null ? "common.checking" : failed ? "desktopDetail.attention" : connected ? "apps.connected" : savedKey ? "githubMcp.saved" : "apps.detail.disconnected")}>

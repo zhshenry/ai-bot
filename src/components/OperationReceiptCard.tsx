@@ -1,5 +1,6 @@
-import { useContext, useId, useRef, useState } from "react";
-import { ArrowRight, Check, ChevronDown, LoaderCircle, Undo2 } from "lucide-react";
+import { useContext, useRef, useState } from "react";
+import { ArrowRight, Check, LoaderCircle, Undo2 } from "lucide-react";
+import { useReceiptDetails } from "./use-receipt-details";
 import { api, ApiError } from "@/state/api";
 import { StoreContext, type Bot, type Message } from "@/state/store";
 import { botOperationReceipt, changedText, type BotOperationReceipt, type ReceiptField, type ReceiptTarget } from "@/lib/operation-receipts";
@@ -53,8 +54,9 @@ function FieldDetails({ field, created }: { field: ReceiptField; created: boolea
 function ReceiptEntry({ receipt, bots, threadId, name, undone, onUndone, standalone, anchor }: {
   receipt: BotOperationReceipt; bots: readonly Bot[]; threadId?: string; name?: string; undone: boolean; onUndone(): void; standalone: boolean; anchor: boolean;
 }) {
-  const [open, setOpen] = useState(false), [undoing, setUndoing] = useState(false), [error, setError] = useState<string>();
-  const sending = useRef(false), trigger = useRef<HTMLButtonElement>(null), id = useId();
+  const details = useReceiptDetails(TEXT_ACTION);
+  const [undoing, setUndoing] = useState(false), [error, setError] = useState<string>();
+  const sending = useRef(false);
   const fields = receipt.targets.flatMap((target) => target.fields);
   const field = fields.length === 1 ? fields[0] : undefined;
   const difference = field && field.key !== "soul" && typeof field.before === "string" && typeof field.after === "string" ? changedText(field.before, field.after) : undefined;
@@ -71,15 +73,13 @@ function ReceiptEntry({ receipt, bots, threadId, name, undone, onUndone, standal
     } finally { sending.current = false; setUndoing(false); }
   };
   const controls = <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5">
-    <button ref={trigger} id={`${id}-trigger`} type="button" className={TEXT_ACTION} aria-expanded={open} aria-controls={`${id}-details`} onClick={() => setOpen((shown) => !shown)}>
-      {t(open ? "receipt.hideDetails" : "approval.applied.details")}<ChevronDown size={13} aria-hidden="true" className={open ? "rotate-180" : undefined} />
-    </button>
+    {details.button}
     {undone ? <span className="flex min-h-8 items-center gap-1 px-2 text-[13px] text-ink-tertiary" role="status"><Undo2 size={13} aria-hidden="true" />{t("approval.applied.undone")}</span>
       : receipt.canUndo && threadId && <button type="button" onClick={() => void undo()} disabled={undoing} className={cn(TEXT_ACTION, "gap-1.5 border border-hairline/70 px-3 text-ink disabled:opacity-60")}>
         {undoing ? <LoaderCircle size={14} aria-hidden="true" className="animate-spin motion-reduce:animate-none" /> : <Undo2 size={14} aria-hidden="true" />}{t(undoing ? "approval.applied.undoing" : "approval.applied.undo")}
       </button>}
   </div>;
-  return <div data-receipt-entry={receipt.requestId} data-mid={anchor ? undefined : receipt.message.id} data-undone={undone || undefined} className={undone ? "text-ink-secondary" : undefined}>
+  return <div onKeyDown={details.onKeyDown} data-receipt-entry={receipt.requestId} data-mid={anchor ? undefined : receipt.message.id} data-undone={undone || undefined} className={undone ? "text-ink-secondary" : undefined}>
     {standalone ? <>
       <div className="space-y-3">{receipt.targets.map((target) => <Target key={target.id} target={target} bots={bots} />)}</div>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-hairline/60 pt-3"><Executor receipt={receipt} bots={bots} name={name} />{controls}</div>
@@ -92,8 +92,7 @@ function ReceiptEntry({ receipt, bots, threadId, name, undone, onUndone, standal
       </div>{controls}
     </div>}
     {error && <p role="alert" className="mt-2 text-[13px] leading-5 text-warning">{error}</p>}
-    {open && <div id={`${id}-details`} role="region" aria-labelledby={`${id}-trigger`} tabIndex={0} className="mt-3 max-h-80 space-y-4 overflow-auto border-t border-hairline/60 pt-3 text-ink outline-none focus-visible:ring-2 focus-visible:ring-focus"
-      onKeyDown={(event) => { if (event.key === "Escape") { event.stopPropagation(); setOpen(false); trigger.current?.focus(); } }}>
+    {details.panel(() => <>
       {receipt.targets.map((target) => <div key={target.id} className="space-y-4">
         {receipt.targets.length > 1 && <p className="text-[14px] font-medium">{target.name}</p>}
         {target.fields.map((field) => <FieldDetails key={field.key} field={field} created={target.action === "created"} />)}
@@ -101,7 +100,7 @@ function ReceiptEntry({ receipt, bots, threadId, name, undone, onUndone, standal
       <details className="text-[12px] text-ink-tertiary"><summary className="cursor-pointer rounded py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus">{t("receipt.technical")}</summary>
         <pre className="mt-2 whitespace-pre-wrap break-words rounded-lg bg-inset p-3 font-mono text-[12px] leading-5">{receipt.card.subtitle}</pre>
       </details>
-    </div>}
+    </>)}
   </div>;
 }
 

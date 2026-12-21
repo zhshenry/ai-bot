@@ -50,9 +50,9 @@ if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.m
   if (!values.publish && existsSync(dist)) cpSync(dist, output, { recursive: true });
   if (!existsSync(join(output, "connectors.json")) && ids.length !== publicConnectorIds.length)
     throw new Error("Initial catalog must include all public connectors");
-  const catalog = stageCatalog({ output, key, keyId, packages, revoke: values.revoke });
+  const catalog = stageCatalog({ output, key, keyId, packages, dualPublicCatalog: true, revoke: values.revoke });
   writeFileSync(join(output, "public.pem"), publicKey);
-  const paths = ["dist/connectors.json", "dist/public.pem", ...catalog.entries.map(item => "dist/" + packagePath(item))];
+  const paths = ["dist/connectors.json", "dist/connectors-v2.json", "dist/public.pem", ...catalog.entries.map(item => "dist/" + packagePath(item))];
   console.log(output, "catalog", catalog.sequence, catalog.entries.length, "connectors", new Date(catalog.expiresAt).toISOString());
   if (values.publish) {
     git("-c", "core.autocrlf=false", "add", "-f", "--", ...paths);

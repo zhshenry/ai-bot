@@ -79,9 +79,10 @@ export function readTopicHead(path: string): string {
   }
 }
 
-export function renderTopicIndex(topics: ReadonlyArray<{ name: string; header: TopicHeader }>): string {
+export function renderTopicIndex(topics: ReadonlyArray<{ name: string; header: TopicHeader }>, priority?: ReadonlyMap<string, number>): string {
   if (!topics.length) return "";
-  const ordered = [...topics].sort((a, b) => Number(a.name === "archive.md") - Number(b.name === "archive.md") || a.name.localeCompare(b.name));
+  const ordered = [...topics].sort((a, b) => Number(a.name === "archive.md") - Number(b.name === "archive.md")
+    || (priority?.get(b.name) ?? 0) - (priority?.get(a.name) ?? 0) || a.name.localeCompare(b.name));
   const lines: string[] = [];
   let length = 0;
   let omitted = 0;
@@ -93,8 +94,10 @@ export function renderTopicIndex(topics: ReadonlyArray<{ name: string; header: T
     const about = name === "archive.md"
       ? "older notes moved out of MEMORY.md, kept for the record"
       : [header.title, header.description].filter(Boolean).join(" — ");
-    const also = header.aliases.length ? ` (also: ${header.aliases.join(", ")})` : "";
-    const line = `- memory/${name}${about ? ` — ${about}` : ""}${also}`.replace(/\s+/g, " ");
+    const aliases = header.aliases.filter(alias => alias.toLowerCase() !== name.slice(0, -3).toLowerCase());
+    const also = aliases.length ? ` (also: ${aliases.join(", ")})` : "";
+    const marker = (priority?.get(name) ?? 0) >= 1 ? " [previously consulted]" : "";
+    const line = `- memory/${name}${marker}${about ? ` — ${about}` : ""}${also}`.replace(/\s+/g, " ");
     if (length + line.length + 1 > TOPIC_INDEX_MAX_CHARS) {
       omitted += 1;
       continue;
@@ -102,7 +105,13 @@ export function renderTopicIndex(topics: ReadonlyArray<{ name: string; header: T
     lines.push(line);
     length += line.length + 1;
   }
-  if (omitted) lines.push(`- …and ${omitted} more in memory/`);
+  if (omitted) {
+    while (length + `- …and ${omitted} more in memory/`.length > TOPIC_INDEX_MAX_CHARS && lines.length) {
+      length -= lines.pop()!.length + 1;
+      omitted++;
+    }
+    lines.push(`- …and ${omitted} more in memory/`);
+  }
   return lines.join("\n");
 }
 

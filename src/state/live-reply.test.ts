@@ -21,6 +21,19 @@ const shown = (threadId = "t", transcript: { id: string }[] = []) =>
 
 afterEach(() => resetLiveReplies());
 
+it("shows Chinese before whitespace without releasing a partial credential or URL password", () => {
+  for (const ch of "我先看看日志，然后核对配置。") {
+    delta(ch);
+    expect(shown()).toEqual([liveReplies("t")[0]!.text]);
+  }
+  const visible = (text: string) => liveReplyText({ text, done: false });
+  expect(visible("核对中sk-proj-abcdef")).toBe("核对中");
+  expect(visible("核对中sk-proj-abcdefghijklmnop。随后")).toBe("核对中«redacted 24 chars»。随后");
+  expect(visible("地址为https://user:口令未完")).toBe("地址为");
+  expect(visible("地址为https://user:口令@host 已核实")).toBe("地址为https://user:«redacted 2 chars»@host 已核实");
+  expect(visible("中文𠀀")).toBe("中文𠀀");
+});
+
 it("holds a pending table header and partial rows without losing the last line on completion", () => {
   const lead = "Results\n\n";
   delta(lead + "| App | Status |\n| --- | ");

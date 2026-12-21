@@ -104,7 +104,23 @@ Two more things load with it:
   starts with frontmatter — at most 40 topics or 2,000 characters. The files
   themselves still load only when the bot reads them.
 
+## Topic navigation
+
+The bounded topic directory promotes topics the bot has explicitly read.
+Only successful reads of a nonempty first page in the normal tool view count.
+SQLite keeps a count and last-read time per bot and topic path. The score uses
+logarithmic frequency and a 60-day half-life since the last read. It carries
+no authority or confirmation. Removing the topic clears its score.
+
 ## Recall before each turn
+
+Topic matches rank exact file stems and matching word counts ahead of read
+scores. When the original history search misses and a single active topic in
+the bot's own layer matches an explicit alias, a simple file stem can supply
+one extra search within the same conversation and branch boundaries.
+Automatic notes skip recognized one-off dated check-in results. Old single-line
+auto-detected receipts remain available in source files and explicit searches.
+The daily log continues to record turn outcomes under the existing policy.
 
 Before a turn, the person's message (eight characters or more) searches the
 bot's topic files and, in a 1:1 chat the person started, the bot's other

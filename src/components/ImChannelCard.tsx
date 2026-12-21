@@ -7,7 +7,7 @@ import { openExternalLink } from "@/lib/app-links";
 import { t } from "@/lib/i18n";
 import { useActiveLocale } from "@/lib/use-active-locale";
 import { api } from "@/state/api";
-import { useConnectorPackage } from "./ConnectorPackage";
+import { ConnectorActions, useConnectorPackage } from "./ConnectorPackage";
 import { AppCatalogRow } from "./AppCatalogRow";
 import { FeishuTables } from "./FeishuTables";
 import { Select } from "./Select";
@@ -121,19 +121,25 @@ export function ImChannelCard({ channel }: { channel: ImChannelId }) {
   const issue = !!(feishuIssue || failed || status?.error || status?.state === "failed");
   const setup = t(qq ? "imChannels.qqSetup" : qr ? "appDetails.scan" : "imChannels.setup");
   const privacy = t(qq ? "imChannels.qqPrivacy" : channel === "feishu" ? "imChannels.base.privacy" : "imChannels.privacy");
+  const connect = qr ? <button data-app-action={!status?.enabled || undefined} type="button" className="ui-button ui-button-sm shrink-0 whitespace-nowrap rounded-full" disabled={busy || !status} onClick={() => connector.connect(() => { setPin(""); void change("/login", "POST"); }, status?.enabled)}>{t(login.image ? "imChannels.newQr" : "imChannels.getQr")}</button>
+    : <button data-app-action={!status?.enabled || undefined} type="button" className="ui-button ui-button-sm shrink-0 whitespace-nowrap rounded-full" disabled={busy || !status || !appId.trim() || (!secret && !(status.hasSecret && status.appId === appId.trim()))}
+      onClick={() => connector.connect(() => void change("", "PUT", { appId, ...(secret ? { appSecret: secret } : {}) }).then(ok => { if (ok) setSecret(""); }), status?.enabled)}>{t("imChannels.connect")}</button>;
   return <SettingsLook.Provider value={true}><div className="flex flex-col gap-5" data-im-channel={channel}>
     <div className="flex flex-wrap items-center gap-3">
       <ChannelIcon channel={channel} size={56} />
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-auto">
         <h2 className="max-sm:text-[16px] text-[20px] font-semibold text-ink">{name}</h2>
       </div>
-      {channel !== "weixin" && <button type="button" className="ui-button ui-button-sm shrink-0 whitespace-nowrap rounded-full" onClick={() => void openExternalLink(channel === "qq" ? "https://q.qq.com" : "https://open.feishu.cn/app")}>{t("imChannels.console")}</button>}
+      <ConnectorActions>{status?.enabled
+        ? <button type="button" data-app-action className="bg-menu! text-ink! border-hairline! hover:bg-control!" disabled={busy} onClick={() => setDisconnect(status.appId)}>{t("imChannels.disconnect")}</button>
+        : connect}</ConnectorActions>
     </div>
     <AppDetailSection kind="capabilities">
       <CapabilityLine title={t("appDetails.messages")} line={qq ? t("imChannels.qqScope") : channel === "feishu" ? t("imChannels.base.scope") : t("imChannels.scopeFor", { name })} />
     </AppDetailSection>
     <AppDetailSection kind="status">
-      <ConnectionList>
+      {channel !== "weixin" && <button type="button" className="ui-button ui-button-sm shrink-0 whitespace-nowrap rounded-full" onClick={() => void openExternalLink(channel === "qq" ? "https://q.qq.com" : "https://open.feishu.cn/app")}>{t("imChannels.console")}</button>}
+      <ConnectionList connector>
         <ConnectionRow icon={MessageCircle} title={t("appDetails.channel")}
           expanded={!status?.enabled || !!pendingLogin || issue || login.state === "failed" || login.state === "expired"}
           label={status ? t(`imChannels.${status.state}`) : t(failed ? "desktopDetail.attention" : "common.checking")}
@@ -159,7 +165,7 @@ export function ImChannelCard({ channel }: { channel: ImChannelId }) {
               </>}
               {qr && <>
                 <SettingRow title={t(channel === "feishu" ? "imChannels.feishuLogin" : "imChannels.weixinLogin")} subtitle={t(channel === "feishu" ? "imChannels.feishuLoginHint" : "imChannels.weixinLoginHint")}>
-                  <button type="button" className="ui-button ui-button-sm shrink-0 whitespace-nowrap rounded-full" disabled={busy || !status} onClick={() => connector.connect(() => { setPin(""); void change("/login", "POST"); }, status?.enabled)}>{t(login.image ? "imChannels.newQr" : "imChannels.getQr")}</button>
+                  {status?.enabled ? connect : null}
                 </SettingRow>
                 {login.state !== "idle" && <div className="flex flex-col items-center gap-3 p-4" aria-live="polite">
                   {login.image && <img src={login.image} alt={t(channel === "feishu" ? "imChannels.feishuQrAlt" : "imChannels.qrAlt")} width={224} height={224} className="max-w-full rounded-lg bg-white" />}
@@ -171,14 +177,12 @@ export function ImChannelCard({ channel }: { channel: ImChannelId }) {
                   {pendingLogin && <button type="button" className="ui-button ui-button-sm rounded-full" disabled={busy} onClick={() => void change("/login", "DELETE", { id: login.id })}>{t("imChannels.cancelLogin")}</button>}
                 </div>}
               </>}
-              <SettingRow title={t("imChannels.connection")} subtitle={t(`imChannels.${status?.state ?? "disconnected"}`)}>
+              {status?.enabled && <SettingRow title={t("imChannels.connection")} subtitle={t(`imChannels.${status.state}`)}>
                 <div data-settings-drop="" className="flex flex-wrap gap-2">
-                  {!qr && <button type="button" className="ui-button ui-button-sm shrink-0 whitespace-nowrap rounded-full" disabled={busy || !status || !appId.trim() || (!secret && !(status.hasSecret && status.appId === appId.trim()))}
-                    onClick={() => connector.connect(() => void change("", "PUT", { appId, ...(secret ? { appSecret: secret } : {}) }).then(ok => { if (ok) setSecret(""); }), status?.enabled)}>{t("imChannels.connect")}</button>}
-                  {status?.enabled && <button type="button" className="ui-button ui-button-sm shrink-0 whitespace-nowrap rounded-full" disabled={busy} onClick={() => connector.connect(() => void change("/reconnect", "POST"), true)}>{t("imChannels.reconnect")}</button>}
-                  {status?.enabled && <button type="button" className="ui-button ui-button-sm shrink-0 whitespace-nowrap rounded-full" disabled={busy} onClick={() => setDisconnect(status.appId)}>{t("imChannels.disconnect")}</button>}
+                  {!qr && connect}
+                  <button type="button" className="ui-button ui-button-sm shrink-0 whitespace-nowrap rounded-full" disabled={busy} onClick={() => connector.connect(() => void change("/reconnect", "POST"), true)}>{t("imChannels.reconnect")}</button>
                 </div>
-              </SettingRow>
+              </SettingRow>}
               {status?.enabled && !qq && <SettingRow title={t("imChannels.lastExchange")} subtitle={last ? t(`imChannels.reply.${last.reply}`, { time: new Date(last.receivedAt).toLocaleString() }) : t("imChannels.noExchange")}>{null}</SettingRow>}
             </SettingsRows>
           </SettingsGroup>

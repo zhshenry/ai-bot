@@ -26,7 +26,7 @@ async function fixture(interactive = true) {
     const reply = (value: unknown) => { res.setHeader("content-type", "application/json"); res.end(JSON.stringify(value)); };
     if (path === "/doc") return reply({ paths: { "/session": { get: {}, post: {} }, "/session/status": { get: {} }, "/session/{sessionID}/message": { get: {} }, "/session/{sessionID}/prompt_async": { post: {} } } });
     if (path === "/session") return reply(sessions);
-    if (path === "/session/status") return reply(Object.fromEntries(sessions.map(row => [row.id, { type: state.status }])));
+    if (path === "/session/status") return reply(state.status === "absent" ? {} : Object.fromEntries(sessions.map(row => [row.id, { type: state.status }])));
     if (path === "/v1/agents") {
       const directory = body.directory ?? "C:/native-default";
       if (state.receipt !== "no-mapping") links.push({ agentId: "desktop-new", groupId: "default", sessionId: "ses_new", directory });
@@ -54,8 +54,19 @@ async function fixture(interactive = true) {
   const origin = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
   const client = new WeclawSessions({ executable: "owned-cli", account: "fixture-user", boundEnv: "pro", interactive, runner: { run: async () => JSON.stringify({ account: state.account, env: "pro" }) }, locate: async () => ({ origin, identity: state.runtime }), gateway: async () => state.verified ? { state: "verified", origin, identity: state.gateway, env: "pro" } : { state: "unavailable" }, links: () => links.slice(), chats: () => { state.registryReads++; if (state.receipt === "create-map-changed") { const row = links.find(item => item.agentId === "desktop-new"); if (row) row.sessionId = "ses_replacement"; } if (state.receipt === "registry-account-changed") state.account = "other"; return state.registerAfter && state.registryReads >= state.registerAfter ? { state: "verified", chats: [{ agentId: "desktop-new", title: "Native renamed chat", projectId: null }] } : state.registry; } });
   cleanups.push(() => client.close());
-  return { client, state, links };
+  return { client, state, links, sessions };
 }
+
+test("a newly registered idle Desktop session accepts exactly one first prompt without a status entry", async () => {
+  const f = await fixture();
+  f.state.status = "absent";
+  const created = await f.client.call("WECLAW_SESSION_CREATE", { title: "First task" }, signal());
+  expect(created).toMatchObject({ sessionId: "ses_new", sessionBinding: "mapping-verified" });
+  f.sessions.push({ id: "ses_new", title: "First task", directory: "C:/native-default" });
+  expect(await f.client.call("WECLAW_SESSION_SEND", { sessionId: "ses_new", text: "Hello" }, signal()))
+    .toMatchObject({ status: "accepted", sessionId: "ses_new", completion: "unverified" });
+  expect(f.state.requests.filter(r => r.method === "POST").map(r => r.path)).toEqual(["/v1/agents", "/v1/agents/desktop-new/chat"]);
+});
 
 test("Desktop creation uses the gateway registration route and preserves Chinese names", async () => {
   const f = await fixture();

@@ -2,6 +2,8 @@ import type { CliInstallState } from "./welink-cli-install.mjs";
 
 export const CODEHUB_SITES = ["codehub-g.huawei.com", "open.codehub.huawei.com"] as const;
 export type CodeHubSite = string;
+export const CODEHUB_USERNAME = /^[A-Za-z0-9][A-Za-z0-9._@-]{0,127}$/;
+export const codeHubNeedsLogin = (code?: string) => !!code && ["login", "login_expired", "mfa_required", "auth_failed", "login_failed"].includes(code);
 
 export function isCodeHubSite(site: string) {
   if (site.length > 253 || !site.endsWith(".huawei.com")) return false;
@@ -39,6 +41,7 @@ export interface CodeHubSiteStatus {
   connected: boolean;
   account?: string;
   problem?: string;
+  cliVersion?: string;
   projects: string[];
   grants: CodeHubGrant[];
 }

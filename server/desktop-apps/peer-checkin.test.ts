@@ -125,7 +125,16 @@ test("device changes, revoked permission and stale periods never submit a claim"
   expect(f.provider.state.claims).toBe(0);
 });
 
-test("missing device registration cannot start browser authorization or Desktop", async () => {
+test("local TRAE identification failure reaches the check-in UI without opening a login page or Desktop", async () => {
+  const f = await fixture("trae-cn-desktop", false), id = randomUUID(), json = vi.fn();
+  vi.spyOn(f.api, "begin").mockImplementation(() => { throw new WorkBuddyError("device"); });
+  await f.host().routes({ method: "POST", path: "/api/desktop-peers/trae-cn-desktop/checkin/login", auth: { kind: "loopback", trust: "owner" }, res: { setHeader() {} }, req: {}, readBody: async () => ({ id }), json } as any);
+  expect(json).toHaveBeenCalledWith(expect.anything(), 200, expect.objectContaining({ connected: false, problem: "device", login: { id, state: "failed", url: undefined } }));
+  expect(f.provider.calls).toHaveLength(0);
+  expect(f.connect).not.toHaveBeenCalled();
+});
+
+test("blocked device registration cannot start browser authorization or Desktop", async () => {
   const f = await fixture("trae-cn-desktop", false); vi.spyOn(f.api, "begin").mockImplementation(() => { throw new WorkBuddyError("blocked"); });
   await expect(f.use.signin!.start(randomUUID())).rejects.toMatchObject({ problem: "blocked" });
   expect(f.use.signin!.current()).toMatchObject({ connected: false, problem: "blocked" }); expect(f.connect).not.toHaveBeenCalled();

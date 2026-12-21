@@ -103,6 +103,21 @@ for (const id of ["qoder-cn-desktop", "trae-cn-desktop"] as const) {
   });
 }
 
+test.each(["zh", "en"] as const)("TRAE distinguishes local device, expired login and provider denial in %s", async language => {
+  setLocale(language);
+  const messages = new Set<string>();
+  for (const problem of ["device", "auth", "denied"] as const) {
+    fixture.api.mockResolvedValue({ ...qoder, checkin: { ...qoder.checkin, connected: false, problem } });
+    await act(async () => root.render(createElement(DesktopAppCard, { key: problem, id: "trae-cn-desktop" })));
+    const message = t(`desktopPeer.signin.problem.${problem}`);
+    expect(host.textContent).toContain(message);
+    expect(message).not.toContain("desktopPeer.");
+    expect(host.textContent).not.toContain(t("desktopPeer.error"));
+    messages.add(message);
+  }
+  expect(messages.size).toBe(3);
+});
+
 test("Qoder keeps login problems visible above the folded controls", async () => {
   fixture.api.mockResolvedValue({ ...qoder, problem: "restart", checkin: { ...qoder.checkin, connected: false, problem: "auth" } });
   await act(async () => root.render(createElement(DesktopAppCard, { id: "qoder-cn-desktop" })));

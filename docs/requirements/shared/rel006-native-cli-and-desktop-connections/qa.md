@@ -1,6 +1,59 @@
 # REL006 验收
 
+## 七组应用的自动选择与后台委派
+
+统一列表的组件测试核对「本机 AI 应用」只有一个标题，pi CLI、Hermes CLI 和 Grok Build 使用同一个网格。应用面板和产品来源选择共 50 项定向测试通过。
+
+本地开发验证。已有四组应用加入新任务自动选择，新增 [TRAE CLI](https://docs.trae.cn/cli_agent-client-protocol)、[Qoder CLI CN](https://docs.qoder.cn/cli/acp)、[WorkBuddy Code](https://www.codebuddy.cn/docs/cli/acp) 的独立 CLI 来源。运行时依赖本机已安装、可用且已登录的程序。检测到配置目录不代表已认证。签到仍用原桌面连接。
+
+- 中文 1060 和英文 375 宽度下，隔离浏览器核对三组单入口、详情切换、安装预览取消。未自动安装或修改用户授权。
+- 隔离服务使用模拟 ACP 程序，验证新建、重启后读回和续聊。新任务双来源可用时优先 CLI，显式来源和已有会话固定目标，配置变化后拒绝重发。厂商若未提供会话读取或恢复能力，不能据此宣称历史互通。
+- 主人直接对话可明确要求后台委派到可用的本机引擎。提交和控制单独确认，后台遇到交互不自行授权。单个服务最多同时运行 8 个任务，同一来源同一项目只接一个，24 小时超时。活动和结果限发起 Bot 及聊天，列表不带正文，按任务查询最多返回 4000 字符。进程内最多保留 32 项，服务重启不重放，已保存会话可通过原来源另查。
+- 单测与隔离对话验证受理、完成通知、按来源撤销、精确追加、失败不重试及停止请求。无法实时追加时只排一条，上一轮成功且原会话与项目核验通过才续发。仅请求中断不能证明原生任务已停止。原生跟踪与当前聊天的后台活动分列，避免重复相加。
+- 在同级 ai_bot_connectors 的 connectors 下新增 trae-cn、qoder-cn、workbuddy-code 源码。使用临时签名验证 30 个包。发布工具同时生成原 27 项目录与扩展目录 connectors-v2.json，撤销同步。官方源扩展目录返回 404 才尝试原目录，签名与防回退校验保持。未签发正式包或上传。
+- 与 REL007 当前开发源码配套。真实账号、原生版本差异、多窗口、完整 Windows、安装升级与发布尚待验证。
+
 2026-12-20 · [v0.2.4-rc.10](../rel002-release-and-issue-workflow/release-v0.2.4-rc.10-20261220.md#rc-发行结果) Codex 连接核对最近轮次，提供可选的状态插件。真实安装与账号行为另验。
+
+## 编程任务跟踪与桌面会话发现开发验收
+
+2026-12-21 · 本地开发版本。按已确认的[任务和边界](background-sessions-20261221.md)分阶段验证。使用临时数据目录、模拟原生程序和独立浏览器夹具，未使用个人账号或操控日常运行的应用。
+
+| 阶段 | 已验证 | 验证入口 |
+| --- | --- | --- |
+| P0 | 单一及多来源查阅、拒绝权限、重名不合并、同一服务与轮次去重、超时和缺页标记、已有会话的项目复核 | `server/coding-overview.test.ts`、`server/codex-conversations.test.ts`、`server/drivers/pi-agent.test.ts` |
+| P1 | 拒绝跟踪不落盘、取消、断开和重连、权限或项目变化、凭证过期和重复提交、回执丢失不重发、重启后原聊天一次提醒、新发现基线与分页 | `server/coding-sessions.e2e.test.ts`、`server/coding-sessions.test.ts`、`server/coding-watches.test.ts`、`server/native-cli-control.e2e.test.ts` |
+| P2 | 初始零查询，手动刷新最近三行，最多并发两条。状态在 60 秒后过期，筛选计数从 4/1/1 变为 4/0/0。Esc 取消确认后保留详情。模拟停止只在确认后提交一次 | `src/components/ApplicationSessions.dom.test.ts`、`src/lib/application-sessions.test.ts` 和浏览器记录 |
+
+- 中文浅色 1150 像素 · [列表](evidence/session-controls-20261221/list-1150.png) · [更多菜单](evidence/session-controls-20261221/menu-1150.png) · [详情](evidence/session-controls-20261221/detail-1150.png) · [确认](evidence/session-controls-20261221/confirm-1150.png) · [请求记录](evidence/session-controls-20261221/1150.json)
+- 英文深色 390 像素 · [列表](evidence/session-controls-20261221/list-390.png) · [更多菜单](evidence/session-controls-20261221/menu-390.png) · [详情](evidence/session-controls-20261221/detail-390.png) · [确认](evidence/session-controls-20261221/confirm-390.png) · [请求记录](evidence/session-controls-20261221/390.json)
+
+Claude 后台任务回查沿用原配置目录、任务、会话和项目标识。既有隔离程序会在查询间改变开始时间，开始时间只供显示。仍需真实厂商版本、桌面窗口、系统免打扰、完整 Windows 和安装升级验收。未发布。
+
+## 编程任务跟踪与桌面会话发现原型
+
+2026-12-21 · 仅核验[独立 HTML 原型](prototype/background-sessions-20261221/index.html)。离线无头 Chrome 使用虚构数据，覆盖 1440×930、1060×780、390×844、320×690 浅色以及 1280×860 深色。检查筛选计数、跟踪切换、查看全部、未核实会话只读、取消停止、追加、排队、单任务停止、移除和重置。未运行真实连接器，未验证实际通知或原应用控制。
+
+[桌面全景](evidence/background-sessions-20261221/overview.png) · [更多菜单](evidence/background-sessions-20261221/menu.png) · [窄窗](evidence/background-sessions-20261221/phone.png) · [未核实详情](evidence/background-sessions-20261221/unknown.png) · [深色停止确认](evidence/background-sessions-20261221/confirm-dark.png) · [检查结果](evidence/background-sessions-20261221/checks.json)
+
+## 委派审批和续聊保护
+
+2026-12-21 · 开发源码，隔离服务与模拟引擎验证。未进入已冻结的 0.3.0-rc.1。
+
+- 同一 Claude 命令行断开再连，旧审批失效，新连接可用，桌面来源独立。停用再恢复和更换安装包也会使原审批失效。
+- Codex 和 Claude 保持会话编号、改动项目目录，自动绑定与续聊均拒绝。审批前记录项目，审批期间重新绑定到其他项目也不能沿用原审批。模拟 Codex 未收到恢复或发送请求。
+- 断开、停用、换版后，工具输出和运行通知不再转发，新的子任务权限请求直接拒绝。已发出的任务只报告状态未核实，不切换来源、不自动重发。无法据此保证外部程序已停止。
+- 真实账号、窗口同步与发行安装仍需另验。
+
+## 本机 AI 应用按产品连接
+
+2026-12-21 · 开发源码，依赖同一开发树的 REL007 安装包管理。未发布。
+
+- 产品按连接来源分开保存。四组分别为 `codex / codex-desktop`、`claude / claude-desktop`、`grok / cursor-desktop`、`deepseek / deepseek-desktop`。旧 `cursor` 继续使用 Grok CLI 包，沿用原 CLI 内部选择与断开规则。Pi 与 Hermes 入口不变。
+- 隔离验证产品名称、旧名称检索、来源优先级、连接数、原生深链、单独断开、配置切换、待批准时失效及派发后换版。新任务仅向 Bot 建议已连接的具体实例，仍按实际实例执行和确认。已有会话保留原来源。换版或环境改变后的迟到结果不作为成功依据。
+- Codex 隔离服务测试覆盖 CLI 与 appServer 等原生来源查询和分页、原绑定、原生新建和历史回查。要求同一配置与可见历史。历史已保存不证明窗口已刷新或有任务运行。不读取屏幕。
+- 使用临时数据和模拟包服务验证中文 1060 像素与英文深色 375 像素的列表及详情。选择 Codex Desktop、打开安装确认并取消，仅发出该包的准备与取消，没有安装和连接请求。首次窄窗启动找不到折叠侧栏入口，改为先进入列表再缩窄窗口复验。
+- 未安装真实厂商程序或修改用户账号，未验证真实 Desktop 窗口同步、完整 Windows、安装升级与发布。
 
 ## Codex 会话状态与可选插件
 

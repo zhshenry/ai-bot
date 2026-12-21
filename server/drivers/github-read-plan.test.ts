@@ -65,6 +65,17 @@ it("checks the remote target schema before asking for review", async () => {
   expect(await prepareGitHubRead({ ...call, input: { sort: "updated" } }, signal)).toBeUndefined();
 });
 
+it("prevents repeat approval after a failed GitHub search even when its definition timed out", () => {
+  const plan = new GitHubReadPlan();
+  const search = { ...show(0), permissionTool: "mcp__github__search_repositories", input: { query: "skydive" }, definition: undefined };
+  plan.attempt(search, "turn")?.record?.({ ok: false });
+  expect(plan.attempt(search, "turn")?.reason).toContain("failed");
+  expect(plan.attempt({ ...search, definition: { ...show(0).definition!, name: "search_repositories" } }, "turn")?.reason).toContain("failed");
+  expect(plan.attempt({ ...search, github: "another" }, "turn")?.reason).toBeUndefined();
+  expect(plan.attempt({ ...search, github: undefined }, "turn")).toBeUndefined();
+  expect(plan.attempt({ ...search, permissionTool: "mcp__github__create_issue" }, "turn")).toBeUndefined();
+});
+
 it("stops identical failed GitHub lookups and page opens, not corrected queries or unrelated sites", () => {
   const plan = new GitHubReadPlan();
   const open: ChatToolCallView = { title: "browser", ask: true, kind: "browser", operation: "agent_browser_open", input: { url: "https://github.com/sample?tab=repositories" } };

@@ -10,9 +10,9 @@ import { AppCatalogRow } from "./AppCatalogRow";
 import { AppDetailSection } from "./AppDetailSection";
 import { CapabilityLine, ConnectionHeader, ConnectionList, ConnectionRow, ConnectionTips, DisconnectDialog } from "./DesktopConnections";
 import type { WorkBuddyLocalStatus } from "../../shared/workbuddy-local";
-import { useConnectorPackage } from "./ConnectorPackage";
+import { ConnectorStatus, useConnectorPackage } from "./ConnectorPackage";
 
-export function WorkBuddyCard({ icon, onOpen, onConnection, refreshKey = 0 }: { icon: ReactNode; onOpen?(): void; onConnection?(connected: boolean): void; refreshKey?: number }) {
+export function WorkBuddyCard({ icon, onOpen, cliConnected, onConnection, refreshKey = 0 }: { icon: ReactNode; onOpen?(): void; cliConnected?: boolean; onConnection?(connected: boolean): void; refreshKey?: number }) {
   useActiveLocale();
   const [status, setStatus] = useState<WorkBuddyStatus | null>(null);
   const connector = useConnectorPackage();
@@ -107,7 +107,7 @@ export function WorkBuddyCard({ icon, onOpen, onConnection, refreshKey = 0 }: { 
   const control = local?.control;
   const problem = local?.onDemand && control?.problem === "offline" ? undefined : control?.problem;
   const summary = connectionSummary(!!status?.connected, !!local?.connected, !!(control?.connected || local?.onDemand));
-  if (onOpen) return <AppCatalogRow attention={!!configured && !!(status?.problem || local?.problem || problem)} partial={!!summary && !(status?.connected && local?.connected && (control?.connected || local?.onDemand))} id="workbuddy-desktop" name="WorkBuddy" icon={icon} connected={status?.connected === true || local?.connected === true} statusLabel={summary} actionLabel={t("connectors.action.connect")} onOpen={onOpen} />;
+  if (onOpen) return <AppCatalogRow attention={!!configured && !!(status?.problem || local?.problem || problem)} partial={!!summary && !(status?.connected && local?.connected && (control?.connected || local?.onDemand))} id="workbuddy-desktop" name="WorkBuddy" icon={icon} connected={cliConnected || status?.connected === true || local?.connected === true} statusLabel={summary || (cliConnected ? "CLI" : undefined)} actionLabel={t("connectors.action.connect")} onOpen={onOpen} />;
   const waiting = status?.login?.state === "waiting";
   const button = "ui-button ui-button-sm rounded-full";
   const primary = () => {
@@ -125,10 +125,10 @@ export function WorkBuddyCard({ icon, onOpen, onConnection, refreshKey = 0 }: { 
     </AppDetailSection>
     <AppDetailSection kind="status">
       {failed && <p role="alert" className="text-danger">{t("workbuddy.error")}</p>}
-      {!status?.supported || !local ? !failed && <p role="status">{t(status ? "nativeOffice.windowsOnly" : "desktopApps.checking")}</p> : <>
+      {!status?.supported || !local ? <>{!failed && <p role="status">{t(status ? "nativeOffice.windowsOnly" : "desktopApps.checking")}</p>}<ConnectorStatus standalone /></> : <>
         {!configured && !waiting && <DesktopConnectionScope value={choice} select={setScope} workbuddy detected={detected} disabled={busy} />}
         {accountMismatch && !local.configured && <p role="alert">{t("desktopScope.accountMismatch")}</p>}
-        <ConnectionList>
+        <ConnectionList connector>
           <ConnectionRow group={group} kind="checkin" caption={status.account?.name}
             tone={waiting ? "progress" : status.problem ? "attention" : status.connected ? "ready" : "neutral"}
             label={t(waiting ? "desktopPeer.connecting" : status.problem ? "desktopDetail.attention" : status.connected ? "apps.connected" : "desktopPeer.state.disconnected")}

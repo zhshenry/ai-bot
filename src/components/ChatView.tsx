@@ -810,6 +810,7 @@ export const ChatView = memo(function ChatView({ bot: profile, inForkPanel = fal
     ownerId: bot.id,
     threadId: bot.threadId,
     messages: chatMessages,
+    turnActive: Boolean(bot.busy),
     pinOn: [bot.busy, composerDock.pad],
     hasMore: !islandHistoryThrough && bot.hasMore, rests: staysInView,
   });

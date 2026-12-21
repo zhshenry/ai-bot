@@ -1,6 +1,6 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { ArrowUpRight, BriefcaseBusiness, CheckCircle2, ChevronRight, CircleAlert, CircleDashed, CirclePause, Clock3, Copy, EyeOff, LoaderCircle, MessageCircle, MessageSquareText, SquareTerminal, X } from "lucide-react";
+import { ArrowUpRight, Bell, BriefcaseBusiness, CheckCircle2, ChevronRight, CircleAlert, CircleDashed, CirclePause, Clock3, Copy, Ellipsis, EyeOff, LoaderCircle, MessageCircle, MessageSquareText, SquareTerminal, X } from "lucide-react";
 import { useCopyFeedback } from "@/lib/copy-text";
 import { useRowMenu, type RowMenuItem } from "./use-row-menu";
 import { api } from "@/state/api";
@@ -8,13 +8,14 @@ import type { CodeAIStatus } from "../../shared/codeai";
 
 import type { WorkBuddyLocalStatus } from "../../shared/workbuddy-local";
 import { applicationResult } from "../../shared/application-task";
-import { applicationTask, sessionGroups, type ApplicationTask } from "@/lib/application-sessions";
+import { applicationTask, canInspectSession, sessionGroups, type ApplicationTask } from "@/lib/application-sessions";
 import { formatTime } from "@/lib/clock-time";
 import { t, intlLocale } from "@/lib/i18n";
 import type { Bot, Message } from "@/state/store";
-import { Card, rowCls } from "./bot-panel/rows";
+import { Card, chipCls, rowCls } from "./bot-panel/rows";
+import { RefreshSessions, SessionControls, useSessionCheck, type Observation, type SessionReport } from "./CodingSessionControls";
 import { Select } from "./Select";
-import { CodexMark } from "./ProviderIcons";
+import { ClaudeMark, CodexMark, GrokMark } from "./ProviderIcons";
 import { useFullOutput } from "./ToolActivity";
 
 const logos: Record<string, string> = {
@@ -23,7 +24,8 @@ const logos: Record<string, string> = {
 };
 
 function Logo({ app }: { app: string }) {
-  const Icon = app === "weclaw" ? BriefcaseBusiness : app === "codex" || app === "codex-desktop" ? CodexMark : SquareTerminal;
+  const Icon = app === "weclaw" ? BriefcaseBusiness : app === "codex" || app === "codex-desktop" ? CodexMark
+    : app === "claude" ? ClaudeMark : app === "grok" || app === "cursor" ? GrokMark : SquareTerminal;
   return logos[app] ? <img alt="" className="size-7 shrink-0 rounded-md" src={`/app-logos/${logos[app]}`} />
     : <Icon size={26} className="shrink-0 text-ink" />;
 }
@@ -104,7 +106,9 @@ function Modal({ header, children, close }: { header: ReactNode; children: React
   </dialog>, document.body);
 }
 
-function Detail({ rounds, initialId, threadId, close }: { rounds: ApplicationTask[]; initialId: string; threadId: string; close: () => void }) {
+function Detail({ rounds, initialId, botId, threadId, close, report }: {
+  rounds: ApplicationTask[]; initialId: string; botId?: string; threadId: string; close: () => void; report?: SessionReport;
+}) {
   const [id, select] = useState(initialId);
   const task = rounds.find(item => item.message.id === id) ?? rounds[0];
   const tool = task.message.tool!;
@@ -115,13 +119,14 @@ function Detail({ rounds, initialId, threadId, close }: { rounds: ApplicationTas
   return <Modal header={<Heading task={{ ...task, project }} />} close={close}>
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto [scrollbar-gutter:stable] md:flex-row-reverse md:overflow-hidden md:[scrollbar-gutter:auto]">
       <aside className="shrink-0 border-b border-hairline p-5 md:w-[30%] md:overflow-y-auto md:border-s md:border-b-0 md:p-6">
-        <div className="mb-4 flex items-center justify-between gap-2 font-semibold">{task.key && !task.sessionId ? t("appTask.single") : t("appTask.task")}<Status task={task} /></div>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 font-semibold">{botId && canInspectSession(task) ? t("sessionControl.history") : task.key && !task.sessionId ? t("appTask.single") : t("appTask.task")}<Status task={task} /></div>
         <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-3 text-[13px] [overflow-wrap:anywhere] [&>dt]:text-ink-secondary">
           <dt>{t("appTask.application")}</dt><dd>{appName(task)}</dd>
           {project && <><dt>{t("appTask.project")}</dt><dd>{project}</dd></>}
           <dt>{t("appTask.time")}</dt><dd>{date(task)}</dd>
         </dl>
         <p className="mt-4 text-[13px] leading-5 text-ink-secondary">{hint(task)}</p>
+        <SessionControls key={task.message.id} task={task} botId={botId} threadId={threadId} report={report} />
       </aside>
       <div className="flex min-w-0 flex-1 flex-col bg-composer md:overflow-hidden">
         <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 px-5 pt-5 text-[13px] text-ink-secondary md:px-7">
@@ -201,53 +206,77 @@ function NativeOpen({ task, botId }: { task: ApplicationTask; botId?: string }) 
   </>;
 }
 
-export function ApplicationTaskCard({ message, bot, threadId, live }: { message: Message; bot?: Bot; threadId: string; live: boolean }) {
+export function ApplicationTaskCard({ message, bot, threadId, live, creation }: { message: Message; bot?: Bot; threadId: string; live: boolean; creation?: Message }) {
   const [open, setOpen] = useState(false);
   const task = applicationTask(message, live, bot);
   if (!task) return null;
-  const rounds = open && task.key ? sessionGroups(bot).get(task.key) : undefined;
+  const created = creation && applicationTask(creation);
+  const key = created?.key ?? task.key;
+  const rounds = open && key ? sessionGroups(bot).get(key) : undefined;
   return <article data-application-task={task.app} className="w-full min-w-0 max-w-[540px] rounded-[18px] border border-hairline/70 bg-composer px-4 py-4 text-ink shadow-sm sm:px-5">
-    <div className="flex items-center gap-3"><Heading task={task} /><Status task={task} /></div>
+    <div className="flex items-center gap-3"><Heading task={created ?? task} /><Status task={task} /></div>
     <p className={`my-3 text-[14px] leading-[22px] [overflow-wrap:anywhere] ${task.workbuddyProblem ? "" : "line-clamp-2"}`}>
+      {created && <span className="font-medium">{t("appTask.created")} · </span>}
       {task.app === "workbuddy-desktop" && task.status === "pending" ? <WorkBuddyPendingHint /> : task.status === "completed" && task.response?.trim() || hint(task)}
     </p>
     <div className="flex flex-wrap items-center gap-2 border-t border-hairline/70 pt-3">
       <button type="button" onClick={() => setOpen(true)} className="inline-flex h-9 items-center gap-1 rounded-full bg-ink px-4 text-[13px] font-medium text-app hover:opacity-85">
-        {task.sessionId ? t("appTask.view") : task.key ? t("appTask.viewRequest") : t("appTask.execution")}<ChevronRight size={14} />
+        {task.sessionId || created?.sessionId ? t("appTask.view") : task.key ? t("appTask.viewRequest") : t("appTask.execution")}<ChevronRight size={14} />
       </button>
       <NativeOpen key={task.sessionId} task={task} botId={bot?.id} />
       <time className="ms-auto text-xs text-ink-secondary" title={date(task)}>{formatTime(message.at)}</time>
     </div>
-    {open && <Detail threadId={threadId} rounds={rounds ?? [task]} initialId={message.id} close={() => setOpen(false)} />}
+    {open && <Detail key={JSON.stringify([bot?.id, threadId])} botId={bot?.threadId === threadId ? bot.id : undefined} threadId={threadId} rounds={rounds?.some(row => row.message.id === message.id) ? rounds : created ? [created, task] : [task]} initialId={message.id} close={() => setOpen(false)} />}
   </article>;
 }
 
-function SessionRow({ task, botId, view, locate, remove }: {
-  task: ApplicationTask; botId: string; view: () => void; locate: () => void; remove: () => void;
+function SessionRow({ task, botId, threadId, view, locate, remove, report, observation }: {
+  task: ApplicationTask; botId: string; threadId: string; view: () => void; locate: () => void; remove: () => void;
+  report: SessionReport; observation?: Observation;
 }) {
   const native = useNativeOpen(task, botId);
+  const check = useSessionCheck({ task, botId, threadId, report }, remove);
   const copy = useCopyFeedback(task.sessionId ?? "");
   const items: RowMenuItem[] = [
     { id: "view", label: t(task.sessionId ? "appTask.view" : "appTask.viewRequest"), icon: MessageCircle, onSelect: view },
   ];
   if (native) items.push({ id: "open", label: native.label, icon: ArrowUpRight, disabled: native.busy, onSelect: native.open });
+  items.push(...check.controls);
   items.push({ id: "locate", label: t("execution.locate"), icon: MessageSquareText, onSelect: locate });
   if (task.sessionId) items.push({ id: "copy", label: t("appTask.copyId"), icon: Copy, onSelect: opener => { opener?.focus(); copy.copy(); } });
-  items.push({ id: "remove", label: t("appTask.remove"), icon: EyeOff, danger: true, onSelect: remove });
+  items.push({ id: "remove", label: t("appTask.remove"), icon: EyeOff, danger: true, onSelect: check.confirmRemove });
   const menu = useRowMenu(title(task), items);
-  return <div {...menu.trigger}>
-    <button type="button" aria-haspopup="menu" className={`${rowCls} min-h-[70px] w-full text-left hover:bg-ink/[0.03]`} onClick={view}>
+  const { request } = check;
+  useLayoutEffect(() => { if (menu.open) void request("inspect"); }, [menu.open, request]);
+  const state = observation?.state;
+  return <div {...menu.trigger} data-session-row="">
+    <div className="flex items-center pe-2 hover:bg-ink/[0.03]">
+    <button type="button" aria-haspopup="menu" className={`${rowCls} min-h-[70px] min-w-0 flex-1 text-start`} onClick={view}>
       <Logo app={task.app} />
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-medium text-ink" title={title(task)}>{title(task)}</span>
-        <span className="mt-1 flex items-center gap-1 text-xs text-ink-secondary"><span className="truncate">{appName(task)}{!task.sessionId && " · " + t("appTask.single")}</span> · <Status task={task} /></span>
+        <span className="mt-1 flex flex-wrap items-center gap-1 text-xs text-ink-secondary"><span className="truncate">{appName(task)}{!task.sessionId && " · " + t("appTask.single")} ·</span>
+          {state === "running" || state === "waiting" ? <span className={`inline-flex shrink-0 items-center gap-1 ${state === "running" ? "text-accent" : "text-warning"}`}>
+            {state === "running" ? <LoaderCircle size={13} className="motion-safe:animate-spin" /> : <CirclePause size={13} />}{t(`sessionControl.filter.${state}`)}
+          </span> : <span className="inline-flex items-center gap-1">
+            {(state === "unknown" || state === "idle") && task.status !== "unknown" && <span className="shrink-0">{t("sessionControl.history")}</span>}
+            <Status task={state === "stopped" || state === "failed" || state === "completed" ? { ...task, status: state } : task} />
+          </span>}
+          {observation?.tracking && <Bell size={13} className="shrink-0" aria-label={t("sessionControl.tracking")} />}
+        </span>
       </span>
-      {native?.busy ? <LoaderCircle size={15} className="shrink-0 motion-safe:animate-spin" /> :
-        copy.state !== "idle" ? <span role="status" className="shrink-0 text-xs text-ink-secondary">{t(copy.state === "copied" ? "chat.copyMessageDone" : "chat.copyMessageFailed")}</span> :
-        <ChevronRight size={15} className="shrink-0 text-ink-secondary" />}
+      {(check.busy || native?.busy) && <LoaderCircle size={15} className="shrink-0 motion-safe:animate-spin" />}
+      {copy.state !== "idle" && <span role="status" className="shrink-0 text-xs text-ink-secondary">{t(copy.state === "copied" ? "chat.copyMessageDone" : "chat.copyMessageFailed")}</span>}
     </button>
+    <button type="button" data-session-more="" aria-haspopup="menu" aria-expanded={menu.open} aria-label={t("sessionControl.more", { title: title(task) })}
+      className="grid size-9 shrink-0 place-items-center rounded-full text-ink-secondary hover:bg-control" onClick={event => menu.openAt(event.currentTarget)}>
+      <Ellipsis size={18} />
+    </button>
+    </div>
+    {check.notice && check.notice !== "sessionControl.readOnly" && <p className="px-3.5 pb-3 text-xs text-ink-secondary" role="status">{t(check.notice)}</p>}
     {native?.warning && <div className="px-3.5 pb-3">{native.warning}</div>}
     {menu.node}
+    {check.dialog}
   </div>;
 }
 
@@ -258,42 +287,74 @@ function readRemoved(key: string): Set<string> {
   } catch { return new Set(); }
 }
 
-type SessionsProps = { bot: Bot; onLocate: (messageId: string) => void };
+type SessionsProps = { bot: Bot; showEmpty?: boolean; onLocate: (messageId: string) => void };
 
-export function ApplicationSessions({ bot, onLocate }: SessionsProps) {
+export function ApplicationSessions({ bot, onLocate, showEmpty }: SessionsProps) {
   const storageKey = "aibot.sessions.hidden.v1." + JSON.stringify([bot.id, bot.threadId]);
-  return <SessionList key={storageKey} storageKey={storageKey} bot={bot} onLocate={onLocate} />;
+  return <SessionList key={storageKey} storageKey={storageKey} bot={bot} showEmpty={showEmpty} onLocate={onLocate} />;
 }
 
-function SessionList({ bot, onLocate, storageKey }: SessionsProps & { storageKey: string }) {
+function SessionList({ bot, onLocate, showEmpty, storageKey }: SessionsProps & { storageKey: string }) {
   const [selection, setSelection] = useState<string>();
+  const [all, setAll] = useState(false);
+  const [filter, setFilter] = useState<"all" | "running" | "waiting">("all");
+  const [observations, setObservations] = useState(new Map<string, Observation>());
+  const report = useCallback<SessionReport>((id, observation) => {
+    setObservations(previous => {
+      if (observation && (previous.get(id)?.observedAt ?? 0) > observation.observedAt) return previous;
+      const next = new Map(previous);
+      if (observation && observation.observedAt + 60000 > Date.now()) {
+        const { state, observedAt, tracking } = observation;
+        next.set(id, { state, observedAt, tracking });
+      } else next.delete(id);
+      return next;
+    });
+  }, []);
+  useEffect(() => {
+    if (!observations.size) return;
+    const expires = Math.min(...Array.from(observations.values(), item => item.observedAt + 60000));
+    const timer = setTimeout(() => setObservations(current => new Map([...current].filter(([, item]) => item.observedAt + 60000 > Date.now()))), Math.max(0, expires - Date.now()));
+    return () => clearTimeout(timer);
+  }, [observations]);
   const [removed, setRemoved] = useState(() => readRemoved(storageKey));
   const [saveFailed, setSaveFailed] = useState(false);
   const groups = useMemo(() => sessionGroups(bot), [bot.messages, bot.activeLeafId]);
   const latest = Array.from(groups.values(), rounds => rounds.at(-1)!).reverse().filter(task => !removed.has(task.message.id));
   const selected = selection && groups.get(selection);
-  const all = selection === "all";
   const warning = saveFailed && <p role="alert" className="px-3 text-[13px] text-warning">{t("botPanel.library.saveFailed")}</p>;
-  if (!latest.length) return warning;
+  if (!latest.length) return showEmpty ? <Card anchor="application-sessions" label={t("appTask.sessions")}>
+    <p className="p-4 text-[13px] leading-5 text-ink-secondary">{t("highlights.emptySessions")}</p>{warning}
+  </Card> : warning;
   const remove = (messageId: string) => {
     const next = new Set([...removed, ...readRemoved(storageKey), messageId]);
     setRemoved(next);
-    if (latest.length === 1) setSelection(undefined);
+    if (latest.length === 1) setAll(false);
     try { localStorage.setItem(storageKey, JSON.stringify([...next])); setSaveFailed(false); }
     catch { setSaveFailed(true); }
   };
-  const rows = latest.slice(0, all ? undefined : 3).map(task =>
-    <SessionRow key={task.message.id} task={task} botId={bot.id} view={() => setSelection(task.key)}
-      locate={() => { setSelection(undefined); onLocate(task.message.id); }} remove={() => remove(task.message.id)} />);
+  const matching = (value: typeof filter) => value === "all" ? latest : latest.filter(task => observations.get(task.message.id)?.state === value);
+  const filters = <div className="flex flex-wrap gap-1 px-2 py-2" data-session-filters="">
+    {(["all", "running", "waiting"] as const).map(value => <button type="button" key={value} className={chipCls(value === filter)}
+      aria-pressed={value === filter} onClick={() => setFilter(value)}>{t(`sessionControl.filter.${value}`)} {matching(value).length}</button>)}
+  </div>;
+  const visible = matching(filter).slice(0, all ? undefined : 3);
+  const refresh = !selected && <RefreshSessions key={filter} botId={bot.id} threadId={bot.threadId} tasks={visible} report={report} />;
+  const rows = visible.map(task =>
+    <SessionRow key={task.message.id} task={task} botId={bot.id} threadId={bot.threadId} report={report} observation={observations.get(task.message.id)} view={() => setSelection(task.key)}
+      locate={() => { setAll(false); onLocate(task.message.id); }} remove={() => remove(task.message.id)} />);
+  const empty = !rows.length && <p className="p-4 text-[13px] leading-5 text-ink-secondary">{t("sessionControl.none")}</p>;
   return <>
-    <Card anchor="application-sessions" label={t("appTask.sessions")} action={latest.length > 3 && <button type="button" onClick={() => setSelection("all")} className="hover:text-ink">{t("botOverview.viewAll")}</button>}>
-      {rows.slice(0, 3)}
+    <Card anchor="application-sessions" label={t("appTask.sessions")} action={<div className="flex shrink-0 items-center gap-2">
+      {latest.length > 3 && <button type="button" onClick={() => setAll(true)} className="hover:text-ink">{t("botOverview.viewAll")}</button>}
+      {!all && refresh}
+    </div>}>
+      {filters}{rows.slice(0, 3)}{empty}
     </Card>
     {!all && warning}
-    {all && <Modal header={<h3 className="flex-1 font-semibold">{t("appTask.recent")}</h3>} close={() => setSelection(undefined)}>
-      {warning}
-      <div className="min-h-0 flex-1 divide-y divide-hairline overflow-y-auto px-3">{rows}</div>
+    {all && !selected && <Modal header={<><h3 className="flex-1 font-semibold">{t("appTask.recent")}</h3>{refresh}</>} close={() => setAll(false)}>
+      {warning}{filters}
+      <div className="min-h-0 flex-1 divide-y divide-hairline overflow-y-auto px-3">{rows}{empty}</div>
     </Modal>}
-    {selected && <Detail threadId={bot.threadId} rounds={selected} initialId={selected.at(-1)!.message.id} close={() => setSelection(undefined)} />}
+    {selected && <Detail botId={bot.id} threadId={bot.threadId} rounds={selected} initialId={selected.at(-1)!.message.id} report={report} close={() => setSelection(undefined)} />}
   </>;
 }

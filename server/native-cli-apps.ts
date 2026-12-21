@@ -17,18 +17,25 @@ import { controlHermesCli } from "./hermes-cli-control.ts";
 import { assertDshHostNotAttached, controlLiveCli } from "./native-live-control.ts";
 import { assertPiSessionIdle } from "./pi-session-occupancy.ts";
 import { readDshConversations } from "./dsh-conversations.ts";
-import { claudeControlHome, controlClaudeCli, controlCodexCli, isCliSessionRead, permitsCliSessionAction, type CliControl, type CliControlApproval } from "./native-cli-control.ts";
+import { claudeControlHome, controlClaudeCli, controlCodexCli, isCliSessionRead, permitsCliSessionAction, type CliControl, type CliControlApproval, type CodexTarget } from "./native-cli-control.ts";
 
 type Request = Extract<RuntimeEvent, { type: "request.opened" }>;
 export type NativeCliActivity = (Extract<RuntimeEvent, { type: "item.started" | "item.completed" }> & { itemType: "tool"; itemId: string }) | Extract<RuntimeEvent, { type: "runtime.notice" | "runtime.error" }>;
 export interface NativeCliApps {
+  captureSource?(id: string): (() => boolean) | undefined;
   list(): Array<{ id: string; name: string; canCreateConversation?: boolean }>;
-  conversations?(query: CodexConversationQuery, parent: SendTurnInput, signal: AbortSignal): Promise<ChatToolResult>;
-  control?(query: CliControl, parent: SendTurnInput, signal: AbortSignal, approve: CliControlApproval): Promise<ChatToolResult>;
+  conversations?(query: CodexConversationQuery, parent: SendTurnInput, signal: AbortSignal, observe?: boolean): Promise<ChatToolResult & { boundCwd?: string }>;
+  control?(query: CliControl, parent: SendTurnInput, signal: AbortSignal, approve: CliControlApproval, observe?: boolean, expected?: CodexTarget): Promise<ChatToolResult>;
   run(id: string, task: string, parent: SendTurnInput, signal: AbortSignal,
     answer: (request: Request) => Promise<{ behavior: "allow" | "deny" | "answer"; message?: string }>,
     settled?: (request: Extract<RuntimeEvent, { type: "request.resolved" }>) => void,
-    activity?: (event: NativeCliActivity) => void, conversation?: { threadId?: string; create?: true; projectPath?: string; model?: string; effort?: string }): Promise<ChatToolResult>;
+    activity?: (event: NativeCliActivity) => void, conversation?: { threadId?: string; boundCwd?: string; create?: true; projectPath?: string; model?: string; effort?: string }): Promise<ChatToolResult>;
+}
+
+function assertProject(thread: { id: string; cwd: string }, threadId?: string, cwd?: string) {
+  if (thread.id !== threadId || cwd !== undefined && thread.cwd !== cwd) {
+    throw new Error("The conversation or project changed. Verify the project, unbind the old conversation and bind it again before continuing.");
+  }
 }
 
 export function createNativeCliApps(configs: () => InstanceConfigMap, driverFor: (kind: string) => AnyProviderDriver | undefined, desktopApps?: () => NativeCliApps | undefined): NativeCliApps {
@@ -41,6 +48,21 @@ export function createNativeCliApps(configs: () => InstanceConfigMap, driverFor:
       nativeConfig: true, config: driver.decodeConfig(entry.config) } as DriverCreateInput<{ cli: string }>;
     input.config = { ...input.config, cli: nativeAppPrograms(definition, input.config.cli, input.environment)[0] ?? "" };
     return { definition, driver, input };
+  };
+  const capture = (id: string, input: DriverCreateInput<{ cli: string }>) => {
+    const valid = localConnectorGuard(id, "session");
+    const environment = JSON.stringify(input.environment);
+    const program = input.config.cli;
+    let revoked = false;
+    return (eventType?: RuntimeEvent["type"]) => {
+      if (revoked || !valid()) return false;
+      if (eventType === "content.delta") return true;
+      try {
+        const current = connected(id).input;
+        revoked = current.config.cli !== program || JSON.stringify(current.environment) !== environment;
+      } catch { revoked = true; }
+      return !revoked;
+    };
   };
   const codex = (id: string, parent: SendTurnInput) => {
     if (parent.guestConfined || !parent.botId) throw new Error("Codex conversations require a local Bot identity outside a confined guest turn.");
@@ -66,11 +88,12 @@ export function createNativeCliApps(configs: () => InstanceConfigMap, driverFor:
     } finally { await instance.dispose(); }
   };
   return {
+    captureSource: id => NATIVE_APPS.some(app => app.instanceId === id) ? capture(id, connected(id).input) : undefined,
     list: () => NATIVE_APPS.filter((cli) => {
       const entry = configs()[cli.instanceId];
       return localConnectorAllows(cli.instanceId, "session") && entry?.cliConnected === true && entry.enabled !== false && entry.driver === cli.driverKind && isNativeConnection(entry.driver, entry.config) && driverFor(entry.driver);
     }).map(({ instanceId, name }) => ({ id: instanceId, name })).concat(desktopApps?.()?.list() ?? []),
-    async control(query, parent, signal, requestApproval) {
+    async control(query, parent, signal, requestApproval, observe, expected) {
       const valid = localConnectorGuard(query.application, "session");
       const approve: CliControlApproval = async preview => valid() && await requestApproval(preview) && valid();
       if (parent.guestConfined || !parent.botId || !permitsCliSessionAction(parent.toolScope, query.application, query.action)) throw new Error("This Bot does not have permission for this session action.");
@@ -80,8 +103,9 @@ export function createNativeCliApps(configs: () => InstanceConfigMap, driverFor:
       if (!input.config.cli) throw new Error("The connected CLI executable could not be found.");
       const current = () => {
         signal.throwIfAborted();
+        if (!valid()) throw new Error("The selected connection changed before dispatch.");
         const connection = connected(query.application).input;
-        if (input.config.cli !== connection.config.cli) throw new Error("The CLI connection changed. Select the target again.");
+        if (input.config.cli !== connection.config.cli || JSON.stringify(input.environment) !== JSON.stringify(connection.environment)) throw new Error("The CLI connection changed. Select the target again.");
         return connection.environment;
       };
       const base = { cli: input.config.cli, environment: input.environment, signal };
@@ -109,10 +133,10 @@ export function createNativeCliApps(configs: () => InstanceConfigMap, driverFor:
           if (codexConversationSource(current()) !== source) throw new Error("Codex source changed. Select the conversation again.");
         };
         const live = query.application === "codex" && sharedHome(input.environment)
-          ? await controlCodexCli({ ...base, assertCurrent }, query, undefined, approve) : undefined;
+          ? await controlCodexCli({ ...base, assertCurrent }, query, undefined, approve, observe) : undefined;
         assertCurrent();
         result = live && "activeTurnId" in live && live.status !== "notLoaded" ? live
-          : await readCodexConversations(base.cli, base.environment, { action: "status", threadId: query.threadId }, signal);
+          : await readCodexConversations(base.cli, base.environment, { action: "status", threadId: query.threadId }, signal, observe);
         assertCurrent();
       } else if (query.application === "codex" && query.action !== "rename") {
         const source = codexConversationSource(input.environment), botId = parent.botId;
@@ -124,7 +148,7 @@ export function createNativeCliApps(configs: () => InstanceConfigMap, driverFor:
             throw new Error("The Codex source or selected conversation changed. Read the original conversation again.");
           }
         };
-        result = await controlCodexCli({ ...base, assertCurrent }, query, bound, approve);
+        result = await controlCodexCli({ ...base, assertCurrent }, query, bound, approve, observe, expected);
       } else if (query.application === "grok" || query.application === "cursor" || query.application === "hermes" || query.application === "pi" || query.application === "deepseek") {
         const instance = await createNativeCliInstance(input, driverFor(connected(query.application).definition.driverKind)!, driverFor);
         try {
@@ -155,7 +179,7 @@ export function createNativeCliApps(configs: () => InstanceConfigMap, driverFor:
       } else throw new Error("Choose a supported CLI session control.");
       return { ok: !("status" in result) || result.status !== "unverified", text: JSON.stringify(result) };
     },
-    async conversations(query, parent, signal) {
+    async conversations(query, parent, signal, observe) {
       const desktop = desktopApps?.();
       if (query.action === "models") {
         if (query.application === "codeai-desktop" && desktop?.list().some(app => app.id === query.application)) return desktop.conversations!(query, parent, signal);
@@ -165,6 +189,7 @@ export function createNativeCliApps(configs: () => InstanceConfigMap, driverFor:
         return { ok: true, text: JSON.stringify({ models, scope: "Connected Codex catalog. Account access and target provider support are not guaranteed." }) };
       }
       if (desktop?.list().some(app => app.id === query.application)) return desktop.conversations!(query, parent, signal);
+      const valid = localConnectorGuard(query.application, "session");
       if (connected(query.application).definition.driverKind !== "codex") {
         const { source } = await native(query.application, parent, signal);
         const botId = parent.botId!;
@@ -186,8 +211,10 @@ export function createNativeCliApps(configs: () => InstanceConfigMap, driverFor:
             const input = connected(query.application).input;
             await assertPiSessionIdle(input.config.cli, nativeCliEnvironment(input.environment), signal);
           }
+          if (!valid()) throw new Error("The selected source changed before binding.");
+          assertProject(thread, query.threadId, nativeBindings(botId, query.application, source).find(entry => entry.id === query.threadId)?.cwd);
           setNativeBinding(botId, query.application, source, thread, true);
-          return { ok: true, text: JSON.stringify({ bound: thread }) };
+          return { ok: true, boundCwd: thread.cwd, text: JSON.stringify({ bound: thread }) };
         }
         return { ok: true, text: JSON.stringify(read.history) };
       }
@@ -201,21 +228,22 @@ export function createNativeCliApps(configs: () => InstanceConfigMap, driverFor:
         setCodexBinding(botId, query.application, source, bound, false);
         data = { unbound: bound.id };
       } else {
-        data = await readCodexConversations(input.config.cli, input.environment, { ...query, action: query.action === "bind" ? "inspect" : query.action }, signal);
+        data = await readCodexConversations(input.config.cli, input.environment, { ...query, action: query.action === "bind" ? "inspect" : query.action }, signal, observe);
         signal.throwIfAborted();
         if (codex(query.application, parent).source !== source) throw new Error("The Codex history source changed. List conversations again.");
         if (query.action === "bind") {
           const thread = data as CodexConversation;
           assertCodexConversationIdle(thread, parent.onCodexDispatch);
           if (codex(query.application, parent).source !== source) throw new Error("The Codex history source changed. List conversations again before binding.");
+          if (!valid()) throw new Error("The selected source changed before binding.");
+          assertProject(thread, query.threadId, codexBindings(botId, query.application, source).find(entry => entry.id === query.threadId)?.cwd);
           setCodexBinding(botId, query.application, source, thread, true);
-          data = { bound: thread };
+          return { ok: true, boundCwd: thread.cwd, text: JSON.stringify({ bound: thread }) };
         }
       }
       return { ok: true, text: JSON.stringify(data) };
     },
     async run(id, task, parent, signal, answer, settled, activity, conversation) {
-      const valid = localConnectorGuard(id, "session");
       const selection = conversation && (conversation.model !== undefined || conversation.effort !== undefined)
         ? { model: conversation.model, effort: conversation.effort } : undefined;
       if (selection && (id !== "codex" && id !== "codex-desktop" && id !== "codeai-desktop" || !conversation?.create && !conversation?.threadId)) throw new Error("Choose a new or existing Codex or CodeAI conversation to specify model or effort.");
@@ -224,6 +252,7 @@ export function createNativeCliApps(configs: () => InstanceConfigMap, driverFor:
       if (parent.guestConfined) throw new Error("CLI applications cannot run in a confined guest turn.");
       if (!task.trim()) throw new Error("Choose a registered CLI application and provide its task.");
       const { definition, driver, input } = connected(id);
+      const valid = capture(id, input);
       const creating = conversation?.create === true;
       if (creating && conversation.threadId || conversation?.projectPath && !creating) throw new Error("Choose either a new native conversation or a bound existing conversation.");
       let project: string | undefined;
@@ -234,14 +263,22 @@ export function createNativeCliApps(configs: () => InstanceConfigMap, driverFor:
       const environmentBefore = JSON.stringify(input.environment);
       signal.throwIfAborted();
       let nativeThread: CodexConversation | undefined, otherThread: NativeConversation | undefined, nativeSource: string | undefined, unlock = () => {};
+      const boundProject = (source: string, threadId: string, cwd?: string) => {
+        const isCodex = definition.driverKind === "codex";
+        const bound = (isCodex ? codexBindings : nativeBindings)(parent.botId!, id, source).find(thread => thread.id === threadId);
+        if (!bound) throw new Error(`Bind this exact ${isCodex ? "Codex" : "native"} conversation to this Bot before continuing it.`);
+        assertProject(bound, threadId, cwd);
+        return bound.cwd;
+      };
       if (conversation?.threadId && definition.driverKind !== "codex") {
         const { source } = await native(id, parent, signal);
-        if (!nativeBindings(parent.botId!, id, source).some(thread => thread.id === conversation.threadId)) throw new Error("Bind this exact native conversation to this Bot before continuing it.");
+        const cwd = boundProject(source, conversation.threadId, conversation.boundCwd);
         unlock = lockNativeConversation(source, conversation.threadId);
         try {
           const read = await native(id, parent, signal, { application: id, action: "inspect", threadId: conversation.threadId });
           signal.throwIfAborted();
-          if (read.source !== source || !read.history?.thread || !nativeBindings(parent.botId!, id, source).some(thread => thread.id === conversation.threadId)) throw new Error("The native source or binding changed before continuation.");
+          if (read.source !== source || !read.history?.thread) throw new Error("The native source or binding changed before continuation.");
+          assertProject(read.history.thread, conversation.threadId, cwd);
           otherThread = read.history.thread; assertNativeConversation(otherThread); nativeSource = source;
           if (definition.driverKind === "deepseekAgent") await assertDshHostNotAttached({ cli: input.config.cli, environment: input.environment, signal,
             home: nativeCliConfig("deepseekAgent", nativeCliEnvironment(input.environment)).directory,
@@ -251,15 +288,16 @@ export function createNativeCliApps(configs: () => InstanceConfigMap, driverFor:
             } }, otherThread.id);
         } catch (error) { unlock(); throw error; }
       } else if (conversation?.threadId) {
-        const { source, botId } = codex(id, parent);
+        const { source } = codex(id, parent);
         nativeSource = source;
-        if (!codexBindings(botId, id, source).some(thread => thread.id === conversation.threadId)) throw new Error("Bind this exact Codex conversation to this Bot before continuing it.");
+        const cwd = boundProject(source, conversation.threadId, conversation.boundCwd);
         unlock = lockCodexConversation(source, conversation.threadId, parent.onCodexDispatch);
         try {
           nativeThread = await readCodexConversations(input.config.cli, input.environment, { action: "inspect", threadId: conversation.threadId }, signal);
           signal.throwIfAborted();
           assertCodexConversationIdle(nativeThread!, parent.onCodexDispatch);
-          if (codex(id, parent).source !== source || !codexBindings(botId, id, source).some(thread => thread.id === conversation.threadId)) throw new Error("The Codex source or binding changed before continuation. Bind the conversation again.");
+          assertProject(nativeThread!, conversation.threadId, cwd);
+          if (codex(id, parent).source !== source) throw new Error("The Codex source or binding changed before continuation. Bind the conversation again.");
         } catch (error) { unlock(); throw error; }
       }
       const instance = await createNativeCliInstance(input, driver, driverFor).catch(error => { unlock(); throw error; });
@@ -277,6 +315,13 @@ export function createNativeCliApps(configs: () => InstanceConfigMap, driverFor:
         const done = new Promise<Extract<RuntimeEvent, { type: "turn.completed" }>>((settle) => { resolve = settle; });
         unsubscribe = instance.adapter.onEvent((event) => {
           if (event.threadId !== threadId || invalidNativeSession) return;
+          if (event.type === "turn.completed") { resolve(event); return; }
+          if (!valid(event.type)) {
+            if (event.type === "request.opened" && event.requestId) {
+              void instance.adapter.respondToRequest(threadId, event.requestId, { behavior: "deny" }).catch(abort);
+            }
+            return;
+          }
           if (selection && event.type === "session.started") selectedModel = event.model ?? undefined;
           if (creating && event.type === "session.started") {
             if (!event.sessionId || createdSession && createdSession !== event.sessionId) { invalidNativeSession = true; notice = "The engine did not confirm one persistent native session. Check native history; no replacement will be created."; abort(); return; }
@@ -288,6 +333,10 @@ export function createNativeCliApps(configs: () => InstanceConfigMap, driverFor:
             notice = "The engine opened a different native conversation. The task was stopped; check the original history before retrying.";
             abort(); return;
           }
+          if (event.type === "session.started" && event.sessionId && parent.onNativeExecution) {
+            const steer = instance.adapter.steer?.bind(instance.adapter);
+            parent.onNativeExecution(event.sessionId, steer ? text => valid() && !signal.aborted ? steer(threadId, text) : Promise.resolve("refused") : undefined);
+          }
           if ((event.type === "item.started" || event.type === "item.completed") && event.itemType === "tool" && event.itemId) activity?.(event as NativeCliActivity);
           if (event.type === "content.delta" && event.streamKind === "assistant_text") output = `${output}${event.delta}`.slice(-64_000);
           if (event.type === "runtime.notice" || event.type === "runtime.error") { notice = event.message;activity?.(event); }
@@ -297,7 +346,6 @@ export function createNativeCliApps(configs: () => InstanceConfigMap, driverFor:
             void answer({ ...event, ...(event.command ? { command: { ...event.command, providerInstanceId: id } } : {}) })
               .then(decision => instance.adapter.respondToRequest(threadId, requestId, valid() ? decision : { behavior: "deny" })).catch(() => { abort(); });
           }
-          if (event.type === "turn.completed") resolve(event);
         });
         signal.addEventListener("abort", abort, { once: true });
         const current = connected(id);
@@ -308,7 +356,8 @@ export function createNativeCliApps(configs: () => InstanceConfigMap, driverFor:
         if (refusal) return { ok: false, text: refusal };
         signal.throwIfAborted();
         if (!valid()) throw new Error("This CLI connector is unavailable.");
-        await instance.adapter.sendTurn({ ...parent, threadId, text: task, model: undefined, effort: undefined, variant: undefined,
+        if (conversation?.threadId && nativeSource) boundProject(nativeSource, conversation.threadId, nativeThread?.cwd ?? otherThread?.cwd);
+        await instance.adapter.sendTurn({ ...parent, codingWatch: undefined, codingJobs: undefined, onNativeExecution: undefined, threadId, text: task, model: undefined, effort: undefined, variant: undefined,
           resumeCursor: undefined, codexNativeSelection: selection, codexExistingThread: undefined, nativeExistingThread: undefined, sessionReset: true, ephemeral: true, startupRecovery: false, engineAdmission: undefined,
           transcript: undefined, recoveryText: undefined, botSettingsFile: undefined,
           integrations: { ...parent.integrations, agents: undefined, hooks: undefined, localComputer: undefined },
@@ -322,19 +371,20 @@ export function createNativeCliApps(configs: () => InstanceConfigMap, driverFor:
         });
         if (signal.aborted) await instance.adapter.interruptTurn(threadId);
         const completed = await Promise.race([done, cancellation]);
+        const uncertain = () => ({ ok: false, text: JSON.stringify({ application: id, threadId: createdSession ?? conversation?.threadId,
+          status: "unverified", instruction: "Source changed after dispatch. Check only the original history. Never resend or switch applications." }) });
+        if (!valid()) return uncertain();
         if (completed?.stopReason === "writer_busy") return { ok: false, text: "Codex reported an active writer. No task was sent. Continue in the original client or wait for release. Do not retry or create a replacement." };
         if (!completed) return { ok: false, text: [output, notice, ...(creating && createdSession ? [JSON.stringify({ createdConversation: { id: createdSession, projectPath: project, scope: "native-engine" } })] : []), "The CLI task was interrupted. Check its state before retrying."].filter(Boolean).join("\n\n") };
         const selected = selection && selectedModel ? { configuredModel: selectedModel, requestedEffort: selection.effort } : undefined;
         if (creating) {
-          const after = connected(id);
-          if (!createdSession || after.input.config.cli !== input.config.cli || JSON.stringify(after.input.environment) !== environmentBefore) return { ok: false, text: [notice, "Native conversation creation or source is unverified. Read native history before retrying; no replacement was created."].filter(Boolean).join("\n") };
-          const created = { id: createdSession, projectPath: project, scope: "native-engine", ...selected };
+          if (!createdSession) return { ok: false, text: [notice, "Native conversation creation or source is unverified. Read native history before retrying; no replacement was created."].filter(Boolean).join("\n") };
+          const created = { id: createdSession, application: id, projectPath: project, scope: "native-engine", ...selected };
           let visibility;
           if (definition.driverKind === "codex") {
             const saved = await readCodexConversations(input.config.cli, input.environment, { action: "inspect", threadId: createdSession },
               AbortSignal.any([signal, AbortSignal.timeout(5000)])).catch(() => undefined);
-            const current = connected(id).input;
-            if (current.config.cli !== input.config.cli || JSON.stringify(current.environment) !== environmentBefore) throw new Error("The Codex source changed after creation. Check the original session. Do not resend.");
+            if (!valid()) return uncertain();
             visibility = { history: saved && !saved.ephemeral && saved.cwd === project ? "verified" : "unverified", desktopSync: "unverified" };
           }
           return { ok: completed.ok && !signal.aborted && !invalidNativeSession, text: JSON.stringify({ createdConversation: { ...created, ...visibility }, result: [output, notice].filter(Boolean).join("\n\n"),

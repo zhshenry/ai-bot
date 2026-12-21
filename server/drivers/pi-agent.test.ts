@@ -866,6 +866,18 @@ describe("in-process Pi Agent runtime", () => {
     expect(JSON.stringify(requests[1].messages)).not.toContain("Old fixture fact");
   });
 
+  it("recommends only connected product sources and stops if approval outlives the selected source", async () => {
+    const cli = { list: () => [{ id: "codex-desktop", name: "Codex Desktop" }, { id: "claude-desktop", name: "Claude Code Desktop" }, { id: "claude", name: "Claude Code CLI" }],
+      captureSource: vi.fn(() => () => false), run: vi.fn() };
+    answer = (_body, n) => n === 1 ? stream({ tool_calls: [{ index: 0, id: "stale", type: "function", function: { name: "run_cli", arguments: '{"application":"claude","task":"Inspect files"}' } }] }, "tool_calls") : stream({ content: "Stopped." });
+    await run(fixture({ cliApps: cli }), { approvalMode: "full", ephemeral: true });
+    expect(JSON.stringify(requests[0].tools)).toContain("Codex=codex-desktop");
+    expect(JSON.stringify(requests[0].tools)).toContain("Claude Code=claude,");
+    expect(cli.captureSource).toHaveBeenCalledWith("claude");
+    expect(cli.run).not.toHaveBeenCalled();
+    expect(JSON.stringify(requests[1].messages)).toContain("source changed");
+  });
+
   it("returns a delegated CLI result to Pi without changing the main conversation or model", async () => {
     const cli = { list: () => [{ id: "claude", name: "Claude" }], run: vi.fn().mockResolvedValue({ ok: true, text: "CLI inspected 3 files" }) };
     answer = (_body, n) => n === 1 ? stream({ tool_calls: [{ index: 0, id: "cli-call", type: "function", function: { name: "run_cli", arguments: '{"application":"claude","task":"Inspect files"}' } }] }, "tool_calls") : stream({ content: "Pi checked the CLI result" });
@@ -879,7 +891,7 @@ describe("in-process Pi Agent runtime", () => {
 
   it("lets the calling Bot inspect, bind and continue an existing Codex conversation", async () => {
     const cli = { list: () => [{ id: "codex-desktop", name: "Codex Desktop" }], run: vi.fn().mockResolvedValue({ ok: true, text: "continued alpha with prior context" }),
-      conversations: vi.fn().mockResolvedValue({ ok: true, text: '{"threadId":"alpha"}' }) };
+      conversations: vi.fn().mockResolvedValue({ ok: true, text: '{"threadId":"alpha"}', boundCwd: "C:/chosen" }) };
     const actions = [
       { name: "codex_threads", arguments: { application: "codex-desktop", action: "read", threadId: "alpha" } },
       { name: "codex_threads", arguments: { application: "codex-desktop", action: "bind", threadId: "alpha" } },
@@ -891,7 +903,7 @@ describe("in-process Pi Agent runtime", () => {
     expect(completed).toMatchObject({ ok: true });
     expect(cli.conversations).toHaveBeenCalledWith(actions[1].arguments, expect.objectContaining({ botId: "custom-manager" }), expect.any(AbortSignal));
     expect(cli.conversations).toHaveBeenCalledWith(actions[2].arguments, expect.anything(), expect.any(AbortSignal));
-    expect(cli.run).toHaveBeenCalledWith("codex-desktop", "continue chosen task", expect.objectContaining({ botId: "custom-manager" }), expect.any(AbortSignal), expect.any(Function), expect.any(Function), expect.any(Function), { threadId: "alpha", model: "next-model", effort: "high" });
+    expect(cli.run).toHaveBeenCalledWith("codex-desktop", "continue chosen task", expect.objectContaining({ botId: "custom-manager" }), expect.any(AbortSignal), expect.any(Function), expect.any(Function), expect.any(Function), { threadId: "alpha", boundCwd: "C:/chosen", model: "next-model", effort: "high" });
     expect(JSON.stringify(requests.at(-1)!.messages)).toContain("continued alpha with prior context");
   });
 
@@ -912,6 +924,22 @@ describe("in-process Pi Agent runtime", () => {
       { status: "unsent", reason: "invalidArgs" }, { status: "unsent", reason: "writerBusy" },
       { status: "unsent", reason: "writerBusy" }, { status: "unknown" },
     ]);
+  });
+
+  it.each([["auto:trae-cn", "trae-cn"], ["trae-cn-desktop", "trae-cn-desktop"]])("approves and records the resolved source for %s", async (application, expected) => {
+    const cli = { list: () => ["trae-cn-desktop", "trae-cn"].map(id => ({ id, name: id })), run: vi.fn().mockResolvedValue({ ok: true, text: "ok" }) };
+    answer = (_body, n) => n === 1 ? stream({ tool_calls: [{ index: 0, id: "selected", type: "function", function: { name: "run_cli",
+      arguments: JSON.stringify({ application, task: "Inspect", newConversation: true, projectPath: process.cwd() }) } }] }, "tool_calls") : stream({ content: "Done" });
+    const instance = fixture({ cliApps: cli });
+    const stop = instance.adapter.onEvent(e => { if (e.type === "request.opened" && e.requestId) void instance.adapter.respondToRequest(e.threadId, e.requestId, { behavior: "allow" }); });
+    try {
+      const { events } = await run(instance, { botId: "manager", approvalMode: "ask", ephemeral: true });
+      expect(cli.run).toHaveBeenCalledOnce();
+      expect(cli.run.mock.calls[0][0]).toBe(expected);
+      const review = events.find(e => e.type === "request.opened");
+      expect(JSON.stringify(review)).toContain(expected);
+      expect(events.some(e => e.type === "item.started" && e.title === "run_cli" && JSON.parse(e.input!).application === expected)).toBe(true);
+    } finally { stop(); }
   });
 
   it("prepares an existing conversation internally with one task approval and no manual ID or bind request", async () => {
@@ -949,6 +977,20 @@ describe("in-process Pi Agent runtime", () => {
     expect(definition.parameters.properties.action.enum).toContain(action);
     expect(definition.parameters.properties.action.enum).not.toContain("interrupt");
     expect(definition.parameters.properties.action.enum).not.toContain("stop");
+  });
+
+  it("limits multi-source overview to authorized reads without dispatch or approval", async () => {
+    const cli = { list: () => ["codex", "claude", "grok"].map(id => ({ id, name: id })), run: vi.fn(),
+      captureSource: vi.fn(() => () => true), conversations: vi.fn().mockResolvedValue({ ok: true, text: '{"threads":[]}' }),
+      control: vi.fn(async ({ application }) => ({ ok: true, text: application === "claude" ? '{"jobs":[{"jobId":"x","sessionId":"one","state":"working"}]}' : '{"sessions":[]}' })) };
+    answer = (_body, n) => n === 1 ? stream({ tool_calls: [{ index: 0, id: "overview", type: "function", function: { name: "coding_threads", arguments: '{"application":"all","action":"overview"}' } }] }, "tool_calls") : stream({ content: "One task is running." });
+    const { events } = await run(fixture({ cliApps: cli }), { botId: "reader", approvalMode: "ask", ephemeral: true,
+      toolScope: { deny: ["native:codex_threads", "native:run_cli", "native:coding_session_control"] } });
+    expect(cli.control.mock.calls.map(([query]) => query.application).sort()).toEqual(["claude", "grok"]);
+    expect(cli.captureSource).not.toHaveBeenCalledWith("codex");
+    expect(cli.run).not.toHaveBeenCalled();
+    expect(events.some(event => event.type === "request.opened")).toBe(false);
+    expect(JSON.stringify(requests.at(-1)!.messages)).toContain("running");
   });
 
   it("requires the normal approval for a Codex binding in Ask mode", async () => {

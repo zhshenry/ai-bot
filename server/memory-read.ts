@@ -1,4 +1,5 @@
 import { existsSync, lstatSync } from "node:fs";
+import { recordTopicRead } from "./memory-navigation.ts";
 import { hashMemoryText, MemoryStoreError, readMemoryDoc } from "./memory-store.ts";
 import { memoryContextText, withoutExpired, withoutSuperseded } from "./memory-entries.ts";
 import { MEMORY_FILE_MAX_BYTES, memoryDate, workspaceDir } from "./workspace.ts";
@@ -44,8 +45,10 @@ export function memoryReadResponse(ownerId: string, params: URLSearchParams, ena
     if (!file) throw invalid("memoryFile is required");
     const rawOffset = params.get("memoryOffset") ?? "0";
     if (!/^(0|[1-9]\d*)$/.test(rawOffset)) throw invalid("memoryOffset must be a nonnegative integer");
-    return { status: 200, body: readInternalMemoryPage(ownerId, file, { offset: Number(rawOffset),
-      revision: params.get("memoryRevision") ?? undefined, view: (params.get("memoryView") ?? "context") as "context" | "source" }) };
+    const body = readInternalMemoryPage(ownerId, file, { offset: Number(rawOffset),
+      revision: params.get("memoryRevision") ?? undefined, view: (params.get("memoryView") ?? "context") as "context" | "source" });
+    if (body.exists && body.view === "context" && !body.offset && body.text.trim()) recordTopicRead(ownerId, file);
+    return { status: 200, body };
   } catch (error) {
     if (!(error instanceof MemoryStoreError)) throw error;
     return { status: error.status, body: { error: error.message, code: error.code } };

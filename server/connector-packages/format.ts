@@ -2,7 +2,7 @@ import { createHash, verify, type KeyObject } from "node:crypto";
 import { gunzipSync } from "node:zlib";
 import { isDeepStrictEqual } from "node:util";
 import { z } from "zod";
-import { publicConnectorIds, type PublicConnectorId } from "../../shared/connector-packages.ts";
+import { connectorIds, enterpriseConnectorIds, isEnterpriseConnectorId, publicConnectorIds, type ConnectorId } from "../../shared/connector-packages.ts";
 import { HOSTED_MCP_ENDPOINTS } from "../../shared/hosted-mcp.ts";
 
 const version = z.string().regex(/^(0|[1-9]\d{0,7})\.(0|[1-9]\d{0,7})\.(0|[1-9]\d{0,7})$/);
@@ -10,7 +10,9 @@ const digest = z.string().regex(/^[0-9a-f]{64}$/);
 const signature = z.string().regex(/^[A-Za-z0-9+/]{86}==$/);
 export type GithubRead = "get_me" | "search_repositories";
 const tool = z.enum(["get_me", "search_repositories", "read", "write", "receive", "reply", "schedule", "send", "table", "group", "session", "checkin", "discover"]);
-export function profile(id: PublicConnectorId): { runtime: string; tools: string[]; dependencies: string[] } {
+export function profile(id: ConnectorId): { runtime: string; tools: string[]; dependencies: string[] } {
+  if (isEnterpriseConnectorId(id)) return { runtime: "enterprise", dependencies: [id],
+    tools: id === "codehub" ? ["read"] : id === "welink" ? ["read", "send", "write"] : ["discover", "session"] };
   if (Object.hasOwn(HOSTED_MCP_ENDPOINTS, id)) return { runtime: "hosted-mcp", dependencies: [],
     tools: id === "github" ? ["get_me", "search_repositories", "read", "write"] : id === "amap" ? ["read"] : ["read", "write"] };
   if (id === "tmeet") return { runtime: "meeting", tools: ["read", "write"], dependencies: ["tmeet"] };
@@ -24,19 +26,20 @@ export const maxPackageBytes = 64 * 1024;
 export const maxCatalogBytes = 128 * 1024;
 
 export const manifest = z.strictObject({
-  id: z.enum(publicConnectorIds),
-  source: z.literal("public"),
+  id: z.enum(connectorIds),
+  source: z.enum(["public", "enterprise"]),
   version,
   minHost: version,
   api: z.literal(1),
   platform: z.literal("win32-x64"),
-  runtime: z.enum(["hosted-mcp", "meeting", "mail", "channel", "local-app"]),
+  runtime: z.enum(["hosted-mcp", "meeting", "mail", "channel", "local-app", "enterprise"]),
   entry: z.literal("connector.json"),
-  dependencies: z.array(z.enum(publicConnectorIds)).max(1),
+  dependencies: z.array(z.enum(connectorIds)).max(1),
   tools: z.array(tool).min(1).max(5),
 }).refine(value => {
   const expected = profile(value.id);
-  return value.runtime === expected.runtime && isDeepStrictEqual(value.dependencies, expected.dependencies)
+  return (value.source === "enterprise") === isEnterpriseConnectorId(value.id)
+    && value.runtime === expected.runtime && isDeepStrictEqual(value.dependencies, expected.dependencies)
     && value.tools.includes(expected.tools[0] as typeof value.tools[number])
     && (value.runtime !== "channel" || value.tools.includes("reply"))
     && new Set(value.tools).size === value.tools.length && value.tools.every(name => expected.tools.includes(name));
@@ -44,6 +47,7 @@ export const manifest = z.strictObject({
 
 const service = z.enum(publicConnectorIds);
 const declaration = z.union([
+  z.strictObject({ service: z.enum(enterpriseConnectorIds), transport: z.literal("native") }),
   z.strictObject({ service, transport: z.literal("http"), authentication: z.literal("host") }),
   z.strictObject({ service: z.literal("tmeet"), meetingDataKeys: z.array(z.enum(["data", "payload", "result"])).min(1).max(3) }),
   z.strictObject({ service: z.literal("email"), pageLimit: z.int().min(1).max(100) }),
@@ -61,6 +65,7 @@ export const archive = z.strictObject({
   const config = files["connector.json"];
   if (id !== config.service) return false;
   switch (runtime) {
+    case "enterprise": return "transport" in config && config.transport === "native" && !!files["adapter.js"];
     case "hosted-mcp": return "transport" in config && files["adapter.js"] === undefined;
     case "meeting": return "meetingDataKeys" in config;
     case "mail": return "pageLimit" in config;
@@ -79,7 +84,7 @@ const entry = z.strictObject({
 export type PackageEntry = z.infer<typeof entry>;
 
 export const catalog = z.strictObject({
-  source: z.literal("public"),
+  source: z.enum(["public", "enterprise"]),
   keyId: z.string().regex(/^[a-z0-9-]{1,64}$/),
   sequence: z.int().positive(),
   issuedAt: z.int().nonnegative(),
@@ -87,10 +92,13 @@ export const catalog = z.strictObject({
   entries: z.array(entry).max(128),
   revoked: z.array(digest).max(512),
 }).refine(c => c.issuedAt < c.expiresAt && new Set(c.entries.map(e => e.manifest.id)).size === c.entries.length
+  && c.entries.every(e => e.manifest.source === c.source)
   && !c.entries.some(e => c.revoked.includes(e.sha256)));
 export const signedCatalog = z.strictObject({ body: z.string().max(maxCatalogBytes), signature });
 export type SignedCatalog = z.infer<typeof signedCatalog>;
 export interface PublicSource {
+  kind?: "public" | "enterprise";
+  company?: () => Promise<boolean>;
   base: string;
   keyId: string;
   key: KeyObject;
@@ -120,12 +128,12 @@ export function verifyCatalog(input: unknown, source: PublicSource) {
   if (data.length > maxCatalogBytes) throw new Error("Connector catalog too large");
   checkSignature(data, signed.signature, source);
   const result = catalog.parse(JSON.parse(signed.body));
-  if (result.keyId !== source.keyId) throw new Error("Unexpected connector signing key");
+  if (result.source !== (source.kind ?? "public") || result.keyId !== source.keyId) throw new Error("Unexpected connector signing key");
   return result;
 }
 
 export function checkCompatibility(item: PackageEntry, source: PublicSource) {
-  if (source.platform !== item.manifest.platform || compareVersions(source.hostVersion.replace(/-rc\.\d+$/, ""), item.manifest.minHost) < 0) {
+  if ((source.kind ?? "public") !== item.manifest.source || source.platform !== item.manifest.platform || compareVersions(source.hostVersion.replace(/-rc\.\d+$/, ""), item.manifest.minHost) < 0) {
     throw new Error("Incompatible connector");
   }
 }

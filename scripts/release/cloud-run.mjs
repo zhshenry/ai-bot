@@ -2,7 +2,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } fr
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { bundleKey, checkInputs, closingOriginals, repo, unseal, unpackPlan } from "./cloud-input.mjs";
-import { checkpointFiles, downloadCheckpoint, restoreCheckpoint, saveCheckpoint } from "./cloud-checkpoint.mjs";
+import { checkpointFiles, downloadCheckpoint, publication, restoreCheckpoint, saveCheckpoint, storeRehearsal, verifiedRehearsal } from "./cloud-checkpoint.mjs";
 import { requireCheck } from "./release-assets.mjs";
 import { releaseDriver } from "./run-actions.mjs";
 import { runRelease } from "./run-release.mjs";
@@ -21,13 +21,12 @@ export function cloudRequest(env) {
 
 export async function rehearse(driver) {
   await driver.authorize();
-  await driver.preflight();
-  const proof = await driver.windows();
+  const [preflight, proof] = await Promise.all([driver.preflight(), driver.windows()]);
   await driver.checkHandoffs(await driver.handoffs());
   await driver.checkWindows(proof);
   const assets = await driver.build();
   await driver.checkAssets(assets);
-  return assets.map(({name, size, sha256}) => ({name, size, sha256}));
+  return {preflight, windows: proof, assets: assets.map(({name, size, sha256}) => ({name, size, sha256}))};
 }
 
 async function main() {
@@ -45,7 +44,8 @@ async function main() {
     console.log("Confirmed encrypted input on main", candidate, "without creating an RC.");
     return;
   }
-  const plan = unpackPlan(bytes, folder, candidate);
+  const {packet, rehearsal} = mode === "publish" ? publication(bytes) : {packet: bytes};
+  const plan = unpackPlan(packet, folder, candidate);
   await checkInputs(root, plan, folder);
   process.env.AI_BOT_RELEASE_APPROVED_SHA = candidate;
   plan.closing.root = ".aibot-scratch/verify-tools/rc-dev";
@@ -84,9 +84,11 @@ async function main() {
   }
   const state = existsSync(stateFile) ? readJson(stateFile) : {};
   const driver = releaseDriver({root, plan, planRoot: folder, parallel: true});
+  const archive = join(root, ".aibot-scratch/verify-evidence/cloud-state");
   if (mode === "rehearse") {
-    const assets = await rehearse(driver);
-    console.log("Verified rehearsal assets. No tag, upload or publication.", assets);
+    const proof = await rehearse(driver);
+    storeRehearsal({root, folder, archive, identity: identity(attempt), key, packet, plan, proof});
+    console.log("Verified rehearsal assets. No tag or publication.", proof.assets);
     return;
   }
   const tag = driver.tag;
@@ -105,10 +107,26 @@ async function main() {
     await driver.checkAssets(expected);
     return {checkpoint: checkpoint(attempt)};
   };
+  if (rehearsal && !state.steps?.build) {
+    const authorize = driver.authorize;
+    driver.authorize = async options => {
+      await authorize(options);
+      const restored = await verifiedRehearsal({ref: rehearsal, root, folder, plan, packet, key,
+        read: async endpoint => JSON.parse(await gh(["api", endpoint]))});
+      if (restored) {
+        await driver.checkWindows(restored.windows);
+        driver.windows = async () => restored.windows;
+        driver.preflight = async () => restored.preflight;
+        driver.build = async () => restored.prepare(driver);
+      } else {
+        requireCheck(!state.steps?.preflight, "Build environment changed during a resumed publication.");
+        console.log("Runner image changed. Running full preflight and an independent build.");
+      }
+    };
+  }
   try {
-    await runRelease({plan, state, driver, save: data => writeJson(stateFile, data)});
+    await runRelease({plan, state, driver, parallelGates: true, save: data => writeJson(stateFile, data)});
   } finally {
-    const archive = join(root, ".aibot-scratch/verify-evidence/cloud-state");
     mkdirSync(archive, {recursive: true});
     if (existsSync(stateFile)) saveCheckpoint(archive, files, key, identity(attempt));
     const lines = Object.entries(state.steps ?? {}).map(([name, step]) => [name, step.status, step.durationMs ?? "-"].join(" | "));

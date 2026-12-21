@@ -25,6 +25,9 @@ export function nativeCliConfig(kind: NativeCliKind, env: NodeJS.ProcessEnv): Na
     piAgent: folder(env.PI_CODING_AGENT_DIR, home, ".pi/agent"),
     deepseekAgent: folder(env.DSH_HOME, home, ".dsh"),
     hermesAgent: folder(env.HERMES_HOME, home, ".hermes"),
+    traeAgent: folder(env.TRAECLI_HOME, home, ".trae"),
+    qoderCnAgent: folder(env.QODERCN_CONFIG_DIR, home, ".qoder-cn"),
+    workbuddyCodeAgent: folder(env.CODEBUDDY_CONFIG_DIR, home, ".codebuddy"),
   };
   const directory = dirs[kind];
   let found = false, unreadable = false;
@@ -145,7 +148,10 @@ export function nativeCliConfig(kind: NativeCliKind, env: NodeJS.ProcessEnv): Na
   let directoryExists = false;
   try {
     directoryExists = statSync(directory).isDirectory();
-    if (!found && directoryExists && readdirSync(directory).length > 0) unreadable = true;
+    if (!found && directoryExists && readdirSync(directory).length > 0) {
+      if (kind === "traeAgent" || kind === "qoderCnAgent" || kind === "workbuddyCodeAgent") found = true;
+      else unreadable = true;
+    }
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== "ENOENT") unreadable = true;
   }

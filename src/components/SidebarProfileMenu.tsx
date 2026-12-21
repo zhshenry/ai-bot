@@ -9,6 +9,9 @@ import { useSettingsPlace } from "./settings/settings-place";
 import { AccountMoveStatus, useAccountMove, type AccountMoveKind } from "./AccountMove";
 import { InitialsAvatar } from "./Avatar";
 import { SignOutConfirm } from "./settings/SignOutConfirm";
+import { brandStatus } from "@/lib/brand";
+import { UpgradeHighlights } from "./announcements/UpgradeHighlights";
+import { useDesktopNotices } from "./desktop-notices";
 import { FeedbackDialog } from "./feedback/FeedbackDialog";
 import { CloudTile } from "@/components/CloudTile";
 import type { WorkspacePlace } from "./DesktopWorkspaceSwitcher";
@@ -355,6 +358,7 @@ export function profileMenuItems({
   header,
   plan = null,
   switchPlace = null,
+  highlights = null,
   accounts = [],
   simple,
   onSettings,
@@ -373,6 +377,7 @@ export function profileMenuItems({
   plan?: SidebarMenuItem | null;
   /** only when the rail is hidden and there is another place to go to */
   switchPlace?: SidebarMenuItem | null;
+  highlights?: SidebarMenuItem | null;
   /** who is signed in on this device, and Sign out: the last rows */
   accounts?: SidebarMenuItem[];
   simple?: { tools: SidebarMenuItem[] };
@@ -413,8 +418,8 @@ export function profileMenuItems({
       : accounts.filter((item) => item.key === "accounts-sign-out"))];
   // Plan & billing follows Settings (Simple's own places sit between them); both modes end with Help, then Sign out.
   const groups = simple
-    ? [move, present(raised), [account], present(settings), simple.tools, present(plan, switchPlace), present(support), out]
-    : [move, present(raised), [account], present(settings, plan), present(switchPlace, support), out];
+    ? [move, present(raised), [account], present(settings), simple.tools, present(plan, switchPlace), present(highlights, support), out]
+    : [move, present(raised), [account], present(settings, plan), present(switchPlace, highlights, support), out];
   return groups.filter((group) => group.length > 0)
     .flatMap((group, at) => group.map((item, index) => (at > 0 && index === 0 ? { ...item, separatorBefore: true } : item)));
 }
@@ -469,6 +474,9 @@ export function SidebarProfileMenu({ iconOnly = false, rail = false, circle = fa
   const profile = profileForSession(state.config?.profile, session);
   const name = profileLabel(profile);
   const remote = window.ogb?.remoteClient?.active === true;
+  const local = window.ogb?.remoteClient !== undefined && !remote && !state.config?.team && !state.config?.cloudHome && brandStatus().source !== "file";
+  const replay = useDesktopNotices(local ? window.ogb?.desktopNotices : undefined)?.replay;
+  const [replaying, setReplaying] = useState(false);
   const places = usePlaces();
   const canSwitchWorkspace = places.places.some((place) => place.kind !== "account" && place.opens && !place.active);
   const filesReady = useCloudFilesReady();
@@ -478,6 +486,10 @@ export function SidebarProfileMenu({ iconOnly = false, rail = false, circle = fa
   const openSource = desktop && !window.ogb?.cloudAccount && !window.ogb?.cloudPlan;
 
   const items = profileMenuItems({
+    highlights: replay ? {
+      key: "highlights", label: t("highlights.title"), icon: <Sparkles size={16} />, value: replay.version,
+      onSelect: () => setReplaying(true),
+    } : null,
     update: update?.item ?? null,
     updateTop: simpleUpdateTop(update),
     move: [],
@@ -601,6 +613,8 @@ export function SidebarProfileMenu({ iconOnly = false, rail = false, circle = fa
           </span>
         )}
       />
+      {replaying && replay && <UpgradeHighlights {...replay} replay onClose={() => setReplaying(false)}
+        onUpdates={() => { setReplaying(false); dispatch({ type: "showAnnouncements" }); }} />}
       {feedbackOpen && <FeedbackDialog source={state.activeView} onClose={() => setFeedbackOpen(false)} />}
       {signingOut && <SignOutConfirm browser={signingOut === "browser"} here={signingOut === "browser" ? place.name : t("rail.thisComputer")}
         cloud={signingOut === "desktop" && summary.plan ? t("cloudSetup.myCloud") : null} onClose={() => setSigningOut(null)}

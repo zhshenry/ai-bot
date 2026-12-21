@@ -12,6 +12,16 @@ export function ensureMemoryIndex(db: DatabaseSync): void {
       bytes INTEGER NOT NULL,
       PRIMARY KEY (bot_id, path)
     );
+    CREATE TABLE IF NOT EXISTS memory_topic_reads (
+      bot_id TEXT NOT NULL,
+      path TEXT NOT NULL,
+      reads INTEGER NOT NULL,
+      last_read INTEGER NOT NULL,
+      PRIMARY KEY (bot_id, path)
+    );
+    CREATE TRIGGER IF NOT EXISTS memory_topic_forget AFTER DELETE ON memory_files BEGIN
+      DELETE FROM memory_topic_reads WHERE bot_id = old.bot_id AND path = old.path;
+    END;
   `);
   ensureSearchIndex(db, { table: "memory_files", fts: "memory_fts", view: "memory_search", triggerPrefix: "memory_fts" });
 }

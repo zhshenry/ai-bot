@@ -66,6 +66,10 @@ let host: HTMLDivElement, root: Root;
 const source = { getState: () => fixture.state, subscribe: () => () => {}, dispatch: fixture.dispatch, refreshInstances: fixture.refreshInstances } as never;
 const draw = async () => { await act(async () => { root.render(createElement(StoreSourceContext, { value: source }, createElement(PluginsPanel))); }); };
 const click = async (selector: string) => { await act(async () => { host.querySelector<HTMLButtonElement>(selector)!.click(); }); };
+const chooseSource = async (id: string) => {
+  const select = host.querySelector<HTMLSelectElement>("[data-product-source]")!;
+  await act(async () => { select.value = id; select.dispatchEvent(new Event("change", { bubbles: true })); });
+};
 const search = async (text: string) => {
   const input = host.querySelector("input")!;
   Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, text);
@@ -98,11 +102,15 @@ it("opens native and direct MCP apps without requesting the Composio catalog, in
   expect(host.textContent).toContain("GitHub");
   expect(host.textContent).not.toContain(t("connectors.setupNeeded"));
   expect(Array.from(host.querySelectorAll("[data-apps-category]")).map(button => button.getAttribute("data-apps-category"))).toEqual(["all", "messaging", "email", "local-ai", "developer-tools", "company", "meetings", "travel", "food"]);
-  expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(10);
-  expect(host.querySelectorAll('[data-native-app-group="cli"] [data-native-cli]')).toHaveLength(6);
-  expect(host.querySelectorAll('[data-native-app-group="desktop"] [data-native-cli]')).toHaveLength(4);
+  expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(6);
+  const local = host.querySelector('[data-apps-section="apps-local-ai-title"]')!;
+  expect(local.querySelectorAll("h2, h3")).toHaveLength(1);
+  expect(local.querySelectorAll("[data-native-cli]")).toHaveLength(6);
+  const grid = local.querySelector('[data-app-tile="cli-grok"]')!.parentElement;
+  expect(local.querySelector('[data-app-tile="cli-pi"]')!.parentElement).toBe(grid);
+  expect(local.querySelector('[data-app-tile="cli-hermes"]')!.parentElement).toBe(grid);
   expect([...host.querySelectorAll('[data-apps-grid] h2, [data-apps-grid] h3')].map(heading => heading.textContent)).toEqual([
-    t("imChannels.title"), t("apps.filter.email"), t("piAgent.cliApps"), t("desktopApps.group"), t("nativeCli.cliGroup"),
+    t("imChannels.title"), t("apps.filter.email"), t("piAgent.cliApps"),
     t("apps.category.developerTools"), t("apps.filter.company"), t("apps.filter.meetings"), t("apps.filter.travel"), t("apps.filter.food"),
   ]);
   expect(host.querySelector('[data-office-app="welink"]')?.closest("section")?.getAttribute("aria-labelledby")).toBe("apps-category-company-title");
@@ -230,7 +238,7 @@ it("keeps search inside its category and restores that category when cleared", a
   await click('[data-apps-filter="all"]');
   expect(host.querySelectorAll("[data-hosted-app]")).toHaveLength(HOSTED_MCP_APPS.length);
   expect(officeShown("welink")).toBe(true); expect(officeShown("weclaw")).toBe(true);
-  expect(nativeShown("email")).toBe(true); expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(10);
+  expect(nativeShown("email")).toBe(true); expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(6);
 });
 
 it("keeps the global connected count and connection filter while changing categories", async () => {
@@ -251,8 +259,9 @@ it("searches individual CLI cards and includes explicit connections in Connected
     snapshot: { state: "available", version: "1.0.30" }, models: { default: "", options: [] } } as InstanceInfo];
   await draw();
   expect(host.querySelector('[data-apps-filter="connected"]')!.textContent).toContain(t("apps.connectedCount", { count: 1 }));
-  await search("Grok");expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(2);
-  expect([...host.querySelectorAll("[data-app-tile]")].map(row => row.getAttribute("data-app-tile"))).toEqual(expect.arrayContaining(["cli-grok", "cli-cursor-desktop"]));
+  await search("Grok");expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(1);
+  expect(host.querySelector('[data-app-tile="cli-grok"]')?.textContent).toContain("Grok Build");
+  expect(host.querySelector('[data-app-tile="cli-cursor-desktop"]')).toBeNull();
   expect(host.querySelector('[data-app-tile="cli-cursor"]')).toBeNull();
   await search("");await click('[data-apps-filter="connected"]');
   expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(1);
@@ -332,10 +341,10 @@ it("filters only local AI applications and keeps search inside that category", a
   expect(fixture.dispatch).toHaveBeenLastCalledWith({ type: "togglePlugins", open: true, surface: "local-ai" });
   fixture.state = { ...fixture.state, pluginsSurface: "local-ai" };await draw();
   expect(host.querySelector('[data-apps-filter="local-ai"]')!.getAttribute("aria-pressed")).toBe("true");
-  expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(10);
+  expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(6);
   expect(host.querySelectorAll("[data-hosted-app]")).toHaveLength(0);
   expect(nativeShown("email")).toBe(false);expect(host.querySelector("[data-mcp-servers]")).toBeNull();
-  await search("Grok");expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(2);
+  await search("Grok");expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(1);
   await search("Whop");expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(0);
   expect(host.querySelector('[data-apps-section="apps-local-ai-title"] [role="status"]')?.textContent).toContain(t("connectors.noAppsFound"));
   await search("");await click('[data-apps-filter="local-ai"]');
@@ -388,13 +397,55 @@ it("closes by Escape and preserves the existing close action", async () => {
   expect(fixture.dispatch).toHaveBeenLastCalledWith({ type: "togglePlugins", open: false });
 });
 
+it.each([
+  ["trae-cn", "traeAgent", "traecli", "trae-cn-desktop"],
+  ["qoder-cn", "qoderCnAgent", "qodercn", "qoder-cn-desktop"],
+  ["workbuddy-code", "workbuddyCodeAgent", "codebuddy", "workbuddy-desktop"],
+])("keeps the connected %s CLI behind one product with independent Desktop detail", async (instanceId, driverKind, command, desktop) => {
+  fixture.state.instances = [{ instanceId, driverKind, displayName: instanceId, cliConnected: true,
+    snapshot: { state: "available", version: "1.0.0" }, models: { default: CLI_DEFAULT_MODEL, options: [] } } as InstanceInfo];
+  await draw();
+  await click('[data-apps-filter="connected"]');
+  await search(command);
+  expect(host.querySelector('[data-apps-filter="connected"]')!.textContent).toContain(t("apps.connectedCount", { count: 1 }));
+  expect(host.querySelector(`[data-app-tile="cli-${instanceId}"]`)).toBeNull();
+  await click(`[data-app-tile="${desktop}"]`);
+  expect(host.querySelector<HTMLSelectElement>("[data-product-source]")!.value).toBe(instanceId);
+  expect(host.querySelector("[data-native-cli-capabilities]")?.textContent).toContain(t("nativeCli.details.capability.acp"));
+  await chooseSource(desktop);
+  expect(host.querySelector('[data-app-detail="desktop-app"]')).not.toBeNull();
+  await chooseSource(instanceId);
+  expect(host.querySelector('[data-app-detail="native"]')).not.toBeNull();
+  expect(api).not.toHaveBeenCalled();
+});
+
+it("counts a dual connection once and disconnects only the selected engine", async () => {
+  fixture.state.instances = ["claude", "claude-desktop"].map(instanceId => ({
+    instanceId, driverKind: "claudeAgent", displayName: instanceId, cliConnected: true,
+    snapshot: { state: "available", version: "2.1.0" }, models: { default: CLI_DEFAULT_MODEL, options: [] },
+  } as InstanceInfo));
+  await draw();
+  await click('[data-apps-filter="connected"]');
+  expect(host.querySelector('[data-apps-filter="connected"]')!.textContent).toContain(t("apps.connectedCount", { count: 1 }));
+  await search("Claude Code Desktop");
+  expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(1);
+  await click('[data-app-tile="cli-claude"]');
+  expect(host.querySelector<HTMLSelectElement>("[data-product-source]")!.value).toBe("claude");
+  await chooseSource("claude-desktop");
+  expect(host.querySelector("#plugins-title")?.textContent).toContain("Claude Code Desktop");
+  expect(api).not.toHaveBeenCalled();
+  await click("[data-cli-connect]");
+  await act(async () => document.querySelectorAll<HTMLButtonElement>('[role="alertdialog"] button')[1]!.click());
+  expect(api).toHaveBeenCalledExactlyOnceWith("/api/instances/claude-desktop", { method: "PATCH", body: JSON.stringify({ cliConnected: false }) });
+});
+
 it("finds desktop-capable applications without duplicating their cards", async () => {
   await draw(); await search("Desktop");
   expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(4);
-  for (const kind of ["codex", "claudeAgent", "cursorAgent", "deepseekAgent"]) expect(host.querySelectorAll(`[data-native-cli="${kind}"]`)).toHaveLength(1);
+  for (const kind of ["codex", "claudeAgent", "grokAgent", "deepseekAgent"]) expect(host.querySelectorAll(`[data-native-cli="${kind}"]`)).toHaveLength(1);
   fixture.state = { ...fixture.state, pluginsSurface: "local-ai" }; await draw();
   expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(4);
-  await search("Claude Code");expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(2);
+  await search("Claude Code");expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(1);
   expect(host.querySelector('[data-native-cli="claudeAgent"]')).not.toBeNull();
 });
 
@@ -426,8 +477,9 @@ it("keeps the catalog compact and opens native setup in a separate page without 
     snapshot: { state: "available", version: "0.173.0" }, nativeConfig: { directory: "C:/fixture/.codex", directoryExists: true, state: "detected" },
     models: { default: CLI_DEFAULT_MODEL, options: [{ id: CLI_DEFAULT_MODEL, label: "Follow CLI" }] } } as InstanceInfo];
   await draw();
-  const tile = host.querySelector<HTMLElement>('[data-app-tile="cli-codex-desktop"]')!;
+  const tile = host.querySelector<HTMLElement>('[data-app-tile="cli-codex"]')!;
   expect(tile.tagName).toBe("BUTTON");
+  expect(tile.textContent).toContain(t("hub.desktop"));
   expect(tile.textContent).not.toContain("0.173.0");
   expect(host.querySelector("[data-cli-details]")).toBeNull();
   expect(host.querySelector("[data-native-cli-capabilities]")).toBeNull();
@@ -451,7 +503,7 @@ it("keeps the catalog compact and opens native setup in a separate page without 
 it("returns by Escape before closing, retaining the catalog search, category and scroll position", async () => {
   await draw(); await click('[data-apps-filter="all"]'); await search("Codex");
   const list = host.querySelector<HTMLElement>("[data-apps-list]")!; list.scrollTop = 180;
-  const tile = host.querySelector<HTMLButtonElement>('[data-app-tile="cli-codex-desktop"]')!;
+  const tile = host.querySelector<HTMLButtonElement>('[data-app-tile="cli-codex"]')!;
   tile.focus(); await act(async () => tile.click());
   await act(async () => { window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", cancelable: true })); });
   expect(host.querySelector("[data-app-detail]")).toBeNull();
@@ -477,7 +529,8 @@ it.each(["en", "zh"])("describes live and background controls on the CLI pages i
       expect(detail.textContent).toContain(t(capability));
       expect(detail.textContent).toContain(t(limit));
       await click("[data-apps-back]");
-      await click(`[data-app-tile="cli-${app}-desktop"]`);
+      await click(`[data-app-tile="cli-${app}"]`);
+      await chooseSource(`${app}-desktop`);
       detail = host.querySelector("[data-app-detail]")!;
       await click('[data-app-detail-section="tips"] button');
       expect(detail.textContent).toContain(t("nativeCli.details.desktopConnection"));
@@ -492,7 +545,7 @@ it("keeps native connection errors in the detail page and sends mutations only f
     snapshot: { state: "available", version: "0.173.0" }, nativeConfig: { directory: "C:/fixture/.codex", directoryExists: true, state: "detected" },
     models: { default: CLI_DEFAULT_MODEL, options: [] } } as InstanceInfo];
   vi.mocked(api).mockRejectedValueOnce(new Error("Synthetic connection refused"));
-  await draw(); await click('[data-app-tile="cli-codex-desktop"]');
+  await draw(); await click('[data-app-tile="cli-codex"]');
   expect(api).not.toHaveBeenCalled();
   await click('[data-app-detail] [data-cli-connect]');
   expect(api).toHaveBeenCalledExactlyOnceWith("/api/instances/codex-desktop", { method: "PATCH", body: JSON.stringify({ cliConnected: true }) });
@@ -502,7 +555,7 @@ it("keeps native connection errors in the detail page and sends mutations only f
 
 it("returns focus to search when the original catalog row is hidden", async () => {
   await draw();
-  const tile = host.querySelector<HTMLButtonElement>('[data-app-tile="cli-codex-desktop"]')!;
+  const tile = host.querySelector<HTMLButtonElement>('[data-app-tile="cli-codex"]')!;
   tile.focus(); await act(async () => tile.click());
   tile.classList.add("hidden");
   await click("[data-apps-back]");

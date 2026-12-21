@@ -4,7 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { publicConnectorIds, type ConnectorPackageStatus, type ConnectorPlan } from "../../shared/connector-packages";
 import { setLocale, t } from "@/lib/i18n";
-import { ConnectorPackage, useConnectorPackage } from "./ConnectorPackage";
+import { ConnectorActions, ConnectorPackage, ConnectorStatus, useConnectorPackage } from "./ConnectorPackage";
 import { HostedConnector } from "./HostedConnector";
 import { HOSTED_MCP_APPS } from "@/lib/hosted-mcp-apps";
 
@@ -27,7 +27,9 @@ const github = HOSTED_MCP_APPS.find(app => app.id === "github")!;
 const server = { name: "github-2", enabled: true, type: "http" as const, url: github.url, headerKeys: ["Authorization"], connectorRevision: "selected" };
 function Card() {
   const connector = useConnectorPackage();
-  return createElement("button", { type: "button", onClick: () => connector.connect(login, existing) }, "Connect");
+  return createElement("div", {},
+    createElement(ConnectorActions, {}, createElement("button", { type: "button", onClick: () => connector.connect(login, existing) }, "Connect")),
+    createElement(ConnectorStatus));
 }
 const dialog = () => document.querySelector<HTMLElement>('[role="dialog"]');
 const button = (text: string) => [...document.querySelectorAll("button")].find(el => el.textContent?.trim() === text)!;
@@ -63,7 +65,9 @@ afterEach(async () => {
 
 it.each(publicConnectorIds)("requires confirmation before downloading or connecting %s", async id => {
   await open(id);
-  expect(fixture.api.mock.calls[0][0]).toBe("/api/connector-packages/" + id);
+  expect(fixture.api.mock.calls.map(([path]) => path)).toEqual(["/api/connector-packages/" + id + "/local", "/api/connector-packages/" + id]);
+  expect(host.querySelector("[data-package] button")).toBeNull();
+  expect(host.querySelector("[data-package-update]")).toBeNull();
   expect(actions).toEqual([]);
   const trigger = button("Connect");
   await click(trigger);
@@ -138,7 +142,7 @@ it("requires a fresh confirmation after failure and shows the change in access o
   state.installed = { ...installed, version: "1.0.0" };
   state.available = { version: plan.version, changes: plan.changes, bytes: plan.bytes };
   await open();
-  await click(button(t("package.update", { version: plan.version })));
+  await click(button(t("package.updateShort")));
   expect(dialog()?.textContent).toContain(t("package.newPermissions"));
   await act(async () => dialog()!.querySelector<HTMLInputElement>('input[type="checkbox"]')!.click());
   fixture.api.mockRejectedValueOnce(new Error("offline"));
@@ -156,7 +160,7 @@ it.each([false, true])("enables extra capabilities only on explicit opt-in (%s)"
   state.installed = { ...installed, version: "1.0.0" };
   state.available = { version: plan.version, changes: plan.changes, bytes: plan.bytes };
   await open();
-  await click(button(t("package.update", { version: plan.version })));
+  await click(button(t("package.updateShort")));
   const checkbox = dialog()!.querySelector<HTMLInputElement>('input[type="checkbox"]')!;
   expect(checkbox.checked).toBe(false);
   if (accepted) await act(async () => checkbox.click());
@@ -164,6 +168,67 @@ it.each([false, true])("enables extra capabilities only on explicit opt-in (%s)"
   expect(JSON.parse(fixture.api.mock.calls.at(-1)![1].body)).toEqual({
     action: "install", token: plan.token, ...(accepted && { approveAdded: true }),
   });
+});
+
+it("renders local state and connects while the catalog is pending, then offers an optional update", async () => {
+  let finish!: (result: ConnectorPackageStatus) => void;
+  state.installed = { ...installed, version: "1.0.0" };
+  fixture.api.mockResolvedValueOnce(state).mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
+  await open();
+  const row = host.querySelector("[data-package]")!;
+  expect(row.textContent).toContain("v1.0.0");
+  expect(host.querySelector("[data-package-update]")).toBeNull();
+  await click(button("Connect"));
+  expect(login).toHaveBeenCalledOnce();
+  await act(async () => finish({ ...state, available: { version: plan.version, bytes: plan.bytes, changes: "" } }));
+  expect(host.querySelector("[data-package]")).toBe(row);
+  expect(row.textContent).toContain("v1.0.0 → v1.0.1");
+  const update = host.querySelector<HTMLButtonElement>("[data-package-actions] [data-package-update]")!;
+  expect(update.getAttribute("aria-label")).toBe(t("package.update", { version: plan.version }));
+  expect(actions).toEqual([]);
+  await click(update);
+  await click(button(t("common.cancel")));
+  expect(actions).toEqual(["prepare", "cancel"]);
+  expect(login).toHaveBeenCalledOnce();
+});
+
+it("ignores a late catalog response after installation", async () => {
+  let finish!: (result: ConnectorPackageStatus) => void;
+  fixture.api.mockResolvedValueOnce(state).mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
+  await open();
+  await click(button("Connect"));
+  await click(button(t("package.confirm")));
+  await act(async () => finish({ configured: true, offline: true }));
+  expect(host.textContent).toContain("v1.0.1");
+  expect(host.textContent).not.toContain(t("package.offline"));
+  expect(login).toHaveBeenCalledOnce();
+});
+
+it("keeps management in the header and can refresh an offline source", async () => {
+  state = { configured: true, installed, offline: true };
+  await open();
+  expect(host.textContent).toContain(t("package.offline"));
+  await click(host.querySelector<HTMLButtonElement>('[data-package-actions] button[aria-haspopup="menu"]')!);
+  for (const key of ["package.refresh", "package.disable", "package.reinstall", "package.uninstall"] as const) {
+    expect(document.querySelector('[role="menu"]')?.textContent).toContain(t(key));
+  }
+  fixture.api.mockResolvedValueOnce({ configured: true, installed });
+  await click(button(t("package.refresh")));
+  expect(JSON.parse(fixture.api.mock.calls.at(-1)![1].body)).toEqual({ action: "refresh" });
+  expect(host.textContent).not.toContain(t("package.offline"));
+  expect(host.textContent).toContain("v1.0.1");
+});
+
+it("offers a confirmed reinstall for a removed connector without reconnecting the saved account", async () => {
+  state.removed = true;
+  existing = true;
+  await open();
+  await click(host.querySelector<HTMLButtonElement>('[data-package-actions] button[aria-haspopup="menu"]')!);
+  await click(button(t("package.reinstall")));
+  expect(actions).toEqual(["prepare"]);
+  await click(button(t("package.confirm")));
+  expect(login).not.toHaveBeenCalled();
+  expect(host.textContent).toContain("v1.0.1");
 });
 
 it("blocks a fast connection while source discovery is unresolved", async () => {

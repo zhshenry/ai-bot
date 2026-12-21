@@ -1,7 +1,6 @@
 import { randomUUID } from "node:crypto";
 
-export async function checkUpdateWork(server, busy, lock, canSwitchDirectory) {
-  if (lock && canSwitchDirectory && !await canSwitchDirectory()) return { tasks: [], installBlocked: true };
+export async function checkUpdateWork(server, busy, lock, directory) {
   const child = server();
   if (busy()) return Promise.resolve({ tasks: [{ id: "desktop", kind: "desktop" }] });
   if (!child) return Promise.reject(new Error("Local service unavailable"));
@@ -11,7 +10,7 @@ export async function checkUpdateWork(server, busy, lock, canSwitchDirectory) {
     try { if (child === server()) send("release"); }
     catch { /* The child also expires its own admission lock. */ }
   };
-  return new Promise((resolve, reject) => {
+  const result = await new Promise((resolve, reject) => {
     const timer = setTimeout(failed, lock ? 15000 : 5000);
     function finish() {
       clearTimeout(timer);
@@ -36,4 +35,24 @@ export async function checkUpdateWork(server, busy, lock, canSwitchDirectory) {
     child.once("exit", failed);
     try { send(lock ? "lock" : "inspect"); } catch { failed(); }
   });
+  if (!lock || result.tasks.length || !directory) return result;
+
+  let resume;
+  const rollback = () => {
+    release();
+    resume?.();
+  };
+  let block;
+  try {
+    resume = await directory.pause();
+    block = await directory.check();
+    if (!block && server() === child && !busy()) return { tasks: [], release: rollback };
+  } catch (error) {
+    rollback();
+    throw error;
+  }
+  rollback();
+  if (!block) return { tasks: [{ id: "desktop", kind: "desktop" }] };
+  await directory.notify(block);
+  return { tasks: [], installBlocked: true };
 }

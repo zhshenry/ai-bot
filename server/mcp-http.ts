@@ -1,7 +1,7 @@
 // This client never logs a header value.
 import { request as httpRequest, type IncomingMessage } from "node:http";
 import { request as httpsRequest } from "node:https";
-import { remoteFetch, githubMcp, remoteRoute, networkMessages, networkProblem, type NetworkProblem } from "./github/mcp-network.ts";
+import { remoteFetch, githubMcp, githubRead, remoteRoute, networkMessages, networkProblem, type NetworkProblem } from "./github/mcp-network.ts";
 import { bypassesProxy } from "./mcp-proxy-bypass.ts";
 export { bypassesProxy } from "./mcp-proxy-bypass.ts";
 import { Readable } from "node:stream";
@@ -232,6 +232,8 @@ export class RemoteMcpClient {
   private readonly onNotification: ((message: JsonRpcMessage) => void) | undefined;
   private readonly elicit: McpElicitation | undefined;
   private sessionId: string | null = null;
+  private githubInit?: (signal: AbortSignal) => Promise<unknown>;
+  private reconnecting?: Promise<unknown>;
   private protocolVersion: string | null = null;
   private nextId = 1;
   private closed = false;
@@ -284,6 +286,9 @@ export class RemoteMcpClient {
       this.protocolVersion = result.protocolVersion <= PROTOCOL_VERSION ? result.protocolVersion : PROTOCOL_VERSION;
     }
     await this.notify("notifications/initialized", undefined, signal);
+    if (this.target.type === "http" && githubMcp(this.target.url)) {
+      this.githubInit = next => this.initialize(clientName, next, options);
+    }
     return result;
   }
 
@@ -294,7 +299,29 @@ export class RemoteMcpClient {
     if (isGmailMcp(this.target.url) && method === "tools/call" && isRecord(params)) {
       return callGmailWithApprovals(params, next => this.sendRequest(method, this.gmailParams(next), signal), signal, this.elicit);
     }
+    if (this.target.type === "http" && githubMcp(this.target.url)) return this.githubRequest(method, params, signal);
     return this.sendRequest(method, isGmailMcp(this.target.url) && (method === "tools/list" || method === "server/discover") ? this.gmailParams(isRecord(params) ? params : {}) : params, signal);
+  }
+
+  private async githubRequest(method: string, params: unknown, signal: AbortSignal): Promise<unknown> {
+    if (this.reconnecting && method !== "initialize") await this.reconnecting;
+    const session = this.sessionId;
+    try {
+      return await this.sendRequest(method, params, signal);
+    } catch (error) {
+      if (signal.aborted || this.closed || !(error instanceof McpHttpError)) throw error;
+      if (method !== "initialize" && method !== "tools/list" && !(method === "tools/call" && isRecord(params) && githubRead(params.name))) throw error;
+      if (error.status === 404 && session && this.githubInit && method !== "initialize") {
+        if (!this.reconnecting && this.sessionId === session) {
+          this.sessionId = this.protocolVersion = null;
+          this.reconnecting = this.githubInit(signal).finally(() => { this.reconnecting = undefined; });
+        }
+        await this.reconnecting;
+      } else if (error.network !== "timeout" && error.network !== "unreachable" && error.network !== "proxy" && ![502, 503, 504].includes(error.status ?? 0)) {
+        throw error;
+      }
+      return this.sendRequest(method, params, signal);
+    }
   }
 
   private gmailParams(params: Record<string, unknown>): Record<string, unknown> {
@@ -396,7 +423,7 @@ export class RemoteMcpClient {
       throw new McpHttpError("status", `HTTP ${response.status}`, response.status, response.headers.get("www-authenticate") ?? undefined);
     }
     const session = response.headers.get("mcp-session-id");
-    if (session) this.sessionId = session;
+    if (session && (!this.githubInit || headers.get("mcp-session-id") === this.sessionId)) this.sessionId = session;
     return response;
   }
 

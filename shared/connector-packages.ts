@@ -1,13 +1,29 @@
-export const publicConnectorIds = [
+export const legacyPublicConnectorIds = [
   "github", "tmeet", "gmail", "mcd", "luckin", "amap", "amap-ride", "didi", "email",
   "feishu", "weixin", "qq", "workbuddy-desktop", "trae-cn-desktop", "qoder-cn-desktop",
   "codeai-desktop", "officeace-desktop", "claude", "claude-desktop", "codex", "codex-desktop",
   "grok", "cursor-desktop", "pi", "deepseek", "deepseek-desktop", "hermes",
 ] as const;
+export const publicConnectorIds = [
+  ...legacyPublicConnectorIds, "trae-cn", "qoder-cn", "workbuddy-code",
+] as const;
 export type PublicConnectorId = typeof publicConnectorIds[number];
 
 export function isPublicConnectorId(value: string): value is PublicConnectorId {
   return publicConnectorIds.some(id => id === value);
+}
+
+export const enterpriseConnectorIds = ["codehub", "welink", "weclaw"] as const;
+export type EnterpriseConnectorId = typeof enterpriseConnectorIds[number];
+export const connectorIds = [...publicConnectorIds, ...enterpriseConnectorIds] as const;
+export type ConnectorId = typeof connectorIds[number];
+
+export function isEnterpriseConnectorId(value: string): value is EnterpriseConnectorId {
+  return enterpriseConnectorIds.some(id => id === value);
+}
+
+export function isConnectorId(value: string): value is ConnectorId {
+  return isPublicConnectorId(value) || isEnterpriseConnectorId(value);
 }
 
 export interface ConnectorPackageStatus {

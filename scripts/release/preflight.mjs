@@ -53,12 +53,19 @@ const routinePermissions = ["server/peer-checkin.e2e.test.ts", "server/native-of
   "server/native-office/weclaw-permissions.e2e.test.ts", "server/routine-unattended-approval.e2e.test.ts"];
 
 const priorityFlows = [
-  { source: /^(?:server\/(?:connector-adapter\.worker|connector-packages\/[^/]+|routes\/connector-packages|desktop-apps\/connector)|shared\/connector-packages|scripts\/release\/connector-(?:package|catalog|key|publish)|src\/components\/(?:ConnectorPackage|HostedConnector))\.tsx?$/,
+  { source: /^(?:electron\/github-mcp-network\.mjs|server\/(?:github\/mcp-network|connector-packages\/download|native-office\/tmeet-download)\.ts)$/,
+    files: ["server/connector-packages/download.test.ts", "server/github/mcp-network.test.ts", "server/native-office/tmeet-download.test.ts"] },
+  { source: /^src\/components\/(?:DesktopConnections|CodeAICard|McpAppDetails|DesktopPeerCard|WorkBuddyCard|NativeCliAppCard|NativeOfficeCard|CodeHub|EmailCard|ImChannelCard|McpServersPanel)\.tsx$/,
+    files: ["src/components/ConnectorPackage.dom.test.ts", "src/components/EnterpriseConnectorPackage.dom.test.ts"] },
+  { source: /^(?:server\/(?:connector-adapter\.worker|connector-packages\/[^/]+|routes\/connector-packages|desktop-apps\/connector)|shared\/connector-packages|scripts\/release\/connector-(?:package|catalog|key|publish|enterprise)|src\/components\/(?:ConnectorPackage|HostedConnector))\.tsx?$/,
     files: ["server/connector-packages/adapter.test.ts", "server/connector-packages/publisher.test.ts", "server/connector-packages/store.test.ts",
-      "server/connector-packages/packages.e2e.test.ts", "server/connector-packages/distribution.test.ts",
+      "server/connector-packages/enterprise.test.ts", "src/components/EnterpriseConnectorPackage.dom.test.ts", "server/codehub/adapter.test.ts", "server/connector-packages/packages.e2e.test.ts", "server/connector-packages/distribution.test.ts",
       "server/connector-packages/hosted.test.ts", "server/desktop-apps/connector.test.ts", "server/im-channels/connector-switch.test.ts",
       "server/native-office/tmeet-download.test.ts", "server/email/host.test.ts", "server/ride-mcp.test.ts",
       "src/components/ConnectorPackage.dom.test.ts", "src/lib/connector-inventory.test.ts", "src/components/McpServersPanel.hosted.test.ts"] },
+  { source: /^server\/browser\/(?:form-recovery|form-workflow|form-observation|dispatch|cdp\/page|engines)\.ts$/,
+    files: ["server/browser/form-workflow.test.ts", "server/browser/checklist.e2e.test.ts", "server/browser/engines.test.ts", "scripts/testing/browser-input.e2e.test.ts",
+      "server/host/handoff-requests.test.ts", "server/host/sign-in-settle.test.ts"] },
   { source: /^server\/browser\/(?:batch|engines)\.ts$/,
     files: ["server/browser/engines.test.ts", "server/host/browser.test.ts", "server/browser/form-workflow.test.ts", "server/drivers/pi-visible-reply.test.ts", "scripts/testing/browser-input.e2e.test.ts"] },
   { source: /^server\/browser\/(?:chrome\/session-cookies|service)\.ts$/,
@@ -71,8 +78,8 @@ const priorityFlows = [
     files: ["server/browser/form-workflow.test.ts", "server/browser/engines.test.ts", "server/drivers/chat-mcp-tools.test.ts"] },
   { source: /^server\/(?:skill-request-card|drivers\/(?:browser-progress|pi-visible-reply|pi-agent|pi-tool-policy))\.ts$/,
     files: ["server/drivers/pi-visible-reply.test.ts"] },
-  { source: /^(?:electron\/(?:updater(?:-coordinator)?|update-(?:stage|ready|work))\.mjs|server\/update-work\.ts|electron-builder\.release\.yml|scripts\/release\/(?:update-stage\.nsh|(?:stage-manifest|stage-receipt|prepare-release|verify-upgrade|upgrade-companion)\.mjs))$/,
-    files: ["electron/updater.test.mjs", "electron/update-stage.test.mjs", "server/update-work.test.ts", "src/components/UpdateIndicator.test.ts", "src/components/AppSettingsRows.updates.dom.test.ts", "src/components/UpdateBanner.test.ts", "src/components/SidebarProfileMenu.updates.test.ts"] },
+  { source: /^(?:electron\/(?:cua|updater(?:-coordinator)?|update-(?:stage|ready|work))\.mjs|server\/update-work\.ts|electron-builder\.release\.yml|scripts\/release\/(?:update-stage\.nsh|(?:stage-manifest|stage-receipt|prepare-release|verify-upgrade|upgrade-companion)\.mjs))$/,
+    files: ["electron/updater.test.mjs", "electron/update-stage.test.mjs", "electron/cua-windows-isolation.test.mjs", "server/update-work.test.ts", "src/components/UpdateIndicator.test.ts", "src/components/AppSettingsRows.updates.dom.test.ts", "src/components/UpdateBanner.test.ts", "src/components/SidebarProfileMenu.updates.test.ts"] },
   { source: /^(?:server\/(?:native-office-mcp|native-office\/(?:tmeet(?:-connection|-download)?|cli|connections)|routes\/native-office|drivers\/chat-mcp-tools|connector-capabilities)|shared\/native-office|src\/components\/NativeOfficeCard)\.tsx?$/,
     files: ["server/native-office/tmeet.test.ts", "server/native-office/tmeet-download.test.ts", "server/native-office/tmeet.e2e.test.ts", "src/components/NativeOfficeCard.dom.test.ts", "src/components/PluginsPanel.native.test.ts"] },
   { source: /^(?:server\/(?:steer-queue|drivers\/pi-agent)\.ts|src\/components\/(?:ChatView|Composer|ComposerQueuedMessages)\.tsx)$/,
@@ -102,12 +109,14 @@ const priorityFlows = [
 
 const impactChecks = [
   ...priorityFlows,
+  { source: /^(?:shared\/(?:native-products|native-cli|connector-packages)|server\/(?:coding-jobs|coding-sessions|native-cli-apps|drivers\/acp\/product-cli)|src\/lib\/native-products)\.ts$/,
+    files: ["server/connector-packages/packages.e2e.test.ts", "server/connector-packages/store.test.ts", "server/coding-jobs.test.ts", "server/coding-jobs.e2e.test.ts", "server/native-conversations.e2e.test.ts", "server/desktop-apps/connector.test.ts", "src/components/PluginsPanel.native.test.ts"] },
   { source: /^(?:shared\/vault-contact|server\/(?:routes\/vault|vault-store|vault\/contact-use|drivers\/(?:pi-agent|chat-tool-approval)|auto-approve|request-auth)|src\/(?:lib\/vault|components\/(?:VaultContactDialog|vault-contact|VaultSettings)))\.(?:tsx?|css)$/,
     files: ["server/routes/vault.test.ts", "server/request-auth.test.ts", "server/vault/contact-use.test.ts", "server/vault/contact-use.e2e.test.ts", "src/components/VaultSettings.test.ts", "src/components/ToolApprovalCard.dom.test.ts"] },
   { source: /^(?:shared\/logins|server\/(?:routes\/logins|vault-store|login-fill|bot-logins)|src\/(?:lib\/logins|components\/(?:LoginForm|VaultSettings)))\.tsx?$/,
     files: ["server/routes/logins.test.ts", "server/routes/vault.test.ts", "server/vault-store.test.ts", "server/vault/choices.test.ts", "server/bot-logins.test.ts", "server/login-fill.test.ts", "server/saved-login.e2e.test.ts", "shared/logins.test.ts", "src/components/VaultSettings.test.ts", "src/components/SignInRequestCard.test.ts"] },
-  { source: /^(?:native\/browser-launcher\/|scripts\/(?:prepare-browser\.mjs|smoke-browser-bundle\.mjs|testing\/BrowserTerminals\.cs)|server\/browser-(?:engine|bundle-release|processes)\.ts)/,
-    files: ["scripts/prepare-browser.test.mjs", "scripts/after-pack.test.mjs", "server/browser-engine.test.ts", "server/browser-processes.test.ts"] },
+  { source: /^(?:native\/browser-launcher\/|scripts\/(?:prepare-browser\.mjs|smoke-browser-bundle\.mjs|testing\/(?:BrowserTerminals\.cs|browser-startup\.ts))|server\/browser-(?:engine|bundle-release|processes)\.ts)/,
+    files: ["scripts/prepare-browser.test.mjs", "scripts/after-pack.test.mjs", "server/browser-engine.test.ts", "server/browser-processes.test.ts", "scripts/testing/browser-startup.test.ts", "scripts/testing/browser-input.e2e.test.ts"] },
   { source: /^(?:server\/(?:routines|cloud-lending|routine-upgrade|local-upgrades|routes\/routine-state|internal-storage-guard)\.ts|src\/components\/(?:SidebarInboxRow|inbox\/InboxPanel|routines\/Routine(?:Authorization|StatePanel|UpgradeNotice))\.tsx)$/,
     files: ["server/routine-upgrade.test.ts", "server/routine-upgrade.e2e.test.ts", "src/components/routines/RoutineUpgradeNotice.dom.test.ts", "src/components/inbox/InboxPanel.dom.test.ts"] },
   { source: /^server\/(?:routine-(?:progress|requests|request-schemas|state)|internal-storage-guard|profile-requests|system-prompt|drivers\/(?:agents-call-triggers|agents-catalog|pi-agent|openai-chat))\.ts$/,
@@ -126,9 +135,12 @@ const impactChecks = [
   { source: /^src\/components\/(?:TriggersPage|automations\/RoutineUpgradeList|announcements\/UpgradeHighlights|inbox\/InboxPanel|routines\/Routine(?:UpgradeNotice|StatePanel|Authorization))\.tsx$/,
     files: ["src/components/announcements/UpgradeHighlights.dom.test.ts", "src/components/routines/RoutineUpgradeNotice.dom.test.ts",
       "src/components/RoutineCalendarPage.simple.test.ts", "src/components/routines/RoutineStatePanel.dom.test.ts", "src/components/routines/RoutineAuthorization.dom.test.ts"] },
-  { source: /^(?:electron\/desktop-prefs\.(?:mjs|d\.mts)|src\/components\/announcements\/UpgradeHighlights\.tsx|src\/assets\/whats-new\/(?:memory|routine|vault|calendar|connections|codex-status|memory-filter|management|github)\.webp)$/,
+  { source: /^(?:electron\/desktop-prefs\.(?:mjs|d\.mts)|src\/components\/(?:SidebarProfileMenu|announcements\/UpgradeHighlights)\.tsx)$/,
+    files: ["src/components/SidebarProfileMenu.test.ts", "src/components/announcements/UpgradeHighlights.dom.test.ts"] },
+  { source: /^(?:electron\/desktop-prefs\.(?:mjs|d\.mts)|src\/components\/announcements\/UpgradeHighlights\.tsx|src\/assets\/whats-new\/(?:memory|routine|vault|calendar|connections|codex-status|memory-filter|management|github|connector-update|background-task)\.webp)$/,
     files: ["src/components/announcements/UpgradeHighlights.dom.test.ts", "src/components/VaultSettings.test.ts", "src/components/RoutineCalendarPage.simple.test.ts",
-      "src/components/PluginsPanel.native.test.ts", "src/components/McpServersPanel.hosted.test.ts", "src/components/bot-panel/MemoryPage.dom.test.ts", "src/components/SidebarPopoverMenu.anchored.test.ts"] },
+      "src/components/PluginsPanel.native.test.ts", "src/components/McpServersPanel.hosted.test.ts", "src/components/bot-panel/MemoryPage.dom.test.ts", "src/components/ApplicationSessions.dom.test.ts",
+      "src/components/bot-panel/panel-link.test.ts", "src/components/SidebarPopoverMenu.anchored.test.ts"] },
   { source: /^(?:electron\/(?:desktop-prefs|startup-cache-eviction|main)\.mjs|src\/components\/(?:AppNotices|announcements\/UpgradeHighlights|routines\/RoutineUpgradeNotice)\.tsx)$/,
     files: ["src/components/announcements/UpgradeHighlights.dom.test.ts", "src/components/announcements/AnnouncementsPage.test.ts",
       "src/components/notice-dialogs.test.ts", "src/lib/corner-popup.test.ts", "src/components/UpdateBanner.updated.test.ts",
@@ -141,6 +153,8 @@ const impactChecks = [
   { source: /^(?:electron\/(?:desktop-notifications|preload)\.|src\/(?:components\/(?:ApprovalReminders|SidebarInboxRow|inbox\/InboxPanel)|state\/approval-reminders|lib\/notify|hooks\/use-external-chat-links)\.)/,
     files: ["src/components/ApprovalReminders.dom.test.ts", "src/hooks/use-external-chat-links.test.ts", "src/lib/notify.test.ts",
       "src/components/inbox/InboxEverywhere.dom.test.ts", "server/place-inbox.e2e.test.ts"] },
+  { source: /^server\/(?:message-db(?:-memory-index)?|memory-(?:navigation|store|read|topics|write-policy)|recall|workspace)\.ts$/,
+    files: ["server/memory-navigation.test.ts", "server/memory-internal-read.e2e.test.ts", "server/recall.test.ts", "server/delete-bot-memory.e2e.test.ts"] },
   { source: /^server\/(?:memory-(?:capture(?:-queue)?|learning|upkeep(?:-reports)?|preference|fact-checks)|host\/conversation-compaction|recall|workspace)\.ts$/,
     files: ["server/memory-continuity.test.ts", "server/memory-capture-restart.e2e.test.ts", "server/memory-context.e2e.test.ts", "server/context-compaction.e2e.test.ts"] },
   { source: /^(?:server\/(?:memory-(?:upgrade|review|upkeep|write-policy|capture|forget)|local-upgrades|routes\/bot-memory)|src\/components\/bot-panel\/(?:MemoryText|use-memory-doc))\.tsx?$/,
@@ -165,6 +179,8 @@ const impactChecks = [
     files: ["server/desktop-apps/codeai.test.ts", "server/desktop-apps/codeai-window.test.ts", "server/codeai.e2e.test.ts", "server/host/application-task.test.ts", "src/lib/application-sessions.test.ts", "src/components/ApplicationSessions.dom.test.ts", "src/components/CodeAICard.dom.test.ts"] },
   { source: /^(?:shared\/application-task|server\/(?:codex-conversations|native-cli-apps|drivers\/(?:codex|pi-agent)|testing\/fake-codex-conversations)|src\/components\/ApplicationSessions)\.tsx?$/,
     files: ["server/codex-conversations.test.ts", "server/codex-conversations.e2e.test.ts", "server/host/application-task.test.ts", "src/components/ApplicationSessions.dom.test.ts"] },
+  { source: /^(?:shared\/coding-sessions|server\/(?:coding-(?:sessions|watches|observation|overview|session-evidence)|native-cli-control|native-cli-apps|codex-conversations|desktop-apps\/connector|drivers\/pi-agent)|src\/(?:lib\/application-sessions|components\/(?:ApplicationSessions|CodingSessionControls)))\.tsx?$/,
+    files: ["server/coding-sessions.e2e.test.ts", "server/coding-sessions.test.ts", "server/coding-watches.test.ts", "server/coding-overview.test.ts", "src/components/ApplicationSessions.dom.test.ts", "src/lib/application-sessions.test.ts"] },
   { source: /^(?:src\/components\/(?:Sidebar|SidebarTiles|SidebarBotActivity|sidebar-thread-labels|ChatView|RoutineRunCard|RoutineTimeline|inbox\/InboxThreadReading)|server\/(?:automation-reports|routine-run-card)|shared\/routine-run)\.tsx?$/,
     files: ["src/components/Sidebar.simple-mode.test.ts", "src/components/SidebarTiles.test.ts", "src/components/sidebar-thread-labels.test.ts",
       "src/components/ChatView.automation.test.ts", "src/components/RoutineRunCard.test.ts", "src/components/inbox/InboxThreadReading.dom.test.ts"] },
@@ -271,7 +287,7 @@ export function preflightSteps(files, base, platform = process.platform, changed
   const nodeTests = (changedFiles ?? []).filter(file => file.endsWith(".node-test.mjs") && !RELEASE_TOOL_TESTS.includes(file) && !(groups.includes("feedback") && FEEDBACK_TESTS.includes(file)));
   const updateLocks = "electron/update-locks.node-test.mjs";
   if (platform === "win32" && !nodeTests.includes(updateLocks) && (!files || files.some(file =>
-    /^(?:server\/desktop-apps\/workbuddy-(?:bridge|pipe-worker)\.ts|native\/file-guard\/Program\.cs|electron\/(?:main|update-stage|update-ready)\.mjs|scripts\/release\/(?:update-stage\.nsh|(?:verify-upgrade|upgrade-companion)\.mjs))$/.test(file)))) nodeTests.push(updateLocks);
+    /^(?:server\/desktop-apps\/workbuddy-(?:bridge|pipe-worker)\.ts|native\/file-guard\/Program\.cs|electron\/(?:main|cua|update-stage|update-ready|update-work)\.mjs|scripts\/release\/(?:update-stage\.nsh|(?:verify-upgrade|upgrade-companion)\.mjs))$/.test(file)))) nodeTests.push(updateLocks);
   const delegatedBudget = groups.includes("budget")
     ? ["server/direct-coordination.e2e.test.ts", "server/comms.test.ts"].filter(file => !affected.includes(file)) : [];
   return [

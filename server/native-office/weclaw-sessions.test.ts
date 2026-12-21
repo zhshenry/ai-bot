@@ -6,6 +6,7 @@ import { DatabaseSync } from "node:sqlite";
 import { afterEach, expect, test, vi } from "vitest";
 import { anchorFromFile, writeAnchor } from "./weclaw-history.ts";
 import { createHistoryDatabase } from "../testing/weclaw-history.ts";
+import { startFakeOfficeCli } from "../testing/fake-office-cli.ts";
 import { exactTaskStatus, WeclawSessions } from "./weclaw-sessions.ts";
 import { weclawAgentSession } from "./weclaw-runtime.ts";
 import { isNativeOfficeWrite } from "../../shared/native-office.ts";
@@ -19,6 +20,7 @@ async function fixture() {
     { info: { id: "msg_user", sessionID: "ses_fixture", role: "user", time: { created: 3 } }, parts: [{ type: "text", text: "User task" }] },
     { info: { id: "msg_reply", sessionID: "ses_fixture", role: "assistant", parentID: "msg_user", finish: "stop", time: { created: 4, completed: 5 } }, parts: [{ type: "reasoning", text: "private reasoning" }, { type: "text", text: "Actual result" }] },
   ] };
+  const protocol = { history: undefined as unknown, directories: [] as (string | null)[], abortState: "idle", nativeReads: 0 };
   const server = createServer(async (req, res) => {
     let bytes = ""; for await (const part of req) bytes += part;
     const path = new URL(req.url!, "http://127.0.0.1").pathname;
@@ -29,11 +31,16 @@ async function fixture() {
       "/session/{sessionID}/message": { get: {} }, "/session/{sessionID}/prompt_async": { post: {} }, "/session/{sessionID}/abort": { post: {} },
     } });
     if (path === "/session") return reply(req.method === "POST" ? { id: "ses_created", title: "Created", directory: "C:/fixture" } : [{ id: "ses_fixture", title: "Fixture", directory: "C:/fixture" }]);
-    if (path === "/session/status") return reply(state.status === "missing" ? {} : { ses_fixture: { type: state.status } });
+    if (path === "/session/status") {
+      protocol.directories.push(new URL(req.url!, "http://localhost").searchParams.get("directory"));
+      if (state.status === "offline") { res.statusCode = 503; return reply({}); }
+      return reply(state.status === "missing" ? {} : { ses_fixture: { type: state.status } });
+    }
+    if (path.endsWith("/messages") && protocol.history !== undefined) return reply(protocol.history);
     if (path === "/v1/agents") { state.links.push({ agentId: "created-agent", groupId: "default", sessionId: "ses_created", directory: "C:/fixture" }); res.statusCode = 201; return reply({ agent_id: "created-agent", project_dir: "C:/fixture" }); }
     if (path === "/v1/agents/fixture-agent/chat") { state.sent = JSON.parse(bytes).trace_id; if (state.loseSend) return req.socket.destroy(); return reply({ ok: true, agent_id: "fixture-agent", trace_id: state.sent, session_id: "ses_fixture" }); }
-    if (path.endsWith("/message")) { if (state.changeAccount) state.account = "another-account"; return reply(state.history); }
-    if (path.endsWith("/abort")) { if (state.abortIdle) state.status = "idle"; return reply(true); }
+    if (path.endsWith("/message")) { protocol.nativeReads++; if (state.changeAccount) state.account = "another-account"; return reply(state.history); }
+    if (path.endsWith("/abort")) { if (state.abortIdle) state.status = protocol.abortState; return reply(true); }
     if (path.endsWith("/prompt_async")) { state.sent = JSON.parse(bytes).messageID; if (state.loseSend) return req.socket.destroy(); res.statusCode = 204; return res.end(); }
     res.statusCode = 404; res.end();
   });
@@ -41,9 +48,31 @@ async function fixture() {
   cleanups.push(async () => { server.closeAllConnections(); await new Promise<void>(resolve => server.close(() => resolve())); });
   const origin = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
   const client = new WeclawSessions({ executable: "owned-fixture-cli", account: "fixture-user", interactive: true, runner: { run: async () => JSON.stringify({ account: state.account, env: "pro" }) }, locate: async () => ({ origin, identity: state.runtime }), mapping: () => ({ sessionId: "ses_fixture", directory: "C:/fixture" }), gateway: async () => ({ state: "verified", origin, identity: "owned-bridge", env: "pro" }), links: () => state.links });
-  return { state, client, origin };
+  return { state, client, origin, protocol };
 }
 const signal = () => new AbortController().signal;
+
+test("a new history parser cannot switch sessions or expand a page", async () => {
+  const { switchConnector } = await import("../connector-packages/runtime.ts");
+  const f = await fixture(), read = () => f.client.call("WECLAW_SESSION_READ", { sessionId: "ses_fixture", limit: 2 }, signal());
+  const install = (limit: number) => switchConnector("weclaw", {
+    instance: String(limit), tools: ["discover", "session"], config: { service: "weclaw", transport: "native" },
+    adapter: `(op, input) => op === "history" ? input.fields[0] : ${limit}`,
+  });
+  f.protocol.history = { sessionId: "ses_fixture", messages: f.state.history };
+  try {
+    await expect(read()).rejects.toMatchObject({ reason: "unsupported-schema" });
+    install(1);
+    await expect(read()).resolves.toMatchObject({ nextOffset: 1, messages: [{ id: "msg_reply", text: "Actual result" }] });
+    f.protocol.history = { sessionId: "ses_other", messages: f.state.history };
+    await expect(read()).rejects.toMatchObject({ reason: "unsupported-schema" });
+    install(3);
+    await expect(read()).rejects.toThrow();
+    switchConnector("weclaw", null);
+    await expect(read()).rejects.toThrow("disabled");
+    expect(f.state.posts).toHaveLength(0);
+  } finally { switchConnector("weclaw", undefined); }
+});
 
 test("native history is paged, local-profile scoped and excludes reasoning/tool payloads", async () => {
   const f = await fixture(), value = await f.client.call("WECLAW_SESSION_READ", { sessionId: "ses_fixture", limit: 1 }, signal());
@@ -71,12 +100,82 @@ test("older versions without live status can return an exact completed message b
   await expect(f.client.call("WECLAW_SESSION_SEND", { sessionId: "ses_fixture", text: "Do not send" }, signal())).rejects.toMatchObject({ reason: "status-unsupported", preflight: true });
   expect(f.state.posts).toHaveLength(0);
 });
-test("a missing idle status blocks sends, and unknown gateway submissions retain their dispatch trace without retry", async () => {
+test("verified sparse status is idle for a list, single session and send, never proof of completion", async () => {
   const f = await fixture(); f.state.status = "missing";
-  await expect(f.client.call("WECLAW_SESSION_SEND", { sessionId: "ses_fixture", text: "Do it" }, signal())).rejects.toMatchObject({ reason: "status-unsupported", preflight: true }); expect(f.state.posts).toHaveLength(0);
+  expect(await f.client.call("WECLAW_SESSION_LIST", {}, signal())).toMatchObject({ sessions: [{ sessionStatus: "idle" }] });
+  expect(await f.client.call("WECLAW_TASK_STATUS", { sessionId: "ses_fixture" }, signal())).toMatchObject({ sessionStatus: "idle", status: "unknown", completion: "unverified" });
+  expect(f.protocol.directories).toEqual(["C:/fixture", "C:/fixture"]);
+  expect(await f.client.call("WECLAW_SESSION_SEND", { sessionId: "ses_fixture", text: "Do it" }, signal())).toMatchObject({ status: "accepted", completion: "unverified" });
+  expect(f.state.posts).toHaveLength(1);
+});
+test.each(["offline", "invalid"])("a %s status response cannot be mistaken for a valid empty snapshot", async status => {
+  const f = await fixture(); f.state.status = status;
+  expect(await f.client.call("WECLAW_SESSION_LIST", {}, signal())).toMatchObject({ sessions: [{ sessionStatus: "unknown" }] });
+  expect(await f.client.call("WECLAW_TASK_STATUS", { sessionId: "ses_fixture", messageId: "msg_user" }, signal())).toMatchObject({ sessionStatus: "unknown", status: "completed" });
+  await expect(f.client.call("WECLAW_SESSION_SEND", { sessionId: "ses_fixture", text: "Do it" }, signal())).rejects.toMatchObject({ preflight: true });
+  expect(f.state.posts).toHaveLength(0);
+});
+test("unknown gateway submissions retain their dispatch trace without retry", async () => {
+  const f = await fixture();
   f.state.status = "idle"; f.state.loseSend = true;
   const value = await f.client.call("WECLAW_SESSION_SEND", { sessionId: "ses_fixture", text: "Do it" }, signal());
   expect(value).toMatchObject({ status: "unknown", traceId: f.state.sent }); expect(f.state.posts).toHaveLength(1);
+});
+test("gateway items support pagination and exact results without leaking non-text parts", async () => {
+  const f = await fixture(), sessionId = "ses_fixture";
+  f.protocol.history = { sessionId, items: f.state.history };
+  f.state.history[2]!.parts.push(...["tool", "file", "step-start", "patch", "snapshot", "retry", "future"].map(type => ({ type, text: "secret" })));
+  const page = await f.client.call("WECLAW_SESSION_READ", { sessionId, limit: 1 }, signal());
+  expect(page).toMatchObject({ historySource: "desktop-gateway", nextOffset: 1, messages: [{ text: "Actual result" }] });
+  const task = await f.client.call("WECLAW_TASK_STATUS", { sessionId, messageId: "msg_user" }, signal());
+  expect(task).toMatchObject({ status: "completed", replies: [{ text: "Actual result" }] });
+  expect(JSON.stringify([page, task])).not.toMatch(/secret|private reasoning/);
+  f.protocol.history = { sessionId, items: [] };
+  expect(await f.client.call("WECLAW_SESSION_READ", { sessionId }, signal())).toMatchObject({ messages: [], nextOffset: null });
+  expect(f.protocol.nativeReads).toBe(0);
+});
+test("foreign envelopes, messages and parts cannot fall through to a different history source", async () => {
+  const f = await fixture(), sessionId = "ses_fixture";
+  const user = f.state.history[1]!;
+  for (const value of [{ sessionId: "ses_other", items: [] }, { sessionId, items: [{ ...user, info: { ...user.info, sessionID: "ses_other" } }] },
+    [{ ...user, parts: [{ type: "text", sessionID: "ses_other" }] }], [{ ...user, parts: [{ type: "text", messageID: "msg_other" }] }], { items: [] }]) {
+    f.protocol.history = value;
+    await expect(f.client.call("WECLAW_SESSION_READ", { sessionId }, signal())).rejects.toMatchObject({ reason: "unsupported-schema" });
+  }
+  expect(f.protocol.nativeReads).toBe(0);
+});
+test("only an exact aborted assistant reply distinguishes interruption from an error", async () => {
+  const f = await fixture(), sessionId = "ses_fixture";
+  const answer = f.state.history[2]!;
+  for (const [name, status] of [["MessageAbortedError", "interrupted"], ["OtherError", "failed"]]) {
+    f.protocol.history = { sessionId, items: [f.state.history[1], { ...answer, info: { ...answer.info, error: { name } } }] };
+    expect(await f.client.call("WECLAW_TASK_STATUS", { sessionId, messageId: "msg_user" }, signal())).toMatchObject({ status, correlation: "exact-message" });
+    expect(await f.client.call("WECLAW_TASK_STATUS", { sessionId, traceId: "other" }, signal())).toMatchObject({ status: "unknown" });
+  }
+});
+test("a fresh native interruption event and idle recheck corroborate a single session abort", async () => {
+  const office = await startFakeOfficeCli();
+  cleanups.push(() => office.close());
+  office.native.events = true;
+  office.native.status = "busy";
+  const client = new WeclawSessions({ executable: "owned-fixture-cli", account: "fixture-user", runner: { run: async () => JSON.stringify({ account: "fixture-user" }) },
+    locate: async () => ({ origin: office.origin, identity: "fixture" }) });
+  cleanups.push(() => client.close());
+  const target = { sessionId: "ses_fixture" };
+  await client.call("WECLAW_TASK_STATUS", target, signal());
+  await vi.waitFor(() => expect(office.native.opened).toBe(1));
+  const result = client.call("WECLAW_SESSION_STOP", target, signal());
+  await vi.waitFor(() => expect(office.native.calls.filter(row => row.method === "POST")).toHaveLength(1));
+  office.emit({ type: "session.error", properties: { sessionID: target.sessionId, error: { name: "MessageAbortedError" } } });
+  office.emit({ type: "session.idle", properties: { sessionID: target.sessionId } });
+  expect(await result).toMatchObject({ status: "session-idle", stopVerified: true });
+  expect(office.native.calls.filter(row => row.method === "POST")).toHaveLength(1);
+});
+test("sparse idle after abort reports session inactivity without claiming trace cancellation", async () => {
+  const f = await fixture(); f.protocol.abortState = "missing"; f.state.status = "busy";
+  expect(await f.client.call("WECLAW_SESSION_STOP", { sessionId: "ses_fixture" }, signal()))
+    .toMatchObject({ status: "session-idle", sessionStatus: "idle", stopVerified: false });
+  expect(f.state.posts).toHaveLength(1);
 });
 test("session abort requires verified idle rather than merely an accepted request", async () => {
   const f = await fixture(); f.state.status = "busy"; f.state.abortIdle = false;

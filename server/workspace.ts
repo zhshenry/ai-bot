@@ -4,7 +4,8 @@ import { join } from "node:path";
 
 import { writeFileAtomic } from "./atomic.ts";
 import { alwaysCore, isExpired, isMemoryDate, memoryContextText, parseMemoryEntries, untilMark, withoutExpired, withoutSuperseded, type MemoryEntryLine } from "./memory-entries.ts";
-import { CHECKPOINT_REFUSAL, isTaskCheckpoint, MEMORY_EXCLUSIONS, MEMORY_VALUE } from "./memory-write-policy.ts";
+import { CHECKPOINT_REFUSAL, isTaskCheckpoint, MEMORY_EXCLUSIONS, MEMORY_VALUE, withoutCheckinReceipts } from "./memory-write-policy.ts";
+import { topicPriority } from "./memory-navigation.ts";
 import { parseTopicHeader, readTopicHead, renderTopicIndex } from "./memory-topics.ts";
 import { indexMemoryFile, indexedMemoryFiles, recallMemory, removeMemoryFile, type MemoryHit, type SearchMode } from "./message-db.ts";
 import { redactSecretsInText } from "./redact.ts";
@@ -169,7 +170,7 @@ export function loadMemory(botId: string, opts: { now?: Date } = {}): { text: st
   if (!raw.trim() || isMemorySeed(raw)) return null;
   let truncated = false;
   const visible = withoutExpired(raw, memoryDate(opts.now));
-  let text = withoutSuperseded(visible.text);
+  let text = withoutCheckinReceipts(withoutSuperseded(visible.text));
   const lines = text.split("\n");
   if (memoryLineCount(text) > MEMORY_MAX_LINES) {
     text = lines.slice(0, MEMORY_MAX_LINES).join("\n");
@@ -573,7 +574,8 @@ export const MEMORY_ROUTING_GUIDANCE =
 
 export function memoryTopicIndex(botId: string): string {
   const dir = join(workspaceDir(botId), "memory");
-  return renderTopicIndex(listMemoryTopics(botId).map((topic) => ({ name: topic.name, header: parseTopicHeader(readTopicHead(join(dir, topic.name))) })));
+  const topics = listMemoryTopics(botId).map(topic => ({ name: topic.name, header: parseTopicHeader(readTopicHead(join(dir, topic.name))) }));
+  return renderTopicIndex(topics, topics.length > 1 ? topicPriority(botId) : undefined);
 }
 
 export const REMEMBER_AND_FORGET =

@@ -12,6 +12,13 @@ const fixture = options => createNetworkEnvironment({
   ...options,
 });
 
+test("enterprise-only checks do not contact the public health endpoint", async () => {
+  const calls = [];
+  const network = fixture({ companyOnly: true, request: async url => { calls.push(url); return companyResponse(); } });
+  assert.equal((await network.read()).company, true);
+  assert.deepEqual(calls, [idata]);
+});
+
 test("W3 or iData wins even on a dual network, with no network zone or adapter details returned", async () => {
   for (const w3 of [true, false]) for (const api of [true, false]) for (const online of [true, false]) {
     const calls = [];

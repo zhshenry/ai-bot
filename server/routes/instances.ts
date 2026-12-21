@@ -1,4 +1,4 @@
-import { localConnectorAllows, localConnectorGuard } from "../desktop-apps/connector.ts";
+import { invalidateLocalConnection, localConnectorAllows, localConnectorGuard } from "../desktop-apps/connector.ts";
 import { nativeAppVersion } from "../native-apps.ts";
 import { agentEndpointAddress, discoverAgentEndpointModels, hasExplicitModel, isGatewayEndpoint } from "../agent-endpoint-models.ts";
 import { codexEndpointSchema, codexEndpointUpdateSchema, newCodexEndpoint, updateCodexEndpoint, withCodexEndpointInfo, isCodexEndpoint } from "../codex-endpoints.ts";
@@ -589,6 +589,7 @@ export function createInstanceRoutes(deps: InstanceRouteDeps): RouteHandler {
         const instances = persistableInstanceConfigs(result.config);
         if (!result.ok || !Object.hasOwn(instances, instanceId)) return json(res, 404, { error: `unknown instance "${instanceId}"` });
         const entry = instances[instanceId];
+        const wasConnected = entry.cliConnected;
         if (body.cliConnected !== undefined) {
           if (!ownerOrAdmin(auth)) return json(res, 403, { error: "Only the owner or an administrator can change CLI application connections." });
           const definition = NATIVE_APPS.find((cli) => cli.instanceId === instanceId && cli.driverKind === entry.driver);
@@ -656,6 +657,7 @@ export function createInstanceRoutes(deps: InstanceRouteDeps): RouteHandler {
             assertSeparateClaudeAccount(instances, instanceId, entry);
           }
         }
+        if (entry.cliConnected !== wasConnected || body.configDir !== undefined || body.cli !== undefined) invalidateLocalConnection(instanceId);
         await persistProviderInstance(instanceId, instances);
         if (!detect) return json(res, 200, { instances: await describeInstances() });
       } finally {

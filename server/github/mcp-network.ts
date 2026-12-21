@@ -6,6 +6,9 @@ import { HOSTED_MCP_ENDPOINTS, hostedMcpEndpoint } from "../../shared/hosted-mcp
 import { bypassesProxy } from "../mcp-proxy-bypass.ts";
 
 export const githubMcp = (url: string) => hostedMcpEndpoint(url) === HOSTED_MCP_ENDPOINTS.github;
+export function githubRead(name: unknown): boolean {
+  return typeof name === "string" && ["get_me", "list_my_repositories", "search_repositories", "search_commits", "list_commits", "list_releases"].includes(name);
+}
 export const desktopPipe = "parentPort" in process ? process.env.AI_BOT_GITHUB_PIPE : undefined;
 if (desktopPipe) delete process.env.AI_BOT_GITHUB_PIPE;
 

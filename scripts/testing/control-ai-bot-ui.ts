@@ -20,6 +20,7 @@ import {
   ensureChrome,
   installAgentBrowserBinary,
   resolveAgentBrowserBinary,
+  windowsShellEnvironment,
 } from "../../server/browser-engine.ts";
 import { fixtureApi, mountPreview, type MountedPreview } from "./preview-fixture.ts";
 import { credentialStoreFlags } from "../../server/browser/egress/gate.ts";
@@ -103,7 +104,8 @@ export function agentBrowser(
   return new Promise((done, fail) => {
     let child: ChildProcess;
     try {
-      child = spawn(binary, [...args, "--json"], { env, stdio: ["ignore", "pipe", "pipe"], windowsHide: true });
+      const launch = { ...env, ...windowsShellEnvironment(binary, env) };
+      child = spawn(binary, [...args, "--json"], { env: launch, stdio: ["ignore", "pipe", "pipe"], windowsHide: true });
     } catch (error) {
       fail(new ControlAiBotError(`could not start agent-browser: ${error instanceof Error ? error.message : String(error)}`));
       return;

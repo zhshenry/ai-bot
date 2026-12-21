@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { WorkingTimer } from "@/components/WorkingIndicator";
@@ -9,7 +9,7 @@ import { t } from "@/lib/i18n";
 import { formatElapsed } from "@/lib/working-time";
 import type { StepQuiet } from "../../shared/turn-progress";
 
-const FADE_MS = 320;
+const FADE_MS = 200;
 
 export function useRotatingPhrase(
   phrases: readonly string[],
@@ -31,7 +31,7 @@ export function useRotatingPhrase(
     return () => clearTimeout(timer);
   }, [active, phrases.length, phaseSeed, step]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (shown.current === current) return;
     setPrevious(shown.current);
     shown.current = current;
@@ -42,7 +42,7 @@ export function useRotatingPhrase(
   return { current, previous };
 }
 
-const SHEEN_PERIOD_MS = 2000;
+const SHEEN_PERIOD_MS = 1550;
 
 function ShimmerPhrase({ text, className }: { text: string; className?: string }) {
   const [delay] = useState(() => `-${Date.now() % SHEEN_PERIOD_MS}ms`);

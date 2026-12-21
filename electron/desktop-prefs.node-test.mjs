@@ -114,7 +114,7 @@ function desktopMain({ offered = true, page = event => event.page, config = () =
   const handlers = new Map(), listeners = new Map(), calls = [], told = [], languages = [];
   let saved = record, now = NOON;
   const prefs = createDesktopPrefs({ read: () => saved, write: value => { saved = structuredClone(value); } });
-  if (upgrade) prefs.prepareHighlights(upgrade.from, upgrade.to);
+  if (upgrade) prefs.prepareHighlights(upgrade.from, upgrade.to, upgrade.platform ?? "win32");
   registerDesktopPrefs({
     ipcMain: { handle: (channel, handler) => handlers.set(channel, handler), on: (channel, listener) => listeners.set(channel, listener) },
     prefs, page,
@@ -152,7 +152,7 @@ test("only an approved desktop upgrade queues highlights, surviving a hidden lau
     assert.equal(await shown(launch(from, to)), undefined, `${from} -> ${to}`);
   }
   const pending = launch(old, rc);
-  const expected = { id: "memory-routines-v1", version: stable, items: ["memory", "routines", "vault", "calendar", "filter"], previous: [] };
+  const expected = { id: "memory-routines-v1", version: stable, items: ["memory", "routines", "vault", "calendar"], previous: [] };
   const carry = { ...expected, version: "0.2.5", previousVersion: stable, items: ["memory", "routines", "vault"] };
   carry.previous = carry.items;
   assert.deepEqual(await shown(launch("0.2.3", "0.2.5")), carry);
@@ -171,6 +171,42 @@ test("only an approved desktop upgrade queues highlights, surviving a hidden lau
   assert.deepEqual(await shown(launch(rc, latest)), fresh);
   assert.deepEqual(await shown(launch(next, latest, launch(rc, next).saved())), fresh);
   for (const from of [null, next, latest, stable]) assert.equal(await shown(launch(from, latest)), undefined);
+  const replay = { version: stable, items: ["management", "memory", "routines", "vault", "calendar"] };
+  for (const to of [next, stable, "0.3.0-rc.1"]) {
+    const installed = launch(null, to);
+    assert.deepEqual((await installed.ask("desktop-notices:state", "local")).replay, replay);
+    assert.equal(await shown(installed), undefined);
+    for (const page of ["cloud", "server"]) assert.equal((await installed.ask("desktop-notices:state", page)).replay, undefined);
+  }
+  for (const to of [old, "bad", "0.3.1"]) assert.equal((await launch(old, to).ask("desktop-notices:state", "local")).replay, undefined);
+  assert.deepEqual((await pending.ask("desktop-notices:state", "local")).replay?.items, expected.items);
+  const upgraded = launch(old, "0.3.0-rc.1", pending.saved());
+  assert.equal(await shown(upgraded), undefined);
+  assert.deepEqual((await upgraded.ask("desktop-notices:state", "local")).replay, replay);
+  const rc2 = "0.3.0-rc.2";
+  const current = { version: "0.3.0", items: ["connectorUpdate", "backgroundTask"] };
+  const due = { ...current, id: "connectors-background-v1", previous: [] };
+  for (const to of [rc2, "0.3.0-rc.3", "0.3.0"]) {
+    const install = launch(null, to);
+    assert.equal(await shown(install), undefined);
+    assert.deepEqual((await install.ask("desktop-notices:state", "local")).replay, { ...current, archive: replay });
+    const windows = launch("0.3.0-rc.1", to);
+    for (const page of ["server", "cloud"]) {
+      assert.equal(await shown(windows, page), undefined);
+      assert.equal((await windows.ask("desktop-notices:state", page)).replay, undefined);
+    }
+    assert.deepEqual(await shown(windows), due);
+    assert.deepEqual(await shown(launch(old, to, pending.saved())), due);
+    assert.deepEqual(await shown(launch(to, to, windows.saved())), due);
+    await windows.ask("desktop-notices:seen", "local", due.id);
+    assert.equal(await shown(launch(to, "0.3.0", windows.saved())), undefined);
+    assert.deepEqual((await windows.ask("desktop-notices:state", "local")).replay, { ...current, archive: replay });
+  }
+  const other = desktopMain({ upgrade: { from: stable, to: rc2, platform: "darwin" } });
+  assert.equal(await shown(other), undefined);
+  assert.deepEqual((await other.ask("desktop-notices:state", "local")).replay, replay);
+  assert.equal(await shown(launch("0.3.0", rc2)), undefined);
+  assert.equal(await shown(launch(rc2, "0.3.0")), undefined);
   const combined = launch(old, next);
   await combined.ask("desktop-notices:seen", "local", expected.id);
   await combined.ask("desktop-notices:seen", "cloud", merged.id);
@@ -178,6 +214,7 @@ test("only an approved desktop upgrade queues highlights, surviving a hidden lau
   const resumed = launch(next, next, combined.saved());
   assert.deepEqual(await shown(resumed), merged);
   await resumed.ask("desktop-notices:seen", "local", merged.id);
+  assert.deepEqual((await resumed.ask("desktop-notices:state", "local")).replay, replay);
   for (const to of [next, "0.2.4-rc.12", stable, "0.2.5"]) assert.equal(await shown(launch(next, to, resumed.saved())), undefined);
   assert.equal(await shown(launch(old, rc, { highlights: { id: expected.id, seen: true } })), undefined);
   assert.deepEqual(await shown(launch(rc, stable, { highlights: { id: expected.id, seen: false } })), merged);

@@ -1,5 +1,5 @@
 import { Worker } from "node:worker_threads";
-import type { PublicConnectorId } from "../../shared/connector-packages.ts";
+import type { ConnectorId } from "../../shared/connector-packages.ts";
 import { resolveProxy } from "../proxy-paths.ts";
 import { activeConnector } from "./runtime.ts";
 
@@ -41,11 +41,11 @@ export function runAdapterCode(code: string, operation: string, input: unknown):
   return evaluate(code, operation, input);
 }
 
-export function hasAdapter(id: PublicConnectorId): boolean {
+export function hasAdapter(id: ConnectorId): boolean {
   return !!activeConnector(id)?.adapter;
 }
 
-export function runAdapter(id: PublicConnectorId, operation: string, input: unknown): unknown {
+export function runAdapter(id: ConnectorId, operation: string, input: unknown): unknown {
   const connector = activeConnector(id);
   if (connector === null) throw new Error("Connector paused");
   if (connector?.adapter) return runAdapterCode(connector.adapter, operation, input);

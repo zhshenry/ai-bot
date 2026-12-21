@@ -1,5 +1,5 @@
 import { AppDisconnect, CapabilityLine, ConnectionList, ConnectionRow, ConnectionTips } from "./DesktopConnections";
-import { useConnectorPackage } from "./ConnectorPackage";
+import { ConnectorActions, ConnectorStatus, useConnectorPackage } from "./ConnectorPackage";
 import { useCallback, useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { Check, Loader2, Mail, MoreHorizontal, Plus } from "lucide-react";
 
@@ -145,16 +145,16 @@ export function EmailCard({ refreshKey = 0, onConnection, onOpen, page = false }
 
   return (
     <div data-app-tile="email" data-email-state={status?.state ?? "loading"} className={page ? "flex min-w-0 flex-col gap-5" : "flex min-w-0 flex-col rounded-xl px-2 py-2 transition-colors hover:bg-raised/40"}>
-      <div className={page ? "flex items-center gap-4" : "flex items-center gap-3"}>
+      <div className={page ? "flex flex-wrap items-center gap-2 sm:gap-4" : "flex items-center gap-3"}>
         <EmailIcon large={page} />
-        <div className="min-w-0 flex-1">
+        <div className={page ? "min-w-0 flex-auto" : "min-w-0 flex-1"}>
           <div className="flex min-w-0 items-center gap-1.5">
             <span className={page ? "text-[20px] font-semibold leading-7 text-ink" : "truncate text-[14px] font-semibold leading-5 text-ink"}>{t("email.title")}</span>
             {!page && connected && <Check size={13} strokeWidth={2.5} className="shrink-0 text-success" aria-label={t("apps.connected")} />}
           </div>
           {!page && <p className="truncate text-[13px] leading-[18px] text-ink-secondary" title={description}>{description}</p>}
         </div>
-        {status === null ? (
+        <ConnectorActions>{status === null ? (
           loadFailed
             ? <button type="button" data-app-action={page || undefined} onClick={() => void load()} className={EMAIL_PILL}>{t("connectors.action.retry")}</button>
             : <button type="button" data-app-action={page || undefined} disabled className={EMAIL_PILL} aria-label={t("common.checking")}><Loader2 size={14} className="animate-spin" /></button>
@@ -170,18 +170,18 @@ export function EmailCard({ refreshKey = 0, onConnection, onOpen, page = false }
                   { key: "email-add", label: t("email.addAnother"), onSelect: addAccount },
                   ...accounts.map((account) => ({ key: `email-remove-${account.address}`, label: t("email.disconnect", { address: account.address }), onSelect: () => page ? setRemove(account) : void disconnect(account.address) })),
                 ]}
-                renderTrigger={() => <span className="inline-flex size-7 items-center justify-center rounded-full bg-control/80 text-ink hover:bg-raised-hover"><MoreHorizontal size={15} aria-hidden="true" /></span>}
+                renderTrigger={() => <span className="inline-flex size-7 items-center justify-center rounded-full bg-control/80 text-ink hover:bg-raised-hover">{page ? <Mail size={15} aria-hidden="true" /> : <MoreHorizontal size={15} aria-hidden="true" />}</span>}
               />
             )}
           </div>
-        )}
+        )}</ConnectorActions>
       </div>
       {page && <AppDetailSection kind="capabilities"><CapabilityLine title={t("appDetails.mail")} line={t("email.description")} /></AppDetailSection>}
       <AppDetailSection kind="status" page={page}>
-        {page && !connected && <p>{status === null ? t("common.checking") : t("apps.detail.disconnected")}</p>}
+        {page && !connected && <><p>{status === null ? t("common.checking") : t("apps.detail.disconnected")}</p><ConnectorStatus standalone /></>}
       <div className={page ? "flex min-w-0 flex-col gap-3" : "flex flex-col gap-3 ps-[52px]"}>
         {done && <p role="status" className="mt-1.5 text-[12px] text-ink-secondary">{done}</p>}
-        {page && connected ? <ConnectionList>{accounts.map(account => {
+        {page && connected ? <ConnectionList connector>{accounts.map(account => {
           const issue = account.problem ? account.sendingProblem ? "appDetails.mailBoth" : "appDetails.incoming" : account.sendingProblem ? "appDetails.outgoing" : null;
           return <ConnectionRow key={`${account.address}:${account.connectedAt}`} title={account.address} icon={Mail} stacked
             label={t(issue ?? "appDetails.mailReady")} tone={issue ? "attention" : "ready"} expanded={!!issue}>

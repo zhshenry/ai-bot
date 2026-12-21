@@ -116,6 +116,16 @@ describe("native conversation management", () => {
     expect(JSON.parse(readFileSync(f.file, "utf8")).turns).toEqual([]);
   });
 
+  it("does not silently follow a Claude session to another project", async () => {
+    const f = fixture("claude"), bind = () => f.apps.conversations!({ application: "claude", action: "bind", threadId: f.threadId }, parent, signal());
+    await bind();
+    const { transcript } = JSON.parse(readFileSync(f.file, "utf8"));
+    writeFileSync(transcript, readFileSync(transcript, "utf8").replaceAll(JSON.stringify(f.project), JSON.stringify(f.nativeHome)));
+    await expect(bind()).rejects.toThrow(/project changed/i);
+    await expect(f.apps.run("claude", "stay here", parent, signal(), async () => ({ behavior: "allow" }), undefined, undefined, { threadId: f.threadId })).rejects.toThrow(/project changed/i);
+    expect(JSON.parse(readFileSync(f.file, "utf8")).turns).toEqual([]);
+  });
+
   it("pages native ACP lists without losing entries and reports engine capabilities", async () => {
     const f = fixture("cursor"), stored = JSON.parse(readFileSync(f.file, "utf8"));
     stored.extraSessions = ["second", "third"].map(sessionId => ({ sessionId, cwd: f.project, modelId: "native-model" })); writeFileSync(f.file, JSON.stringify(stored));

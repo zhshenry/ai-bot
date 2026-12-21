@@ -100,6 +100,7 @@ export function useTranscriptViewport<T extends { id: string; role?: string }>({
   threadId,
   messages,
   pinOn,
+  turnActive = false,
   transcriptShown = true,
   hasMore = false,
   rests,
@@ -108,6 +109,7 @@ export function useTranscriptViewport<T extends { id: string; role?: string }>({
   threadId: string;
   messages: readonly T[];
   pinOn: DependencyList;
+  turnActive?: boolean;
   transcriptShown?: boolean;
   hasMore?: boolean;
   /** A card work rests on until the person answers it; the newest one stays drawn when the window has left it behind. */
@@ -240,10 +242,9 @@ export function useTranscriptViewport<T extends { id: string; role?: string }>({
 
   const [, setFollowShown] = useState(follow);
   const navigationCount = useRef(0);
-  // A reply streaming in is followed smoothly; anything else (a switch, history loading, a sent message) lands at once.
   const follower = useMemo(createBottomFollower, []);
   useLayoutEffect(() => follower.stop, [follower, transcriptKey, transcriptShown]);
-  const smoothFollow = useCallback(() => hasLiveReply(threadId) && !reducedMotion(), [threadId]);
+  const smoothFollow = useCallback(() => (turnActive || hasLiveReply(threadId)) && !reducedMotion(), [threadId, turnActive]);
   const followEvent = useCallback((event: TranscriptFollowEvent) => {
     const before = followNow.current.follow;
     const after = transitionTranscriptFollow(before, event);
@@ -323,16 +324,25 @@ export function useTranscriptViewport<T extends { id: string; role?: string }>({
   }, [threadId, messages, followEvent, focusMessage, transcriptKey]);
   useFocusMessage(threadId, messages.length > 0, scrollRef);
 
+  const pinned = useRef<{ key: string; active: boolean } | null>(null);
   // Before paint, so a conversation opens at its end with no frame elsewhere. `follow` is omitted on purpose: re-arming
   // only arms future content and never scrolls.
   useLayoutEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
+    const previous = pinned.current;
+    pinned.current = { key: transcriptKey, active: turnActive };
     if (!followRef.current) return noteLeftEnd();
+    if (previous?.key === transcriptKey && (turnActive || previous.active) && !sentLast &&
+        messages.at(-1)?.role === "bot" && !laterCount && !reducedMotion()) {
+      follower.follow(el, true, true);
+      return;
+    }
+    follower.stop();
     el.scrollTo({ top: el.scrollHeight });
     lastTop.current = el.scrollTop;
     // eslint-disable-next-line react-hooks/exhaustive-deps -- pinOn is the caller's dependency list
-  }, [transcriptKey, messages.length, laterCount > 0, ...pinOn]);
+  }, [transcriptKey, messages.length, laterCount > 0, turnActive, ...pinOn]);
 
   const expandingRef = useRef(false);
   const holdRowForPrepend = () => {

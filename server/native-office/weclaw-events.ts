@@ -46,6 +46,7 @@ export class WeclawEvents {
   private consumers = 0;
   private readonly hints = new Map<string, SessionHint>();
   private readonly activity = new Map<string, Activity>();
+  private readonly interruptions = new Map<string, object>();
   private readonly order: string[] = [];
   private closed = false;
   private running?: Promise<void>;
@@ -96,6 +97,11 @@ export class WeclawEvents {
     return !this.closed && observed !== undefined && this.now() - observed < CALIBRATE_MS;
   }
 
+  watchAbort(sessionId: string): () => boolean {
+    const epoch = this.epoch, previous = this.interruptions.get(sessionId);
+    return () => !this.closed && epoch === this.epoch && this.interruptions.has(sessionId) && this.interruptions.get(sessionId) !== previous;
+  }
+
   get isClosed(): boolean { return this.closed; }
   hint(sessionId: string): SessionHint | undefined { return this.closed ? undefined : this.hints.get(sessionId); }
 
@@ -109,6 +115,7 @@ export class WeclawEvents {
     await this.calibrating?.catch(() => {});
     this.hints.clear();
     this.activity.clear();
+    this.interruptions.clear();
     this.order.length = 0;
   }
 
@@ -119,6 +126,7 @@ export class WeclawEvents {
     while (this.order.length > CACHE_LIMIT) {
       const oldest = this.order.shift();
       if (!oldest) break;
+      this.interruptions.delete(oldest);
       this.hints.delete(oldest);
       this.activity.delete(oldest);
     }
@@ -169,7 +177,14 @@ export class WeclawEvents {
       const buffered = new Set<string>();
       let snapshotDone = false;
       const discard = () => { if (!valid()) return; for (const id of this.order) this.remember(id, "unknown", "sse", "frame-discarded"); this.activity.clear(); };
-      const take = (event: SseEvent) => { if (!valid()) return; if (!snapshotDone) { const id = sessionIdOf(event); if (id && this.order.includes(id)) buffered.add(id); } else this.apply(event); };
+      const take = (event: SseEvent) => {
+        if (!valid()) return;
+        if (snapshotDone) return this.apply(event);
+        const body = decodeEvent(event);
+        if (!body?.sessionId || !this.order.includes(body.sessionId)) return;
+        buffered.add(body.sessionId);
+        if (body.type === "session.error" && body.aborted) this.interruptions.set(body.sessionId, {});
+      };
       reader = readEvents(stream, take, discard, child.signal);
       void reader.catch(() => child.abort());
       const snapshot = await this.deps.snapshot(proof.origin, child.signal);
@@ -179,7 +194,7 @@ export class WeclawEvents {
       if (stale.size) {
         const again = await this.deps.snapshot(proof.origin, child.signal);
         if (!valid()) return;
-        for (const id of stale) if (again[id]) this.remember(id, statusOf(again[id]?.type), "snapshot", "reconciled");
+        for (const id of stale) this.remember(id, statusOf(again[id]?.type), "snapshot", "reconciled");
       }
       snapshotDone = true;
       for (const id of buffered) this.remember(id, "unknown", "snapshot", "snapshot-raced");
@@ -222,16 +237,25 @@ export class WeclawEvents {
 
   private apply(event: SseEvent): void {
     if (event.event === "ping" || event.data === "") return;
-    let body: { type?: string; sessionId?: string; status?: string; messageId?: string };
-    try { body = JSON.parse(event.data) as typeof body; } catch { this.activity.clear(); for (const id of this.order) this.remember(id, "unknown", "sse", "invalid-event"); return; }
-    if (!body || typeof body.sessionId !== "string" || !this.order.includes(body.sessionId)) return;
-    if (body.type === "session.status" && (body.status === "busy" || body.status === "idle" || body.status === "retry")) {
-      this.remember(body.sessionId, body.status, "sse", "session.status");
-      if (body.status === "idle") this.activity.get(body.sessionId)?.messageIds.clear();
-      else if (body.messageId && body.status === "busy") this.mark(body.sessionId, body.messageId);
-      return;
+    const body = decodeEvent(event);
+    if (!body) { this.activity.clear(); for (const id of this.order) this.remember(id, "unknown", "sse", "invalid-event"); return; }
+    const { sessionId, type, status, info } = body;
+    if (!sessionId || !this.order.includes(sessionId)) return;
+    if (type === "session.idle" || type === "session.status" && status === "idle") {
+      this.remember(sessionId, "idle", "sse", type);
+      this.activity.delete(sessionId);
+    } else if (type === "session.error") {
+      if (body.aborted) this.interruptions.set(sessionId, {});
+      this.remember(sessionId, "unknown", "sse", body.aborted ? "MessageAbortedError" : type);
+      this.activity.delete(sessionId);
+    } else if (type === "session.status" && (status === "busy" || status === "retry")) {
+      this.remember(sessionId, status, "sse", type);
+      if (status === "busy" && typeof body.messageId === "string") this.mark(sessionId, body.messageId);
+    } else if (type === "message.updated") {
+      this.activity.delete(sessionId);
+      if (info?.role === "assistant" && typeof info.id === "string" && typeof info.parentID === "string" && !info.finish && !info.error &&
+          typeof info.time?.created === "number" && info.time.completed === undefined && this.hint(sessionId)?.sessionStatus === "busy") this.mark(sessionId, info.id);
     }
-    if (body.type === "message.updated") this.activity.delete(body.sessionId);
   }
 
   private remember(sessionId: string, sessionStatus: SessionHint["sessionStatus"], source: SessionHint["source"], reason: string): void {
@@ -252,10 +276,15 @@ function statusOf(value: unknown): "busy" | "idle" | "retry" | "unknown" {
   return value === "busy" || value === "idle" || value === "retry" ? value : "unknown";
 }
 
-function sessionIdOf(event: SseEvent): string | undefined {
+function decodeEvent(event: SseEvent) {
   try {
-    const body = JSON.parse(event.data) as { sessionId?: unknown };
-    return typeof body.sessionId === "string" ? body.sessionId : undefined;
+    const body = JSON.parse(event.data);
+    const props = body?.properties;
+    const info = props?.info;
+    const ids = [body?.sessionId, props?.sessionID, info?.sessionID].filter(id => id !== undefined);
+    const sessionId: string | undefined = typeof ids[0] === "string" && ids.every(id => id === ids[0]) ? ids[0] : undefined;
+    return { sessionId, type: body?.type, info, status: props?.status?.type ?? body?.status,
+      messageId: body?.messageId, aborted: props?.error?.name === "MessageAbortedError" };
   } catch { return undefined; }
 }
 

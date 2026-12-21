@@ -15,6 +15,29 @@ function render(value:string, request = "继续核对") {
 }
 
 describe("browser work in Pi",()=>{
+  it.each([
+    "点击又被拦。之前这个按钮点击是成功的。可能因为隐藏 Tab 有多个同文本按钮。再试带 field 参数。也可以试 human: true。如果失败，试 snapshot inspect。",
+    "The click was blocked again. Let me try the CSS selector. If that fails, try human: true.",
+    "先试 ref，失败再试 human: true。"
+  ])("removes a fragmented browser plan before a tool but keeps progress: %s",draft=>{
+    const note = "刚才的点击被安全校验拦截，我正在核对页面定位方式。";
+    expect(render(draft+"\n"+note)).toEqual([note,note,note]);
+    expect(render(draft)).toEqual(["","",""]);
+    expect(render(draft,"分析这段话 "+draft)).toEqual([draft,draft,draft]);
+  });
+  it("streams ordinary messages and keeps technical answers",()=>{
+    const reply = piVisibleReply("解释参数",true);
+    expect(reply.push("校验已完成")).toBe("校验已完成");
+    const answer = "点击被拦时先试 ref，再试 CSS selector。";
+    expect(render(answer,"请解释 CSS 和 ref 的区别")).toEqual([answer,answer,answer]);
+    const final = piVisibleReply("继续",true);
+    const message = {content:[{type:"text",text:answer}],stopReason:"stop"} as AssistantMessage;
+    expect(final.push(answer) + final.finish(message).delta).toBe(answer);
+    const long = "点击又被拦。再试 human: true。".repeat(120);
+    expect(render(long)).toEqual(["","",""]);
+    const note = "I’m checking the page.";
+    expect(render("The click failed. Try ref. If that fails, try CSS. "+note)).toEqual([note,note,note]);
+  });
   it.each(["用户问为什么停了。我需要继续……","执行 eval click 保存。","没有技能。创建一个。","SKILL.md 要包含……","用 document.querySelector('#id').click()。"])("removes a split leading draft %s",draft=>{
     const answer = "原单责任人只读，尚未重建。";
     expect(render(draft+"\n"+answer)).toEqual([answer,answer,answer]);

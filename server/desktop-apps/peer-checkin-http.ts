@@ -29,7 +29,7 @@ export function checkinBody(reply: PeerCheckinReply): Record<string, any> {
   const code = reply.body.code ?? reply.body.Code, meta = checkinObject(checkinObject(reply.body.ResponseMetadata).Error);
   if (reply.status === 401 || [1001, "1001", 12153, "12153", "TOKEN_EXPIRE"].includes(code as string | number) || /token.*(?:expir|invalid)/i.test(checkinText(meta.Code))) throw new WorkBuddyError("auth");
   if (reply.status === 429 || [9074, "9074"].includes(code as string | number)) throw new WorkBuddyError("busy");
-  if (reply.status === 403 || [9095, "9095", 11140, "11140"].includes(code as string | number)) throw new WorkBuddyError("blocked");
+  if (reply.status === 403 || [9095, "9095", 11140, "11140"].includes(code as string | number)) throw new WorkBuddyError("denied");
   if (reply.status < 200 || reply.status >= 300 || code !== undefined && ![0, "0", 200, "200"].includes(code as string | number) || reply.body.success === false || Object.keys(meta).length) throw new WorkBuddyError("protocol");
   return reply.body;
 }

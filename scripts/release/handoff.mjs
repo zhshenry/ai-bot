@@ -9,7 +9,7 @@ import { command, git, hash, inside, readJson, snapshot, versionFiles, versionle
 import { CONTRACTS, discoverRelatedTests, fullWindowsMatrix, needsDependencyDiscovery, preflightSteps, requiredConsumers } from "./preflight.mjs";
 import { contractBatch, suite } from "./handoff-batch.mjs";
 import { checkWeight, withCapacity, withQueue } from "./handoff-queue.mjs";
-import { matchingChecks, reuseCheck, validationInputs, verifyCoverage } from "./handoff-reuse.mjs";
+import { checkRuleScope, matchingChecks, reuseCheck, validationInputs, verifyCoverage } from "./handoff-reuse.mjs";
 import { withSnapshot } from "./handoff-snapshot.mjs";
 import { sharedChanges, splitShared } from "./handoff-shared.mjs";
 
@@ -61,6 +61,9 @@ async function prepareHandoff({ root, input, output, run = command, discover = d
   writeJson(output, report);
   try {
     const base = await git(root, ["rev-parse", "--verify", `${input.base ?? report.head}^{commit}`]);
+    if (input.files.includes("scripts/release/preflight.mjs")) {
+      verifyCandidateTests({has: file => existsSync(inside(root, file))});
+    }
     report.shared = await sharedChanges(root, base, input.files);
     const findTests = files => {
       const action = () => discover({root, base, files, reportFile: output});
@@ -98,7 +101,8 @@ async function prepareHandoff({ root, input, output, run = command, discover = d
 
     async function verify(receipts, batch) {
       if (batch && key !== (await validationInputs(root, report, workspace)).key) throw new Error("Validation inputs changed before batch execution.");
-      const saved = await matchingChecks(receipts, inputs, findTests);
+      report.changedDependencies = {};
+      const saved = await matchingChecks(receipts, inputs, findTests, report.changedDependencies);
       const checks = [...input.checks];
       for (const {argv} of report.requiredChecks) if (!checks.some(check => JSON.stringify(check) === JSON.stringify(argv))) checks.push(argv);
       for (const {argv} of report.requiredChecks) for (const file of argv.filter(arg => /\.test\.[cm]?[jt]sx?$|\.node-test\.mjs$/.test(arg))) {
@@ -185,6 +189,12 @@ export function verifiedHandoff(root, receipt) {
   return report;
 }
 
+export function verifyCandidateTests(tree, steps = preflightSteps(null, undefined, "win32")) {
+  const tests = new Set(steps.flatMap(step => step.args).filter(arg => /\.test\.[cm]?[jt]sx?$|\.node-test\.mjs$/.test(arg)));
+  const missing = [...tests].filter(file => !tree.has(file));
+  if (missing.length) throw new Error("Preflight references tests outside the candidate: " + missing.join(", "));
+}
+
 export async function inspectHandoffs({ root, candidate, base, receipts }) {
   if (!receipts.length) throw new Error("Provide the completed handoff receipts.");
   const covered = new Set(), handoffs = [];
@@ -192,6 +202,7 @@ export async function inspectHandoffs({ root, candidate, base, receipts }) {
     const tab = line.indexOf("\t");
     return [line.slice(tab + 1), line.slice(0, tab).split(" ")[2]];
   }));
+  if (tree.has("scripts/release/preflight.mjs")) verifyCandidateTests(tree);
   for (const receipt of receipts) {
     const report = verifiedHandoff(root, receipt);
     for (const {file, object, versionlessSha256} of report.files) {
@@ -205,6 +216,10 @@ export async function inspectHandoffs({ root, candidate, base, receipts }) {
       receiptSha256: hash(readFileSync(receipt)), needsWindows: report.schema === 3});
   }
   const changed = (await git(root, ["diff", "--name-only", "--no-renames", "-z", base, candidate])).split("\0").filter(Boolean);
+  const selector = "scripts/release/preflight.mjs";
+  if (changed.includes(selector) && tree.has(selector) && await git(root, ["ls-tree", base, "--", selector])) {
+    checkRuleScope(await git(root, ["show", base + ":" + selector]), await git(root, ["show", candidate + ":" + selector]), [...covered]);
+  }
   const generated = new Set(["CHANGELOG.md", "announcements/releases.json"]);
   for (const file of ["package.json", "server/data-format-released.json"].filter(file => changed.includes(file) && !covered.has(file))) {
     const before = JSON.parse(await git(root, ["show", `${base}:${file}`]));

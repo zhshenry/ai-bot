@@ -6,7 +6,7 @@ import type { PiBotPlan } from "../../scripts/testing/pi-fixture-plan.ts";
 import { launchRestartableServer } from "./restartable-server.ts";
 import { localFixtureClient } from "./local-api.ts";
 
-export async function nativeAppFixture(application: "grok" | "cursor" | "deepseek" | "claude" | "codex" | "pi" | "hermes", environment: (dataDir: string) => Record<string, string>, options: { cli?: string } = {}) {
+export async function nativeAppFixture(application: "grok" | "cursor" | "deepseek" | "claude" | "codex" | "pi" | "hermes" | "trae-cn" | "workbuddy-code" | "qoder-cn", environment: (dataDir: string) => Record<string, string>, options: { cli?: string } = {}) {
   const fixture = await launchRestartableServer({ scripted: true });
   const profiles = {
     claude: { directory: ".claude", file: "settings.json", text: JSON.stringify({ model: "claude-sonnet-5" }) },
@@ -15,6 +15,9 @@ export async function nativeAppFixture(application: "grok" | "cursor" | "deepsee
     deepseek: { directory: ".dsh", file: "config.yaml", text: 'model: ["deepseek-official", "deepseek-v4-flash"]\n' },
     codex: { directory: ".codex", file: "config.toml", text: 'model = "native-model"\nmodel_provider = "fixture"\n' },
     pi: { directory: ".pi/agent", file: "settings.json", text: JSON.stringify({ defaultProvider: "fixture", defaultModel: "native-model" }) },
+    "trae-cn": { directory: ".trae", file: "traecli.toml", text: "" },
+    "qoder-cn": { directory: ".qoder-cn", file: "settings.json", text: "{}" },
+    "workbuddy-code": { directory: ".codebuddy", file: "settings.json", text: "{}" },
     hermes: { directory: ".hermes", file: "config.yaml", text: 'model: native-model\n' },
   };
   try {

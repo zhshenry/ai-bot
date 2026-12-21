@@ -16,13 +16,34 @@ export const DESKTOP_NOTICES = Object.freeze(["whats-new-2026-11", "grok-move-20
 const WHATS_NEW = DESKTOP_NOTICES[0];
 const approvedHighlights = [{
   id: "memory-routines-v1", first: "0.2.4-rc.10", version: "0.2.4", through: "0.2.5",
-  items: ["memory", "routines", "vault", "calendar", "filter"],
+  items: ["memory", "routines", "vault", "calendar"],
   carry: ["memory", "routines", "vault"],
 }, {
   id: "apps-github-v1", first: "0.2.4-rc.11", version: "0.2.4",
   items: ["management"],
+}, {
+  id: "connectors-background-v1", first: "0.3.0-rc.2", version: "0.3.0", platform: "win32",
+  items: ["connectorUpdate", "backgroundTask"],
 }];
 const releaseVersion = /^\d+\.\d+\.\d+(?:-rc\.[1-9]\d*)?$/;
+
+function replayFor(batches, to) {
+  if (!releaseVersion.test(to)) return;
+  const catalog = version => {
+    const eligible = batches.filter(group => group.version === version && !isNewerVersion(group.first, to));
+    const items = [...new Set(eligible.sort(newestFirst).flatMap(group => group.items))];
+    if (items.length) return { version, items };
+  };
+  const installed = to.split("-")[0];
+  const current = catalog(installed);
+  if (installed !== "0.3.0") return current;
+  const archive = catalog("0.2.4");
+  return current ? { ...current, archive } : archive;
+}
+
+function newestFirst(a, b) {
+  return isNewerVersion(a.first, b.first) ? -1 : isNewerVersion(b.first, a.first) ? 1 : 0;
+}
 
 export function selectHighlights(batches, history, from, to) {
   if (!releaseVersion.test(from) || !releaseVersion.test(to) || isNewerVersion(from, to)) return;
@@ -32,7 +53,7 @@ export function selectHighlights(batches, history, from, to) {
   let previousVersion;
   const eligible = batches.filter(group => !isNewerVersion(group.first, to)
     && (group.version === version || group.through === version));
-  eligible.sort((a, b) => isNewerVersion(a.first, b.first) ? -1 : isNewerVersion(b.first, a.first) ? 1 : 0);
+  eligible.sort(newestFirst);
   const splitRC = eligible.filter(group => group.version === version).length > 1;
   const currentVersion = splitRC ? eligible[0].first : version;
   for (const group of eligible) {
@@ -132,7 +153,7 @@ export function relabelDesktop({ menu, trays, window, title, badge }) {
 /** A record that cannot be written is still kept for this launch. */
 export function createDesktopPrefs({ read, write }) {
   let record = null;
-  let pending;
+  let pending, replay;
   const current = () => {
     if (record) return record;
     let raw = null;
@@ -146,11 +167,14 @@ export function createDesktopPrefs({ read, write }) {
     save({ ...current(), highlightHistory });
   };
   return {
-    prepareHighlights(from, to) {
-      pending = selectHighlights(approvedHighlights, current().highlightHistory ?? {}, from, to);
+    prepareHighlights(from, to, platform = process.platform) {
+      const available = approvedHighlights.filter(group => !group.platform || group.platform === platform);
+      replay = replayFor(available, to);
+      pending = selectHighlights(available, current().highlightHistory ?? {}, from, to);
       if (pending) remember(false);
     },
     pendingHighlights: () => pending,
+    replayHighlights: () => replay,
     markHighlightsSeen() {
       if (!pending) return;
       remember(true);
@@ -230,8 +254,9 @@ export function registerDesktopPrefs({ prefs: given, ipcMain, read, write, page,
     let hints = [];
     try { hints = onboardingHints(localConfig()); } catch {}
     const seen = store().seen(), closed = hints.includes(WHATS_NEW);
+    const replay = asking === "local" && store().replayHighlights();
     const highlights = asking === "local" && store().pendingHighlights();
-    return { seen: closed && !seen.includes(WHATS_NEW) ? [...seen, WHATS_NEW] : seen, cloud, ...(highlights ? { highlights } : {}) };
+    return { seen: closed && !seen.includes(WHATS_NEW) ? [...seen, WHATS_NEW] : seen, cloud, ...(highlights ? { highlights } : {}), ...(replay ? { replay } : {}) };
   };
   const ANY = ["local", "cloud", "server"];
   ipcMain.handle("desktop-notices:state", from("desktop-notices:state", ANY, state));

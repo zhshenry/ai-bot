@@ -68,10 +68,10 @@ jobs:
           GH_TOKEN: ${{ secrets.AI_BOT_RELEASE_TOKEN }}
           AI_BOT_CLOUD_KEY: ${{ secrets.AI_BOT_CLOUD_KEY }}
         run: pnpm release:cloud:run
-      - name: Preserve authenticated RC state for resumable collection
+      - name: Preserve authenticated rehearsal or RC state
         id: checkpoint
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
-        if: always() && inputs.mode == 'publish'
+        if: always() && (inputs.mode == 'publish' || (inputs.mode == 'rehearse' && success()))
         with:
           name: rc-state-${{ github.run_id }}-${{ github.run_attempt }}
           path: .aibot-scratch/verify-evidence/cloud-state

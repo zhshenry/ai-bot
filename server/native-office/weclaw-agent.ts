@@ -2,11 +2,24 @@ import { stripVTControlCharacters } from "node:util";
 import { z } from "zod";
 import type { officeRunner } from "./cli.ts";
 import { weclawAccount } from "./meeting-content.ts";
+import { runAdapter } from "../connector-packages/adapter.ts";
+import { officeToolAllowed } from "./enterprise.ts";
 
 const modelPattern = /^[^\s:]+:[^\s]+$/u;
 const MAX_TASK_CHARS = 8000;
 const taskInput = z.object({ task: z.string().trim().min(1).max(MAX_TASK_CHARS).refine(value => !value.includes("\0")), model: z.string().trim().max(1024).regex(modelPattern).refine(value => !value.includes("\0")).optional() }).strict();
 const modelsOutput = z.object({ providers: z.array(z.object({ id: z.string().min(1), name: z.string().optional(), models: z.array(z.string().regex(modelPattern)) })) });
+
+function parseModels(raw: string) {
+  const decoded = JSON.parse(raw);
+  const candidates = ["root", "data", "result", "payload"].filter(name =>
+    Array.isArray((name === "root" ? decoded : decoded?.[name])?.providers));
+  const selected = runAdapter("weclaw", "model-list", { candidates });
+  if (selected === undefined) return modelsOutput.parse(decoded);
+  if (typeof selected !== "string" || !candidates.includes(selected) || decoded.ok === false || decoded.success === false ||
+      (decoded.code !== undefined && !["0", "200"].includes(String(decoded.code)))) throw new Error("Invalid model list");
+  return modelsOutput.parse(selected === "root" ? decoded : decoded[selected]);
+}
 
 export const WECLAW_AGENT_TOOLS = [
   { name: "WECLAW_AGENT_MODELS", description: "List the models configured in Employee Assistant, as providerID:modelID. Use these exact IDs when the user requests a specific model for WECLAW_AGENT_TASK. For a mapped Desktop session, also query WECLAW_TASK_STATUS with sessionId and models=true for the project catalog. A listed model does not guarantee quota. This does not list coding tasks, read task results or control existing chats.", inputSchema: { type: "object", properties: {}, additionalProperties: false }, annotations: { readOnlyHint: true, openWorldHint: true } },
@@ -24,16 +37,18 @@ function unknown(reason: "receipt-unverified" | "account-unverified") {
 }
 
 export async function callWeclawAgent(runner: Pick<ReturnType<typeof officeRunner>, "run">, account: string, name: string, value: unknown, signal: AbortSignal) {
+  if (!officeToolAllowed("weclaw", name)) throw new Error("Employee Assistant disabled");
   if (name === "WECLAW_AGENT_MODELS") {
     z.object({}).strict().parse(value ?? {});
     await checkAccount(runner, account, signal);
-    const models = modelsOutput.parse(JSON.parse(await runner.run(["agent", "models"], 10_000, signal)));
+    const models = parseModels(await runner.run(["agent", "models"], 10_000, signal));
     await checkAccount(runner, account, signal);
     return models;
   }
   if (name !== "WECLAW_AGENT_TASK") throw new Error("Unknown employee assistant tool");
   const input = taskInput.parse(value);
   await checkAccount(runner, account, signal);
+  if (!officeToolAllowed("weclaw", name)) throw new Error("Employee Assistant disabled");
   let output: string;
   try { output = await runner.run(["agent", "task", ...(input.model ? ["--model", input.model] : []), "--", input.task], 30_000, signal); }
   catch { return unknown("receipt-unverified"); }

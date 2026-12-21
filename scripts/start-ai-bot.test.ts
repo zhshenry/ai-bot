@@ -2,6 +2,7 @@ import { EventEmitter } from "node:events";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { publicConnectorSource } from "../server/connector-packages/source.ts";
 
 const launch = vi.hoisted(() => ({ spawn: vi.fn() }));
 vi.mock("node:child_process", () => ({ spawn: launch.spawn }));
@@ -19,6 +20,7 @@ const signalListeners = new Map<string, Set<(...args: any[]) => void>>();
 beforeEach(() => {
   vi.resetModules();
   launch.spawn.mockReset();
+  vi.stubEnv("AI_BOT_PUBLIC_CONNECTOR_SOURCE", undefined);
   for (const name of ["AI_BOT_DATA_DIR", "AI_BOT_DATA_DIR", "ONOBOT_DATA_DIR"]) vi.stubEnv(name, "");
   launch.spawn.mockImplementation((_command: string, args: string[]) => {
     const child = Object.assign(new EventEmitter(), { exitCode: null, signalCode: null, kill: vi.fn() });
@@ -54,12 +56,24 @@ describe("AI Bot startup ownership", () => {
     expect(server).toHaveLength(web ? 1 : 0);
     expect(desktop).toHaveLength(web ? 0 : 1);
     expect(ui).toHaveLength(dev ? 1 : 0);
+    const owner = (web ? server : desktop)[0]![2].env;
+    const defaultSource = dev && !web && process.platform === "win32" && process.arch === "x64";
+    expect(owner.AI_BOT_PUBLIC_CONNECTOR_SOURCE).toBe(defaultSource ? JSON.stringify(publicConnectorSource) : undefined);
+    if (dev) expect(owner.AI_BOT_STATIC_DIR).toBeUndefined();
     for (const [, , options] of calls) {
       expect(options.env.AI_BOT_DATA_DIR).toBe(join(homedir(), ".aibot"));
       if (web) expect(options.env.AI_BOT_DESKTOP_SERVER).not.toBe("1");
       else expect(options.env.AI_BOT_DESKTOP_SERVER).toBe("1");
     }
     if (!web) expect(fetch).not.toHaveBeenCalledWith(expect.stringContaining("/api/health"), expect.anything());
+  });
+
+  it.each(["fixture", ""])("preserves the desktop developer's explicit connector source %j", async (source) => {
+    vi.stubEnv("AI_BOT_PUBLIC_CONNECTOR_SOURCE", source);
+    process.argv = [argv[0]!, "scripts/start-ai-bot.mjs", "--dev"];
+    await import("./start-ai-bot.mjs");
+    const desktop = launch.spawn.mock.calls.find(([command]) => command === "fixture-electron");
+    expect(desktop![2].env.AI_BOT_PUBLIC_CONNECTOR_SOURCE).toBe(source);
   });
 
   it.each(["AI_BOT_DATA_DIR", "AI_BOT_DATA_DIR", "ONOBOT_DATA_DIR"])("honors an explicit %s for isolated or custom workspaces", async (name) => {

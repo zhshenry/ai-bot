@@ -1,5 +1,6 @@
-import { useContext, useId, useRef, useState } from "react";
-import { Check, ChevronDown, LoaderCircle, Undo2, Users } from "lucide-react";
+import { useContext } from "react";
+import { Check, LoaderCircle, Undo2, Users } from "lucide-react";
+import { useReceiptDetails } from "./use-receipt-details";
 import { StoreContext } from "@/state/store";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
@@ -66,8 +67,7 @@ export function SkillReceiptCard({ skill, name, summary, subtitle, undone, undoi
   skill: SkillRequestCardData; name: string; summary: string; subtitle: string; undone: boolean; undoing: boolean;
   error?: string; shared?: SkillShareRecord; sharing: boolean; onUndo?: () => void; onShare?: () => void;
 }) {
-  const [open, setOpen] = useState(false);
-  const trigger = useRef<HTMLButtonElement>(null), id = useId();
+  const details = useReceiptDetails(ACTION, t("receipt.hideDetails"), t("approval.aria.skillDetails"));
   const actor = useContext(StoreContext)?.state.bots?.find(bot => bot.id === skill.botId) ?? { name, color: "blue" as const };
   const title = t(TITLES[skill.action][undone ? 1 : 0]);
   const assigned = shared?.assigned.filter(bot => bot.botId !== skill.botId).map(bot => bot.name) ?? [];
@@ -75,9 +75,7 @@ export function SkillReceiptCard({ skill, name, summary, subtitle, undone, undoi
   const warning = error ?? (!shared && !undone && skill.shareError ? t("approval.applied.shareFailed", { error: skill.shareError }) : undefined);
   return <section data-applied-change={name} data-skill-receipt={skill.action} aria-label={undone ? title : summary}
     className={cn("w-full min-w-0 max-w-[560px] rounded-[26px] p-4 text-ink", ELEVATED_CARD)}
-    onKeyDown={event => {
-      if (open && event.key === "Escape") { event.stopPropagation(); setOpen(false); trigger.current?.focus(); }
-    }}>
+    onKeyDown={details.onKeyDown}>
     <header className="mb-4 flex items-center gap-2.5">
       {undone ? <Undo2 size={18} aria-hidden="true" className="text-ink-tertiary" /> : <Check size={18} aria-hidden="true" className="text-success" />}
       <h3 className={cn("text-[16px] font-semibold leading-6", undone && "text-ink-secondary")}>{title}</h3>
@@ -93,9 +91,7 @@ export function SkillReceiptCard({ skill, name, summary, subtitle, undone, undoi
           <p className="mt-1 text-[14px] [overflow-wrap:anywhere]">{skill.name}</p>
         </div>
         <div className="ms-auto flex flex-wrap items-center justify-end gap-1.5">
-          <button type="button" ref={trigger} className={ACTION} aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setOpen(!open)}>
-            {t(open ? "receipt.hideDetails" : "approval.applied.details")}<ChevronDown size={13} aria-hidden="true" className={open ? "rotate-180" : undefined} />
-          </button>
+          {details.button}
           {onShare && <button type="button" onClick={onShare} disabled={sharing || undoing} className={cn(ACTION, "text-accent")}>
             <Users size={14} aria-hidden="true" />{t(sharing ? "approval.applied.sharingSkill" : "approval.applied.shareSkill")}
           </button>}
@@ -110,14 +106,13 @@ export function SkillReceiptCard({ skill, name, summary, subtitle, undone, undoi
         {skipped.length > 0 && <p>{t("approval.applied.shareSkipped", { names: skipped.join(", ") })}</p>}
       </div>}
       {!undone && warning && <p role="alert" className="mt-2 break-words text-[13px] leading-5 text-warning">{warning}</p>}
-      {open && <div id={id} role="region" aria-label={t("approval.aria.skillDetails")} tabIndex={0}
-        className="mt-3 max-h-80 space-y-4 overflow-auto border-t border-hairline/60 pt-3 outline-none focus-visible:ring-2 focus-visible:ring-focus">
+      {details.panel(() => <>
         <SkillDetails skill={skill} />
         {subtitle && <details className="text-[12px] text-ink-tertiary">
           <summary className="cursor-pointer rounded py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus">{t("receipt.originalRecord")}</summary>
           <pre className="mt-2 whitespace-pre-wrap break-words rounded-lg bg-inset p-3 text-[12px] leading-5">{redactSecretsInText(subtitle)}</pre>
         </details>}
-      </div>}
+      </>)}
     </div>
   </section>;
 }

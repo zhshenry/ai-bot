@@ -223,8 +223,11 @@ export function releaseDriver({root, plan, planRoot, parallel = false}) {
       else await git(root, ["tag", "-a", plan.tag, plan.candidate, "-m", `AI Bot ${plan.tag}`]);
       await git(root, ["push", "origin", `refs/tags/${plan.tag}`]); return plan.tag;
     },
-    async build() {
+    async checkBuildTarget() {
       if ((await read("/releases?per_page=100")).some(item => item.tag_name === plan.tag) || existsSync(join(root, "release", `AI-Bot-${version}-setup.exe`))) throw new Error("This version already has release/build bytes; preserve their original state instead of rebuilding.");
+    },
+    async build() {
+      await this.checkBuildTarget();
       await run(["release:build:win"], "build"); await run(["release:dry-run"], "asset-check");
       if (await git(root, ["status", "--porcelain"])) throw new Error("Build changed tracked inputs; preserve its assets and reconcile.");
       return assets();

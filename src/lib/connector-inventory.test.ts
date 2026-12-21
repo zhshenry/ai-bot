@@ -16,7 +16,8 @@ it("accounts for every public migration entry once and keeps the Cursor CLI alia
     ...NATIVE_APPS.map(app => app.instanceId).filter(id => id !== "cursor"),
   ];
   expect(ids.sort()).toEqual(expected.sort());
-  expect(new Set(ids).size).toBe(27);
+  expect(new Set(ids).size).toBe(30);
+  expect(ids).toEqual(expect.arrayContaining(["trae-cn", "qoder-cn", "workbuddy-code"]));
   expect(ids).toContain("cursor-desktop");
   expect(ids).not.toContain("cursor");
 });

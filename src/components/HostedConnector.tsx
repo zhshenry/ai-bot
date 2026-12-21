@@ -11,7 +11,7 @@ export interface HostedCardsProps {
   onConnections(connected: HostedConnections): void;
   /** Every server listed, for the Connected count. */
   onServers?(servers: McpServerListing[]): void;
-  onPackages?(enabled: boolean): void;
+  onPackages?(sources: { public: boolean; enterprise: boolean }): void;
   onOpen?(app: HostedApp): void;
   onOpenServer?(server: McpServerListing): void;
   page?: boolean;

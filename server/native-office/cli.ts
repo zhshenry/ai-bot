@@ -5,6 +5,7 @@ import { stripVTControlCharacters } from "node:util";
 import type { NativeOfficeApp } from "../../shared/native-office.ts";
 import { loopbackOrigin } from "../im-channels/transport.ts";
 import { parseWelinkAuth } from "./welink-auth-status.ts";
+import { officeAvailable } from "./enterprise.ts";
 
 export const officeFixture = () => loopbackOrigin(process.env.AI_BOT_TEST_OFFICE_ORIGIN);
 export const officeRoots = () => [join(dirname(process.execPath), "resources"), join(dirname(process.execPath), "..", "resources"), join(dirname(process.cwd()), "cmo_workbench", "vendor")];
@@ -39,6 +40,9 @@ export interface OfficeProcessResult {
   stdout: string; stderr: string; exitCode: number | null; started: boolean; timedOut: boolean; cancelled: boolean; truncated: boolean;
 }
 export function officeRunner(id: NativeOfficeApp, executable: string, fixtureOrigin?: string) {
+  function checkAvailable() {
+    if (id !== "tmeet" && !officeAvailable(id)) throw new Error("Office connector unavailable");
+  }
   const fixture = loopbackOrigin(fixtureOrigin) ?? officeFixture();
   const env = id === "tmeet" ? { ...officeEnvironment(), HOME: dirname(executable), USERPROFILE: dirname(executable), APPDATA: dirname(executable), LOCALAPPDATA: dirname(executable) } : officeEnvironment();
   const invokeFixture = async (args: string[], signal: AbortSignal, data?: (text: string) => void) => {
@@ -51,6 +55,7 @@ export function officeRunner(id: NativeOfficeApp, executable: string, fixtureOri
   return {
     fixture: !!fixture,
     async runResult(args: string[], timeoutMs = 30_000, signal?: AbortSignal): Promise<OfficeProcessResult> {
+      checkAvailable();
       const deadline = AbortSignal.timeout(timeoutMs), combined = signal ? AbortSignal.any([deadline, signal]) : deadline;
       if (fixture) {
         const response = await fetch(fixture + "/" + id, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ args, capture: true }), signal: combined });
@@ -65,6 +70,7 @@ export function officeRunner(id: NativeOfficeApp, executable: string, fixtureOri
       })));
     },
     run(args: string[], timeoutMs = 30_000, signal?: AbortSignal): Promise<string> {
+      checkAvailable();
       const deadline = AbortSignal.timeout(timeoutMs), combined = signal ? AbortSignal.any([deadline, signal]) : deadline;
       if (fixture) return invokeFixture(args, combined);
       return new Promise((done, reject) => execFile(executable, args, { env, windowsHide: true, timeout: timeoutMs, maxBuffer: 8 * 1024 * 1024, signal: combined }, (error, out, err) => error ? reject(new OfficeCommandError(stripVTControlCharacters(`${out}\n${err}`), {
@@ -73,6 +79,7 @@ export function officeRunner(id: NativeOfficeApp, executable: string, fixtureOri
       })) : done(stripVTControlCharacters(out))));
     },
     login(data: (text: string) => void, signal: AbortSignal): Promise<void> {
+      checkAvailable();
       const combined = AbortSignal.any([signal, AbortSignal.timeout(id === "tmeet" ? 310_000 : 120_000)]);
       const args = id === "tmeet" ? ["auth", "login", "--no-browser"] : ["auth", "login", "--env", "pro"];
       if (fixture) return invokeFixture(args, combined, data).then(() => {});

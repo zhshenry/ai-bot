@@ -77,11 +77,11 @@ it("waits for the foreground and a quiet home, then stays open through updates a
   await render(true);
   expect(dialog()).toBeTruthy();
   await key("ArrowLeft");
-  expect(document.activeElement).toBe(button("记忆整理"));
+  expect(document.activeElement).toBe(button("记忆"));
   await key("End");
   expect(document.activeElement).toBe(button("自动化日历"));
   await key("ArrowRight");
-  expect(document.activeElement).toBe(button("记忆整理"));
+  expect(document.activeElement).toBe(button("记忆"));
   await key("Escape");
   await render();
   expect(dialog()).toBeNull();
@@ -92,7 +92,7 @@ it("waits for the foreground and a quiet home, then stays open through updates a
 it("keeps all four tabs in order and opens the vault without granting access", async () => {
   await render();
   expect([...document.querySelectorAll('[role="tab"]')].map(tab => tab.getAttribute("aria-label")))
-    .toEqual(["记忆整理", "例行任务", "保险库", "自动化日历"]);
+    .toEqual(["记忆", "例行任务", "保险库", "自动化日历"]);
   await act(async () => button("下一项").click());
   await act(async () => button("下一项").click());
   expect(button("保险库").getAttribute("aria-selected")).toBe("true");
@@ -161,11 +161,103 @@ it("uses a single page without tabs for one item and returns focus on dismissal"
   expect(document.activeElement).toBe(origin);
 });
 
+it("resumes the dismissed card across different page orders and resets only on Done without marking a replay seen", async () => {
+  await render();
+  await act(async () => button("保险库").click());
+  await key("Escape");
+  const replay = () => act(async () => root.render(createElement(BotEditorStore, { value: { state: initialState, dispatch },
+    children: createElement(UpgradeHighlights, {
+      items: ["management", "memory", "routines", "vault", "calendar"], version: "0.2.4", replay: true,
+      onClose: () => root.render(null), onUpdates: vi.fn(),
+    }) } as never)));
+  await replay();
+  expect(button("保险库").getAttribute("aria-selected")).toBe("true");
+  await key("End");
+  await act(async () => button("关闭").click());
+  await replay();
+  expect(menuTrigger().textContent).toBe("自动化日历");
+  await act(async () => button("知道了").click());
+  await replay();
+  expect(button("应用管理").getAttribute("aria-selected")).toBe("true");
+  await act(async () => button("记忆").click());
+  const active = dialog()!.querySelector('section[aria-hidden="false"]')!;
+  expect([...active.querySelectorAll("strong")].map(el => el.textContent)).toEqual(["偏好和项目决定", "30 天内可撤销"]);
+  expect(active.textContent).toContain("手写内容和共享记忆都会保留");
+  expect(button("查看本 Bot 的记忆")).toBeUndefined();
+  expect(seen).toHaveBeenCalledExactlyOnceWith(highlights.id);
+});
+
+it("keeps the archive out of automatic highlights and opens only the chosen destination", async () => {
+  setHighlights(["connectorUpdate", "backgroundTask"], [], "0.3.0");
+  await render();
+  expect(tabs()).toEqual(["连接器更新", "后台任务"]);
+  expect(menuTrigger()).toBeNull();
+  expect(dialog()!.querySelector('section[aria-hidden=false] p strong')?.textContent).toBe("无需重装 AI Bot");
+  await act(async () => button("下一项").click());
+  expect(dialog()!.querySelector('section[aria-hidden=false] p strong')?.textContent).toBe("在原聊天通知你");
+  await act(async () => button("查看应用会话").click());
+  expect(dispatch).toHaveBeenCalledWith({ type: "toggleSettings", open: true, section: "overview", botId: "active" });
+  expect(api.mock.calls.every(([, init]) => !init?.method || init.method === "GET")).toBe(true);
+  expect(seen).toHaveBeenCalledTimes(1);
+});
+
+it("switches catalogs only in replay, resumes an archived card and returns to the new release after Done", async () => {
+  const replay = () => act(async () => root.render(createElement(BotEditorStore, { value: { state: initialState, dispatch },
+    children: createElement(UpgradeHighlights, {
+      items: ["connectorUpdate", "backgroundTask"], version: "0.3.0", replay: true,
+      archive: { version: "0.2.4", items: ["management", "memory", "routines", "vault", "calendar"] },
+      onClose: () => root.render(null), onUpdates: vi.fn(),
+    }) } as never)));
+  await replay();
+  const picker = () => dialog()!.querySelector<HTMLButtonElement>("[data-highlight-version] button")!;
+  expect(picker().textContent).toContain("0.3.0");
+  await act(async () => picker().click());
+  expect(document.querySelector('[data-menu-key="0.3.0"]')?.getAttribute("aria-checked")).toBe("true");
+  await act(async () => document.querySelector<HTMLButtonElement>('[data-menu-key="0.2.4"]')!.click());
+  expect(picker().textContent).toContain("0.2.4");
+  expect(tabs()).toContain("记忆");
+  await act(async () => button("保险库").click());
+  await act(async () => button("关闭").click());
+  await replay();
+  expect(button("保险库").getAttribute("aria-selected")).toBe("true");
+  await act(async () => button("下一项").click());
+  await act(async () => button("知道了").click());
+  await replay();
+  expect(button("连接器更新").getAttribute("aria-selected")).toBe("true");
+  expect(button("查看应用会话")).toBeUndefined();
+  await act(async () => button("管理应用").click());
+  expect(dispatch).toHaveBeenCalledWith({ type: "togglePlugins", open: true, surface: "apps" });
+  expect(seen).not.toHaveBeenCalled();
+});
+
+it("keeps the version picker when the latest catalog has one page, and Escape only dismisses the menu", async () => {
+  await act(async () => root.render(createElement(BotEditorStore, { value: { state: initialState, dispatch },
+    children: createElement(UpgradeHighlights, {
+      items: ["connectorUpdate"], version: "0.3.0", replay: true,
+      archive: { version: "0.2.4", items: ["management", "memory", "routines", "vault", "calendar"] },
+      onClose: () => root.render(null), onUpdates: vi.fn(),
+    }) } as never)));
+  expect(tabs()).toEqual([]);
+  const picker = menuTrigger();
+  await act(async () => picker.click());
+  await key("Escape");
+  expect(picker.getAttribute("aria-expanded")).toBe("false");
+  expect(dialog()).toBeTruthy();
+  await act(async () => picker.click());
+  await act(async () => document.querySelector<HTMLButtonElement>('[data-menu-key="0.2.4"]')!.click());
+  expect(dialog()?.textContent).toContain("5");
+  await act(async () => picker.click());
+  await act(async () => document.querySelector<HTMLButtonElement>('[data-menu-key="0.3.0"]')!.click());
+  expect(tabs()).toEqual([]);
+  expect(dialog()?.textContent).not.toContain("保险库");
+  expect(seen).not.toHaveBeenCalled();
+});
+
 it("keeps the first four tabs fixed and names the overflow trigger until a fixed tab is selected", async () => {
   setHighlights(seven);
   await render();
   const initial = tabs();
-  expect(initial).toEqual(["记忆整理", "例行任务", "保险库", "自动化日历"]);
+  expect(initial).toEqual(["记忆", "例行任务", "保险库", "自动化日历"]);
   await act(async () => menuTrigger().click());
   expect([...document.querySelectorAll('[role="menuitemradio"]')].map(row => row.textContent))
     .toEqual([...initial, "应用连接", "Codex 状态", "记忆筛选"]);
@@ -182,7 +274,7 @@ it("keeps the first four tabs fixed and names the overflow trigger until a fixed
   expect(tabs()).toEqual(initial);
   await key("Home");
   expect(menuTrigger().textContent).toBe("更多");
-  expect(document.activeElement).toBe(button("记忆整理"));
+  expect(document.activeElement).toBe(button("记忆"));
   expect(seen).toHaveBeenCalledTimes(1);
 });
 
@@ -219,7 +311,7 @@ it("groups both RC batches, prioritizes pending tasks and keeps the same four ta
   const previous = ["memory", "routines", "vault", "calendar", "codex", "filter"];
   setHighlights(["management", "github", ...previous], previous, "0.2.4-rc.11", "0.2.4-rc.10");
   await render();
-  const fixed = ["例行任务", "应用管理", "GitHub", "记忆整理"];
+  const fixed = ["例行任务", "应用管理", "GitHub", "记忆"];
   expect(tabs()).toEqual(fixed);
   await act(async () => menuTrigger().click());
   const menu = document.querySelector('[role="menu"]')!;
@@ -236,6 +328,7 @@ it.each([
   ["management", "管理应用连接", { type: "togglePlugins", open: true, surface: "apps" }],
   ["connections", "管理应用连接", { type: "togglePlugins", open: true, surface: "local-ai" }],
   ["codex", "查看 Codex 连接", { type: "togglePlugins", open: true, surface: "local-ai", detail: "codex-desktop" }],
+  ["memory", "查看本 Bot 的记忆", { type: "toggleSettings", open: true, section: "memory", botId: "active" }],
   ["filter", "查看本 Bot 的记忆", { type: "toggleSettings", open: true, section: "memory", botId: "active" }],
 ] as const)("opens %s without modifying permissions", async (item, action, target) => {
   setHighlights([item]);

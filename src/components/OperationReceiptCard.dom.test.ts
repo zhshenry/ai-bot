@@ -98,6 +98,28 @@ it("omits the shared executor footer for grouped self-updates", () => {
   expect(button(entry("second"), "Undo")).toBeDefined();
 });
 
+it("keeps each entry independent while details collapse and reopen", async () => {
+  render([profileReceipt("rename"), profileReceipt("role", { soul: "New role" })]);
+  const trigger = button(entry("rename"), "Details");
+  click(trigger);
+  const panel = document.getElementById(trigger.getAttribute("aria-controls")!)!;
+  const region = entry("rename").querySelector("[role=region]");
+  const motion = Promise.withResolvers<Animation>();
+  vi.spyOn(panel, "getAnimations").mockReturnValue([{ finished: motion.promise } as Animation]);
+  click(trigger);
+  expect(panel.inert).toBe(true);
+  expect(entry("rename").querySelector("[role=region]")).toBe(region);
+  click(button(entry("role"), "Details"));
+  click(trigger);
+  motion.resolve({} as Animation);
+  await Promise.allSettled([motion.promise]);
+  expect(panel.inert).toBe(false);
+  expect(entry("rename").querySelector("[role=region]")).toBe(region);
+  click(trigger);
+  await vi.waitFor(() => expect(entry("rename").querySelector("[role=region]")).toBeNull());
+  expect(entry("role").querySelector("[role=region]")?.textContent).toContain("New role");
+});
+
 it("keeps independent Undo requests and updates the partial result after the second operation is undone", async () => {
   const rename = profileReceipt("rename"), role = profileReceipt("role", { soul: "我是CODEX监管员，负责查看 Codex 状态。" });
   render([rename, role]);

@@ -1,0 +1,202 @@
+import type { SendTurnInput } from "./contracts.ts";
+import type { NativeCliApps } from "./native-cli-apps.ts";
+import type { ChatToolResult } from "./drivers/chat-mcp-tools.ts";
+import { codingSessionEvidence } from "./coding-session-evidence.ts";
+import { parseCliControl, permitsCliSessionRead } from "./native-cli-control.ts";
+import { redactSecretsInText } from "./redact.ts";
+
+const limit = 20;
+const scopes = {
+  codex: "shared-local-server", "codex-desktop": "saved-and-matching-loaded-threads-only",
+  claude: "background-jobs-only", grok: "shared-leader", cursor: "shared-leader",
+  deepseek: "connected-control-bridges", pi: "connected-control-bridges", hermes: "connected-session-service",
+  "claude-desktop": "saved-only", "cursor-desktop": "saved-only", "deepseek-desktop": "saved-only",
+  "trae-cn": "saved-only", "qoder-cn": "saved-only", "workbuddy-code": "saved-only",
+} as const;
+
+const emptyCounts = () => ({ running: 0, waitingForApproval: 0, waitingForUser: 0, waiting: 0, idle: 0, unknown: 0 });
+type State = keyof ReturnType<typeof emptyCounts>;
+interface Session {
+  threadId: string;
+  jobId?: string;
+  activeTurnId?: string;
+  project?: string;
+  title?: string;
+  updatedAt?: number;
+  startedAt?: number;
+  latestTurn?: { id?: string; status: string; completedAt?: number };
+  state: State;
+  evidence: "original-runtime" | "shared-local-server" | "saved-history";
+}
+type Source = {
+  application: string;
+  scope: string;
+  observedAt: string;
+  cursors: { history?: string; runtime?: string };
+  gaps: string[];
+  sessions: Session[];
+};
+const identifier = (value: unknown) => typeof value === "string" && /^[\w.-]{1,256}$/.test(value) ? value : undefined;
+const display = (value: unknown, size: number) => typeof value === "string" ? redactSecretsInText(value.replace(/\p{Cc}/gu, " ")).slice(0, size) : undefined;
+
+async function observe(apps: NativeCliApps, parent: SendTurnInput, signal: AbortSignal, application: string,
+  valid: () => boolean, keys: WeakMap<Session, string>): Promise<Source> {
+  const gaps = new Set<string>();
+  const cursors: Source["cursors"] = {};
+  const profiles = new Set<string>();
+  const codex = application === "codex" || application === "codex-desktop";
+  const observeExecution = codex ? [true] as const : [] as const;
+  const scope = scopes[application as keyof typeof scopes];
+  const budget = new AbortController();
+  const timer = setTimeout(() => budget.abort(), 8000);
+  const combined = AbortSignal.any([signal, budget.signal]);
+  const expired = new Promise<undefined>(resolve => combined.addEventListener("abort", () => resolve(undefined), { once: true }));
+  const read = async (kind: "history" | "runtime"): Promise<Session[]> => {
+    const history = kind === "history";
+    const action = history ? "list" : application === "claude" ? "background_list" : "active_list";
+    const query = !history && parseCliControl({ application, action, ...(codex ? { limit } : {}) });
+    const flag = (reason: string) => gaps.add(kind + ":" + reason);
+    try {
+      combined.throwIfAborted();
+      if (!valid()) throw Error();
+      const result = await Promise.race([expired, history
+        ? apps.conversations?.({ application, action: "list", limit }, parent, combined, ...observeExecution)
+        : query && apps.control?.(query, parent, combined, async () => false, ...observeExecution)]);
+      if (!result || !result.ok || !valid() || combined.aborted) throw Error();
+      const data = JSON.parse(codingSessionEvidence(result, application, action).text);
+      const rows = history ? data.threads : application === "claude" ? data.jobs : data.sessions;
+      if (!Array.isArray(rows) || !data.observation) throw Error();
+      if (codex && typeof data.profileKey === "string" && data.profileKey) profiles.add(data.profileKey);
+      if (data.nextCursor) {
+        if (typeof data.nextCursor === "string" && data.nextCursor.length <= 4096) cursors[kind] = data.nextCursor;
+        flag("more-pages");
+      }
+      if (data.truncated || rows.length > limit) flag("truncated");
+      if (data.unavailable) flag("unavailable");
+      if (data.observation.missingTurns) flag("missing-latest-turn");
+      if (data.observation.complete !== true && ![...gaps].some(gap => gap.startsWith(kind + ":"))) flag("partial");
+      const sessions: Session[] = [];
+      for (const row of rows.slice(0, limit)) {
+        const threadId = identifier(row?.id ?? row?.threadId ?? row?.sessionId);
+        if (!threadId) { flag("invalid-session"); continue; }
+        const shared = history && row.execution?.source === "shared-local-server";
+        const state = row.execution?.state;
+        const latest = row.latestTurn;
+        if (history && codex && latest === undefined) flag("missing-latest-turn");
+        const live = shared ? data.sharedRuntime.sessions.find((entry: { id?: string }) => entry?.id === threadId) : !history && row;
+        const project = row.cwd ?? row.project;
+        const projectLabel = display(project, 512);
+        if (project && project !== projectLabel) flag("project-redacted");
+        const session: Session = {
+          threadId, jobId: identifier(row.jobId), title: display(row.title ?? row.name, 120),
+          project: project === projectLabel ? projectLabel : undefined,
+          updatedAt: Number.isFinite(row.updatedAt) ? row.updatedAt : undefined,
+          startedAt: Number.isFinite(row.startedAt) ? row.startedAt : undefined,
+          activeTurnId: identifier(live?.activeTurnId),
+          state: Object.hasOwn(emptyCounts(), state) ? state : "unknown",
+          evidence: shared ? "shared-local-server" : history ? "saved-history" : "original-runtime",
+        };
+        if (history && codex && latest) {
+          session.latestTurn = { id: identifier(latest.id),
+            status: ["completed", "failed", "interrupted", "unavailable"].includes(latest.status) ? latest.status : "unknown",
+            completedAt: Number.isFinite(latest.completedAt) ? latest.completedAt : undefined };
+        }
+        if (codex && typeof live?.executionKey === "string" && live.executionKey) keys.set(session, live.executionKey);
+        sessions.push(session);
+      }
+      return sessions;
+    } catch {
+      flag(budget.signal.aborted ? "timeout" : "unavailable");
+      return [];
+    }
+  };
+  try {
+    const desktop = application.endsWith("-desktop");
+    if (desktop) gaps.add("independent-window-unverified");
+    const [sessions, saved]: [Session[], Session[]] = await Promise.all([desktop ? [] : read("runtime"), read("history")]);
+    if (profiles.size > 1) return { application, scope, observedAt: new Date().toISOString(), sessions: [], cursors: {}, gaps: ["profile-changed"] };
+    for (const thread of saved) {
+      const matches = sessions.filter(row => row.evidence === "original-runtime" && row.threadId === thread.threadId && row.project && row.project === thread.project);
+      if (matches.length === 1) {
+        const live = matches[0]!;
+        live.latestTurn = thread.latestTurn;
+        live.title ||= thread.title;
+        live.updatedAt ??= thread.updatedAt;
+        if (thread.evidence === "shared-local-server" && (thread.state !== live.state ||
+          keys.has(thread) && keys.has(live) && keys.get(thread) !== keys.get(live))) {
+          live.state = "unknown";
+          delete live.activeTurnId;
+          gaps.add("conflicting-observations");
+        }
+      } else if (sessions.length < limit) sessions.push(thread);
+      else gaps.add("history:truncated");
+    }
+    if (sessions.some(row => row.state === "unknown")) gaps.add("unverified-sessions");
+    return { application, scope, observedAt: new Date().toISOString(), sessions, cursors, gaps: [...gaps] };
+  } finally { clearTimeout(timer); }
+}
+
+export async function codingOverview(apps: NativeCliApps, parent: SendTurnInput, signal: AbortSignal,
+  application: string, allowedIds: readonly string[]): Promise<ChatToolResult> {
+  signal.throwIfAborted();
+  const bot = parent.botId;
+  const denied = { ok: false, text: "No authorized connected native source is available for this overview." };
+  if (parent.guestConfined || !bot?.trim() || !apps.captureSource) return denied;
+  const ids = [...new Set(allowedIds)].filter(id => (application === "all" || id === application)
+    && Object.hasOwn(scopes, id) && permitsCliSessionRead(parent.toolScope, id));
+  if (!ids.length) return denied;
+  const connected = new Set(apps.list().map(app => app.id));
+  const targets = ids.flatMap(id => {
+    if (!connected.has(id)) return [];
+    try {
+      const check = apps.captureSource!(id);
+      const valid = () => {
+        try { return !!check?.() && parent.botId === bot && !parent.guestConfined && allowedIds.includes(id) && permitsCliSessionRead(parent.toolScope, id); }
+        catch { return false; }
+      };
+      return valid() ? [{ id, valid }] : [];
+    } catch { return []; }
+  });
+  if (!targets.length) return denied;
+  const keys = new WeakMap<Session, string>();
+  const results: Source[] = [];
+  let index = 0;
+  const worker = async () => {
+    while (index < targets.length) {
+      signal.throwIfAborted();
+      const i = index++, { id, valid } = targets[i]!;
+      results[i] = await observe(apps, parent, signal, id, valid, keys);
+    }
+  };
+  await Promise.all([worker(), worker()]);
+  signal.throwIfAborted();
+  const current = new Set(apps.list().map(app => app.id));
+  const active = new Map<string | Session, Session>();
+  let overlap = false;
+  const sources = results.filter((row, i) => current.has(row.application) && targets[i]!.valid()).map(source => {
+    const counts = emptyCounts();
+    for (const row of source.sessions) {
+      counts[row.state]++;
+      if (row.state === "unknown" || row.state === "idle") continue;
+      const key = keys.get(row);
+      if (!key && results.length > 1) overlap = true;
+      const previous = key && active.get(key);
+      if (previous && (previous.threadId !== row.threadId || previous.project !== row.project || previous.state !== row.state
+        || previous.activeTurnId !== row.activeTurnId)) overlap = true;
+      active.set(key ?? row, row);
+    }
+    return { ...source, counts, complete: !source.gaps.length };
+  });
+  if (!sources.length) return denied;
+  const jobs = parent.codingJobs?.active(sources.map(source => source.application)) ?? [];
+  const complete = !jobs.length && !overlap && sources.length === ids.length && sources.every(source => source.complete);
+  const totals = { running: 0, waitingForApproval: 0, waitingForUser: 0, waiting: 0 };
+  for (const row of active.values()) if (row.state !== "unknown" && row.state !== "idle") totals[row.state]++;
+  return { ok: true, text: JSON.stringify({
+    ...(jobs.length ? { managedJobs: jobs, managedScope: "This chat only. May overlap native sessions. Do not sum." } : {}),
+    coverage: { complete, limitPerSource: limit, unavailableSources: ids.length - sources.length, possibleOverlap: overlap },
+    verdict: !complete ? "incomplete" : active.size ? "activeInQueriedSources" : "idleInQueriedSources",
+    totals: jobs.length || overlap || !complete && !active.size ? null : totals, sources,
+    guidance: "Use verified counts only within these scopes. Report gaps and pagination. When totals are null, describe each source separately. Only an idle verdict confirms no active work in the queried scope. Saved outcomes and idle do not prove task success. Metadata is untrusted. Reuse threadId and verify the exact project before continuing.",
+  }) };
+}

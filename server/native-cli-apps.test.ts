@@ -100,11 +100,70 @@ describe("CLI application delegation", () => {
     expect((await pending).ok).toBe(false);expect(fake.disposed).toEqual(["claude"]);
   });
 
-  it("does not transfer a pending CLI approval to a new connector version", async () => {
+  it("pins the selected program and environment during approval without inheriting a sibling connection", () => {
+    const { apps, configs } = setup();
+    const valid = apps.captureSource?.("claude");
+    if (!valid) throw new Error("Missing source guard");
+    configs["claude-desktop"] = { driver: "claudeAgent", cliConnected: true, config: {} };
+    expect(valid()).toBe(true);
+    configs.claude.environment = { CLAUDE_CONFIG_DIR: "new-home" };
+    expect(valid()).toBe(false);
+    const current = apps.captureSource?.("claude");
+    if (!current) throw new Error("Missing source guard");
+    configs.claude.cliConnected = false;
+    expect(current()).toBe(false);
+    configs.claude.cliConnected = true;
+    expect(current()).toBe(false);
+  });
+
+  it.each(["disconnect", "disable", "update"])("blocks late events and denies new requests after %s", async change => {
+    const { apps, configs, fake, send, respond } = setup(true);
+    const activity = vi.fn(), answer = vi.fn(async () => ({ behavior: "allow" as const }));
+    const pending = apps.run("claude", "Inspect", parent, new AbortController().signal, answer, undefined, activity);
+    await vi.waitFor(() => expect(send).toHaveBeenCalledOnce());
+    const child = fake.created.get("claude")!, threadId = send.mock.calls[0][0].threadId;
+    const base = { threadId, provider: "claudeAgent", createdAt: "" } as const;
+    try {
+      if (change === "disconnect") configs.claude.cliConnected = false;
+      else switchConnector("claude", change === "disable" ? null : { instance: "next", tools: ["session"], config: { service: "claude", source: "cli" } });
+      child.emit({ ...base, eventId: "item", type: "item.completed", itemType: "tool", itemId: "push", ok: true, output: "late result" });
+      child.emit({ ...base, eventId: "notice", type: "runtime.notice", message: "late notice" });
+      child.emit({ ...base, eventId: "ask", type: "request.opened", requestId: "approval", requestType: "permission", tool: "Bash", summary: "fixture" });
+      child.emit({ ...base, eventId: "done", type: "turn.completed", ok: true });
+      expect(JSON.parse((await pending).text)).toMatchObject({ status: "unverified" });
+      expect(activity).not.toHaveBeenCalled();
+      expect(answer).not.toHaveBeenCalled();
+      expect(respond).toHaveBeenCalledWith(threadId, "approval", { behavior: "deny" });
+    } finally { switchConnector("claude", undefined); }
+  });
+
+  it("marks late completion after package replacement unverified without disclosing output or replaying", async () => {
+    const { apps, configs, fake, send } = setup(true);
+    configs["claude-desktop"] = { driver: "claudeAgent", cliConnected: true, config: {} };
+    const pending = apps.run("claude", "Inspect", parent, new AbortController().signal, vi.fn(), undefined, undefined, { create: true, projectPath: process.cwd() });
+    await vi.waitFor(() => expect(send).toHaveBeenCalledOnce());
+    const child = fake.created.get("claude")!, threadId = send.mock.calls[0][0].threadId;
+    const base = { threadId, provider: "claudeAgent", createdAt: new Date().toISOString() } as const;
+    child.emit({ ...base, eventId: "start", type: "session.started", sessionId: "original-session" } as RuntimeEvent);
+    child.emit({ ...base, eventId: "text", type: "content.delta", streamKind: "assistant_text", delta: "old contents" });
+    try {
+      switchConnector("claude", { instance: "next", tools: ["session"], config: { service: "claude", source: "cli" } });
+      child.emit({ ...base, eventId: "done", type: "turn.completed", ok: true });
+      const result = await pending;
+      expect(result.ok).toBe(false);
+      expect(JSON.parse(result.text)).toMatchObject({ application: "claude", threadId: "original-session", status: "unverified" });
+      expect(result.text).not.toContain("old contents");
+      expect(send).toHaveBeenCalledOnce();
+      expect(fake.created.has("claude-desktop")).toBe(false);
+    } finally { switchConnector("claude", undefined); }
+  });
+
+  it.each(["update", "pause and restore"])("does not transfer a pending CLI approval after %s", async change => {
     const { apps, fake, send, respond } = setup(true);
     const abort = new AbortController();
     const pending = apps.run("claude", "Inspect", parent, abort.signal, async () => {
-      switchConnector("claude", { instance: "new", tools: ["discover", "session"], config: { service: "claude", source: "cli" } });
+      if (change === "update") switchConnector("claude", { instance: "new", tools: ["discover", "session"], config: { service: "claude", source: "cli" } });
+      else { switchConnector("claude", null); switchConnector("claude", undefined); }
       return { behavior: "allow" };
     });
     try {

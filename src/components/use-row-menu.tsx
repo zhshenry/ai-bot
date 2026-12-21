@@ -24,7 +24,7 @@ export function useRowMenu(label: string, items: readonly RowMenuItem[]) {
   const closeToEntry = () => { setMenu(null); entry.current?.focus(); };
   const show = (row: HTMLElement, left: number, top: number) => {
     if (items.length === 0) return;
-    entry.current = row.querySelector("button");
+    entry.current = row.matches("button") ? row : row.querySelector("button");
     setMenu({ left, top, dialog: row.closest("dialog") });
   };
   usePopoverDismiss(menu !== null, menuRef, closeToEntry);
@@ -34,8 +34,8 @@ export function useRowMenu(label: string, items: readonly RowMenuItem[]) {
     const width = node.offsetWidth, height = node.offsetHeight;
     node.style.left = `${Math.max(8, Math.min(menu.left, window.innerWidth - width - 8))}px`;
     node.style.top = `${Math.max(8, Math.min(menu.top, window.innerHeight - height - 8))}px`;
-    node.querySelector<HTMLButtonElement>("button:not(:disabled)")?.focus();
-  }, [menu]);
+    if (!node.contains(document.activeElement)) node.querySelector<HTMLButtonElement>("button:not(:disabled)")?.focus();
+  }, [menu, items.length]);
   useEffect(() => {
     if (!menu) return;
     const close = () => setMenu(null);
@@ -81,5 +81,9 @@ export function useRowMenu(label: string, items: readonly RowMenuItem[]) {
   ) : null;
 
   const node = content && (motion.value?.dialog ? createPortal(content, motion.value.dialog) : <Layer>{content}</Layer>);
-  return { trigger, node };
+  const openAt = (button: HTMLButtonElement) => {
+    const box = button.getBoundingClientRect();
+    show(button, box.left, box.bottom);
+  };
+  return { trigger, node, openAt, open: !!menu };
 }

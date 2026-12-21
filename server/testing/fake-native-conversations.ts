@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { createInterface } from "node:readline";
 
 const kind = process.env.FAKE_NATIVE_KIND || "cursor";
-const versions: Record<string, string> = { claude: "2.1.197 (Claude Code)", cursor: "2026.12.01-fixture", grok: "1.0.30", deepseek: "0.2.2-rc.5", hermes: "0.22.4", pi: "1.6.0" };
+const versions: Record<string, string> = { "trae-cn": "traecli 1.0.0", "workbuddy-code": "codebuddy 2.0.0", "qoder-cn": "qodercn 1.0.0", claude: "2.1.197 (Claude Code)", cursor: "2026.12.01-fixture", grok: "1.0.30", deepseek: "0.2.2-rc.5", hermes: "0.22.4", pi: "1.6.0" };
 if (process.argv.includes("--version")) { console.log(versions[kind]); process.exit(0); }
 if (process.argv.includes("--help")) { console.log("--input-format stream-json --output-format stream-json --resume --permission-mode --setting-sources --strict-mcp-config"); process.exit(0); }
 if (process.argv.includes("status")) { console.log(JSON.stringify({ authenticated: true, loggedIn: true })); process.exit(0); }
@@ -77,6 +77,10 @@ for await (const line of createInterface({ input: process.stdin })) {
     modes: { currentModeId: "ask", availableModes: [{ id: "ask", name: "Ask" }, { id: "default", name: "Default" }, { id: "auto", name: "Auto" }, { id: "full", name: "Full" }] } });
   if (input.method === "initialize") { queryProcess = params.clientInfo?.name === "ai-bot-conversations"; reply({ protocolVersion: 1, agentCapabilities: { loadSession: kind !== "deepseek", sessionCapabilities: { list: {}, resume: {}, close: {} }, promptCapabilities: {}, mcpCapabilities: {} }, authMethods: kind === "grok" ? [{ id: "cached_token", name: "Native cached sign-in" }] : [] }); }
   else if (input.method === "authenticate") reply({});
+  else if (input.method === "session/new" && stored.createFixture) {
+    sessionId = stored.id; model = stored.model;
+    reply(config());
+  }
   else if (input.method === "session/list") reply({ sessions: [{ sessionId: stored.id, title: "Original project", cwd: stored.cwd, modelId: stored.modelInList === false ? undefined : stored.model, status: stored.status }, ...(stored.extraSessions ?? [])], nextCursor: null });
   else if (input.method === "session/load" || input.method === "session/resume") {
     if (!Array.isArray(params.mcpServers)) throw new Error("ACP session restoration requires its client MCP list.");

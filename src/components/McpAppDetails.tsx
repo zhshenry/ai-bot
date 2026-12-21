@@ -20,7 +20,7 @@ export function McpAppDetails({ page, app, server, connected, label, attention, 
       <CapabilityLine title={capability} line={t(app?.description ?? "apps.detail.mcpCapabilities")} />
     </AppDetailSection>
     <AppDetailSection kind="status">
-      <ConnectionList>
+      <ConnectionList connector>
         <ConnectionRow icon={local ? Terminal : Globe} stacked title={t(local ? "mcpDetail.local" : "mcpDetail.remote")}
           label={label} tone={pending ? "progress" : attention ? "attention" : connected ? "ready" : "neutral"} notice={restriction}>
           {app && server && <p>{t("mcp.field.name")} · <bdi>{server.name}</bdi></p>}

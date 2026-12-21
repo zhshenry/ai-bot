@@ -304,6 +304,7 @@ export async function launchVerificationServer(
   /** Programmatic web UI qualification against the fixture's static server. */
   staticDir?: string,
   connectorFixture?: { base: string; publicKey: string; cert: string },
+  enterprisePackages?: { directory: string; publicKey: string },
 ): Promise<VerificationServer> {
   if (connectorFixture && !/^https:\/\/127\.0\.0\.1:[1-9]\d{0,4}\/$/.test(connectorFixture.base))
     throw new ControlAiBotError("Connector verification requires an isolated loopback HTTPS server");
@@ -401,6 +402,14 @@ export async function launchVerificationServer(
     childEnv.NODE_EXTRA_CA_CERTS = join(dataDir, "connector-test.pem");
     writeFileSync(childEnv.NODE_EXTRA_CA_CERTS, cert);
     childEnv.AI_BOT_PUBLIC_CONNECTOR_SOURCE = JSON.stringify({ base, publicKey, keyId: "test" });
+  }
+  if (enterprisePackages) {
+    const base = pathToFileURL(join(enterprisePackages.directory, ".") + "/");
+    if (base.host) throw new ControlAiBotError("Connector verification requires a local directory");
+    childEnv.AI_BOT_ENTERPRISE_CONNECTOR_CONFIG = join(dataDir, "enterprise-fixture.json");
+    writeFileSync(childEnv.AI_BOT_ENTERPRISE_CONNECTOR_CONFIG, JSON.stringify({
+      base: base.href, publicKey: enterprisePackages.publicKey, keyId: "enterprise-test",
+    }));
   }
   // Opt-in live Local VM fixture: keep the temporary home and fake engine,
   // granting only the explicitly selected machine connection and static UI.

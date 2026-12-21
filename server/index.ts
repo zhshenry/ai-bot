@@ -6,6 +6,8 @@ import { RoutineUnchanged, type RoutineReview } from "./routine-change.ts";
 import { isRoutineReview } from "../shared/routine-request.ts";
 import { routineDecision } from "./routine-decision.ts";
 import { NATIVE_APPS } from "../shared/native-cli.ts";
+import { createNativeCliApps } from "./native-cli-apps.ts";
+import { createCodingSessions } from "./coding-sessions.ts";
 import { legacyWorkspaceHistory, LEGACY_WORKSPACE_READ_ONLY } from "./legacy-workspace-history.ts";
 import { remoteWorkspaceRefusal, remoteWorkspaceRetirement, retiredWorkspacePath } from "../shared/retired-workspaces.ts";
 import { defaultBotPerson } from "../shared/default-bot.ts";
@@ -8118,6 +8120,10 @@ async function beginTurn(
         approvalModeNow: () => liveApprovalMode(bot, threadId, commsDepth > 0),
         outboundNow: () => (store.projectBotForTask(bot.id, threadId) ?? bot).outbound,
         contactAccess: localOwnerTurn && !opts?.unattended && instance.driverKind === PI_AGENT_DRIVER ? createContactAccess(logins, bot, threadLanguage(threadId)) : undefined,
+        codingJobs: localOwnerTurn && !opts?.unattended && instance.driverKind === PI_AGENT_DRIVER
+          ? codingSessions.jobs(bot.id, threadId) : undefined,
+        codingWatch: localOwnerTurn && !opts?.unattended && instance.driverKind === PI_AGENT_DRIVER
+          ? (application, sessionId, start, signal, approve) => codingSessions.watch({ botId: bot.id, threadId, application, sessionId }, start, signal, approve) : undefined,
         workbuddyHistory: localOwnerTurn && !opts?.unattended && instance.driverKind === PI_AGENT_DRIVER ? localApps.workbuddyLocal.historyRequest(bot.id, threadLanguage(threadId)) : undefined,
         feishuSend: localOwnerTurn ? feishuChannel.sendTool(bot.id) : undefined,
         feishuBase: localOwnerTurn ? feishuChannel.tableTool(bot.id) : feishuUserTurn && task.imChannel === "feishu"
@@ -12065,6 +12071,35 @@ const persistAnnouncedMcpServers = (next: Record<string, unknown>) => { persistM
   ...(CLOUD_TEAM ? { ownProfile: (auth: RequestAuth, profile: { name?: string; avatarUrl?: string; aboutMe?: string }) => auth.kind === "session" ? (teamHost.saveMemberProfile(auth.session, profile), true) : false, ownHints: (auth: RequestAuth, hints: string[]) => auth.kind === "session" ? (teamWelcome.save(personKey(auth.session), { hints }), true) : false } : {}),
   resyncOpenCodeProviderKeys, revokeEngineCapabilities, reloadProviders, broadcast, drainQueuedSends,
 }); ROUTES.unshift(retiredAppRoutes); ROUTES.push(configRoutes);
+const codingSessions = createCodingSessions({
+  file: join(DATA_DIR, "providers", "coding-watches.json"),
+  apps: createNativeCliApps(providerConfigs, kind => PROVIDER_DRIVERS.find(driver => driver.driverKind === kind)),
+  configs: providerConfigs,
+  parent(botId, threadId) {
+    const bot = store.bot(botId), task = store.taskByThread(botId, threadId);
+    if (!SELF_HOSTED || !bot || bot.toolsOff || !task || task.imChannel || task.outside || restrictedExternalThread(threadId)) return;
+    return { botId, threadId, text: "", toolScope: toolScopeForTurn(botId) };
+  },
+  messages: threadId => store.activePath(threadId),
+  recordQueue({ threadId, sessionId }, receipt, queued) {
+    const text = serverLine(threadLanguage(threadId), queued ? "server.codingWatch.queued" : "server.codingWatch.queueUnknown", { session: sessionId, receipt });
+    store.appendMessage(threadId, { role: "bot", kind: "text", text });
+  },
+  deliver({ botId, threadId, application, sessionId }, event, count) {
+    const bot = store.bot(botId);
+    if (!bot || !store.taskByThread(botId, threadId)) return;
+    const app = NATIVE_APPS.find(item => item.instanceId === application)?.name ?? application;
+    const session = sessionId?.split(/[\\/]/).pop()?.slice(0, 12) ?? "";
+    const key = {
+      completed: "server.codingWatch.completed", failed: "server.codingWatch.failed", stopped: "server.codingWatch.stopped",
+      unverified: "server.codingWatch.unverified", discovered: "server.codingWatch.discovered", expired: "server.codingWatch.expired",
+    } as const;
+    const text = serverLine(threadLanguage(threadId), key[event], { app, session, count: count ?? 0 });
+    store.appendMessage(threadId, { role: "bot", kind: "text", text });
+    if (bot.notifications !== false) notify(buildNoticeNotification(bot, threadId, text), { routine: true });
+  },
+});
+ROUTES.push(codingSessions.routes);
 const instanceRoutes = createInstanceRoutes({
   store, cfg, registry, sessions, providerAuthSessions,
   hostedModels: Boolean(hostedModels),
@@ -12793,7 +12828,14 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
           if (body.method === "tools/call" && !claimTurnResource(internalCapability, `browser:${browser.session}`)) {
             throw Object.assign(new Error("another thread is using this browser — pause browser work until that thread finishes"), { status: 409 });
           }
-        }, stepContext(bot, internalCapability, () => liveTurnByThread.get(internalCapability.threadId) ?? null));
+        }, {
+          ...stepContext(bot, internalCapability, () => liveTurnByThread.get(internalCapability.threadId) ?? null),
+          waiting: id => signInCardWaits(signInMessage(bot.id, internalCapability.threadId, id)?.signIn),
+          requestHelp: instruction => {
+            requireActiveInternalCapability();
+            return handoffRequests.request(bot, internalCapability.threadId, {target:"browser",kind:"other",instruction});
+          },
+        });
         requireActiveInternalCapability(); if (body.method === "tools/call") browserSeats.used(internalCapability, browser.session);
         return json(res, 200, { result });
       } if (method === "POST" && path === "/api/internal/computer/mcp") {
@@ -14955,7 +14997,7 @@ const gracefulShutdown = createGracefulShutdown({
       webhookIngress?.server.close(); webhookIngress?.socketServer?.close();
       tunnelListener?.close(); 
     },
-    async () => { await managedDesktop.close(); await registry.disposeAll(); },
+    async () => { codingSessions.dispose(); await managedDesktop.close(); await registry.disposeAll(); },
     async () => { await dataEngine.closeAll().catch((error) => console.warn("data: close failed", error)); },
     async () => {
       const temporaries = [...temporaryBrowserSessions.keys()].map((botId) => forgetTemporaryBrowser(botId));

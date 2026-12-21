@@ -12,7 +12,7 @@ vi.mock("@trycua/cua-driver/embedded", () => ({
   EmbeddedCuaDriverHost: class {
     constructor(options) { this.binary = options.binaryPath; this.bundleId = options.hostBundleId; this.options = options; fixture.hosts.push(this); }
     static withOptions(options) { return new this(options); }
-    waitForExit() { return new Promise(() => {}); }
+    waitForExit() { return new Promise(resolve => { this.exit = resolve; }); }
     start(options) { return fixture.start(options); }
     stop = vi.fn(async () => {});
     uniffiDestroy = vi.fn();
@@ -46,6 +46,48 @@ afterEach(async () => {
 });
 
 describe("Windows owned CUA host", () => {
+  it("stops its own host for an update, suppresses retries and resumes only once", async () => {
+    await cua.startCua();
+    fixture.hosts[0].stop.mockImplementationOnce(async () => fixture.hosts[0].exit({ code: 0 }));
+    const resume = await cua.pauseCuaForUpdate();
+    expect(fixture.hosts[0].stop).toHaveBeenCalledOnce();
+    expect(fixture.hosts[0].uniffiDestroy).toHaveBeenCalledOnce();
+    expect((await cua.requestComputerUse())?.enabled).toBeFalsy();
+    expect(fixture.hosts).toHaveLength(1);
+    resume();
+    resume();
+    await expect.poll(() => fixture.start.mock.calls.length).toBe(2);
+  });
+
+  it("does not interrupt a host still starting or bring back a blocked driver", async () => {
+    const pending = Promise.withResolvers();
+    fixture.start.mockReturnValueOnce(pending.promise);
+    const started = cua.startCua();
+    await expect(cua.pauseCuaForUpdate()).rejects.toThrow("changing");
+    pending.reject(Object.assign(new Error("blocked"), { tag: "Spawn", inner: { reason: "Access is denied. (os error 5)" } }));
+    await started;
+    (await cua.pauseCuaForUpdate())();
+    expect(fixture.start).toHaveBeenCalledOnce();
+  });
+
+  it("never starts a missing host on rollback or resurrects a host after desktop shutdown", async () => {
+    (await cua.pauseCuaForUpdate())();
+    expect(fixture.hosts).toHaveLength(0);
+    await cua.startCua();
+    const resume = await cua.pauseCuaForUpdate();
+    await cua.stopCua();
+    resume();
+    expect(fixture.hosts).toHaveLength(1);
+  });
+
+  it("blocks the switch when stopping fails without starting a second host", async () => {
+    await cua.startCua();
+    fixture.hosts[0].stop.mockRejectedValueOnce(new Error("busy"));
+    await expect(cua.pauseCuaForUpdate()).rejects.toThrow("busy");
+    expect(fixture.hosts).toHaveLength(1);
+    await cua.pauseCuaForUpdate();
+    expect(fixture.hosts[0].stop).toHaveBeenCalledTimes(2);
+  });
 
   it("reports a failed host instead of launching or attaching to an unowned daemon", async () => {
     fixture.start.mockRejectedValue(new Error("fixture start failed"));

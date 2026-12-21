@@ -777,6 +777,7 @@ export function GroupView({ group, inForkPanel = false }: { group: Group; inFork
     ownerId: group.id,
     threadId: group.threadId,
     messages: group.messages,
+    turnActive: threadWorking,
     pinOn: [group.busyBotId, group.working, composerDock.pad],
     transcriptShown: !setupPending,
     hasMore: group.hasMore, rests: staysInView,

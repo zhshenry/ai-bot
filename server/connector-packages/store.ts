@@ -3,8 +3,8 @@ import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { z } from "zod";
 import { writeFileAtomic } from "../atomic.ts";
-import type { PublicConnectorId } from "../../shared/connector-packages.ts";
-import { readPublicAsset } from "./download.ts";
+import { isEnterpriseConnectorId, type ConnectorId } from "../../shared/connector-packages.ts";
+import { readAsset } from "./download.ts";
 import { validateAdapter } from "./adapter.ts";
 import {
   checkCompatibility, compareVersions, maxCatalogBytes, maxPackageBytes, packagePath,
@@ -25,11 +25,11 @@ const stored = z.strictObject({
 });
 type State = z.infer<typeof stored>;
 
-function stateFile(directory: string, id: PublicConnectorId) {
+function stateFile(directory: string, id: ConnectorId) {
   return join(directory, id === "github" ? "public-connectors.json" : id + ".json");
 }
 
-export function previouslyManaged(directory: string, id: PublicConnectorId) {
+export function previouslyManaged(directory: string, id: ConnectorId) {
   const path = stateFile(directory, id);
   if (!existsSync(path)) return false;
   try {
@@ -46,14 +46,15 @@ function currentOffer(signed: SignedCatalog, source: PublicSource) {
 }
 
 export class PublicConnectorStore {
-  private readonly file: string;
+  readonly file: string;
   private readonly source: PublicSource;
-  readonly id: PublicConnectorId;
+  readonly id: ConnectorId;
   private pending?: { token: string; body: string; instance?: string; reuse: boolean };
   private download?: AbortController;
 
-  constructor(directory: string, source: PublicSource, id: PublicConnectorId = "github") {
+  constructor(directory: string, source: PublicSource, id: ConnectorId = "github") {
     mkdirSync(directory, { recursive: true, mode: 0o700 });
+    if (isEnterpriseConnectorId(id) !== (source.kind === "enterprise")) throw new Error("Incorrect connector source");
     this.id = id;
     this.file = stateFile(directory, id);
     this.source = { ...source };
@@ -88,7 +89,7 @@ export class PublicConnectorStore {
   }
 
   async refresh(signal: AbortSignal) {
-    const raw = await readPublicAsset(this.source.base, "connectors.json", maxCatalogBytes * 2, signal);
+    const raw = await readAsset(this.source, "connectors.json", maxCatalogBytes * 2, signal);
     signal.throwIfAborted();
     this.acceptCatalog(JSON.parse(raw.toString("utf8")));
   }
@@ -144,7 +145,7 @@ export class PublicConnectorStore {
     const token = randomUUID();
     const reuse = repairDependency && previous?.sha256 === item.sha256 && !previous.revoked;
     this.pending = { token, body: state.latest.body, instance: previous?.instance, reuse };
-    return { token, source: this.source.base, ...item, bytes: reuse ? 0 : item.bytes, installedVersion: previous?.version,
+    return { token, source: this.source.base.startsWith("file:") ? "offline" : this.source.base, ...item, bytes: reuse ? 0 : item.bytes, installedVersion: previous?.version,
       addedTools: item.manifest.tools.filter(name => !(state.approved ?? previous?.tools)?.includes(name)) };
   }
 
@@ -174,7 +175,7 @@ export class PublicConnectorStore {
       if (!item) throw new Error("Connector no longer offered");
       const bytes = plan.reuse && state.installed
         ? Buffer.from(state.installed.bytes, "base64")
-        : await readPublicAsset(this.source.base, packagePath(item), item.bytes, combined, progress);
+        : await readAsset(this.source, packagePath(item), item.bytes, combined, progress);
       recheck();
       currentOffer(state.latest, this.source);
       const adapter = verifyPackage(bytes, item, this.source)["adapter.js"];

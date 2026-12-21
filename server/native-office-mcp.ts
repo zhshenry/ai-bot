@@ -2,6 +2,7 @@ import { TMEET_TOOLS, callTmeet, tmeetDataKeys, validTmeet } from "./native-offi
 import { StringDecoder } from "node:string_decoder";
 import { meetingContentQuerySchema, meetingTranscriptQuerySchema } from "../shared/office-meeting.ts";
 import { officeRunner } from "./native-office/cli.ts";
+import { loadOfficePackage, officePackagePrefix, officeToolAllowed } from "./native-office/enterprise.ts";
 import { officeFailure } from "./native-office/errors.ts";
 import { weclawAccount, weclawIdentity, WeclawContentClient } from "./native-office/meeting-content.ts";
 import { WeclawFailure } from "./native-office/weclaw-gateway.ts";
@@ -14,12 +15,18 @@ import { WELINK_MAIL_TOOLS, welinkMailTool } from "../shared/welink-mail.ts";
 import { WelinkMailError } from "./native-office/welink-mail-data.ts";
 import { welinkMailFailure } from "./native-office/welink-mail.ts";
 
-const [id, executable, account, fixtureOrigin] = process.argv.slice(2);
+const [id, executable, account, fixtureOrigin] = process.argv.slice(2).filter(arg => !arg.startsWith(officePackagePrefix));
+const checkPackage = id === "welink" || id === "weclaw" ? loadOfficePackage(id, process.argv.slice(5)) : undefined;
 if (!["welink", "weclaw", "tmeet"].includes(id || "") || !executable || !account || !/^[a-z0-9._-]{1,128}$/i.test(account)) throw new Error("Invalid native office connection");
 const boundEnv = id === "weclaw" ? process.env.WECLAW_BOUND_ENV : undefined;
 if (boundEnv && !/^[a-z0-9._-]{1,32}$/.test(boundEnv)) throw new Error("Invalid employee assistant environment binding");
 const originalRunner = officeRunner(id as "welink" | "weclaw" | "tmeet", executable, fixtureOrigin);
-const runner = { ...originalRunner, run: async (...args: Parameters<typeof originalRunner.run>) => { const value = await originalRunner.run(...args); if (boundEnv && args[0][0] === "whoami" && weclawIdentity(value).env !== boundEnv) throw new WeclawFailure("Employee Assistant environment changed.", { reason: "account-mismatch" }); return value; } };
+const runner = { ...originalRunner, run: async (...args: Parameters<typeof originalRunner.run>) => {
+  checkPackage?.();
+  const value = await originalRunner.run(...args);
+  if (boundEnv && args[0][0] === "whoami" && weclawIdentity(value).env !== boundEnv) throw new WeclawFailure("Employee Assistant environment changed.", { reason: "account-mismatch" });
+  return value;
+} };
 const canWriteMeeting = process.env.AI_BOT_OFFICE_CONFIRMED_CHAT === "1" && process.env.AI_BOT_TMEET_INTERACTIVE === "1"
   && process.env.AI_BOT_TMEET_READ_ONLY !== "1";
 const meetingKeys = id === "tmeet" ? tmeetDataKeys(process.env.AI_BOT_TMEET_DATA_KEYS) : undefined;
@@ -39,6 +46,9 @@ const weclawTools = [
 async function call(request: { name: string; arguments?: unknown; id?: string | number }, signal: AbortSignal) {
   try {
     let answer: unknown;
+    checkPackage?.();
+    if ((id === "welink" || id === "weclaw") && !officeToolAllowed(id, request.name, request.arguments))
+      throw Object.assign(new Error("Office connector permission denied"), { preflight: true });
     if (id === "tmeet") {
       if (!runner.fixture && !await validTmeet(executable!).catch(() => false)) throw Object.assign(new Error("Invalid Tencent Meeting component"), { preflight: true });
       answer = await callTmeet(runner, account!, request.name, request.arguments, signal, canWriteMeeting, meetingKeys, meetingCode);
@@ -60,6 +70,7 @@ async function call(request: { name: string; arguments?: unknown; id?: string | 
       else if (request.name === "WECLAW_TRANSCRIPT") answer = await client.meetingTranscript(meetingTranscriptQuerySchema.parse(request.arguments), signal);
       else throw new Error("Unknown employee assistant tool");
     }
+    checkPackage?.();
     const raw = JSON.stringify(answer);
     return { content: [{ type: "text", text: raw.length <= 100_000 ? raw : JSON.stringify({ partial: true, output: raw.slice(0, 90_000), instruction: "Result too large. Narrow the query; do not describe this as complete." }) }] };
   } catch (error) {
@@ -85,7 +96,12 @@ process.stdin.on('data', (chunk: Buffer) => {
     const reply = (result: unknown) => send({ jsonrpc: '2.0', id: frame.id, result });
     if (frame.method === 'initialize') reply({ protocolVersion: '2024-11-05', capabilities: { tools: {} }, serverInfo: { name: 'ai-bot-' + id, version: '1.0.0' } });
     else if (frame.method === 'ping') reply({});
-    else if (frame.method === 'tools/list') reply({ tools: id === "tmeet" ? TMEET_TOOLS.filter(tool => canWriteMeeting || tool.name === "TMEET_READ") : id === 'welink' ? [...WELINK_TOOLS, ...WELINK_MAIL_TOOLS] : weclawTools });
+    else if (frame.method === 'tools/list') {
+      try { checkPackage?.(); } catch { reply({ tools: [] }); continue; }
+      reply({ tools: id === "tmeet" ? TMEET_TOOLS.filter(tool => canWriteMeeting || tool.name === "TMEET_READ")
+        : id === "welink" ? [...WELINK_TOOLS, ...WELINK_MAIL_TOOLS].filter(tool => officeToolAllowed("welink", tool.name, undefined, true))
+          : weclawTools.filter(tool => officeToolAllowed("weclaw", tool.name, undefined, true)) });
+    }
     else if (frame.method === 'tools/call' && typeof frame.params?.name === 'string' && pending.size < 16) {
       const key = String(frame.id), controller = new AbortController(); pending.set(key, controller);
       void call({ name: frame.params.name, arguments: frame.params.arguments, id: frame.id }, controller.signal).then(reply).finally(() => pending.delete(key));

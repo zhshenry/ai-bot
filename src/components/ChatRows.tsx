@@ -50,7 +50,7 @@ export const ActivityChip = memo(function ActivityChip({ message, queries, place
   const comm = message.comm;
   if (comm) return <RoomHandoffChip message={message} comm={comm} bots={bots} dispatch={dispatch} threadId={threadId} />;
   if (isCommunicationActivity(message)) return <WeLinkReceivedCards message={message} queries={queries} threadId={threadId} />;
-  if (applicationRequest(message)) return <ApplicationTaskCard message={message} threadId={threadId} bot={bots.find(bot => bot.threadId === threadId)} live={liveTools.has(message.id)} />;
+  if (applicationRequest(message)) return <ApplicationTaskCard message={message} creation={queries?.[0]} threadId={threadId} bot={bots.find(bot => bot.threadId === threadId)} live={liveTools.has(message.id)} />;
   return <ToolActivity tool={tool} live={liveTools.has(message.id)} place={toolPlace(tool.name, place)} source={{ threadId, messageId: message.id }} />;
 });
 

@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setLocale } from "../lib/i18n";
 import { StreamingReplyContext } from "@/state/live-reply";
 
@@ -39,6 +39,7 @@ describe("a streaming reply's blocks fade in once", () => {
   });
   afterEach(() => {
     act(() => root.unmount());
+    vi.unstubAllGlobals();
     host.remove();
   });
 
@@ -54,6 +55,32 @@ describe("a streaming reply's blocks fade in once", () => {
     expect(added("First grows ")).toEqual([]);
     expect(added("First grows\n\nSecond ")).toEqual(["p:Second"]);
     expect(added("First grows\n\nSecond part\n\nThird")).toEqual(["p:Third"]);
+  });
+
+  it("fades only appended text ranges and releases them on save without wrapping the text", async () => {
+    const highlights = new Map<string, Set<StaticRange>>();
+    vi.stubGlobal("CSS", { highlights });
+    vi.stubGlobal("Highlight", Set);
+    vi.stubGlobal("StaticRange", class { constructor(range: StaticRangeInit) { Object.assign(this, range); } });
+    vi.stubGlobal("matchMedia", () => ({ matches: false }));
+    draw("核对中");
+    const first = markdown().querySelector("p")!.firstChild;
+    draw("核对中，已查到三个结果。");
+    const ranges = () => [...highlights.values()].flatMap(layer => [...layer]);
+    await vi.waitFor(() => expect(ranges()).toHaveLength(3), { interval: 5 });
+    expect(ranges().sort((a, b) => a.startOffset - b.startOffset).map(range => [range.startOffset, range.endOffset])).toEqual([[3, 6], [6, 9], [9, 12]]);
+    expect(ranges().every(range => range.startContainer === first && range.endContainer === first)).toBe(true);
+    expect(markdown().querySelector("p")!.childNodes).toHaveLength(1);
+    draw("核对中，已查到三个结果。", false);
+    expect(ranges()).toHaveLength(0);
+  });
+
+  it("keeps answer and presence transitions in place and limits tool entry to normal motion", () => {
+    const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../styles.css"), "utf8");
+    const enter = css.match(/@keyframes turn-answer-in \{[\s\S]*?\n\}/)?.[0];
+    expect(enter).toContain("opacity: 0");
+    expect(enter).not.toMatch(/transform|scale|translate/);
+    expect(css).toMatch(/@media \(prefers-reduced-motion: no-preference\) \{\s*\.turn-tool-enter \{/);
   });
 
   it("keeps a list and a table when they finish", () => {
@@ -75,7 +102,8 @@ describe("a streaming reply's blocks fade in once", () => {
     const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../styles.css"), "utf8").replace(/\r\n/g, "\n");
     const media = css.match(/@media \(prefers-reduced-motion: no-preference\) \{\n {2}\.chat-md\[data-streaming\] > \*,[\s\S]*?\n\}\n/)?.[0];
     expect(media, "the fade sits inside prefers-reduced-motion: no-preference").toBeDefined();
-    expect(media).toContain("transition: opacity 600ms ease-out;");
+    expect(media).toContain("transition: opacity 320ms ease-out;");
+    expect(media?.match(/::highlight\(reply-ink-\d+\) \{ color: color-mix\(in srgb, var\(--color-ink\)/g)).toHaveLength(8);
     expect(media).toMatch(/@starting-style \{\s*\.chat-md\[data-streaming\] > \*,\s*\.chat-md\[data-streaming\] \[data-stream-fade\] \{\s*opacity: 0;\s*\}\s*\}/);
     expect(media, "no keyframes: nothing runs after a block is in").not.toMatch(/animation|@keyframes|infinite/);
     expect(css.match(/\.chat-md\[data-streaming\] (?:> \*|\[data-stream-fade\])/g)).toHaveLength(4);

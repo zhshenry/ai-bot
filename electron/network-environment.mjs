@@ -31,7 +31,7 @@ async function pingW3(run) {
   }
 }
 
-export function createNetworkEnvironment({ request = fetch, networkKey = topology, clock = Date.now, interfaces = networkInterfaces, runPing = execute } = {}) {
+export function createNetworkEnvironment({ companyOnly = false, request = fetch, networkKey = topology, clock = Date.now, interfaces = networkInterfaces, runPing = execute } = {}) {
   let cached = null;
   let active = null;
 
@@ -56,7 +56,7 @@ export function createNetworkEnvironment({ request = fetch, networkKey = topolog
     const result = Promise.all([
       pingW3(runPing),
       address ? probe(COMPANY_PROBE + "?ip=" + encodeURIComponent(address), true) : false,
-      probe(PUBLIC_PROBE, false),
+      companyOnly ? false : probe(PUBLIC_PROBE, false),
     ]).then(([w3, idata, online]) => {
       if (active?.result !== result || networkKey(interfaces()) !== key) return read();
       const company = w3 || idata;

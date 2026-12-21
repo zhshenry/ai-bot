@@ -5,6 +5,46 @@ import { avoidedTime, coverageParts, selectCoverage, suite } from "./handoff-bat
 import { preflightSteps, unclassifiedSources } from "./preflight.mjs";
 
 const testFile = /^(?:server|src)\/.*\.test\.[cm]?[jt]sx?$/;
+const selector = "scripts/release/preflight.mjs";
+const selectionFiles = [selector, "scripts/release/preflight.test.ts", "docs/operations/release-notes.json"];
+
+const plainRule = /^  \{ source: \/((?:\\.|[^/\\\n])+)\/,\s+files: \[("[\w./-]+"(?:,\s+"[\w./-]+")*)\] \},\n/gm;
+
+export function checkRuleScope(before, after, files) {
+  const original = before.replace(/\r\n/g, "\n");
+  for (const [row, pattern, names] of after.replace(/\r\n/g, "\n").matchAll(plainRule)) {
+    if (original.includes(row)) continue;
+    const source = new RegExp(pattern);
+    const tests = JSON.parse("[" + names + "]");
+    if (!files.some(file => source.test(file) || tests.includes(file))) {
+      throw new Error("New preflight rule has no matching source or test in the reviewed scope: " + names);
+    }
+  }
+}
+
+function selectorCode(text) {
+  return text.replace(/\r\n/g, "\n").replace(plainRule, "");
+}
+
+async function contractInputs(root, report, flags, workspace, changed) {
+  const base = report.selection.base;
+  if (!existsSync(inside(root, selector))) return;
+  const diff = await git(root, ["diff", "--name-only", "--no-renames", "-z", base, "--"]);
+  const paths = [...new Set([...diff.split("\0"), ...changed.split("\0")].filter(Boolean))].sort();
+  const files = {}, others = [];
+  for (const file of new Set([...selectionFiles, ...paths])) {
+    const path = inside(root, file);
+    const bytes = existsSync(path) ? readFileSync(path) : null;
+    if (selectionFiles.includes(file)) {
+      files[file] = bytes && hash(bytes);
+      if (file === selector) others.push([file, hash(selectorCode(bytes.toString()))]);
+    } else others.push([file, bytes && hash(bytes)]);
+  }
+  const family = hash(JSON.stringify([workspace, base, report.selection.platform, report.environment, flags, others]));
+  return {family, files};
+}
+
+const inputKey = ({family, files, contracts}) => hash(JSON.stringify([family, files, contracts]));
 const localChange = file => /^docs\/.*\.md$/.test(file) || testFile.test(file) ||
   /^(?:src\/components\/(?:VaultSettings|announcements\/UpgradeHighlights)\.tsx|server\/native-cli-apps\.ts)$/.test(file) ||
   (/^src\/components\/feedback\/.*\.tsx$/.test(file) && !unclassifiedSources([file]).length);
@@ -25,32 +65,43 @@ export async function validationInputs(root, report, workspace) {
   const flags = Object.keys(process.env).filter(key => /^(AI_BOT_|VITEST|NODE_|CI$|GITHUB_ACTIONS$|npm_execpath$)/.test(key))
     .sort().map(key => [key, process.env[key]]);
   const family = hash(JSON.stringify([workspace, head, report.selection.base, report.selection.platform, report.environment, index, globalInputs, flags]));
-  return {family, files, key: hash(JSON.stringify([family, files]))};
+  const contracts = await contractInputs(root, report, flags, workspace, changed);
+  const inputs = {family, files, contracts};
+  return {...inputs, key: inputKey(inputs)};
 }
 
-export async function matchingChecks(receipts, inputs, findTests) {
+export async function matchingChecks(receipts, inputs, findTests, dependencies = {}) {
   const saved = new Map(), groups = [], impacts = new Map();
   for (const receipt of [...new Set(receipts)].reverse()) {
     const bytes = readFileSync(receipt), report = JSON.parse(bytes);
-    if (report.status !== "passed" || report.blockers?.length || report.inputs?.family !== inputs.family ||
-        report.validationKey !== hash(JSON.stringify([inputs.family, report.inputs.files]))) continue;
-    const changed = [...new Set([...Object.keys(inputs.files), ...Object.keys(report.inputs.files)])]
-      .filter(file => inputs.files[file] !== report.inputs.files[file]);
+    if (report.status !== "passed" || report.blockers?.length || !report.inputs ||
+        report.validationKey !== inputKey(report.inputs)) continue;
+    const selectionOnly = report.inputs.family !== inputs.family;
+    if (selectionOnly && (!inputs.contracts || inputs.contracts.family !== report.inputs.contracts?.family)) continue;
+    const current = selectionOnly ? inputs.contracts.files : inputs.files;
+    const previous = selectionOnly ? report.inputs.contracts.files : report.inputs.files;
+    const changed = [...new Set([...Object.keys(current), ...Object.keys(previous)])]
+      .filter(file => current[file] !== previous[file]);
+    if (selectionOnly && (!changed.includes(selector) || changed.some(file => !selectionFiles.includes(file) || !current[file] || !previous[file]))) continue;
     const exact = !changed.length;
     const sources = changed.filter(file => !file.startsWith("docs/"));
-    if (sources.some(file => !inputs.files[file] || !localChange(file))) continue;
+    if (!selectionOnly && sources.some(file => !inputs.files[file] || !localChange(file))) continue;
     let impacted = impacts.get(report.validationKey);
     if (!impacted) {
       const consumers = [];
       let unknown = false;
-      for (const file of sources) {
+      for (const file of selectionOnly ? changed : sources) {
         const found = await findTests([file]);
-        if (!Array.isArray(found) || !found.length && !testFile.test(file)) { unknown = true; break; }
-        consumers.push(...found);
+        if (!Array.isArray(found) || !selectionOnly && !found.length && !testFile.test(file)) { unknown = true; break; }
+        for (const test of found) {
+          const paths = dependencies[test] ??= [];
+          if (!paths.includes(file)) paths.push(file);
+          consumers.push(test);
+        }
       }
       if (unknown) continue;
       impacted = new Set([...sources, ...consumers]);
-      if (sources.length) for (const step of preflightSteps(sources, report.selection.base, report.selection.platform)) {
+      if (!selectionOnly && sources.length) for (const step of preflightSteps(sources, report.selection.base, report.selection.platform)) {
         for (const arg of step.args) if (arg.includes(".test.")) impacted.add(arg);
       }
       impacts.set(report.validationKey, impacted);

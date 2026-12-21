@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { spawn } from "node:child_process";
 import { EventEmitter } from "node:events";
-import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, statSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, statSync, symlinkSync, unlinkSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, join, resolve } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -786,6 +786,44 @@ describe("finding the browser engine", () => {
     expect(browserEngineStatus({ dataDir, env: { ...env, AI_BOT_AGENT_BROWSER_PATH: override }, exists, versionOf: () => AGENT_BROWSER_VERSION })).toMatchObject({ kind: "ready", binaryPath: override, managed: false });
     files.delete(pinned);
     expect(browserEngineStatus({ dataDir, env, exists, versionOf: () => AGENT_BROWSER_VERSION })).toMatchObject({ kind: "ready", binaryPath: pathBinary, managed: false });
+  });
+
+  it("uses the Windows silent launcher for bundled shell overrides, including isolated fixtures", () => {
+    const resources = mkdtempSync(join(tmpdir(), "aibot shell "));
+    scratch.push(resources);
+    const bundle = browserBundlePaths(join(resources, "browser-engine"), "win32-x64");
+    mkdirSync(bundle.licenses, { recursive: true });
+    mkdirSync(join(bundle.chrome, ".."), { recursive: true });
+    for (const file of [bundle.engine, bundle.chrome, bundle.launcher, bundle.manifest]) writeFileSync(file, "fixture");
+    const spec = (env: NodeJS.ProcessEnv, launcher?: Record<string, string>) => agentBrowserIntegration({
+      binaryPath: bundle.engine, session: "quiet", encryptionKey: "key", platform: "win32", arch: "x64", env, launcher,
+    }).env;
+    for (const env of [
+      { AGENT_BROWSER_EXECUTABLE_PATH: bundle.chrome },
+      { AGENT_BROWSER_EXECUTABLE_PATH: bundle.launcher },
+      { AGENT_BROWSER_EXECUTABLE_PATH: bundle.chrome, AI_BOT_RESOURCES_PATH: resources },
+    ]) {
+      const launch = spec(env);
+      expect(launch.AGENT_BROWSER_EXECUTABLE_PATH).toBe(bundle.launcher);
+      expect(launch.AGENT_BROWSER_ARGS.split("\n").filter(arg => arg.startsWith("--use-angle="))).toEqual(["--use-angle=default"]);
+    }
+    const named = spec({}, { AGENT_BROWSER_EXECUTABLE_PATH: bundle.chrome, AGENT_BROWSER_ARGS: "--use-angle=d3d11" });
+    expect(named.AGENT_BROWSER_EXECUTABLE_PATH).toBe(bundle.launcher);
+    expect(named.AGENT_BROWSER_ARGS.split("\n").filter(arg => arg.startsWith("--use-angle="))).toEqual(["--use-angle=d3d11"]);
+    for (const file of ["chrome.exe", "msedge.exe", "chrome-headless-shell.exe"]) {
+      const path = join(resources, "outside", file);
+      const external = spec({ AGENT_BROWSER_EXECUTABLE_PATH: path });
+      expect(external.AGENT_BROWSER_EXECUTABLE_PATH).toBe(path);
+      expect(external.AGENT_BROWSER_ARGS).not.toContain("--use-angle=");
+    }
+    const unrelated = agentBrowserIntegration({
+      binaryPath: join(resources, "external.exe"), session: "external", encryptionKey: "key", platform: "win32",
+      env: { AGENT_BROWSER_EXECUTABLE_PATH: bundle.chrome },
+    });
+    expect(unrelated.env.AGENT_BROWSER_EXECUTABLE_PATH).toBe(bundle.chrome);
+    expect(unrelated.env.AGENT_BROWSER_ARGS).not.toContain("--use-angle=");
+    unlinkSync(bundle.launcher);
+    expect(() => spec({ AGENT_BROWSER_EXECUTABLE_PATH: bundle.chrome })).toThrow(/launcher/i);
   });
 
   it("hands agent-browser the Chrome AI Bot prepared instead of the bundled shell, never when it attaches to the person's Chrome", () => {

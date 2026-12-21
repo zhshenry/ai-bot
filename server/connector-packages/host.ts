@@ -1,59 +1,79 @@
 import { createPublicKey } from "node:crypto";
-import { join } from "node:path";
+import { readFileSync } from "node:fs";
+import { join, dirname, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import { z } from "zod";
-import { publicConnectorIds, type ConnectorPackageStatus, type ConnectorPlan, type PublicConnectorId } from "../../shared/connector-packages.ts";
+import { createNetworkEnvironment } from "../../electron/network-environment.mjs";
+import { enterpriseConnectorIds, isEnterpriseConnectorId, publicConnectorIds, type ConnectorPackageStatus, type ConnectorPlan, type ConnectorId } from "../../shared/connector-packages.ts";
 import { installTmeetDependency, tmeetDependency } from "../native-office/tmeet-connection.ts";
-import { readPublicAsset } from "./download.ts";
+import { readAsset } from "./download.ts";
 import { maxCatalogBytes, type PublicSource } from "./format.ts";
 import { activeConnector, switchConnector } from "./runtime.ts";
 import { PublicConnectorStore } from "./store.ts";
-import { configuredConnectorSource } from "./source.ts";
+import { configuredConnectorSource, enterpriseConfigPath, publicConnectorSource } from "./source.ts";
 
 export function publicSource(version: string, value = configuredConnectorSource()): PublicSource | undefined {
-  if (!value) return;
-  const spec = z.strictObject({ base: z.url(), keyId: z.string().min(1), publicKey: z.string().startsWith("-----BEGIN PUBLIC KEY-----") }).parse(JSON.parse(value));
+  if (value) return parseSource(version, JSON.parse(value), "public");
+}
+
+export function enterpriseSource(version: string, file = enterpriseConfigPath()): PublicSource | undefined {
+  if (!file) return;
+  if (/^[\\/]{2}/.test(file)) throw new Error("Enterprise configuration must be local");
+  const config = JSON.parse(readFileSync(file, "utf8").replace(/^\uFEFF/, ""));
+  if (config.base === "./dist/") config.base = pathToFileURL(resolve(dirname(file), "dist") + "/").href;
+  return parseSource(version, config, "enterprise");
+}
+
+function parseSource(version: string, value: unknown, kind: "public" | "enterprise"): PublicSource {
+  const spec = z.strictObject({ base: z.url(), keyId: z.string().min(1), publicKey: z.string().startsWith("-----BEGIN PUBLIC KEY-----") }).parse(value);
   const base = new URL(spec.base);
-  if (base.protocol !== "https:" || base.username || base.password || base.search || base.hash || !base.pathname.endsWith("/")) throw new Error("Invalid public source");
+  const local = kind === "enterprise" && base.protocol === "file:" && !base.host && !base.pathname.startsWith("//");
+  if ((!local && base.protocol !== "https:") || base.username || base.password || base.search || base.hash || !base.pathname.endsWith("/")) throw new Error("Invalid connector source");
   const key = createPublicKey(spec.publicKey);
   if (key.asymmetricKeyType !== "ed25519") throw new Error("Invalid public key");
-  return { key, keyId: spec.keyId, base: base.href, hostVersion: version, platform: process.platform + "-" + process.arch };
+  if (kind === "enterprise" && (key.equals(createPublicKey(publicConnectorSource.publicKey))
+    || spec.keyId === publicConnectorSource.keyId || base.hostname === new URL(publicConnectorSource.base).hostname))
+    throw new Error("Enterprise source must be independent");
+  const network = kind === "enterprise" && !local ? createNetworkEnvironment({ companyOnly: true }) : undefined;
+  return { kind, company: network && (async () => (await network.read(true)).company), key, keyId: spec.keyId, base: base.href, hostVersion: version, platform: process.platform + "-" + process.arch };
 }
 
 type Transfer = { plan: ConnectorPlan; progress?: { received: number; total: number } };
 type Options = {
   dataDir: string;
   source: PublicSource;
-  changed: (id: PublicConnectorId) => void;
+  changed: (id: ConnectorId) => void;
 };
 
 export class ConnectorHost {
   private readonly options: Options;
-  private readonly stores = new Map<PublicConnectorId, PublicConnectorStore>();
-  private readonly transfers = new Map<PublicConnectorId, Transfer>();
+  private readonly stores = new Map<ConnectorId, PublicConnectorStore>();
+  private readonly transfers = new Map<ConnectorId, Transfer>();
   private refreshTask?: Promise<void>;
   private checked = 0;
   private offline = false;
 
   constructor(options: Options) {
     this.options = options;
-    for (const id of publicConnectorIds) {
+    for (const id of options.source.kind === "enterprise" ? enterpriseConnectorIds : publicConnectorIds) {
       this.stores.set(id, new PublicConnectorStore(join(options.dataDir, "connector-packages"), options.source, id));
       this.activate(id);
     }
   }
 
-  private store(id: PublicConnectorId) {
+  private store(id: ConnectorId) {
     return this.stores.get(id)!;
   }
 
-  private activate(id: PublicConnectorId) {
+  private activate(id: ConnectorId) {
     const store = this.store(id);
     const previous = activeConnector(id);
     let next;
     try {
       const item = store.status();
       next = item?.config && item.enabled && !item.revoked
-        ? { config: item.config, instance: item.instance, tools: item.tools, adapter: item.adapter }
+        ? { config: item.config, instance: item.instance, tools: item.tools, adapter: item.adapter,
+          ...((id === "welink" || id === "weclaw") && { stateFile: store.file, sha256: item.sha256 }) }
         : item || store.removed() ? null : undefined;
     } catch {
       next = null;
@@ -68,7 +88,7 @@ export class ConnectorHost {
     if (!force && Date.now() - this.checked < 60000) return;
     const { source } = this.options;
     this.refreshTask = (async () => {
-      const bytes = await readPublicAsset(source.base, "connectors.json", maxCatalogBytes * 2, AbortSignal.timeout(30000));
+      const bytes = await readAsset(source, "connectors.json", maxCatalogBytes * 2, AbortSignal.timeout(30000));
       const signed = JSON.parse(bytes.toString("utf8"));
       const writes = Array.from(this.stores, ([id, store]) => [id, store.stageCatalog(signed)] as const);
       for (const [id, save] of writes) {
@@ -83,7 +103,7 @@ export class ConnectorHost {
     return this.refreshTask;
   }
 
-  async status(id: PublicConnectorId): Promise<ConnectorPackageStatus> {
+  async status(id: ConnectorId): Promise<ConnectorPackageStatus> {
     const store = this.store(id);
     const item = store.status();
     const offer = this.offline ? undefined : this.available(id);
@@ -97,17 +117,17 @@ export class ConnectorHost {
     };
   }
 
-  private available(id: PublicConnectorId) {
+  private available(id: ConnectorId) {
     try { return this.store(id).offer(); } catch { return; }
   }
 
-  async prepare(id: PublicConnectorId): Promise<ConnectorPlan> {
+  async prepare(id: ConnectorId): Promise<ConnectorPlan> {
     await this.refresh(this.offline);
-    if (this.offline) throw new Error("Public catalog unavailable");
+    if (this.offline) throw new Error("Connector catalog unavailable");
     const dependency = id === "tmeet" ? await tmeetDependency(this.options.dataDir) : undefined;
     const item = this.store(id).prepare(dependency?.installed === false);
     const plan: ConnectorPlan = {
-      token: item.token, source: item.source, version: item.manifest.version,
+      token: item.token, source: isEnterpriseConnectorId(id) ? "enterprise" : item.source, version: item.manifest.version,
       bytes: item.bytes + (dependency?.bytes ?? 0), changes: item.changes,
       permissions: item.manifest.tools, addedPermissions: item.addedTools,
       dependencies: dependency ? [{ name: "tmeet", version: dependency.version, bytes: dependency.bytes,
@@ -117,7 +137,7 @@ export class ConnectorHost {
     return plan;
   }
 
-  async install(id: PublicConnectorId, token: string, signal: AbortSignal, approveAdded = false) {
+  async install(id: ConnectorId, token: string, signal: AbortSignal, approveAdded = false) {
     const transfer = this.transfers.get(id);
     if (!transfer || transfer.plan.token !== token || transfer.progress) throw new Error("Confirmation required");
     const total = transfer.plan.bytes;
@@ -141,7 +161,7 @@ export class ConnectorHost {
     }
   }
 
-  manage(id: PublicConnectorId, action: "cancel" | "enable" | "disable" | "uninstall", token?: string) {
+  manage(id: ConnectorId, action: "cancel" | "enable" | "disable" | "uninstall", token?: string) {
     const store = this.store(id);
     if (action === "cancel") {
       if (!token || this.transfers.get(id)?.plan.token !== token) throw new Error("Stale confirmation");

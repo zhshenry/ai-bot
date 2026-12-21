@@ -12,6 +12,27 @@ import { launchWorkBuddyPipe } from "./workbuddy-bridge.ts";
 import { PeerBridgeError } from "./peer-protocol.ts";
 
 const owned: Array<{ directory: string; child?: ChildProcess }> = [];
+function readHeartbeat(file: string) {
+  try {
+    const value = readFileSync(file, "utf8");
+    return /^\d+$/.test(value) ? Number(value) : 0;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return 0;
+    throw error;
+  }
+}
+
+test("a bridge can connect before the first complete heartbeat", () => {
+  const directory = mkdtempSync(join(tmpdir(), "aibot-peer-pipe-"));
+  owned.push({ directory });
+  const file = join(directory, "heartbeat");
+  expect(readHeartbeat(file)).toBe(0);
+  writeFileSync(file, "");
+  expect(readHeartbeat(file)).toBe(0);
+  writeFileSync(file, "1");
+  expect(readHeartbeat(file)).toBe(1);
+});
+
 afterEach(async () => {
   for (const entry of owned.splice(0)) {
     if (entry.child?.pid && entry.child.exitCode === null) {
@@ -68,7 +89,11 @@ test.each([
     expect((await value.bridge.request<any>("checkin-status", {}, AbortSignal.timeout(20000))).campaigns[0].claimStatus).toBe("CLAIMED");
   }
   value.bridge.disconnect(); await expect(value.bridge.request("list", {}, AbortSignal.timeout(2000))).rejects.toThrow("offline"); await value.bridge.reconnect(AbortSignal.timeout(8000));
-  const before = Number(readFileSync(heartbeat, "utf8")); value.bridge.dispose(); await expect.poll(() => Number(readFileSync(heartbeat, "utf8")), { timeout: 3000 }).toBeGreaterThan(before + 2); expect(entry.child?.exitCode).toBeNull();
+  let before = 0;
+  await expect.poll(() => (before = readHeartbeat(heartbeat)), { timeout: 3000 }).toBeGreaterThan(0);
+  value.bridge.dispose();
+  await expect.poll(() => readHeartbeat(heartbeat), { timeout: 3000 }).toBeGreaterThan(before + 2);
+  expect(entry.child?.exitCode).toBeNull();
 }, 60000);
 
 test("OfficeAce accepts only its supported build and keeps the logged-in window open on disconnect", async () => {

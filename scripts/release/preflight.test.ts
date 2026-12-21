@@ -6,6 +6,12 @@ import { splitContracts } from "./contract-shards.mjs";
 import { CONTRACTS, fullWindowsMatrix, phaseSteps, preflightChanges, preflightSteps, requiredConsumers, runPreflight, selectedContracts, SOURCE_GUARDS } from "./preflight.mjs";
 
 const roots: string[] = [];
+it("checks native product packages, runtime jobs and the merged catalog together", () => {
+  for (const file of ["server/coding-jobs.ts", "server/drivers/acp/product-cli.ts", "shared/native-products.ts"]) {
+    expect(preflightSteps([file]).find(step => step.name === "affected-contracts")!.args)
+      .toEqual(expect.arrayContaining(["server/connector-packages/packages.e2e.test.ts", "server/connector-packages/store.test.ts", "server/coding-jobs.e2e.test.ts", "server/native-conversations.e2e.test.ts", "server/desktop-apps/connector.test.ts", "src/components/PluginsPanel.native.test.ts"]));
+  }
+});
 it("checks the browser control hand-off across both transports and the login watcher", () => {
   for (const file of ["server/browser/hold.ts", "server/browser/viewers/core.ts", "src/lib/browser-stream-v1.ts", "src/components/browser/ChromeRow.tsx"]) {
     expect(preflightSteps([file]).find(step => step.name === "affected-contracts")!.args)
@@ -73,11 +79,14 @@ it("uses all critical contracts when a base cannot be read, including deleted an
 });
 
 it.each([
+  ["server/browser/form-recovery.ts", ["server/browser/engines.test.ts", "scripts/testing/browser-input.e2e.test.ts", "server/host/handoff-requests.test.ts", "server/host/sign-in-settle.test.ts"]],
   ["server/browser/form-workflow.ts", ["server/browser/form-workflow.test.ts", "server/browser/engines.test.ts", "server/drivers/chat-mcp-tools.test.ts"]],
   ["server/browser/batch.ts", ["server/browser/engines.test.ts", "server/host/browser.test.ts", "server/browser/form-workflow.test.ts", "server/drivers/pi-visible-reply.test.ts", "scripts/testing/browser-input.e2e.test.ts"]],
   ["server/browser/chrome/session-cookies.ts", ["server/browser/service.test.ts", "server/browser/checklist.e2e.test.ts"]],
   ["server/drivers/browser-progress.ts", ["server/drivers/pi-visible-reply.test.ts"]],
   ["native/browser-launcher/Program.cs", ["scripts/prepare-browser.test.mjs", "scripts/after-pack.test.mjs", "server/browser-engine.test.ts", "server/browser-processes.test.ts"]],
+  ["scripts/testing/BrowserTerminals.cs", ["scripts/testing/browser-input.e2e.test.ts", "scripts/testing/browser-startup.test.ts"]],
+  ["scripts/testing/browser-startup.ts", ["scripts/testing/browser-input.e2e.test.ts", "server/browser-engine.test.ts", "scripts/prepare-browser.test.mjs"]],
   ["server/steer-queue.ts", ["server/steer-queue.test.ts", "server/drivers/pi-agent.test.ts", "src/components/ComposerQueuedMessages.test.ts"]],
   ["src/components/ChatView.tsx", ["server/steer-queue.test.ts", "src/components/ComposerQueuedMessages.test.ts"]],
   ["server/drivers/chat-mcp-options.ts", ["server/drivers/chat-mcp-tools.test.ts", "server/mcp-remote-proxy.test.ts"]],
@@ -96,12 +105,16 @@ it.each([
   ["server/desktop-apps/peer-checkin-auth.ts", ["server/desktop-apps/peer-checkin.test.ts"]],
   ["scripts/release/notes.mjs", ["scripts/pre-push-check.test.ts", "src/components/UpdateIndicator.test.ts"]],
   ["server/internal-storage-guard.ts", ["server/memory-internal-read.e2e.test.ts", "server/memory-boundary.test.ts", "server/host-file-recovery.test.ts", "server/routine-state.e2e.test.ts"]],
+  ["server/memory-navigation.ts", ["server/memory-navigation.test.ts", "server/memory-internal-read.e2e.test.ts", "server/recall.test.ts", "server/delete-bot-memory.e2e.test.ts"]],
   ["server/memory-capture-queue.ts", ["server/memory-continuity.test.ts", "server/memory-capture-restart.e2e.test.ts", "server/memory-context.e2e.test.ts", "server/context-compaction.e2e.test.ts"]],
   ["server/memory-write-policy.ts", ["server/memory-layer.e2e.test.ts", "server/memory-upkeep.test.ts", "server/memory-boundary.test.ts", "server/routes/bot-memory.test.ts"]],
   ["server/routine-progress.ts", ["server/routine-progress.test.ts", "server/routine-authorization.e2e.test.ts", "server/profile-requests.test.ts", "server/routine-state.e2e.test.ts"]],
   ["server/local-upgrades.ts", ["server/routine-upgrade.e2e.test.ts", "src/components/routines/RoutineUpgradeNotice.dom.test.ts", "server/memory-upgrade.test.ts", "server/routes/bot-memory.test.ts", "src/components/bot-panel/MemoryPage.dom.test.ts"]],
-  ["electron/desktop-prefs.mjs", ["src/components/announcements/UpgradeHighlights.dom.test.ts", "src/components/announcements/AnnouncementsPage.test.ts", "src/components/inbox/InboxPanel.dom.test.ts"]],
+  ["src/components/SidebarProfileMenu.tsx", ["src/components/announcements/UpgradeHighlights.dom.test.ts", "src/components/SidebarProfileMenu.test.ts"]],
+  ["electron/desktop-prefs.mjs", ["src/components/SidebarProfileMenu.test.ts", "src/components/announcements/UpgradeHighlights.dom.test.ts", "src/components/announcements/AnnouncementsPage.test.ts", "src/components/inbox/InboxPanel.dom.test.ts"]],
   ["src/components/announcements/UpgradeHighlights.tsx", ["src/components/VaultSettings.test.ts", "src/components/RoutineCalendarPage.simple.test.ts"]],
+  ["src/assets/whats-new/connector-update.webp", ["src/components/announcements/UpgradeHighlights.dom.test.ts", "src/components/PluginsPanel.native.test.ts"]],
+  ["src/assets/whats-new/background-task.webp", ["src/components/announcements/UpgradeHighlights.dom.test.ts", "src/components/ApplicationSessions.dom.test.ts", "src/components/bot-panel/panel-link.test.ts"]],
   ["src/assets/whats-new/management.webp", ["src/components/announcements/UpgradeHighlights.dom.test.ts", "src/components/PluginsPanel.native.test.ts"]],
   ["src/assets/whats-new/github.webp", ["src/components/announcements/UpgradeHighlights.dom.test.ts", "src/components/McpServersPanel.hosted.test.ts"]],
   ["src/assets/whats-new/codex-status.webp", ["src/components/announcements/UpgradeHighlights.dom.test.ts", "src/components/PluginsPanel.native.test.ts"]],
@@ -131,9 +144,12 @@ it.each([
   ["shared/welink-send.ts", ["server/native-office/welink-send.test.ts", "server/native-office/welink-send.e2e.test.ts", "src/components/WeLinkCommunication.dom.test.ts"]],
   ["server/im-channels/feishu-send.ts", ["server/feishu-send.e2e.test.ts", "server/im-channels/feishu.test.ts", "src/components/PluginsPanel.native.test.ts"]],
   ["server/native-office/tmeet-connection.ts", ["server/native-office/tmeet.test.ts", "server/native-office/tmeet.e2e.test.ts", "src/components/NativeOfficeCard.dom.test.ts", "src/components/PluginsPanel.native.test.ts"]],
-  ["server/native-office/tmeet-download.ts", ["server/native-office/tmeet-download.test.ts", "server/native-office/tmeet.e2e.test.ts"]],
+  ["electron/github-mcp-network.mjs", ["server/connector-packages/download.test.ts", "server/github/mcp-network.test.ts"]],
+  ["src/components/DesktopConnections.tsx", ["src/components/ConnectorPackage.dom.test.ts", "src/components/EnterpriseConnectorPackage.dom.test.ts"]],
+  ["server/native-office/tmeet-download.ts", ["server/connector-packages/download.test.ts", "server/native-office/tmeet-download.test.ts", "server/native-office/tmeet.e2e.test.ts"]],
   ["server/connector-adapter.worker.ts", ["server/connector-packages/adapter.test.ts", "server/connector-packages/packages.e2e.test.ts"]],
-  ["scripts/release/connector-publish.ts", ["server/connector-packages/publisher.test.ts"]],
+  ["scripts/release/connector-enterprise.ts", ["server/connector-packages/enterprise.test.ts", "src/components/EnterpriseConnectorPackage.dom.test.ts"]],
+    ["scripts/release/connector-publish.ts", ["server/connector-packages/publisher.test.ts"]],
   ["shared/connector-packages.ts", ["server/connector-packages/packages.e2e.test.ts", "server/im-channels/connector-switch.test.ts", "server/desktop-apps/connector.test.ts", "src/components/ConnectorPackage.dom.test.ts"]],
   ["shared/welink-mail.ts", ["server/native-office/welink-mail-data.test.ts", "server/native-office/welink-mail.e2e.test.ts", "server/email/host.test.ts"]],
   ["server/native-office/welink-bodies.ts", ["server/native-office/welink-messages.e2e.test.ts", "src/components/WeLinkCommunication.dom.test.ts"]],
@@ -304,16 +320,16 @@ it("fails when a listed test disappears rather than silently letting Vitest matc
 });
 
 it("includes the Windows directory lock regression when launch or upgrade changes", () => {
-  for (const file of ["server/desktop-apps/workbuddy-bridge.ts", "native/file-guard/Program.cs", "scripts/release/verify-upgrade.mjs", "scripts/release/update-stage.nsh", "electron/update-ready.mjs"]) {
+  for (const file of ["server/desktop-apps/workbuddy-bridge.ts", "native/file-guard/Program.cs", "scripts/release/verify-upgrade.mjs", "scripts/release/update-stage.nsh", "electron/update-ready.mjs", "electron/update-work.mjs", "electron/cua.mjs"]) {
     const tests = preflightSteps([file], undefined, "win32").find(step => step.name === "changed-node-tests");
     expect(tests?.args).toContain("electron/update-locks.node-test.mjs");
   }
 });
 
 it("checks both sides of the private update protocol with Windows packaging changes", () => {
-  for (const file of ["electron-builder.release.yml", "scripts/release/update-stage.nsh", "electron/update-work.mjs", "server/update-work.ts"]) {
+  for (const file of ["electron-builder.release.yml", "scripts/release/update-stage.nsh", "electron/update-work.mjs", "server/update-work.ts", "electron/cua.mjs"]) {
     expect(preflightSteps([file]).find(step => step.name === "affected-contracts")!.args)
-      .toEqual(expect.arrayContaining(["electron/update-stage.test.mjs", "server/update-work.test.ts", "src/components/UpdateIndicator.test.ts"]));
+      .toEqual(expect.arrayContaining(["electron/update-stage.test.mjs", "electron/cua-windows-isolation.test.mjs", "server/update-work.test.ts", "src/components/UpdateIndicator.test.ts"]));
   }
 });
 

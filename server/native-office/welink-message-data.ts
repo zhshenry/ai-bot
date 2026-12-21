@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { runAdapter } from "../connector-packages/adapter.ts";
 
 export interface WelinkMessage {
   id: string; sender: string; time: number; text: string; version: string;
@@ -21,7 +22,13 @@ function rows(value: unknown, keys: string[], depth = 0): { items: Record<string
   if (Array.isArray(value) && value.every(object)) return { items: value };
   if (!object(value)) throw new Error("Unsupported WeLink message format; history completeness is unknown.");
   const hasMore = value.hasMore ?? value.has_more;
-  for (const key of [...keys, "data", "result", "payload", "respData"]) {
+  const legacy = [...keys, "data", "result", "payload", "respData"];
+  const aliases = keys[0] === "chatInfo" ? ["messageList", "chatMessages"] : keys[0] === "contacts" ? ["contactList"] : ["conversationList"];
+  const fields = [...legacy, ...aliases].filter(name => Object.hasOwn(value, name));
+  const selected = runAdapter("welink", "message-page", { kind: keys[0], fields });
+  if (selected !== undefined && (selected !== null || fields.length) && (typeof selected !== "string" || !fields.includes(selected)))
+    throw new Error("Unsupported WeLink message format; history completeness is unknown.");
+  for (const key of typeof selected === "string" ? [selected] : legacy) {
     if (value[key] === undefined) continue;
     const found = rows(value[key], keys, depth + 1);
     return { ...found, ...(typeof hasMore === "boolean" ? { hasMore } : {}) };

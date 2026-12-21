@@ -16,7 +16,7 @@ import type { json } from "../harness/http.ts";
 import { sessionMember } from "../team-session.ts";
 import { HOSTED_MCP_ENDPOINTS } from "../../shared/hosted-mcp.ts";
 import { activeConnector } from "../connector-packages/runtime.ts";
-import { configuredConnectorSource } from "../connector-packages/source.ts";
+import { configuredConnectorSource, enterpriseConfigPath } from "../connector-packages/source.ts";
 import { ownerOrAdmin, fromPairedDevice } from "../request-auth.ts";
 
 function connectorFor(server: StoredMcpServer, id: unknown) {
@@ -100,10 +100,12 @@ export function createMcpServerRoutes(deps: McpServerRouteDeps): RouteHandler {
     ? send(res, result.status, withServerDetails(result.body))
     : send(res, result.status, { error: result.error, ...userErrorFields(result), ...(result.code ? { code: result.code } : {}) });
   return async ({ req, res, path, method, auth, json, readBody }) => {
-    const packages = !!configuredConnectorSource() && ownerOrAdmin(auth) && !fromPairedDevice(req, auth)
+    const localOwner = ownerOrAdmin(auth) && !fromPairedDevice(req, auth)
       && !isProxied(req) && isLoopbackHost(req.headers.host);
+    const packages = localOwner && !!configuredConnectorSource();
     if (method === "GET" && path === "/api/mcp/servers") {
-      return json(res, 200, { ...withServerDetails(mcpServerResponse()), ...(packages && { connectorPackages: true }) });
+      return json(res, 200, { ...withServerDetails(mcpServerResponse()), ...(packages && { connectorPackages: true }),
+        ...(localOwner && enterpriseConfigPath() && { enterpriseConnectorPackages: true }) });
     }
     const bind = /^\/api\/mcp\/servers\/([a-z][a-z0-9_-]{0,31})\/connector$/.exec(path);
     if (bind && method === "POST") {

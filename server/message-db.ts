@@ -928,6 +928,7 @@ export function removeMemoryFile(botId: string, path: string): void {
 
 export function deleteBotMemoryFiles(botId: string): void {
   db().prepare("DELETE FROM memory_files WHERE bot_id = ?").run(botId);
+  db().prepare("DELETE FROM memory_topic_reads WHERE bot_id = ?").run(botId);
 }
 
 export function indexedMemoryFiles(botId: string): MemoryFileStat[] {

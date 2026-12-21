@@ -98,6 +98,12 @@ export async function startGithubMcpNetwork(network, githubFallback) {
       });
       const output = {};
       for (const key of returned) if (reply.headers.has(key)) output[key] = reply.headers.get(key);
+      // Electron decodes compressed bodies. Their original length and range validators cannot describe the decoded bytes.
+      const encoding = reply.headers.get("content-encoding");
+      if (!github && req.method === "GET" && reply.body && (reply.status === 200 || reply.status === 206)
+          && (!encoding || /^identity$/i.test(encoding))) {
+        for (const key of ["etag", "content-range", "content-length"]) if (reply.headers.has(key)) output[key] = reply.headers.get(key);
+      }
       res.writeHead(reply.status, output);
       if (!reply.ok || !reply.body) {
         res.end();

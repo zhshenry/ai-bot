@@ -55,6 +55,8 @@ export function applicationResult(request: Request, tool: Step): ApplicationRece
   const envelope = fields(tool.output);
   const body = envelope?.ok === tool.ok && typeof envelope?.result === "string" ? envelope.result : tool.output;
   const output = body === tool.output ? envelope : fields(body);
+  if (tool.ok && output?.status === "accepted" && output.application === app && identifier(output.jobId) && output.scope === "this host process")
+    return { status: "accepted", sessionId: identifier(output.sessionId) };
   if (app === "workbuddy-desktop" && !tool.ok) {
     const problem = WORKBUDDY_CONTROL_PROBLEMS.find(value => output?.stage === "desktop-connect" && output.status === "not-sent" && output.problem === value
       || body === "WorkBuddy desktop unavailable: " + value
@@ -63,12 +65,15 @@ export function applicationResult(request: Request, tool: Step): ApplicationRece
   }
   if (app === "weclaw") {
     let receipt = output;
+    let failed = !tool.ok;
     for (let i = 0; i < 4 && receipt && !receipt.status; i++) {
-      if (receipt.isError || receipt.ok === false || receipt.partial) return unknown;
+      if (receipt.partial) return unknown;
+      failed ||= Boolean(receipt.isError) || receipt.ok === false;
+      if (failed && request.name === "WECLAW_SESSION_SEND" && fields(receipt.error)?.outcome === "not_started") return { status: "unsent" };
       const content = receipt.content;
       receipt = fields(receipt.result ?? receipt.text ?? (Array.isArray(content) && content.length === 1 ? content[0]?.text : undefined));
     }
-    if (!tool.ok || !receipt || receipt.partial || !identifier(receipt.agentId)) return unknown;
+    if (failed || !receipt || receipt.partial || receipt.isError || receipt.ok === false || !identifier(receipt.agentId)) return unknown;
     if (request.name === "WECLAW_SESSION_CREATE") {
       if (receipt.status !== "created" || receipt.registration !== "gateway-acknowledged") return unknown;
       return { status: "created", sessionId: receipt.sessionBinding === "mapping-verified" ? identifier(receipt.sessionId) : undefined };

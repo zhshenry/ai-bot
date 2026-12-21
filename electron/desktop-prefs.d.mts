@@ -1,7 +1,9 @@
 export { DESKTOP_PORTS } from "./desktop-ports.mjs";
 export declare const DESKTOP_NOTICES: readonly string[];
-export type HighlightItem = "memory" | "routines" | "vault" | "calendar" | "connections" | "codex" | "filter" | "management" | "github";
+export type HighlightItem = "memory" | "routines" | "vault" | "calendar" | "connections" | "codex" | "filter" | "management" | "github" | "connectorUpdate" | "backgroundTask";
+export type HighlightCatalog = { version: string; items: HighlightItem[] };
 export interface DesktopNoticesState {
+  replay?: HighlightCatalog & { archive?: HighlightCatalog };
   highlights?: { id: string; version: string; items: HighlightItem[]; previous: HighlightItem[]; previousVersion?: string };
   /** Notices this desktop has shown and someone closed, on whichever page of its window; This computer's own workspace
    * record counts too (an earlier close of the What's new popup). */
@@ -26,7 +28,8 @@ export interface DesktopLanguageBridge {
   shown?(language: string): void;
 }
 export interface DesktopPrefs {
-  prepareHighlights(from: string | null, to: string): void;
+  prepareHighlights(from: string | null, to: string, platform?: string): void;
+  replayHighlights(): DesktopNoticesState["replay"];
   pendingHighlights(): DesktopNoticesState["highlights"];
   markHighlightsSeen(): void;
   seen(): string[];

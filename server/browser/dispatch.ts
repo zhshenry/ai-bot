@@ -268,7 +268,7 @@ function element(input: { ref?: string; selector?: string; x?: number; y?: numbe
   return target;
 }
 
-export async function executeTool(context: ToolContext, call: ToolCall): Promise<ToolResult> {
+export async function executeTool(context: ToolContext, call: ToolCall, observationRef?: string): Promise<ToolResult> {
   switch (call.name) {
     case "agent_browser_status": {
       const tab = call.input.tab ? tabOf(context, call.input.tab) : null;
@@ -446,7 +446,7 @@ export async function executeTool(context: ToolContext, call: ToolCall): Promise
       const tab = tabOf(context, call.input.tab);
       return act(context, tab, async () => {
         if (await context.secretOnPage(tab)) return errorResult(SECRET_ON_PAGE_EVAL);
-        const value = await tab.page.evaluate(call.input.expression, { world: call.input.world ?? "isolated", timeoutMs: remaining(context) });
+        const value = await tab.page.evaluate(call.input.expression, { world: call.input.world ?? "isolated", timeoutMs: remaining(context) }, observationRef);
         return textResult(value === undefined ? "undefined" : JSON.stringify(value));
       });
     }

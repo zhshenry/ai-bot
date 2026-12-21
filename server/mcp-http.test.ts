@@ -10,6 +10,79 @@ afterEach(async () => {
   await fake?.close(); fake = undefined;
 });
 
+describe("GitHub connection recovery", () => {
+  const github = "https://api.githubcopilot.com/mcp/";
+  function fixture(failure: number, url = github, repeat = false, failMethod = "tools/call") {
+    let generation = 0, failed = false;
+    const history: Array<[string, string | null]> = [];
+    const fetch: typeof globalThis.fetch = async (_, init) => {
+      if (init?.method === "DELETE") return new Response(null, { status: 204 });
+      const { method, id, params } = JSON.parse(String(init?.body));
+      const session = new Headers(init?.headers).get("mcp-session-id");
+      history.push([method, session]);
+      if (method === failMethod && (!failed || repeat || failure === 404 && session === "s1")) {
+        failed = true;
+        if (failure === 502) return new Response(null, { status: 502, headers: { "x-ai-bot-network": "tls" } });
+        if (!failure) throw new Error("connection reset");
+        return new Response(null, { status: failure });
+      }
+      if (method === "initialize") return Response.json({ id, jsonrpc: "2.0", result: {} }, { headers: { "mcp-session-id": "s" + ++generation } });
+      if (!id) return new Response(null, { status: 202 });
+      return Response.json({ jsonrpc: "2.0", id, result: params });
+    };
+    const transport = client = new RemoteMcpClient({ url, type: "http", headers: {} }, { fetch });
+    const signal = AbortSignal.timeout(2_000);
+    const read = (name = "search_repositories") => transport.request("tools/call", { name, arguments: { query: "skydive" } }, signal);
+    return { init: () => transport.initialize("test", signal), read, history };
+  }
+
+  it("shares one fresh handshake when concurrent GitHub reads lose a session", async () => {
+    const f = fixture(404);
+    await f.init();
+    await expect(Promise.all([f.read(), f.read("list_commits")])).resolves.toEqual([
+      { name: "search_repositories", arguments: { query: "skydive" } }, { name: "list_commits", arguments: { query: "skydive" } },
+    ]);
+    expect(f.history.filter(([method]) => method === "initialize")).toEqual([["initialize", null], ["initialize", null]]);
+    expect(f.history.slice(-2)).toEqual([["tools/call", "s2"], ["tools/call", "s2"]]);
+  });
+  it.each(["initialize", "tools/list", "tools/call"])("retries a transient %s once", async method => {
+    const f = fixture(0, github, false, method);
+    await f.init();
+    if (method === "tools/list") await client!.request(method, {}, AbortSignal.timeout(2_000));
+    await f.read();
+    expect(f.history.filter(([m]) => m === method)).toHaveLength(2);
+  });
+  it.each([
+    [503, "search_repositories", github, 2], [403, "search_repositories", github, 1],
+    [401, "search_repositories", github, 1], [429, "search_repositories", github, 1],
+    [404, "create_issue", github, 1], [503, "push_files", github, 1],
+    [502, "search_repositories", github, 1], [407, "search_repositories", github, 1],
+    [404, "search_repositories", "https://example.test/mcp", 1],
+  ] as const)("bounds retries for %i on %s at %s", async (status, name, url, count) => {
+    const f = fixture(status, url, true);
+    await f.init();
+    await expect(f.read(name)).rejects.toMatchObject(status === 502 ? { kind: "network", network: "tls" } : { status });
+    expect(f.history.filter(([m]) => m === "tools/call")).toHaveLength(count);
+    expect(f.history.filter(([m]) => m === "initialize")).toHaveLength(1);
+  });
+  it("does not restart a cancelled query or treat a stateless 404 as session expiry", async () => {
+    const controller = new AbortController();
+    let sends = 0;
+    client = new RemoteMcpClient({ url: github, type: "http", headers: {} }, { fetch: async (_, init) => {
+      const { method, id } = JSON.parse(String(init?.body));
+      if (method === "initialize") return Response.json({ id, jsonrpc: "2.0", result: {} });
+      if (method !== "tools/call") return new Response(null, { status: 202 });
+      if (++sends === 2) controller.abort();
+      return new Response(null, { status: sends === 1 ? 404 : 503 });
+    } });
+    await client.initialize("fixture", controller.signal);
+    for (const status of [404, 503]) {
+      await expect(client.request("tools/call", { name: "search_repositories" }, controller.signal)).rejects.toMatchObject({ status });
+    }
+    expect(sends).toBe(2);
+  });
+});
+
 describe("a server's own requests to the client", () => {
   it("does not charge earlier SSE replies against a later request's byte limit", async () => {
     fake = await startFakeHttpMcp({ transport: "sse", tools: [{ name: "still_available" }] });

@@ -22,7 +22,7 @@ export function validatePlan(plan) {
         !/^[a-f0-9]{64}$/.test(document.templateSha256) || document.expectedSha256 !== null && !/^[a-f0-9]{64}$/.test(document.expectedSha256))) throw new Error("Reviewed unique closing documents and their exact template/input hashes are required.");
 }
 
-export async function runRelease({ plan, state, driver, save }) {
+export async function runRelease({ plan, state, driver, save, parallelGates = false }) {
   validatePlan(plan);
   const fingerprint = hash(JSON.stringify(plan));
   if (state.fingerprint && state.fingerprint !== fingerprint) throw new Error("Release plan changed; preserve the original state and reconcile before resuming.");
@@ -85,8 +85,19 @@ export async function runRelease({ plan, state, driver, save }) {
   try {
     if (state.steps.close?.status === "passed") return await finish();
     if (!state.steps.cleanup || state.steps.cleanup.status !== "passed") await driver.authorize({ closing: Boolean(state.steps.publish?.status === "passed" && state.steps.close) });
-    await step("preflight", () => driver.preflight());
-    const ci = await step("windows", () => driver.windows());
+    let ci;
+    if (parallelGates) {
+      const results = await Promise.allSettled([step("preflight", () => driver.preflight()), step("windows", () => driver.windows())]);
+      const failed = results.findIndex(result => result.status === "rejected");
+      if (failed >= 0) {
+        active = failed ? "windows" : "preflight";
+        throw results[failed].reason;
+      }
+      ci = results[1].value;
+    } else {
+      await step("preflight", () => driver.preflight());
+      ci = await step("windows", () => driver.windows());
+    }
     await step("handoffs", () => driver.handoffs());
     await driver.checkHandoffs(state.steps.handoffs.result);
     await driver.checkWindows(ci);

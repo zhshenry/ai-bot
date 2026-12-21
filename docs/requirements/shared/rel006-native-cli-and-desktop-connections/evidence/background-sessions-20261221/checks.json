@@ -1,0 +1,45 @@
+{
+  "prototype": "REL006",
+  "results": [
+    {
+      "width": 1440,
+      "height": 930,
+      "scheme": "light"
+    },
+    {
+      "width": 1060,
+      "height": 780,
+      "scheme": "light"
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "scheme": "light"
+    },
+    {
+      "width": 320,
+      "height": 690,
+      "scheme": "light"
+    },
+    {
+      "width": 1280,
+      "height": 860,
+      "scheme": "dark"
+    }
+  ],
+  "failures": [],
+  "checks": [
+    "layout",
+    "filter",
+    "track",
+    "untrack",
+    "all",
+    "unverified read only",
+    "cancel stop",
+    "append",
+    "queue",
+    "stop one",
+    "remove",
+    "reset"
+  ]
+}

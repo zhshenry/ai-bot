@@ -9,7 +9,7 @@ import { pathToFileURL } from "node:url";
 import localOriginModule from "./local-origin.cjs";
 import { createLocalComputerGrant } from "./local-computer-grant.mjs";
 import { driverFailure } from "./cua-failure.mjs";
-import { createHelperRestarts } from "./cua-restart.mjs";
+import { createHelperRestarts, HELPER_RESTARTING } from "./cua-restart.mjs";
 
 const { localOnly } = localOriginModule;
 
@@ -38,6 +38,7 @@ const RETRY_AFTER_MS = [15_000, 60_000];
 let retryTimer = null;
 let lifecycleGeneration = 0;
 let controlRetry = null;
+let updatePaused = false;
 
 
 // Omarchy without Cua's Hyprland plugin: the person can turn the plugin on, so Enable and Try again look again.
@@ -171,6 +172,7 @@ async function startEmbedded(binary, signal) {
 }
 
 export async function startCua({ attempt = 0 } = {}) {
+  if (updatePaused) throw new Error("Computer control paused for update");
   
   if (process.platform !== "win32") return persistAndNotify({ mode: "unavailable", reasonCode: "unsupported-platform", reason: "Local control is not available on this platform." });
   clearTimeout(retryTimer);
@@ -181,6 +183,7 @@ export async function startCua({ attempt = 0 } = {}) {
   const { signal } = startupAbort;
   const binary = resolveDriverBinary();
   if (!binary) {
+    startupAbort = null;
     return persistAndNotify({
       mode: "unavailable",
       reason: "cua-driver binary not found",
@@ -196,6 +199,7 @@ export async function startCua({ attempt = 0 } = {}) {
   }
 
   signal.throwIfAborted();
+  startupAbort = null;
   if (nextConnection.mode === "embedded") watchEmbeddedHost(embeddedHost, embeddedGeneration);
   if (nextConnection.mode === "embedded") helperRestarts.started();
   if (process.platform === "win32" && nextConnection.mode === "unavailable" && !driverBlocked(nextConnection.reason) && attempt < RETRY_AFTER_MS.length) {
@@ -207,10 +211,10 @@ export async function startCua({ attempt = 0 } = {}) {
 
 function watchEmbeddedHost(host, generation) {
   const gone = (detail) => {
-    // An exit we asked for is not a crash: stopCua forgets the host first.
     if (host !== embeddedHost) return;
     embeddedHost = null;
     embeddedGeneration = null;
+    if (updatePaused) return;
     void host.stop().catch(() => {}).finally(() => host.uniffiDestroy?.());
     helperRestarts.exited(detail);
   };
@@ -220,25 +224,54 @@ function watchEmbeddedHost(host, generation) {
   );
 }
 
-export async function stopCua() {
+export async function pauseCuaForUpdate() {
+  if (updatePaused || controlRetry || startupAbort) throw new Error("Computer control is changing");
+  updatePaused = true;
+  const restart = Boolean(embeddedHost || retryTimer || connectionStore.get()?.reason === HELPER_RESTARTING);
+  const stopping = restart ? stopCua({ forUpdate: true }) : null;
+  const generation = lifecycleGeneration;
+  const resume = () => {
+    if (!updatePaused || generation !== lifecycleGeneration) return;
+    updatePaused = false;
+    if (restart && !embeddedHost) void startCua().catch(error => console.error("[cua] resume failed:", error));
+  };
+  try {
+    await stopping;
+    return resume;
+  } catch (error) {
+    resume();
+    throw error;
+  }
+}
+
+export async function stopCua({ forUpdate = false } = {}) {
   helperRestarts.reset();
   clearTimeout(retryTimer);
   retryTimer = null;
-  lifecycleGeneration++;
+  const generation = ++lifecycleGeneration;
   startupAbort?.abort();
   startupAbort = null;
   
   const host = embeddedHost;
+  if (host && forUpdate) {
+    try {
+      await host.stop({ signal: AbortSignal.timeout(5000) });
+    } catch (error) {
+      if (!embeddedHost && generation === lifecycleGeneration) host.uniffiDestroy?.();
+      throw error;
+    }
+    if (generation !== lifecycleGeneration) return;
+  }
   embeddedHost = null;
   embeddedGeneration = null;
   if (host) {
     try {
-      await host.stop();
+      if (!forUpdate) await host.stop();
       host.uniffiDestroy?.();
     } catch {
     }
   }
-  if (!startupAbort && connectionStore.get()) {
+  if (generation === lifecycleGeneration && connectionStore.get()) {
     persistAndNotify({ mode: "unavailable", reason: "desktop-host-stopped" });
   }
 }
@@ -275,7 +308,7 @@ function restartCua() {
 
 
 export async function requestComputerUse() {
-  return process.platform === "win32" ? restartCua() : null;
+  return process.platform === "win32" && !updatePaused ? restartCua() : null;
 }
 
 export function registerCuaIpc() {

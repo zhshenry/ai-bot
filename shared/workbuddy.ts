@@ -12,7 +12,7 @@ export interface WorkBuddyStatus {
   login?: { id: string; state: "waiting" | "failed"; url?: string };
   problem?: WorkBuddyProblem;
 }
-export type WorkBuddyProblem = "auth" | "account" | "personal" | "network" | "protocol" | "blocked" | "storage" | "changed" | "busy";
+export type WorkBuddyProblem = "auth" | "account" | "personal" | "network" | "protocol" | "blocked" | "device" | "denied" | "storage" | "changed" | "busy";
 /** Reward is the provider's observed value; null means unknown, never a fabricated zero. */
 export interface WorkBuddyCheckin {
   account: string;

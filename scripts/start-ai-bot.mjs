@@ -65,6 +65,10 @@ if (!web && process.platform === "win32" && process.arch === "x64") {
     child.once("exit", code => code === 0 || stopping ? resolve() : reject(new Error("Windows 屏幕控制组件准备失败，请运行 npm run build:cua:win 查看详细错误。")));
   });
   if (stopping) process.exit(process.exitCode ?? 0);
+  if (dev && env.AI_BOT_PUBLIC_CONNECTOR_SOURCE === undefined) {
+    const { publicConnectorSource } = await import("../server/connector-packages/source.ts");
+    env.AI_BOT_PUBLIC_CONNECTOR_SOURCE = JSON.stringify(publicConnectorSource);
+  }
 }
 const server = web ? start(process.execPath, ["--experimental-strip-types", "server/dev-server.ts"]) : null;
 const ui = dev ? start(process.execPath, [join(root, "node_modules/vite/bin/vite.js"), "--strictPort"]) : null;

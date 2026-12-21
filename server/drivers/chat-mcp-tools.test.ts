@@ -17,6 +17,7 @@ import { whopLikeCatalog } from "../testing/whop-like-catalog.ts";
 import { wideSchema } from "../testing/oversized-tool-schema.ts";
 import { DATA_TOOLS } from "../data/tools.ts";
 import { schemaBytes, toolSchemaProfile } from "../tool-schema-profile.ts";
+import { remoteToolDefinition } from "./remote-tool-review.ts";
 
 const killProbe = vi.hoisted(() => ({ override: false, stopped: false, budgets: [] as number[] }));
 const spawned = vi.hoisted(() => [] as Array<{ owner?: string; opts: { env?: NodeJS.ProcessEnv; box?: unknown } }>);
@@ -526,6 +527,26 @@ describe("Chat MCP session", () => {
   });
 
   describe("a server that fails during a turn", () => {
+    it("cancels only the slow approval lookup and ignores its late reply while executing the approved call once", async () => {
+      const f = fixture(`
+        if (message.params?.name === "describe_tool") continue;
+        if (message.method === "notifications/cancelled") {
+          reply({id:message.params.requestId},{content:[{type:"text",text:"late"}]});
+          continue;
+        }`);
+      const client = new ChatMcpClient(f.server);
+      const signal = f.controller.signal;
+      try {
+        await client.tools(signal);
+        await expect(remoteToolDefinition(client, "search_repositories", signal)).resolves.toBeUndefined();
+        const result = await client.call("tools/call", { name: "call_tool", arguments: { value: "skydive" } }, signal, 2_000, true);
+        expect(result).toEqual({ content: [{ type: "text", text: "recorded:skydive" }] });
+        const calls = f.read().calls;
+        expect(calls.filter(c => c.method === "tools/call").map(c => c.params?.name)).toEqual(["describe_tool", "call_tool"]);
+        expect(calls.filter(c => c.method === "notifications/cancelled")).toHaveLength(1);
+      } finally { await client.close(); }
+    }, 20_000);
+
     const warnings = () => vi.spyOn(console, "warn").mockImplementation(() => {});
     async function pair(body: string, env: Record<string, string> = {}) {
       const failing = fixture(body), healthy = fixture();

@@ -67,6 +67,7 @@ async function sharedFixture() {
     switch (method) {
       case "initialize": reply({ codexHome: peer.home }); break;
       case "account/read": reply({ account: peer.account }); break;
+      case "thread/turns/list": reply({ data: [{ id: "active-turn", status: "inProgress" }] }); break;
       case "thread/loaded/list": reply({ data: ["alpha", "other"] }); break;
       case "thread/read": reply({ thread: peer.thread }); break;
       case "thread/name/set": {
@@ -117,6 +118,46 @@ describe("Codex native conversation management", () => {
     save({ ...data, legacy: true });
     expect(JSON.parse((await query("list")).text).threads[0].latestTurn).toEqual({ status: "unavailable" });
     expect(calls().some(c => c.params?.includeTurns)).toBe(false);
+  });
+
+  it("links only executions verified in the same live profile, project, conversation and turn", async () => {
+    const peer = await sharedFixture();
+    try {
+      const list = () => apps().conversations!({ application: "codex", action: "list" }, parent, signal(), true);
+      const runtime = () => apps().control!({ application: "codex", action: "active_list" }, parent, signal(), async () => false, true);
+      const a = JSON.parse((await list()).text).sharedRuntime.sessions[0];
+      const b = JSON.parse((await runtime()).text).sessions[0];
+      expect(a.executionKey).toMatch(/^[a-f0-9]{64}$/);
+      expect(a.executionKey).toBe(b.executionKey);
+      peer.thread.cwd = environment.CODEX_HOME;
+      expect(JSON.parse((await runtime()).text).sessions[0].executionKey).not.toBe(a.executionKey);
+      expect(JSON.parse((await list()).text).sharedRuntime).toBeUndefined();
+      expect(peer.methods).not.toContain("turn/start");
+    } finally { peer.close(); }
+  });
+
+  it("only queues on the inspected account, project and active turn", async () => {
+    const peer = await sharedFixture();
+    try {
+      const instance = apps();
+      const input = { application: "codex", threadId: "alpha" } as const;
+      const status = await instance.control!({ ...input, action: "status" }, parent, signal(), async () => false, true);
+      const { profileKey, project } = JSON.parse(status.text);
+      expect(profileKey).toBeTruthy();
+      const queue = () => instance.control!({ ...input, action: "queue", turnId: "active-turn", message: "test" },
+        parent, signal(), async () => true, false, { profileKey, project });
+      const data = state();
+      await expect(queue()).rejects.toThrow(/turn changed/);
+      data.turns.alpha.push({ id: "active-turn", status: "inProgress" });
+      save({ ...data, account: { type: "chatgpt", email: "other@example.invalid" } });
+      await expect(queue()).rejects.toThrow(/account or project/);
+      save({ ...data, threads: [{ ...data.threads[0], cwd: environment.CODEX_HOME }] });
+      await expect(queue()).rejects.toThrow(/account or project/);
+      expect(calls().filter(c => c.method === "thread/queue/add")).toHaveLength(0);
+      save(data);
+      expect(JSON.parse((await queue()).text)).toMatchObject({ status: "queued" });
+      expect(calls().filter(c => c.method === "thread/queue/add")).toHaveLength(1);
+    } finally { peer.close(); }
   });
 
   const sharedRename = () => apps().control!({ application: "codex", action: "rename", title: "Changed", threadId: "alpha" }, parent, signal(), async () => true);
@@ -241,7 +282,20 @@ describe("Codex native conversation management", () => {
     await expect(run("unbound")).rejects.toThrow("Bind this exact");
   });
 
-  const select = (target: { threadId?: string; create?: true; projectPath?: string; model?: string; effort?: string }) =>
+  it("rejects a different project for the same ID during binding, dispatch and concurrent rebinding", async () => {
+    const prepared = await query("bind", "alpha");
+    const stored = state();
+    stored.threads[0].cwd = environment.CODEX_HOME;
+    save(stored);
+    await expect(query("bind", "alpha")).rejects.toThrow(/project changed/i);
+    await expect(select({ threadId: "alpha" })).rejects.toThrow(/project changed/i);
+    await query("unbind", "alpha");
+    await query("bind", "alpha");
+    await expect(select({ threadId: "alpha", boundCwd: prepared.boundCwd })).rejects.toThrow(/project changed/i);
+    expect(calls().some(call => ["thread/resume", "turn/start"].includes(call.method))).toBe(false);
+  });
+
+  const select = (target: { threadId?: string; boundCwd?: string; create?: true; projectPath?: string; model?: string; effort?: string }) =>
     apps().run("codex", "selected task", parent, signal(), async () => ({ behavior: "allow" }), undefined, undefined, target);
   const models = [
     { id: "native-model", isDefault: true, supportedReasoningEfforts: ["low"] },

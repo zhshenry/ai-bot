@@ -1,6 +1,6 @@
 # REL007 公网连接器迁移核对表
 
-2026-12-21 · 基线 `fad8a1f8f`。对照[应用面板](../../../../src/components/PluginsPanel.tsx)、[托管应用](../../../../src/lib/hosted-mcp-apps.ts)、[消息账号](../../../../shared/im-channels.ts)、[桌面](../../../../shared/desktop-apps.ts)及[本机入口](../../../../shared/native-cli.ts)。下表为 27 个既有公网阶段入口，含须拆分的企业能力。描述配置结构和退出条件，不读取个人数据，不代表已经迁移。
+2026-12-21 · 基线 `fad8a1f8f`。对照[应用面板](../../../../src/components/PluginsPanel.tsx)、[托管应用](../../../../src/lib/hosted-mcp-apps.ts)、[消息账号](../../../../shared/im-channels.ts)、[桌面](../../../../shared/desktop-apps.ts)及[本机入口](../../../../shared/native-cli.ts)。下表为 27 个既有公网阶段入口及 3 个新增 CLI 包，含须拆分的企业能力。新包仅进入扩展目录，发布情况单独核对。描述配置结构和退出条件，不读取个人数据，不代表已经迁移。
 
 每个连接用原配置中的实例标识关联，不能用显示名替换。保留 enabled、显式断开、凭据引用、Bot 和模型范围、例行 ID 与下次执行时间。迁移只能减少权限，新增权限另行确认。核对同一连接只显示一次、同一事件或到期任务只处理一次，跨版启动仍可恢复，才能移除对应旧实现。第三方软件、登录目录、个人数据、密钥和内部地址一律不进公共包。
 
@@ -33,6 +33,9 @@
 | deepseek | deepseekAgent 的 dsh。发发现适配 | CLI 账号、会话及任务仍归原实例 |
 | deepseek-desktop | deepseekAgent 桌面来源。发发现适配 | 保留原会话与路径，发现程序不授控制权 |
 | hermes | hermesAgent CLI。发发现适配 | 保留原路径、账号和任务，发现不触发 setup |
+| trae-cn | traeAgent CLI，traecli | 与 TRAE CN 桌面共用入口，独立安装和授权，不接管桌面任务 |
+| qoder-cn | qoderCnAgent CLI，qodercn | 与 Qoder CN 桌面共用入口，保留来源、项目及账号，不继承签到 |
+| workbuddy-code | workbuddyCodeAgent CLI，codebuddy | 与 WorkBuddy 桌面共用入口，保留桌面签到和原连接范围 |
 
 ## 易混淆的来源
 

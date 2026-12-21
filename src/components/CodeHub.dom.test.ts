@@ -89,3 +89,31 @@ test("CodeHub only checks and installs after separate explicit actions", async (
     expect(host.querySelector('[role="alert"]')?.textContent).toBe("rollback");
   } finally { await act(async () => root.unmount()); host.remove(); vi.unstubAllGlobals(); }
 });
+
+test.each(["zh", "en"] as const)("MFA prompts for the bound username without exposing CLI output in %s", async locale => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  setLocale(locale);
+  const host = document.body.appendChild(document.createElement("div")), root = createRoot(host);
+  const site = "codehub-dg-g.huawei.com";
+  const entry = { site, account: "reader", connected: false, projects: [], grants: [], problem: "mfa_required" };
+  const status = { supported: true, configured: true, revision: "bound", version: "1.4.1", sites: [entry], choices: [] };
+  const failure = Object.assign(new Error("SENSITIVE"), { body: { error: "mfa_required", stderr: "SENSITIVE" } });
+  call.mockReset().mockResolvedValueOnce(status).mockRejectedValueOnce(failure).mockResolvedValueOnce(status)
+    .mockResolvedValueOnce({ ...status, connected: true, sites: [{ ...entry, problem: undefined, connected: true }] });
+  try {
+    await act(async () => root.render(createElement(CodeHubCard, { refreshKey: 0, onConnection: vi.fn() })));
+    const click = (selector: string) => act(async () => { host.querySelector<HTMLButtonElement>(selector)!.click(); });
+    await act(async () => { [...host.querySelectorAll("button")].find(b => b.textContent === t("codehub.verifyMfa"))!.click(); });
+    expect(host.querySelector<HTMLInputElement>("[data-codehub-login] input")!.value).toBe("reader");
+    expect(host.querySelectorAll("input")).toHaveLength(1);
+    await click("[data-codehub-login] button");
+    expect(JSON.parse(call.mock.calls[1]![1].body)).toMatchObject({ site, username: "reader", revision: "bound", action: "login" });
+    expect(host.textContent).toContain(t("codehub.error.mfa_required"));
+    expect(host.textContent).not.toContain(t("codehub.error.unavailable"));
+    expect(host.textContent).not.toContain("SENSITIVE");
+    expect(host.querySelector("details")?.textContent).toContain("1.4.1");
+    await click("[data-codehub-login] button");
+    expect(host.querySelector("[data-codehub-login]")).toBeNull();
+    expect(host.textContent).not.toContain(t("codehub.error.mfa_required"));
+  } finally { await act(async () => root.unmount()); host.remove(); vi.unstubAllGlobals(); }
+});

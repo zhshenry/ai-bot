@@ -3,6 +3,7 @@ import { CalendarCheck, Check, ChevronDown, History, Monitor, type LucideIcon } 
 import type { DesktopPeerStatus } from "../../shared/desktop-peer";
 import { t } from "@/lib/i18n";
 import { cn } from "@/lib/cn";
+import { ConnectorActions, ConnectorStatus } from "./ConnectorPackage";
 import { ConfirmDialog } from "./ConfirmDialog";
 
 function capabilityParts(line: string): { name: string; actions: string } {
@@ -21,10 +22,10 @@ export function CapabilityLine({ line, title }: { line: string; title?: string }
 export function ConnectionHeader({ name, icon, disconnect, disabled, onClick, label }: {
   name: string; icon: ReactNode; disconnect: boolean; disabled: boolean; onClick(): void; label: string;
 }) {
-  return <div className="flex flex-wrap items-center gap-2 sm:gap-4 max-sm:[&>div]:size-9 max-sm:[&>button]:px-2! max-sm:[&>button]:text-[12px]!">
+  return <div className="flex flex-wrap items-center gap-2 sm:gap-4 max-sm:[&>:first-child]:size-9 max-sm:[&>button]:px-2! max-sm:[&>button]:text-[12px]!">
     {icon}
     <h3 className="flex-auto whitespace-nowrap text-[16px] font-semibold leading-7 text-ink sm:text-[20px]">{name}</h3>
-    <button type="button" data-app-action className={disconnect ? "bg-menu! text-ink! border-hairline! hover:bg-control!" : "ui-button ui-button-sm shrink-0 rounded-full"} disabled={disabled} onClick={onClick}>{label}</button>
+    <ConnectorActions><button type="button" data-app-action className={disconnect ? "bg-menu! text-ink! border-hairline! hover:bg-control!" : "ui-button ui-button-sm shrink-0 rounded-full"} disabled={disabled} onClick={onClick}>{label}</button></ConnectorActions>
   </div>;
 }
 
@@ -44,8 +45,8 @@ export function AppDisconnect({ name, body, disabled, onCancel, onConfirm }: {
     confirmDisabled={disabled} onCancel={onCancel} onConfirm={onConfirm} />;
 }
 
-export function ConnectionList({ children }: { children: ReactNode }) {
-  return <div className="divide-y divide-hairline overflow-hidden rounded-[14px] border border-hairline bg-menu">{children}</div>;
+export function ConnectionList({ children, connector }: { children: ReactNode; connector?: boolean }) {
+  return <div className="divide-y divide-hairline overflow-hidden rounded-[14px] border border-hairline bg-menu">{children}{connector && <ConnectorStatus />}</div>;
 }
 
 type Tone = "ready" | "neutral" | "progress" | "attention";
@@ -93,7 +94,7 @@ export function PeerConnections({ protocol, status, busy, onCheckin, onDesktop, 
   const problem = status.problem ? t(`desktopPeer.problem.${status.problem}`, { version: status.version ?? "" })
     : status.state === "unavailable" && !status.onDemand ? t("desktopPeer.state.unavailable") : null;
   const button = "ui-button ui-button-sm rounded-full";
-  return <ConnectionList>
+  return <ConnectionList connector>
     <ConnectionRow group={group} kind="checkin" caption={signin?.account?.name}
       tone={waiting ? "progress" : signin?.problem ? "attention" : signin?.connected ? "ready" : "neutral"}
       label={t(waiting ? "desktopPeer.connecting" : signin?.problem ? "desktopDetail.attention" : signin?.connected ? "apps.connected" : "desktopPeer.state.disconnected")}

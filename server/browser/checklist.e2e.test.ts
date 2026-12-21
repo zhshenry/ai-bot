@@ -12,6 +12,7 @@ import { CHROME, testRoot } from "./cdp/testing/real-chrome.ts";
 import { browserRoot, profileDir, profileHash, workspaceId } from "./chrome/profile.ts";
 import { BROWSER_CONTROL_REFUSAL } from "./control.ts";
 import { BrowserEgress } from "./egress/registry.ts";
+import { FormWorkflow } from "./form-workflow.ts";
 import { runBatch } from "./batch.ts";
 import type { BrowserTarget } from "./service.ts";
 import { startService, until, type RealService } from "./testing/real-service.ts";
@@ -55,6 +56,24 @@ suite("the bots' browser service on real Chrome", () => {
       : { status: 401, body: "no", type: "text/plain", headers: { "www-authenticate": `Basic realm="checklist"` } });
   };
   const refOf = (snapshot: string, role: string, name: string) => new RegExp(`${role} "${name}" \\[ref=(e\\d+)\\]`).exec(snapshot)?.[1];
+
+  it("opens the checked list entry by ref or CSS and never clicks the hidden or submitting copy", async () => {
+    const target = bot();
+    const forms = new FormWorkflow();
+    const call = (name:string, args:object) => forms.call(target.session,true,{name,arguments:args},
+      request => real.service.agentRpc(target,"tools/call",request));
+    const url = page("/cloudreq/list", '<table><tr><td>Row</td></tr></table><div hidden><button class="entry">新建缺陷</button></div>' +
+      '<button class="entry" type="button" onclick="document.title+=1"><span>新建缺陷</span></button><form><button id="commit">保存</button></form>');
+    const opened = await call("agent_browser_open",{url});
+    const ref = refOf(real.text(opened as Awaited<ReturnType<RealService["call"]>>),"button","新建缺陷");
+    expect(ref).toBeTruthy();
+    for (const args of [{ref},{selector:".entry"},{selector:".entry span"}]) {
+      const answer = await call("agent_browser_click",args);
+      expect(answer,JSON.stringify(answer)).not.toHaveProperty("isError");
+    }
+    expect(await real.peek(target,"document.title")).toBe("cloudreq/list111");
+    expect(await call("agent_browser_click",{selector:"#commit"})).toMatchObject({isError:true,structuredContent:{code:"checkpoint_required"}});
+  }, hostTimeout(90_000));
 
   it("observes a form-to-account transition without collecting form values", async () => {
     const target = bot();

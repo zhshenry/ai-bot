@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import type { Bot, Message } from "@/state/store";
 import { quietRow } from "@/components/chat-bubble";
 import { groupTranscript } from "./activity-runs";
-import { applicationTask, sessionGroups } from "./application-sessions";
+import { applicationTask, canInspectSession, sessionActions, sessionGroups } from "./application-sessions";
+import type { CodingSessionView } from "../../shared/coding-sessions";
 
 function row(name: string, args: object, result: unknown, ok = true): Message {
   return { id: "step", role: "bot", at: 1234, kind: "activity", turnId: "turn",
@@ -13,6 +14,51 @@ const run = (application: string, result: object, ok = true) =>
 const accepted = { status: "accepted", completion: "unverified", agentId: "agent", traceId: "trace" };
 
 describe("application dispatch records", () => {
+  it("keeps explicit pending targets inspectable without claiming activity or creating a new session", () => {
+    const pending = run("codex", {});
+    pending.tool!.ok = undefined;
+    const task = applicationTask(pending)!;
+    expect(task).toMatchObject({ status: "unknown", sessionId: "abc" });
+    expect(canInspectSession(task)).toBe(true);
+    const temporary = row("run_cli", { application: "codex", task: "temp", newConversation: true }, {});
+    temporary.tool!.ok = undefined;
+    expect(canInspectSession(applicationTask(temporary)!)).toBe(false);
+    expect(canInspectSession(applicationTask(run("trae-cn-desktop", { sessionId: "abc", status: "completed" }))!)).toBe(false);
+  });
+
+  it("requires fresh, individually approved controls without inferring a turn from a session ID", () => {
+    const view: CodingSessionView = { state: "running", observedAt: 1000, tracking: false, token: "one", actions: ["stop", "steer"] };
+    expect(sessionActions(view, 1000)).toEqual(["stop", "steer"]);
+    expect(sessionActions(view, 61000)).toEqual([]);
+    expect(sessionActions({ ...view, token: undefined }, 1000)).toEqual([]);
+    expect(sessionActions({ ...view, outcome: "unverified" }, 1000)).toEqual([]);
+    for (const state of ["unknown", "idle", "stopped", "completed", "failed"] as const)
+      expect(sessionActions({ ...view, state }, 1000)).toEqual([]);
+    expect(sessionActions({ ...view, state: "waiting" }, 1000)).toEqual(["stop"]);
+  });
+
+  it("groups only the first exact same-turn WeClaw dispatch with creation, preserving both details and the real outcome", () => {
+    const created = { ...row("WECLAW_SESSION_CREATE", { title: "Project" }, { status: "created", agentId: "agent", registration: "gateway-acknowledged", sessionBinding: "mapping-verified", sessionId: "ses_a" }), id: "created" };
+    const send = (result: object, ok = true, sessionId = "ses_a") => row("call_tool", { name: "weclaw_weclaw_session_send", arguments: { text: "Hello", sessionId } },
+      { isError: !ok, content: [{ type: "text", text: JSON.stringify(result) }] }, ok);
+    const failed = send({ error: { outcome: "not_started", reason: "status-unsupported" } }, false);
+    for (const [message, status] of [[failed, "unsent"], [send({ ...accepted, status: "queued" }), "queued"],
+      [send({ ...accepted, sessionId: "ses_a", requestedSessionId: "ses_a", targetVerification: "server-session-receipt" }), "accepted"],
+      [send({ error: { outcome: "unknown" } }, false), "unknown"]] as const) {
+      const messages = [created, message];
+      expect(groupTranscript(messages)).toMatchObject([{ kind: "message", message, queries: messages }]);
+      const groups = sessionGroups({ messages } as Bot);
+      expect(groups.size).toBe(1);
+      expect([...groups.values()][0]).toMatchObject([{ status: "created" }, { status }]);
+      if (status !== "accepted") expect(applicationTask(message)?.sessionId).toBeUndefined();
+    }
+    for (const other of [{ ...failed, turnId: "later" }, { ...failed, turnId: undefined }, send({}, false, "ses_b"),
+      { ...failed, tool: { ...failed.tool!, whose: { person: "other", app: "weclaw" } } }]) {
+      expect(groupTranscript([created, other])).toHaveLength(2);
+    }
+    expect(groupTranscript([created, failed, { ...failed, id: "next" }])).toHaveLength(2);
+    expect(applicationTask(send({ status: "unknown", error: { outcome: "not_started" } }))?.status).toBe("unknown");
+  });
   it("only identifies pre-dispatch WorkBuddy failures and leaves lost write receipts unknown", () => {
     const failed = (result: string, app = "workbuddy-desktop") => applicationTask(run(app, { ok: false, result }, false));
     expect(failed("WorkBuddy desktop unavailable: protocol")).toMatchObject({ status: "unsent", workbuddyProblem: "protocol" });

@@ -7,6 +7,27 @@ const diagnostics = channel("ai-bot.pi.visible-reply");
 const LIMIT = 2048;
 const chinese = ["用户问", "用户说", "执行 eval", "没有技能。", "SKILL.md 要", "用 document.", "调用 agent_browser_"];
 const starts = [...chinese.map(s => s.toLowerCase()), "user approved ", "user has approved ", "the user approved ", "the user has approved "];
+const browserStarts = ["点击", "刚才", "又被", "按钮", "可能", "之前", "再试", "先试", "我先试", "换成", "改用", "尝试", "如果失败", "the click", "click", "let me try", "i'll try", "try ", "blocked", "maybe "];
+const candidate = (prefix: string, options: string[]) => options.some(start => start.startsWith(prefix) || prefix.startsWith(start));
+
+function browserDraft(text: string, request: string) {
+  if (/解释|示例|翻译|原文|代码|参数含义|分析(?:这|下|一下|原因)|explain|example|translate|debug/i.test(request)) return 0;
+  const tool = /\b(?:field|snapshot|inspect|checkpoint|ref|selector|css|eval|agent_browser_\w+)\b|human\s*[:=]|选择器/i;
+  const plan = /(?:再试|先试|可以试|改用|换成|尝试|如果失败|失败再|试一下|试用|\btry\b|if that fails|let me)/i;
+  let end = 0, steps = 0, parameters = 0;
+  for (const part of text.matchAll(/.*?(?:[。！？]+|[.!?]+(?=\s|$)|\n|$)\s*/gu)) {
+    const sentence = part[0];
+    if (!sentence.trim()) continue;
+    if (request.includes(sentence.trim()) || /^\s*(?:[>“「]|\x60{3})/.test(sentence)) break;
+    if (/正在|已暂停|尚未|请你|已停止|I[’']m checking/i.test(sentence)) break;
+    if (plan.test(sentence)) steps++;
+    else if (!/被拦|失败|之前|可能|按钮|blocked|failed|maybe/i.test(sentence)) break;
+    if (tool.test(sentence)) parameters++;
+    end = part.index + sentence.length;
+  }
+  return steps && parameters && (steps > 1 || parameters > 1 || /失败再|if that fails|human\s*[:=]/i.test(text.slice(0,end))) ? end : 0;
+}
+
 const step = /^(let me |also )?(?:add|apply|bump|change|check|edit|fix|modify|patch|read|run|set|update|use|write)\b/i;
 
 function draftLength(text: string, request: string): number {
@@ -42,13 +63,18 @@ function draftLength(text: string, request: string): number {
 }
 
 export function piVisibleReply(request: string, person: boolean) {
-  let pending = "", released = false, cut = 0;
+  let pending = "", released = false, cut = 0, awaitingTool = false;
   return {
     push(delta: string) {
       if (released) return delta;
       pending += delta;
+      if (awaitingTool) return "";
       const prefix = pending.trimStart().slice(0, 24).toLowerCase();
-      if (pending.length <= LIMIT && starts.some(start => start.startsWith(prefix) || prefix.startsWith(start))) return "";
+      if (pending.length <= LIMIT && (candidate(prefix, starts) || candidate(prefix, browserStarts))) return "";
+      if (pending.length > LIMIT && candidate(prefix, browserStarts) && browserDraft(pending.slice(0,LIMIT), request)) {
+        awaitingTool = true;
+        return "";
+      }
       if (pending.length > LIMIT) cut = draftLength(pending, request);
       released = true;
       const visible = pending.slice(cut);
@@ -58,7 +84,7 @@ export function piVisibleReply(request: string, person: boolean) {
     finish(message: AssistantMessage) {
       const text = message.content.flatMap(part => part.type === "text" ? [part.text] : []).join("");
       const tools = message.content.some(part => part.type === "toolCall");
-      if (!released) cut = draftLength(text, request);
+      if (!released) cut = draftLength(text, request) || (tools && candidate(text.trimStart().slice(0, 24).toLowerCase(),browserStarts) ? browserDraft(text, request) : 0);
       if (!tools && !(person && message.stopReason === "stop") && !text.slice(cut).trim()) cut = 0;
       const visible = text.slice(cut);
       if (cut) {
@@ -77,6 +103,7 @@ export function piVisibleReply(request: string, person: boolean) {
       const result = { text: visible, delta: released ? "" : pending.slice(cut) };
       pending = "";
       released = false;
+      awaitingTool = false;
       cut = 0;
       return result;
     },

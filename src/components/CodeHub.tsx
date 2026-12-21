@@ -1,12 +1,14 @@
 import { CapabilityLine, ConnectionList, ConnectionRow, ConnectionTips } from "./DesktopConnections";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ChevronRight, CircleCheck, GitPullRequest, Globe, Plus, RefreshCw, Server, Terminal, Wifi, X } from "lucide-react";
-import { CODEHUB_SITES, codeHubAddress, type CodeHubReport, type CodeHubStatus } from "../../shared/codehub";
+import { ArrowLeft, ChevronRight, CircleCheck, GitPullRequest, Globe, KeyRound, Plus, RefreshCw, Server, Terminal, Wifi, X } from "lucide-react";
+import { CODEHUB_SITES, CODEHUB_USERNAME, codeHubAddress, codeHubNeedsLogin, type CodeHubSiteStatus, type CodeHubReport, type CodeHubStatus } from "../../shared/codehub";
+import { useCopyFeedback } from "@/lib/copy-text";
 import { t } from "@/lib/i18n";
 import type { LocaleKey } from "@/locales";
 import { api, ApiError } from "@/state/api";
 import { useStoreSelector } from "@/state/store-select";
 import { CompanyCliControls } from "./CompanyCliControls";
+import { ConnectorActions, ConnectorStatus, useConnectorPackage } from "./ConnectorPackage";
 import { AppCatalogRow } from "./AppCatalogRow";
 import { AppDetailSection } from "./AppDetailSection";
 import { BotSwitch } from "./bot-panel/rows";
@@ -15,13 +17,45 @@ import { Select } from "./Select";
 const endpoint = "/api/codehub";
 const button = "ui-button ui-button-sm shrink-0 rounded-full";
 const field = "min-w-0 w-full rounded-lg border border-hairline bg-inset px-3 py-2 text-[13px] text-ink";
-const problem = (key: string) => t(("codehub.error." + key) as LocaleKey);
-const failure = (error: unknown) => error instanceof ApiError && typeof error.body?.error === "string" && /^[a-z]+$/.test(error.body.error) ? error.body.error : "unavailable";
-
 const row = "flex w-full min-w-0 items-center gap-3 border-b border-hairline py-4 text-start last:border-b-0";
 const tile = "grid size-10 shrink-0 place-items-center rounded-xl bg-control/60 text-ink-secondary";
 const title = "text-base font-semibold text-ink";
 const muted = "text-[13px] leading-5 text-ink-secondary";
+
+const errorCodes = new Set(["login", "login_expired", "mfa_required", "auth_failed", "login_failed", "login_busy", "login_cancelled",
+  "component", "link", "stale", "version", "missing", "format", "account", "grant", "check", "model", "denied", "unavailable", "request_failed"]);
+const safeCode = (key: unknown) => typeof key === "string" && errorCodes.has(key) ? key : "request_failed";
+const problem = (key: string) => t(("codehub.error." + safeCode(key)) as LocaleKey);
+const failure = (error: unknown) => error instanceof ApiError ? safeCode(error.body?.error) : "request_failed";
+
+function LoginForm({ site, busy, submit }: { site: CodeHubSiteStatus; busy: boolean; submit(username: string): void }) {
+  const [name, setName] = useState(site.account ?? "");
+  const username = name.trim();
+  const valid = CODEHUB_USERNAME.test(username);
+  return <form data-codehub-login className="space-y-2" onSubmit={event => {
+    event.preventDefault();
+    if (valid && !busy) submit(username);
+  }}>
+    <div className="flex items-center gap-2">
+      <input className={field} aria-label={t("codehub.username")} placeholder={t("codehub.username")} autoComplete="off"
+        maxLength={128} disabled={busy} value={name} onChange={e => setName(e.target.value)} />
+      <button type="submit" className="ui-button ui-button-primary shrink-0 rounded-full" disabled={busy || !valid}>
+        {t(site.problem === "mfa_required" ? "codehub.verifyMfa" : site.account ? "codehub.signInAgain" : "codehub.signIn")}
+      </button>
+    </div>
+    <p className={muted}>{t(username && !valid ? "codehub.invalidUser" : "codehub.authHint")}</p>
+  </form>;
+}
+
+function Diagnostics({ site, version, issue }: { site: string; version?: string; issue: string }) {
+  const text = [site, "CodeHub CLI " + (version ?? "—"), safeCode(issue), problem(issue)].join("\n");
+  const { state, copy } = useCopyFeedback(text);
+  return <details className={muted}>
+    <summary className="cursor-pointer">{t("codehub.diagnosis")}</summary>
+    <p className="my-2 whitespace-pre-line break-all">{text}</p>
+    <button className={button} onClick={copy}>{t(state === "failed" ? "common.copyFailed" : state === "copied" ? "codehub.copied" : "codehub.copyDiagnosis")}</button>
+  </details>;
+}
 
 function AddSite({ state, busy, save, back }: { state: CodeHubStatus; busy: boolean; save(site: string): void; back(): void }) {
   const [address, setAddress] = useState("");
@@ -48,13 +82,15 @@ function AddSite({ state, busy, save, back }: { state: CodeHubStatus; busy: bool
 }
 
 export function CodeHubCard({ refreshKey, onConnection, onOpen }: { refreshKey: number; onConnection(value: boolean): void; onOpen?(): void }) {
+  const connector = useConnectorPackage();
   const bots = useStoreSelector(state => state.bots);
   const [state, setState] = useState<CodeHubStatus>();
   const [page, setPage] = useState("");
   const [savedSite, setSavedSite] = useState("");
   const [confirm, setConfirm] = useState(false);
   const [path, setPath] = useState(""), [link, setLink] = useState("");
-  const [busy, setBusy] = useState(false), [error, setError] = useState("");
+  const [operation, setOperation] = useState(""), [error, setError] = useState("");
+  const busy = !!operation, waiting = operation === "login";
   const pending = useRef<AbortController | null>(null);
   const list = !!onOpen;
   useEffect(() => {
@@ -74,11 +110,12 @@ export function CodeHubCard({ refreshKey, onConnection, onOpen }: { refreshKey: 
     if (pending.current || !state) return;
     const controller = new AbortController();
     pending.current = controller;
-    setBusy(true); setError("");
+    setOperation(action); setError("");
     try {
       const next = action === "discover"
         ? await api<CodeHubStatus>(endpoint + "?discover=1", { signal: controller.signal })
-        : await api<CodeHubStatus>(endpoint, { method: "POST", signal: controller.signal, timeoutMs: ["install", "upgrade"].includes(action) ? 305000 : 155000, body: JSON.stringify({ revision: state.revision, action, site: current?.site, ...extra }) });
+        : await api<CodeHubStatus>(endpoint, { method: "POST", signal: controller.signal, timeoutMs: ["install", "upgrade", "login"].includes(action) ? 305000 : 155000, body: JSON.stringify({ revision: state.revision, action, site: current?.site, ...extra }) });
+      if (controller.signal.aborted) return;
       setState({ ...next, discovered: next.discovered ?? state.discovered }); onConnection(next.connected);
       if (action === "save" || action === "disconnect") show();
       if (action === "save") setSavedSite(next.sites.at(-1)!.site);
@@ -90,46 +127,54 @@ export function CodeHubCard({ refreshKey, onConnection, onOpen }: { refreshKey: 
         const status = await api<CodeHubStatus>(endpoint, { signal: controller.signal }).catch(() => undefined);
         if (status) { setState({ ...status, discovered: state.discovered }); onConnection(status.connected); }
       }
-    } finally { pending.current = null; setBusy(false); }
+    } finally { pending.current = null; setOperation(""); }
   }
   const discovered = state?.discovered?.filter(item => !sites.some(s => s.site === item.site));
   const count = sites.filter(s => s.connected).length;
-  const offline = !count && sites.some(s => s.problem === "unavailable");
+  const authSite = current ? (codeHubNeedsLogin(current.problem) ? current : undefined) : sites.find(s => codeHubNeedsLogin(s.problem));
+  const offline = !count && sites.some(s => s.problem === "unavailable") && sites.every(s => !s.problem || s.problem === "unavailable");
   const partial = sites.some(s => s.problem && s.problem !== "check");
   const issue = error || current?.problem;
-  const notice = offline ? t("codehub.offlineTitle") : partial ? t("codehub.some") : count ? t("codehub.ready", { count }) : state?.configured ? t("codehub.checkTitle") : t("codehub.first");
-  const hint = offline ? t("codehub.retryHint") : partial || count ? t("codehub.someHint") : state?.configured ? t("codehub.checkHint") : t("codehub.firstHint");
+  const notice = authSite ? t(authSite.problem === "mfa_required" ? "codehub.mfa" : "codehub.authTitle") : offline ? t("codehub.offlineTitle") : partial ? t("codehub.some") : count ? t("codehub.ready", { count }) : state?.configured ? t("codehub.checkTitle") : t("codehub.first");
+  const hint = authSite ? (current ? problem(authSite.problem!) : authSite.site) : offline ? t("codehub.retryHint") : partial || count ? t("codehub.someHint") : state?.configured ? t("codehub.checkHint") : t("codehub.firstHint");
+  const connectSite = current && !current.account;
   const cliBusy = !!state?.cliInstall && ["downloading", "checking", "verifying"].includes(state.cliInstall.phase);
   const cliIssue = state?.cliInstall?.phase === "error" || issue === "component";
   return <div data-app-tile="codehub" className="flex min-w-0 flex-col gap-5 text-sm text-ink">
-    <div className="flex shrink-0 items-center gap-3 max-[520px]:grid max-[520px]:grid-cols-[auto_1fr_auto] max-[520px]:gap-y-1">
-      {icon}<div className="min-w-0 flex-1 max-[520px]:contents"><h3 className="text-xl font-semibold">CodeHub</h3></div>
-      <button type="button" data-app-action disabled={busy || !state?.supported} className={button + " gap-2"} onClick={e => {
-        if (page === "add") e.currentTarget.closest("[data-app-tile]")?.querySelector("input")?.focus();
+    <div className="flex flex-wrap shrink-0 items-center gap-3">
+      {icon}<div className="min-w-0 flex-auto"><h3 className="text-xl font-semibold">CodeHub</h3></div>
+      <ConnectorActions><button type="button" data-app-action disabled={busy || !state?.supported || !!connectSite && connector.checking} className={button + " gap-2"} onClick={e => {
+        if (connectSite) connector.connect(() => void change("connect", { executable: path }), state?.configured);
+        else if (page === "add") e.currentTarget.closest("[data-app-tile]")?.querySelector("input")?.focus();
         else show("add");
-      }}><Plus size={17} />{t("codehub.addSite")}</button>
+      }}>{connectSite ? t("connectors.action.connect") : <><Plus size={17} />{t("codehub.addSite")}</>}</button></ConnectorActions>
     </div>
     <AppDetailSection kind="capabilities"><CapabilityLine title={t("appDetails.review")} line={t("codehub.about")} /></AppDetailSection>
     <AppDetailSection kind="status">
+      <ConnectorStatus standalone />
       {state?.supported && <div role="status" className={"flex shrink-0 items-center gap-3 rounded-xl p-3 sm:p-4 max-[520px]:grid max-[520px]:grid-cols-[auto_1fr_auto] max-[520px]:gap-y-1 " + (offline || partial ? "bg-warning/[0.07]" : "bg-control/40")}>
-        {offline ? <Wifi className="shrink-0 text-warning" size={22} /> : count ? <CircleCheck className="shrink-0 text-success" size={22} /> : <Server className="shrink-0 text-ink-secondary" size={21} />}
-        <div className="min-w-0 flex-1 max-[520px]:contents"><strong>{notice}</strong><p className={muted + " max-[520px]:col-span-full max-[520px]:row-start-2"}>{hint}</p></div>
-        {state.configured && <button className="shrink-0 rounded-full border border-ink-secondary/50 bg-app/70 px-3 py-2 text-[13px] hover:bg-app" disabled={busy} onClick={() => void change("checkAll")}>{t("codehub.check")}</button>}
+        {offline ? <Wifi className="shrink-0 text-warning" size={22} /> : authSite ? <KeyRound className="shrink-0 text-warning" size={21} /> : count && !partial ? <CircleCheck className="shrink-0 text-success" size={22} /> : <Server className="shrink-0 text-ink-secondary" size={21} />}
+        <div className="min-w-0 flex-1 max-[520px]:contents"><strong>{notice}</strong><p className={muted + " break-words max-[520px]:col-span-full max-[520px]:row-start-2"}>{hint}</p></div>
+        {authSite && !current ? <button className={button} disabled={busy} onClick={() => show(authSite.site)}>{t(authSite.problem === "mfa_required" ? "codehub.verifyMfa" : "codehub.signInAgain")}</button> : state.configured && <button className="shrink-0 rounded-full border border-ink-secondary/50 bg-app/70 px-3 py-2 text-[13px] hover:bg-app" disabled={busy} onClick={() => void change(current?.account ? "check" : "checkAll")}>{t("codehub.check")}</button>}
       </div>}
       <div key={page} className="min-w-0 space-y-4">
         {page && <button data-codehub-back className="inline-flex min-h-11 items-center gap-2 rounded-full border border-hairline bg-control/60 px-4 text-sm font-semibold hover:bg-control" disabled={busy} onClick={() => show()}><ArrowLeft size={18} />{t("codehub.back")}</button>}
         {savedSite && <p role="status" className="break-all text-success">{savedSite} · {t("codehub.savedHint")}</p>}
-        {busy && <p role="status">{t("common.checking")} <button type="button" className={button} onClick={() => pending.current?.abort()}>{t("common.cancel")}</button></p>}
-        {issue && !(current && issue === "unavailable" && offline) && <p role="status" className="text-danger">{problem(issue)}</p>}
+        {busy && <p role="status">{t(waiting ? "codehub.waiting" : "common.checking")} <button type="button" className={button} onClick={() => {
+          if (waiting) setError("login_cancelled");
+          pending.current?.abort();
+        }}>{t(waiting ? "codehub.cancelWait" : "common.cancel")}</button></p>}
+        {issue && !waiting && issue !== authSite?.problem && !(current && issue === "unavailable" && offline) && <p role="status" className="text-danger">{problem(issue)}</p>}
         {state && !state.supported && <p>{t("nativeOffice.windowsOnly")}</p>}
         {state?.supported && (page === "add" ? <AddSite state={state} busy={busy} save={site => void change("save", { site })} back={() => show()} /> : current ? <>
           <div className="flex items-center gap-3">
             <span className={tile}><Server size={20} /></span>
             <div className="min-w-0 flex-1 break-all"><strong>{current.site}</strong><p className={muted}>{current.account ? current.connected ? current.account : t("codehub.last", { account: current.account }) : t("codehub.pending")}</p></div>
-            {!current.account && <button className={button} disabled={busy} onClick={() => void change("connect", { executable: path })}>{t("connectors.action.connect")}</button>}
           </div>
           {current.account && !current.connected && <p className={muted}>{t("codehub.localHint")}</p>}
-          {!current.account && <p className={muted}>{t("codehub.login")}</p>}
+          {!current.account && !issue && <p className={muted}>{t("codehub.login")}</p>}
+          {!current.connected && issue !== "component" && <LoginForm site={current} busy={busy || connector.checking} submit={username => connector.connect(() => void change("login", { username, executable: path }), state.configured)} />}
+          {issue && issue !== "check" && !waiting && <Diagnostics key={issue} site={current.site} version={current.cliVersion ?? state.version ?? state.cliInstall?.current} issue={issue} />}
           <ConnectionList>
             <ConnectionRow icon={GitPullRequest} title={t("codehub.repos")} label={String(current.projects.length)} tone="neutral" expanded={!current.projects.length}>
               {!current.projects.length && <p className={muted}>{t("codehub.noRepos")}</p>}
@@ -169,7 +214,7 @@ export function CodeHubCard({ refreshKey, onConnection, onOpen }: { refreshKey: 
                   <span className={muted + " block"}>{item.account && item.account + " · "}{t("codehub.counts", { repos: item.projects.length, bots: item.grants.filter(g => state.choices.some(c => c.key === g.key)).length })}</span>
                 </span>
                 <span className={"flex shrink-0 items-center gap-1.5 text-xs " + (item.connected ? "text-success" : "text-ink-secondary")}>
-                  <span className="size-1.5 rounded-full bg-current" />{t(item.connected ? "apps.connected" : item.problem === "unavailable" ? "codehub.offline" : item.problem ? "codehub.needsCheck" : "codehub.pending")}
+                  <span className="size-1.5 rounded-full bg-current" />{t(item.connected ? "apps.connected" : item.problem === "mfa_required" ? "codehub.mfa" : codeHubNeedsLogin(item.problem) ? "codehub.signInAgain" : item.problem === "unavailable" ? "codehub.offline" : item.problem ? "codehub.needsCheck" : "codehub.pending")}
                 </span>
                 <span className="hidden sm:inline">{t("codehub.manage")}</span><ChevronRight size={16} />
               </button>)}

@@ -3,6 +3,9 @@ import { afterEach, expect, test } from "vitest";
 import { checkinBody, peerCheckinRequest } from "./peer-checkin-http.ts";
 
 const servers: Array<() => Promise<void>> = [];
+test.each([[401, 0, "auth"], [403, "TOKEN_EXPIRE", "auth"], [403, 0, "denied"], [200, "9095", "denied"], [200, 11140, "denied"]] as const)("HTTP %s code %s reports %s", (status, code, problem) => {
+  expect(() => checkinBody({ status, body: { code }, date: null })).toThrow(expect.objectContaining({ problem }));
+});
 afterEach(async () => { for (const close of servers.splice(0)) await close(); });
 test.each([{ status: 200, code: 9074 }, { status: 403, code: "9074" }, { status: 429, code: undefined }])("provider saturation is temporary busy, not a device or login failure: %j", ({ status, code }) => {
   expect(() => checkinBody({ status, body: { code }, date: null })).toThrow(expect.objectContaining({ problem: "busy" }));

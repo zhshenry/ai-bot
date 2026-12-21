@@ -1,4 +1,5 @@
 import { spawn } from "node:child_process";
+import { DatabaseSync } from "node:sqlite";
 import { randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -120,6 +121,11 @@ it("reads exact own memory through authenticated APIs and direct/bridged native 
   await api.request("PATCH", `/api/bots/${bot.id}`, { memoryEnabled: false });
   const disabledToken = await capability(bot);
   await api.request("GET", memoryQuery(bot), undefined, 403, disabledToken);
+  const db = new DatabaseSync(join(fixture.info.dataDir, "messages.db"), { readOnly: true });
+  try {
+    expect(db.prepare("SELECT bot_id, path, reads FROM memory_topic_reads WHERE bot_id IN (?, ?)").all(bot.id, peer.id))
+      .toEqual([{ bot_id: bot.id, path: "memory/连接器.md", reads: 2 }]);
+  } finally { db.close(); }
 }, 60_000);
 
 it("rejects internal file writes before either approval and saves only durable topics through Pi", async () => {

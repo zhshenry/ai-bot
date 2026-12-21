@@ -89,7 +89,15 @@ export class PeerCheckinConnection {
         this.problem = error instanceof WorkBuddyError ? error.problem : "protocol"; pending.state = "failed"; pending.url = undefined;
       }).finally(() => flow.close());
       return this.current();
-    } catch (error) { pending.flow?.close(); if (this.pending === pending) { pending.state = "failed"; pending.url = undefined; this.problem = error instanceof WorkBuddyError ? error.problem : "protocol"; } throw error; }
+    } catch (error) {
+      pending.flow?.close();
+      if (this.pending === pending) {
+        pending.state = "failed"; pending.url = undefined;
+        this.problem = error instanceof WorkBuddyError ? error.problem : "protocol";
+        if (this.problem === "device") return this.current();
+      }
+      throw error;
+    }
   }
   cancel(id?: string): void {
     if (id) { this.cancelled.add(id); if (this.cancelled.size > 128) this.cancelled.delete(this.cancelled.values().next().value!); }

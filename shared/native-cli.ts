@@ -30,6 +30,9 @@ export const NATIVE_CLIS = [
   { instanceId: "pi", driverKind: "piAgent", name: "pi", command: "pi", setupArgs: [] },
   { instanceId: "deepseek", driverKind: "deepseekAgent", name: "DSH", command: "dsh", setupArgs: [] },
   { instanceId: "hermes", driverKind: "hermesAgent", name: "Hermes", command: "hermes", setupArgs: ["setup"] },
+  { instanceId: "trae-cn", driverKind: "traeAgent", name: "TRAE", command: "traecli", setupArgs: [] },
+  { instanceId: "qoder-cn", driverKind: "qoderCnAgent", name: "Qoder CN", command: "qodercn", setupArgs: [] },
+  { instanceId: "workbuddy-code", driverKind: "workbuddyCodeAgent", name: "WorkBuddy Code", command: "codebuddy", setupArgs: [] },
 ] as const;
 
 export type NativeCliKind = (typeof NATIVE_CLIS)[number]["driverKind"];

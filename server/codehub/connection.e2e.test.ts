@@ -9,7 +9,7 @@ import { localFixtureClient } from "../testing/local-api.ts";
 test("CodeHub uses the granted Pi model only, without saving source in chat or executing writes", async () => {
   const head = "a".repeat(40), base = "b".repeat(40), host = "https://codehub-g.huawei.com";
   const calls: string[][] = [], prompts: string[] = [];
-  let user = 24, offline = false;
+  let user = 24, offline = false, mfa = false, loginOk = false;
   const other = "codehub-east.huawei.com", second = "https://" + other;
   const info = { iid: 42, title: "Review", state: "opened", changes_count: "1", diff_refs: { head_sha: head, base_sha: base } };
   const server = createServer(async (req, res) => {
@@ -18,10 +18,15 @@ test("CodeHub uses the granted Pi model only, without saving source in chat or e
     const args = JSON.parse(raw);
     calls.push(args);
     if (args[0] === "--version") return res.end("CodeHub CLI v1.2.3");
+    if (args[0] === "auth") { res.statusCode = loginOk ? 200 : 400; return res.end("SENSITIVE"); }
+    if (args[4] === second && mfa) {
+      res.statusCode = 400;
+      return res.end("SENSITIVE\nMFA required but no callback provided\nfailed to get credentials\nplease run 'codehub-cli auth login'\nhttp2: response body closed");
+    }
     if (args[4] === second && offline) { res.statusCode = 503; return res.end(); }
     const path = args[2].replace("/api/v4/", "");
     const values: Record<string, unknown> = {
-      user: args[4] === second ? { id: 99, username: "second" } : { id: user, username: "reader" },
+      user: args[4] === second ? { body: { id: 99, username: "second" } } : { id: user, username: "reader" },
       "projects/team%2Fdemo": { id: 7, path_with_namespace: "team/demo", web_url: args[4] + "/team/demo" },
       "projects/7/merge_requests/42": info,
       "projects/7/merge_requests/42/notes?per_page=30&page=1": [{ body: "Existing discussion" }],
@@ -99,11 +104,41 @@ test("CodeHub uses the granted Pi model only, without saving source in chat or e
     state = await post("checkAll");
     expect(state.sites[1].connected).toBe(true);
     expect(state.sites[1].grants).toHaveLength(1);
+    const retry = { site: other, username: "second" };
+    const logins = () => calls.filter(a => a[0] === "auth");
+    expect(await post("login", { ...retry, username: "a --all" }, 400)).toEqual({ error: "format" });
+    expect(await post("login", { ...retry, password: "forbidden" }, 400)).toEqual({ error: "format" });
+    expect(logins()).toEqual([]);
+    mfa = true;
+    expect(await post("read", secondQuery, 400)).toEqual({ error: "mfa_required" });
+    state = await request("GET", path);
+    expect(state.sites).toMatchObject([{ connected: true }, { connected: false, problem: "mfa_required" }]);
+    expect(JSON.stringify(state)).not.toContain("SENSITIVE");
+    expect(await post("read", query)).toMatchObject({ source: url });
+    state = await post("checkAll");
+    expect(state.sites[1].problem).toBe("mfa_required");
+    expect(await post("login", retry, 400)).toEqual({ error: "login_failed" });
+    expect(calls.at(-1)).toEqual(["auth", "login", "--username", "second", "-H", second]);
+    loginOk = true;
+    expect(await post("login", retry, 400)).toEqual({ error: "mfa_required" });
+    mfa = false;
+    expect(await post("login", { ...retry, username: "someone" }, 400)).toEqual({ error: "account" });
+    expect((await request("GET", path)).sites[1].connected).toBe(false);
+    state = await post("login", retry);
+    expect(calls.at(-1)).toEqual(["api", "GET", "/api/v4/user", "-H", second, "--no-cache"]);
+    expect(state.sites).toMatchObject([{ connected: true }, { connected: true, account: "second", projects: ["team/demo"] }]);
+    expect(state.sites[1].grants).toHaveLength(1);
+    expect(logins().every(a => a[5] === second && !a.includes("--all"))).toBe(true);
+    expect(readFileSync(join(fixture.info.dataDir, "codehub.json"), "utf8")).not.toContain("SENSITIVE");
     user++;
     expect(await post("read", query, 400)).toEqual({ error: "account" });
     expect((await request("GET", path)).sites).toMatchObject([{ connected: false, problem: "account" }, { connected: true }]);
     state = await post("disconnect", { site: other });
     expect(state.connected).toBe(false);
-    expect(await post("disconnect")).toMatchObject({ configured: false, sites: [] });
+    state = await post("disconnect");
+    expect(state).toMatchObject({ configured: false, sites: [] });
+    state = await post("save", { site: other });
+    state = await post("login", retry);
+    expect(state.sites).toEqual([expect.objectContaining({ site: other, connected: true, account: "second", projects: [], grants: [] })]);
   } finally { await fixture.close(); server.close(); }
 }, 120000);

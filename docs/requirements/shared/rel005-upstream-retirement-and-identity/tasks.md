@@ -1,5 +1,7 @@
 # REL001–006 收尾任务 · 2026-11-30
 
+- [x] 2026-12-21 · REL005 [中文流式回复与工具动效](proposal.md#中文流式回复与工具动效)。调整中文显示边界、正文渐显、思考与工具状态以及跟随滚动，补充[隔离验证](evidence/reply-motion-20261221/README.md)。安装和发布另验。
+
 2026-12-21 · [v0.2.4 正式版](../rel002-release-and-issue-workflow/release-v0.2.4-20261221.md) 已发布，沿用 RC12 已验收的功能范围。
 
 2026-12-21 · [v0.2.4-rc.12](../rel002-release-and-issue-workflow/release-v0.2.4-rc.12-20261221.md#rc-发行结果) 全局搜索窗口和结果更紧凑，Bot 名称与头像尺寸和侧栏一致。

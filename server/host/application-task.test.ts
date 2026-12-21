@@ -1,6 +1,14 @@
 import { expect, test } from "vitest";
 import { pageMessage, TOOL_OUTPUT_PREVIEW } from "./message-pages.ts";
 
+test("clipping a WeClaw preflight error preserves unsent without asserting a server session", () => {
+  const output = JSON.stringify({ error: { outcome: "not_started", message: "x".repeat(4000) } });
+  const row = pageMessage({ id: "item", role: "bot", kind: "activity", at: 123,
+    tool: { name: "WECLAW_SESSION_SEND", input: JSON.stringify({ sessionId: "ses_a", text: "hello" }), ok: false, output } });
+  expect(row.tool).toMatchObject({ clipped: true, applicationReceipt: { status: "unsent" } });
+  expect(row.tool).not.toHaveProperty("applicationReceipt.sessionId", "ses_a");
+});
+
 test("CodeAI completion survives clipping without granting an unverified chat identity", () => {
   const output = JSON.stringify({ createdConversation: { scope: "native-desktop", id: "abc", execution: "completed", persisted: false }, result: "x".repeat(4000) });
   const row = pageMessage({ id: "item", role: "bot", kind: "activity", at: 123,

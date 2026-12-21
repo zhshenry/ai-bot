@@ -10,6 +10,7 @@ import type { EgressHost } from "./egress/policy.ts";
 import { REDDIT_REFUSAL } from "./egress/reddit.ts";
 import { BrowserEgress, OwnListeners } from "./egress/registry.ts";
 import { removeTempDir } from "../testing/cleanup.ts";
+import { FormRecovery } from "./form-recovery.ts";
 import { ProcessRegistry } from "./chrome/processes.ts";
 import { browserRoot } from "./chrome/profile.ts";
 import { createBrowserInputLog } from "./input-log.ts";
@@ -57,6 +58,51 @@ function engines(options: RuntimeRouterOptions = {}) {
   const live = new LiveRouter(oldLive as unknown as BrowserLive, chrome as unknown as ChromeEngine);
   return { old, oldLive, chrome, runtime, live };
 }
+
+describe("protected browser recovery", () => {
+  it("does not re-send an uncertain write or ask the person to submit it",async()=>{
+    const recovery = new FormRecovery();
+    const requestHelp = vi.fn();
+    const ctx = {botId:"a",botName:"a",threadId:"thread",record:false,generation:"first",turnId:()=>null,requestHelp};
+    const call = vi.fn(async()=>({isError:true,structuredContent:{source:"ai_bot",code:"write_unknown",executed:null}}));
+    const save = ()=>recovery.run("a",ctx,"agent_browser_click",{checkpoint:{action:"update",recordId:"D-1"}},call);
+    expect(await save()).toMatchObject({structuredContent:{executed:null,paused:true}});
+    expect(await save()).toMatchObject({structuredContent:{executed:false,paused:true}});
+    ctx.generation="next";
+    const inspect=(recordId?:string)=>recovery.run("a",ctx,"agent_browser_snapshot",{inspect:{recordId}},async()=>({}));
+    await inspect();
+    await inspect("D-2");
+    expect(await save()).toMatchObject({structuredContent:{executed:false,paused:true}});
+    expect(call).toHaveBeenCalledOnce();
+    await inspect("D-1");
+    expect(await recovery.run("a",ctx,"agent_browser_click",{},async()=>"ok")).toBe("ok");
+    expect(requestHelp).not.toHaveBeenCalled();
+  });
+  it("pauses on the second refusal across selector changes and only resumes with fresh evidence",async()=>{
+    const {runtime,chrome}=engines();
+    const requestHelp=vi.fn(async()=>({messageId:"card"}));
+    let waiting=true;
+    const ctx = {botId:"a",botName:"a",threadId:"thread",record:false,generation:"first",turnId:()=>null,requestHelp,waiting:()=>waiting};
+    const run=(name:string,args:object={})=>runtime.agentRpc("a",CHROME,"tools/call",{name:"agent_browser_"+name,arguments:args},undefined,ctx);
+    await run("open",{url:"https://example.invalid/cloudreq"});
+    expect(await run("click",{selector:"#one"})).toMatchObject({isError:true});
+    expect(requestHelp).not.toHaveBeenCalled();
+    await run("snapshot");
+    expect(await run("click",{selector:"#two",human:true})).toMatchObject({structuredContent:{paused:true}});
+    expect(requestHelp).toHaveBeenCalledOnce();
+    const calls = chrome.service.agentRpc.mock.calls.length;
+    for (const op of ["eval","open","click","close","press"]) expect(await run(op)).toMatchObject({isError:true});
+    expect(chrome.service.agentRpc).toHaveBeenCalledTimes(calls);
+    ctx.generation="after";
+    await run("snapshot");
+    expect(await run("click",{selector:"#third"})).toMatchObject({structuredContent:{paused:true}});
+    waiting=false;
+    expect(await run("click",{selector:"#third"})).toMatchObject({structuredContent:{paused:true}});
+    expect(await run("snapshot")).toBe("chrome");
+    expect(await run("click",{selector:"#third"})).toMatchObject({structuredContent:{code:"observation_failed"}});
+    expect(requestHelp).toHaveBeenCalledOnce();
+  });
+});
 
 describe("which engine runs a session", () => {
   it("is the new engine only for a spec that names a profile key", () => {

@@ -1,5 +1,6 @@
 import { useContext, useEffect, useId, useRef, useState } from "react";
 import { Check, ChevronDown, LoaderCircle, Undo2, Users } from "lucide-react";
+import { useReceiptDetails } from "./use-receipt-details";
 import { StoreContext, type Message } from "@/state/store";
 import { cn } from "@/lib/cn";
 import { intlLocale, t } from "@/lib/i18n";
@@ -20,8 +21,9 @@ export function ChangeReceiptCard({ message, name, threadId, onUndo, undoing, er
 }) {
   const store = useContext(StoreContext), card = message.card!;
   const memory = card.teamMemoryRequest, webhook = card.webhookRequest;
-  const [open, setOpen] = useState(false), [clipped, setClipped] = useState(false);
-  const id = useId(), trigger = useRef<HTMLButtonElement>(null), preview = useRef<HTMLParagraphElement>(null);
+  const details = useReceiptDetails(ACTION, t("receipt.hideExpandedDetails"));
+  const [clipped, setClipped] = useState(false);
+  const id = useId(), preview = useRef<HTMLParagraphElement>(null);
   const saved = memory ? sharedMemoryReceipt(card) : undefined;
   const body = saved?.body ?? "";
   useEffect(() => {
@@ -48,7 +50,7 @@ export function ChangeReceiptCard({ message, name, threadId, onUndo, undoing, er
     : t("receipt.memory.sourceMissing");
   const kind = memory && Object.hasOwn(MEMORY_KINDS, memory.kind) ? t(MEMORY_KINDS[memory.kind as keyof typeof MEMORY_KINDS]) : memory?.kind;
   const recordedAt = !message.inbox && !message.relay && Number.isFinite(message.at) ? message.at : undefined;
-  return <section data-change-receipt={memory ? "memory" : "webhook"} data-applied-change={name} data-undone={undone || undefined}
+  return <section onKeyDown={details.onKeyDown} data-change-receipt={memory ? "memory" : "webhook"} data-applied-change={name} data-undone={undone || undefined}
     aria-labelledby={`${id}-title`} className={cn("w-full max-w-[560px] rounded-[26px] p-4 text-ink", ELEVATED_CARD)}>
     <header className="mb-3 flex items-start gap-2.5">
       {undone ? <Undo2 size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-ink-tertiary" /> : <Check size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-success" />}
@@ -69,15 +71,11 @@ export function ChangeReceiptCard({ message, name, threadId, onUndo, undoing, er
         {canUndo && <button type="button" onClick={onUndo} disabled={undoing} className={cn(ACTION, "border border-hairline/70 px-3 text-ink disabled:opacity-60")}>
           {undoing ? <LoaderCircle size={14} aria-hidden="true" className="animate-spin motion-reduce:animate-none" /> : <Undo2 size={14} aria-hidden="true" />}{t(undoing ? "approval.applied.undoing" : "approval.applied.undo")}
         </button>}
-        <button ref={trigger} id={`${id}-trigger`} type="button" onClick={() => setOpen(value => !value)} aria-expanded={open} aria-controls={`${id}-details`} className={ACTION}>
-          {t(open ? "receipt.hideExpandedDetails" : "approval.applied.details")}<ChevronDown size={13} aria-hidden="true" className={open ? "rotate-180" : undefined} />
-        </button>
+        {details.button}
       </div>
     </footer>
     {error && <p role="alert" className="mt-2 text-[13px] leading-5 text-warning">{error}</p>}
-    {open && <div id={`${id}-details`} role="region" aria-labelledby={`${id}-trigger`} tabIndex={0}
-      className="mt-3 max-h-80 space-y-4 overflow-auto border-t border-hairline/60 pt-3 outline-none focus-visible:ring-2 focus-visible:ring-focus"
-      onKeyDown={event => { if (event.key === "Escape") { event.stopPropagation();setOpen(false);trigger.current?.focus(); } }}>
+    {details.panel(() => <>
       {memory ? <>
         {clipped && <div><p className="mb-1 text-[12px] text-ink-tertiary">{t("receipt.memory.content")}</p><p className="whitespace-pre-wrap break-words text-[14px] leading-6">{body}</p></div>}
         <dl className={DETAIL_ROWS}>
@@ -103,6 +101,6 @@ export function ChangeReceiptCard({ message, name, threadId, onUndo, undoing, er
       </summary>
         <pre className="mt-2 whitespace-pre-wrap break-words rounded-xl bg-inset p-3 font-mono text-[12px] leading-5">{card.subtitle}</pre>
       </details>
-    </div>}
+    </>)}
   </section>;
 }

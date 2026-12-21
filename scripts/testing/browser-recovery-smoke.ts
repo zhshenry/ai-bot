@@ -5,6 +5,7 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { setTimeout as delay } from "node:timers/promises";
 import { BrowserRuntime } from "../../server/browser-runtime.ts";
+import { windowsShellEnvironment } from "../../server/browser-engine.ts";
 
 export async function verifyBrowserRecovery(input: {
   binaryPath: string; executablePath: string; dataDir: string; previewUrl: string; testPage: string;
@@ -20,6 +21,7 @@ export async function verifyBrowserRecovery(input: {
     AGENT_BROWSER_SESSION: session, AGENT_BROWSER_HEADLESS: "1",
     AGENT_BROWSER_EXECUTABLE_PATH: input.executablePath, AGENT_BROWSER_NO_WEBMCP: "1",
   };
+  Object.assign(env, windowsShellEnvironment(input.binaryPath, env));
   const spec = { command: input.binaryPath, args: ["mcp", "--tools", "core", "--no-webmcp"], env };
   const call = async (name: string, args: Record<string, unknown>) => {
     const result = await runtime.agentRpc(session, spec, "tools/call", { name: `agent_browser_${name}`, arguments: args }) as { isError?: boolean };
@@ -90,7 +92,7 @@ export async function verifyBrowserRecovery(input: {
     console.log("PASS: the same live document and unsaved form survive 65 seconds idle; the next agent tool call completes.");
   } finally {
     await browser.close();
-    try { await promisify(execFile)(input.binaryPath, ["close"], { env, timeout: 15_000 }); }
+    try { await promisify(execFile)(input.binaryPath, ["close"], { env, timeout: 15_000, windowsHide: true }); }
     finally { await runtime.closeAll(); }
   }
 }

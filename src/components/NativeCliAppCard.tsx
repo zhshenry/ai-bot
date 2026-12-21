@@ -1,5 +1,5 @@
 import { AppDisconnect, CapabilityLine, ConnectionList, ConnectionRow, ConnectionTips } from "./DesktopConnections";
-import { useConnectorPackage } from "./ConnectorPackage";
+import { ConnectorActions, ConnectorStatus, useConnectorPackage } from "./ConnectorPackage";
 import { useCallback, useEffect, useId, useState } from "react";
 import { Check, ChevronRight, Loader2, Puzzle, Terminal } from "lucide-react";
 import { api, type InstanceInfo } from "@/state/store";
@@ -51,13 +51,14 @@ function CodexStatusPlugin({ instanceId, page }: { instanceId: string; page: boo
     </div>;
 }
 
-export function NativeCliAppCard({ definition, instance: initialInstance, sources, onHost = false, onOpen, page = false }: {
+export function NativeCliAppCard({ definition, instance: initialInstance, sources, product, onHost = false, onOpen, page = false }: {
+  product?: { id: string; name: string };
   definition: NativeAppDefinition; instance?: InstanceInfo; sources?: readonly InstanceInfo[]; onHost?: boolean; onOpen?(): void; page?: boolean;
 }) {
   const setupId = useId();
   const connector = useConnectorPackage();
   const { refreshInstances } = useStoreActions();
-  const [source, setSource] = useState<string>();
+  const [source, setSource] = useState<string | undefined>(definition.instanceId === "cursor" ? "cursor" : undefined);
   const instance = sources ? preferredGrokCli(sources, source) : initialInstance;
   const [open, setOpen] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState("");
   const [confirm, setConfirm] = useState<string>();
@@ -65,7 +66,7 @@ export function NativeCliAppCard({ definition, instance: initialInstance, source
   const name = nativeCliName(definition.name);
   const family = nativeCli(definition.driverKind)!.instanceId;
   const controlFamily = definition.source !== "cli" ? undefined : family === "claude" ? "claudeCli" as const : family === "codex" ? "codexCli" as const : family === "grok" ? "grokCli" as const : family === "hermes" ? "hermes" as const : undefined;
-  const detailKey = controlFamily ?? family;
+  const detailKey = family === "trae-cn" || family === "qoder-cn" || family === "workbuddy-code" ? "acp" : controlFamily ?? family;
   const version = instance?.snapshot.version?.match(/\d+\.\d+(?:\.\d+)?(?:[-+][\w.-]+)?/)?.[0];
   const description = instance ? `${version ? `v${version} · ` : ""}${nativeCliStatus(instance)}` : t("nativeCli.checking");
   const connect = async () => {
@@ -88,7 +89,8 @@ export function NativeCliAppCard({ definition, instance: initialInstance, source
   const icon = <div className={page ? "flex size-14 shrink-0 items-center justify-center rounded-2xl bg-control/70" : "flex size-10 shrink-0 items-center justify-center rounded-lg bg-control/70"} aria-hidden="true">
     {instance ? <InstanceProviderMark instance={instance} size={page ? 36 : 28} /> : <Terminal size={page ? 26 : 19} className="text-ink-secondary" />}
   </div>;
-  if (onOpen) return <AppCatalogRow id={`cli-${definition.instanceId}`} name={name} icon={icon} connected={connected} onOpen={onOpen}
+  if (onOpen) return <AppCatalogRow id={`cli-${product?.id ?? definition.instanceId}`} name={product?.name ?? name} icon={icon} connected={connected} onOpen={onOpen}
+    caption={definition.source === "desktop" ? t("hub.desktop") : undefined}
     data-native-cli={definition.driverKind} data-native-source={definition.source} data-cli-connected={connected} />;
   const plugin = connected && family === "codex" && !onHost && instance &&
     <CodexStatusPlugin key={instance.instanceId} instanceId={instance.instanceId} page={page} />;
@@ -107,31 +109,31 @@ export function NativeCliAppCard({ definition, instance: initialInstance, source
   </div>;
   return <div data-app-tile={`cli-${definition.instanceId}`} data-native-cli={definition.driverKind} data-native-source={definition.source} data-cli-connected={connected}
     className={page ? "flex min-w-0 flex-col gap-5" : "flex min-w-0 flex-col rounded-xl px-2 py-2 transition-colors hover:bg-raised/40"}>
-    <div className={page ? "flex items-center gap-4" : "flex items-center gap-3"}>
+    <div className={page ? "flex flex-wrap items-center gap-2 sm:gap-4" : "flex items-center gap-3"}>
       {icon}
-      <div className="min-w-0 flex-1">
+      <div className={page ? "min-w-0 flex-auto" : "min-w-0 flex-1"}>
         <div className="flex min-w-0 items-center gap-1.5">
           <span title={name} className={page ? "min-w-0 break-words max-sm:text-[16px] text-[20px] font-semibold leading-7 text-ink" : "truncate text-[14px] font-semibold leading-5 text-ink"}>{name}</span>
           {!page && connected && <Check size={13} strokeWidth={2.5} className="shrink-0 text-success" aria-label={t("apps.connected")} />}
         </div>
         {!page && <p className="truncate text-[13px] leading-[18px] text-ink-secondary" title={description}>{description}</p>}
       </div>
-      <button type="button" data-cli-connect data-app-action={page || undefined} data-app-connect={page && !connected || undefined} disabled={busy || !instance} aria-busy={busy || undefined}
+      <ConnectorActions><button type="button" data-cli-connect data-app-action={page || undefined} data-app-connect={page && !connected || undefined} disabled={busy || !instance} aria-busy={busy || undefined}
         aria-label={t(connected ? "nativeCli.disconnectApp" : "nativeCli.connectApp", { name })} onClick={() => connected ? page ? setConfirm(targetKey) : void connect() : connector.connect(connect)}
         className={page && connected ? "bg-menu! text-ink! border-hairline! hover:bg-control!" : page ? "ui-button shrink-0 rounded-full px-4" : "inline-flex h-7 min-w-[64px] shrink-0 items-center justify-center gap-2 rounded-full bg-control/80 px-3 text-[13px] font-medium leading-5 text-ink hover:bg-raised-hover disabled:opacity-40"}>
         {busy ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : t(connected ? "connectors.disconnect" : "connectors.action.connect")}
-      </button>
+      </button></ConnectorActions>
     </div>
     {page && <AppDetailSection kind="capabilities"><div data-native-cli-capabilities><CapabilityLine title={t("appDetails.tasks")} line={t(`nativeCli.details.capability.${detailKey}`)} /></div></AppDetailSection>}
     <AppDetailSection kind="status" page={page}>
-      {page && !instance && <p role="status">{description}</p>}
+      {page && !instance && <><p role="status">{description}</p><ConnectorStatus standalone /></>}
       {instance && <div className={page ? "min-w-0" : "min-w-0 ps-[52px]"}>
         {error && <p role="alert" className="mt-1.5 text-[12px] leading-4 text-danger">{error}</p>}
         {!page && <button type="button" data-cli-details aria-expanded={open} aria-controls={setupId} onClick={() => setOpen(!open)}
           className="mt-1 inline-flex items-center gap-1 text-[12px] leading-5 text-ink-secondary hover:text-ink">
           <ChevronRight size={12} aria-hidden="true" className={open ? "rotate-90" : ""} />{t("nativeCli.appDetails")}
         </button>}
-        {page ? <ConnectionList>
+        {page ? <ConnectionList connector>
           <ConnectionRow icon={Terminal} title={t("appDetails.setup")} tone={needsSetup ? "attention" : connected ? "ready" : "neutral"}
             label={t(connected ? "apps.connected" : "apps.detail.disconnected")} expanded={!!error || needsSetup}>
             <p className="break-all">{description}</p>

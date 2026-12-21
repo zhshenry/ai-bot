@@ -192,10 +192,22 @@ export function isLiveReply(message: Pick<Message, "id">): boolean {
   return message.id.startsWith(LIVE_ID);
 }
 
-/** What a streaming item shows. The last word waits for the space after it, so a secret is masked whole or not shown. */
+/** Hold unfinished tokens for redaction. URL passwords can themselves contain Chinese. */
 export function liveReplyText(item: Pick<LiveReplyItem, "text" | "done">): string {
-  const end = item.done ? item.text.length : Math.max(item.text.lastIndexOf(" "), item.text.lastIndexOf("\n")) + 1;
-  const text = item.text.slice(0, end);
+  let text = item.text;
+  if (!item.done) {
+    const start = Math.max(text.lastIndexOf(" "), text.lastIndexOf("\n")) + 1;
+    const tail = text.slice(start);
+    const url = tail.indexOf("://");
+    const prose = url < 0 ? tail : tail.slice(0, url);
+    let end = prose.length;
+    while (end > 0) {
+      const from = end - (end > 1 && /[\uDC00-\uDFFF]/.test(prose[end - 1]!) ? 2 : 1);
+      if (/[\p{Script=Han}，。！？、；：“”‘’（）《》…]/u.test(prose.slice(from, end))) break;
+      end = from;
+    }
+    text = text.slice(0, start + end);
+  }
   return isClientCancellation(text) ? "" : redactSecretsInText(text);
 }
 

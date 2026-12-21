@@ -1,5 +1,20 @@
 # REL019 验收
 
+## 显式指定内置浏览器的静默启动
+
+2026-12-21 · Windows x64，agent-browser 0.45.1，Chromium Headless Shell 153.0.8010.47。使用复制的资源包、临时主目录和本地回环页。原始日志保留在验证工具目录，未操作用户浏览器或真实站点。
+
+- 新增单测先复现显式路径直接选择原始程序。修复后，启动、进程、打包、日志、CI 及选测共 7 个文件通过 354 项，条件跳过 25 项。新建、追加、截断日志测试均能识别新错误并忽略旧记录。
+- 在 `AI_BOT_AGENT_BROWSER_PATH` 和 `AGENT_BROWSER_EXECUTABLE_PATH` 中指定同包引擎及原始 shell，运行 `scripts/testing/browser-input.e2e.test.ts`。6 项通过，包含本地表单接管。独立静默启动快照只包含既有浏览器输入用例，表单接管按单独需求交接。
+- `node scripts/smoke-browser-bundle.mjs --resources <隔离资源目录>` 两次冷启动、关闭重开、读写、截图和会话隔离通过。两套验证每 50 毫秒轮询浏览器终端，均未观察到新增窗口或匹配的 GPU 初始化错误。轮询可能漏掉更短的窗口。
+- 本机证据在 `.aibot-scratch/verify-evidence/quiet-shell-1221/`，包括 `red.log`、`unit2.log`、`real2.log`、`smoke2.log`。其他显卡、完整 Windows 回归、安装和公开发布另验。
+
+## 表单入口与失败接管
+
+2026-12-21 · Windows 隔离数据目录下，使用自建列表页、agent-browser 0.45.1 与 Chrome。server/browser/checklist.e2e.test.ts 和 scripts/testing/browser-input.e2e.test.ts 共 26 项通过。验证隐藏副本、嵌套文字、快照引用、真实点击、提交拦截，以及更换选择器连续两次失败后发出接管邀请。
+
+表单与路由测试另覆盖页面变化、记录范围、查重、错单、提交超时、人工接管期间禁写及新一轮重读快照。未接入真实企业账号，未创建内网单据，未证实用户现场具体的 DOM 结构。
+
 2026-12-21 · [v0.2.4 正式版](../rel002-release-and-issue-workflow/release-v0.2.4-20261221.md) 已发布，沿用 RC12 已验收的功能范围。
 
 2026-12-21 · [v0.2.4-rc.12](../rel002-release-and-issue-workflow/release-v0.2.4-rc.12-20261221.md#rc-发行结果) 内置浏览器支持手动接管和底栏交还。实际网站和企业登录状态另验。

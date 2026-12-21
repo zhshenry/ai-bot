@@ -11,7 +11,7 @@ it("requires a complete matching remote definition, without using the wrapper or
     { ...target, inputSchema: [] }, { ...target, description: "" }, "Not a tool"]) {
     const call = vi.fn().mockResolvedValue({ content: [{ type: "text", text: JSON.stringify(data) }] });
     expect(await remoteToolDefinition({ call }, target.name, signal)).toBeUndefined();
-    expect(call).toHaveBeenCalledExactlyOnceWith("tools/call", { name: "describe_tool", arguments: { name: target.name } }, signal, 5_000, true);
+    expect(call).toHaveBeenCalledExactlyOnceWith("tools/call", { name: "describe_tool", arguments: { name: target.name } }, signal, 5_000, "review");
   }
   const streamFn = vi.fn();
   const definition = await remoteToolDefinition({ call: vi.fn().mockRejectedValue(new Error("offline")) }, target.name, signal);

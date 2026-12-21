@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { BotLogins } from "../bot-logins.ts";
+import { listenForFetch } from "../testing/http-listen.ts";
 import { json, readBody } from "../harness/http.ts";
 
 import type { RequestAuth } from "../request-auth.ts";
@@ -48,7 +49,7 @@ async function serve(_onePasswordToken: string | null = null, team = false) {
     if (!await dispatchRoutes(routes, { req, res, url, path: url.pathname, method: req.method ?? "GET", auth, json, readBody })) json(res, 404, {});
   });
   servers.push(server);
-  await new Promise<void>((ready) => server.listen(0, "127.0.0.1", ready));
+  await listenForFetch(server);
   const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   const call = async (method: string, path: string, body?: unknown, type = "application/json", as?: string) => {
     const response = await fetch(base + path, { method, headers: { "content-type": type, ...(as ? { "x-test-as": as } : {}) }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });

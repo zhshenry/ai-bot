@@ -229,6 +229,21 @@ const press = (key: string, target: unknown = {}) => {
 };
 
 describe("transcript viewport", () => {
+  it("eases new bot steps during a turn but stops when the reader scrolls up", () => {
+    const view = mount({ turnActive: true });
+    const start = scroller.bottom;
+    expect(scroller.scrollTop).toBe(start);
+    view.rerender({ messages: [...rows(10), { id: "tool", role: "bot" }] });
+    expect(scroller.scrollTop).toBe(start);
+    view.act(() => resized.forEach(resize => resize()));
+    expect(scroller.scrollTop).toBeGreaterThan(start);
+    expect(scroller.scrollTop).toBeLessThan(scroller.bottom);
+    view.act(() => view.current.scrollHandlers.onWheel({ deltaY: -50 } as never));
+    const held = scroller.scrollTop;
+    view.rerender({ messages: rows(12), turnActive: false });
+    expect(scroller.scrollTop).toBe(held);
+  });
+
   it("follows new rows to the bottom until the reader scrolls up", () => {
     const view = mount({ messages: rows(10) });
     expect(view.current.following).toBe(true);

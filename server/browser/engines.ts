@@ -7,8 +7,9 @@ import { join } from "node:path";
 import type { BrowserLive } from "../browser-live.ts";
 import { attachesToChrome, type BrowserRuntime, type BrowserSpawnSpec } from "../browser-runtime.ts";
 import { BATCH_TOOL, runBatch, withBatchTool } from "./batch.ts";
+import { FormRecovery, type FormTurn } from "./form-recovery.ts";
 import { FormWorkflow, formTools } from "./form-workflow.ts";
-import type { StepContext } from "../browser-steps.ts";
+import { browserSteps, type StepContext } from "../browser-steps.ts";
 import type { FillLoginDeps } from "../login-fill.ts";
 import { LocalBackend, type Backend } from "./backends.ts";
 import { sandboxDisabled } from "./chrome/host-setup.ts";
@@ -272,7 +273,8 @@ class ClaimRefused extends Error {}
 
 /** BrowserRuntime's API, each call going to the engine its session runs on. */
 export class RuntimeRouter {
-  readonly #forms = new FormWorkflow();
+  readonly #forms = new FormWorkflow((session,ref) => browserSteps.refs(session).get(ref));
+  readonly #recovery = new FormRecovery();
   readonly #old: BrowserRuntime;
   readonly #chrome: ChromeEngine;
   readonly #refusal: RuntimeRouterOptions["refusal"];
@@ -293,7 +295,7 @@ export class RuntimeRouter {
     this.#afterCall = options.afterCall;
   }
 
-  async agentRpc(session: string, spec: BrowserSpawnSpec, method: "tools/list" | "tools/call", params: unknown, beforeDispatch?: () => void, ctx?: StepContext): Promise<unknown> {
+  async agentRpc(session: string, spec: BrowserSpawnSpec, method: "tools/list" | "tools/call", params: unknown, beforeDispatch?: () => void, ctx?: FormTurn): Promise<unknown> {
     const target = chromeTarget(session, spec);
     const request = params as { name?: unknown; arguments?: unknown } | null;
     if (method === "tools/call" && request?.name === BATCH_TOOL) {
@@ -322,7 +324,9 @@ export class RuntimeRouter {
     let result: unknown;
     try {
       const rpc = (request: unknown) => target ? this.#chrome.service.agentRpc(target, method, request, dispatch) : this.#old.agentRpc(session, spec, method, request, dispatch, ctx);
-      result = method === "tools/list" ? formTools(await rpc(params)) : await this.#forms.call(session, Boolean(target), params, rpc);
+      const call = () => this.#forms.call(session, Boolean(target), params, rpc);
+      result = method === "tools/list" ? formTools(await rpc(params))
+        : ctx && typeof request?.name === "string" ? await this.#recovery.run(session,ctx,request.name,request.arguments,call) : await call();
       if (method === "tools/list" && !attachesToChrome(spec.env)) result = withBatchTool(result);
     } catch (error) {
       if (error instanceof ClaimRefused) return refuse(error.message);

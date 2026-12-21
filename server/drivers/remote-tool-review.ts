@@ -30,7 +30,7 @@ function record(value: unknown): value is Record<string, unknown> {
 
 export async function remoteToolDefinition(client: Pick<ChatMcpClient, "call">, name: string, signal: AbortSignal): Promise<ChatToolDefinition["function"] | undefined> {
   try {
-    const result = await client.call("tools/call", { name: DESCRIBE_TOOL, arguments: { name } }, signal, 5_000, true);
+    const result = await client.call("tools/call", { name: DESCRIBE_TOOL, arguments: { name } }, signal, 5_000, "review");
     if (!record(result) || result.isError || !Array.isArray(result.content) || result.content.length !== 1) return;
     const part = result.content[0];
     if (part?.type !== "text" || typeof part.text !== "string") return;

@@ -1,5 +1,11 @@
 # REL020 设计核查与产品验收清单
 
+## TRAE CN 空启动日志与签到
+
+2026-12-21 · Windows 开发版。在旧实现上以最新目录缺文件、次新文件为空的夹具复现 blocked。修复后以 `pnpm exec vitest run server/desktop-apps/peer-checkin-device.test.ts server/desktop-apps/peer-checkin.test.ts server/desktop-apps/peer-checkin-http.test.ts src/components/DesktopPeerCard.dom.test.ts server/peer-checkin.e2e.test.ts` 对应的本地 Vitest 入口运行，5 个文件 75 项通过。沙箱限制回环网络，改用沙箱外的隔离服务。覆盖空目录、零字节、非空无标记、超出读取上限、身份变更、授权失败、平台拒绝、中英文卡片和模拟定时签到。类型及语言检查通过。
+
+本机 TRAE CN 3.4.38 只读解析成功，未记录设备值。日志时间仅用于筛除旧记录，已授权账号仍需核对保存的两个身份标识。没有向真实平台请求、领取或改变现有授权。安装、真实账号和发行待验。
+
 2026-12-21 · [v0.2.4 正式版](../rel002-release-and-issue-workflow/release-v0.2.4-20261221.md) 已发布，沿用 RC12 已验收的功能范围。
 
 2026-12-21 · [v0.2.4-rc.12](../rel002-release-and-issue-workflow/release-v0.2.4-rc.12-20261221.md#rc-发行结果) 应用会话支持右键操作和本机移除，打开原应用等依赖对应应用能力。

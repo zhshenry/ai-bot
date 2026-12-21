@@ -1335,7 +1335,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .chat-md[data-streaming] > *,
   .chat-md[data-streaming] [data-stream-fade] {
-    transition: opacity 600ms ease-out;
+    transition: opacity 320ms ease-out;
   }
   @starting-style {
     .chat-md[data-streaming] > *,
@@ -1343,6 +1343,14 @@
       opacity: 0;
     }
   }
+  .chat-md::highlight(reply-ink-0) { color: color-mix(in srgb, var(--color-ink) 8%, transparent); }
+  .chat-md::highlight(reply-ink-1) { color: color-mix(in srgb, var(--color-ink) 17%, transparent); }
+  .chat-md::highlight(reply-ink-2) { color: color-mix(in srgb, var(--color-ink) 31%, transparent); }
+  .chat-md::highlight(reply-ink-3) { color: color-mix(in srgb, var(--color-ink) 47%, transparent); }
+  .chat-md::highlight(reply-ink-4) { color: color-mix(in srgb, var(--color-ink) 64%, transparent); }
+  .chat-md::highlight(reply-ink-5) { color: color-mix(in srgb, var(--color-ink) 79%, transparent); }
+  .chat-md::highlight(reply-ink-6) { color: color-mix(in srgb, var(--color-ink) 90%, transparent); }
+  .chat-md::highlight(reply-ink-7) { color: color-mix(in srgb, var(--color-ink) 97%, transparent); }
 }
 
 .chat-code-actions > button:focus-visible {
@@ -2451,44 +2459,37 @@ body {
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
-@keyframes bubble-in {
-  from { transform: translateY(6px); opacity: 0; }
-  to { transform: none; opacity: 1; }
-}
 .reply-bubble-in {
-  animation: bubble-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: turn-answer-in 220ms ease-out both;
 }
-/* mascot arrives at the tail */
-@keyframes turn-mascot-in {
-  from { opacity: 0; transform: scale(0.82); }
-  to { opacity: 1; transform: scale(1); }
-}
-@keyframes turn-mascot-out {
-  from { opacity: 1; transform: scale(1); }
-  to { opacity: 0; transform: scale(0.88); }
-}
-/* the reply grows up from the mascot, staying on the left edge */
 @keyframes turn-answer-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px) scale(0.84);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 .turn-mascot-in {
-  transform-origin: 18px 18px;
-  animation: turn-mascot-in 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: turn-answer-in 200ms ease-out both;
+}
+@keyframes turn-mascot-out {
+  to { opacity: 0; }
 }
 .turn-mascot-out {
-  transform-origin: 18px 18px;
-  animation: turn-mascot-out 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: turn-mascot-out 280ms ease-out both;
 }
 .turn-answer {
-  transform-origin: 18px 100%;
-  animation: turn-answer-in 0.48s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: turn-answer-in 240ms ease-out both;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .turn-tool-enter {
+    interpolate-size: allow-keywords;
+    animation: turn-tool-in 190ms ease-out;
+  }
+  @keyframes turn-tool-in {
+    from { opacity: 0; height: 0; overflow: clip; }
+    to { opacity: 1; height: auto; overflow: clip; }
+  }
+  .turn-tool-enter summary > span:first-child > svg {
+    animation: turn-answer-in 160ms ease-out;
+  }
 }
 @keyframes fade-in {
   from { opacity: 0; }
@@ -2668,9 +2669,9 @@ html[data-cloud-intent-morph] [data-tour="composer"] { view-transition-name: clo
 /* rotating presence phrase: the new phrase fades in where the old one was;
    only one is ever drawn */
 @keyframes turn-phrase-in {
-  from { opacity: 0; }
+  from { opacity: 0.28; }
 }
-.turn-phrase-in { animation: turn-phrase-in 0.32s ease-out both; }
+.turn-phrase-in { animation: turn-phrase-in 200ms ease-out both; }
 .turn-now-toggle {
   display: flex;
   min-width: 0;

@@ -1,7 +1,9 @@
 import { useRef, useState, type KeyboardEvent } from "react";
-import { ArrowRight, BookOpen, BookOpenCheck, Cable, CalendarClock, CalendarDays, Check, ChevronDown, ChevronRight, FileClock, GitBranch, History, ListChecks, ListFilter, ShieldCheck, SlidersHorizontal, Sparkles, SquareTerminal, X } from "lucide-react";
-import type { DesktopNoticesState, HighlightItem } from "../../../electron/desktop-prefs.mjs";
-import memory from "@/assets/whats-new/memory.webp";
+import { ArrowRight, BookOpenCheck, Cable, CalendarClock, CalendarDays, Check, ChevronDown, ChevronRight, FileClock, GitBranch, History, ListChecks, ListFilter, PanelsTopLeft, Puzzle, ShieldCheck, SlidersHorizontal, Sparkles, SquareTerminal, X } from "lucide-react";
+import type { DesktopNoticesState, HighlightCatalog, HighlightItem } from "../../../electron/desktop-prefs.mjs";
+import connectorUpdate from "@/assets/whats-new/connector-update.webp";
+import backgroundTask from "@/assets/whats-new/background-task.webp";
+import { openBotSettings } from "../bot-panel/panel-link";
 import routines from "@/assets/whats-new/routine.webp";
 import vault from "@/assets/whats-new/vault.webp";
 import calendar from "@/assets/whats-new/calendar.webp";
@@ -20,7 +22,9 @@ import { SidebarPopoverMenu } from "../SidebarPopoverMenu";
 import { useOpenRoutineUpgrade, useRoutineUpgrade } from "../routines/RoutineUpgradeNotice";
 
 const pages = {
-  memory: { image: memory, icon: BookOpen, label: "highlights.memory", short: "highlights.shortMemory", title: "highlights.memoryTitle", body: "highlights.memoryBody", note: "highlights.retained", action: null },
+  connectorUpdate: { image: connectorUpdate, icon: Puzzle, label: "highlights.connectors", short: "highlights.connectors", title: "highlights.connectorsTitle", body: "highlights.connectorsBody", note: "highlights.connectorsNote", action: "highlights.manageApps" },
+  backgroundTask: { image: backgroundTask, icon: PanelsTopLeft, label: "highlights.background", short: "highlights.background", title: "highlights.backgroundTitle", body: "highlights.backgroundBody", note: "highlights.backgroundNote", action: "highlights.openSessions" },
+  memory: { image: filter, icon: BookOpenCheck, label: "highlights.memory", short: "highlights.shortMemory", title: "highlights.filterTitle", body: "highlights.memoryBody", note: "highlights.retained", action: "highlights.openFilter" },
   routines: { image: routines, icon: ListChecks, label: "routines.title", short: "highlights.shortTasks", title: "highlights.routineTitle", body: "highlights.routineBody", note: "highlights.schedule", action: null },
   vault: { image: vault, icon: ShieldCheck, label: "settings.section.vault", short: "settings.section.vault", title: "highlights.vaultTitle", body: "highlights.vaultBody", note: "highlights.vaultReview", action: "highlights.openVault" },
   calendar: { image: calendar, icon: CalendarDays, label: "highlights.calendar", short: "highlights.shortCalendar", title: "highlights.calendarTitle", body: "highlights.calendarBody", note: "highlights.calendarGroup", action: "highlights.openCalendar" },
@@ -37,23 +41,42 @@ function emphasis(text: string) {
 
 type Highlights = NonNullable<DesktopNoticesState["highlights"]>;
 
-export function UpgradeHighlights({ items: approved, version, previous = [], previousVersion, onClose, onUpdates }: Omit<Highlights, "id"> & {
+let resume: { version: string; item: HighlightItem } | undefined;
+
+export function UpgradeHighlights({ items: latest, version: latestVersion, archive, previous = [], previousVersion, replay = false, onClose: close, onUpdates }: Omit<Highlights, "id" | "previous"> & {
+  previous?: HighlightItem[];
+  replay?: boolean;
+  archive?: HighlightCatalog;
   onClose: () => void;
   onUpdates: () => void;
 }) {
   const dialog = useRef<HTMLDivElement>(null);
-  const moreButton = () => dialog.current?.querySelector<HTMLButtonElement>('[aria-haspopup="menu"]');
+  const history = replay ? archive : undefined;
+  const [archived, setArchived] = useState(() => Boolean(history && resume?.version === history.version));
+  const { version, items: approved } = archived && history ? history : { version: latestVersion, items: latest };
+  const moreButton = () => dialog.current?.querySelector<HTMLButtonElement>('[data-highlight-tabs] [aria-haspopup="menu"]');
+  const openMenu = () => dialog.current?.querySelector<HTMLButtonElement>('[aria-haspopup="menu"][aria-expanded="true"]');
   useModalDialog(dialog, () => {
-    const more = moreButton();
-    if (more?.getAttribute("aria-expanded") === "true") more.click();
+    const menu = openMenu();
+    if (menu) menu.click();
     else onClose();
   });
   const [selection, setSelection] = useState<{ items: HighlightItem[]; index: number }>();
   const upgrade = useRoutineUpgrade();
   const count = upgrade.status === "ready" ? upgrade.count : 0;
-  const priority = previous.length > 0 && count > 0 && approved.includes("routines");
+  const priority = (replay || previous.length > 0) && count > 0 && approved.includes("routines");
   const items = selection?.items ?? (priority ? ["routines" as const, ...approved.filter(k => k !== "routines")] : approved).slice(0, 8);
-  const index = selection?.index ?? 0;
+  const release = version.split("-")[0]!;
+  const [start, setStart] = useState(() => replay && resume?.version === release ? resume.item : undefined);
+  const index = selection?.index ?? (start ? Math.max(0, items.indexOf(start)) : 0);
+  const onClose = () => {
+    resume = { version: release, item: items[index]! };
+    close();
+  };
+  const finish = () => {
+    resume = undefined;
+    close();
+  };
   const select = (next: number) => setSelection({ items, index: next });
   const openTasks = useOpenRoutineUpgrade();
   const dispatch = useStoreDispatch();
@@ -65,10 +88,13 @@ export function UpgradeHighlights({ items: approved, version, previous = [], pre
     switch (item) {
       case "vault": return dispatch({ type: "toggleAppSettings", open: true, section: "vault" });
       case "calendar": return dispatch({ type: "showRoutines", view: "calendar" });
+      case "backgroundTask": return openBotSettings(dispatch, "overview", { botId, anchor: "application-sessions" });
+      case "connectorUpdate":
       case "management": return dispatch({ type: "togglePlugins", open: true, surface: "apps" });
       case "github": return dispatch({ type: "togglePlugins", open: true, surface: "apps", detail: "github" });
       case "connections": return dispatch({ type: "togglePlugins", open: true, surface: "local-ai" });
       case "codex": return dispatch({ type: "togglePlugins", open: true, surface: "local-ai", detail: cliOnly ? "codex" : "codex-desktop" });
+      case "memory":
       case "filter": return dispatch({ type: "toggleSettings", open: true, section: "memory", botId });
     }
   };
@@ -88,14 +114,14 @@ export function UpgradeHighlights({ items: approved, version, previous = [], pre
     const Icon = pages[key].icon;
     return {
       key, label: t(pages[key].label), icon: <Icon />, checked: key === current, active: key === current,
-      heading: i === 0 ? [older ? previousVersion : version, t(older ? "highlights.previous" : "highlights.current")].join("  ") : undefined,
+      heading: i === 0 ? [older ? previousVersion : version, t(replay ? "highlights.title" : older ? "highlights.previous" : "highlights.current")].join("  ") : undefined,
       separatorBefore: older && i === 0 && previous.length < items.length,
       trailing: <>{dot(key)}{key === current && <Check size={16} className="text-accent-text" />}</>,
       onSelect: () => select(items.indexOf(key)),
     };
   });
   const navigate = (event: KeyboardEvent) => {
-    if (!multiple || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || moreButton()?.getAttribute("aria-expanded") === "true") return;
+    if (!multiple || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || openMenu() || (event.target as HTMLElement).closest('[role="menu"]')) return;
     const next = event.key === "Home" ? 0 : event.key === "End" ? items.length - 1
       : event.key === "ArrowRight" ? (index + 1) % items.length
       : event.key === "ArrowLeft" ? (index + items.length - 1) % items.length : null;
@@ -109,24 +135,43 @@ export function UpgradeHighlights({ items: approved, version, previous = [], pre
   return <Layer modal>
     <div className="ui-scrim fixed inset-0 z-50 flex items-center justify-center p-3" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
       <div ref={dialog} data-upgrade-highlights="" role="dialog" aria-modal="true" aria-label={title} tabIndex={-1}
-        onKeyDown={navigate} className="ui-modal animate-pop-in flex max-h-full w-[528px] max-w-full flex-col overflow-hidden rounded-[24px] border-0 bg-composer text-ink outline-none! motion-reduce:animate-none">
+        onKeyDown={navigate} className="ui-modal animate-pop-in relative flex max-h-full w-[528px] max-w-full flex-col overflow-hidden rounded-[24px] border-0 bg-composer text-ink outline-none! motion-reduce:animate-none">
         <div className="relative aspect-[528/204] max-h-[30dvh] w-full shrink-0 overflow-hidden bg-raised">
           {items.map((item, i) => <img key={item} src={pages[item].image} alt=""
             className="absolute inset-0 size-full object-cover transition-opacity duration-200 motion-reduce:transition-none" style={{ opacity: index === i ? 1 : 0 }} />)}
-          <span className="absolute start-3 top-3 flex items-center gap-1.5 rounded-full bg-white/80 px-2.5 py-1 text-[13px] font-semibold text-[#264f91] sm:start-5 sm:top-4 sm:py-1.5">
+          {!history && <span className="absolute start-3 top-3 flex items-center gap-1.5 rounded-full bg-white/80 px-2.5 py-1 text-[13px] font-semibold text-[#264f91] max-[360px]:start-2 max-[360px]:gap-1 max-[360px]:px-1.5 max-[360px]:text-[12px] sm:start-5 sm:top-4 sm:py-1.5">
             <Sparkles size={15} />{title}
-          </span>
+          </span>}
           <button type="button" onClick={onClose} aria-label={t("common.close")}
             className="absolute end-3 top-3 flex size-8 items-center justify-center rounded-full bg-white/80 text-slate-700 shadow-sm hover:bg-white sm:end-4 sm:top-4"><X size={18} /></button>
         </div>
+        {history && <div data-highlight-version="" className="absolute start-3 top-3 z-10 sm:start-5 sm:top-4 [&_[role=menu]]:start-0 [&_[role=menu]]:end-auto [&_[role=menu]]:w-max [&_[role=menu]]:min-w-[178px] [&_[aria-checked=true]]:bg-accent/10 [&_[aria-checked=true]]:text-accent-text [&_[role=menuitemradio]>span:first-child]:flex-none [&_[role=menuitemradio]]:tabular-nums">
+          <SidebarPopoverMenu placement="below" ariaLabel={t("highlights.switchVersion")} triggerLabel={t("highlights.chooseVersion", { version })}
+            triggerClassName="flex items-center gap-1 rounded-full bg-white/80 px-2.5 py-1 text-[13px] font-semibold text-[#264f91] hover:bg-white sm:py-1.5"
+            renderTrigger={({ open }) => <><Sparkles size={15} /><span className="me-0.5 border-e border-current/20 pe-1.5 leading-none max-[510px]:hidden">{title}</span>
+              <span className="text-[12px] tabular-nums">{version}</span><ChevronDown size={14} className={cn(open && "rotate-180")} /></>}
+            items={[latestVersion, history.version].map((release, i) => ({
+              key: release, label: release, checked: release === version,
+              trailing: <>
+                <span className={cn("flex-1 pe-2 text-[12px]", release !== version && "text-ink-secondary")}>{t(i ? "highlights.lastRelease" : "highlights.current")}</span>
+                <Check size={16} className={cn(release !== version && "invisible")} />
+              </>,
+              onSelect: () => {
+                if (version === release) return;
+                setArchived(i === 1);
+                setSelection(undefined);
+                setStart(undefined);
+              },
+            }))} />
+        </div>}
         <div className="min-h-0 overflow-y-auto px-5 pt-5 sm:px-8">
-          {multiple && <div className="mb-4 flex items-center justify-between gap-2 sm:mb-5">
+          {multiple && <div data-highlight-tabs="" className="mb-4 flex items-center justify-between gap-2 sm:mb-5">
             <div className={cn("flex min-w-0 items-center rounded-full bg-ink/[0.055] p-[3px]", !pair && "flex-1")}>
               <div role="tablist" aria-label={title} className="flex min-w-0 flex-1 gap-px">
                 {items.slice(0, limit).map((item, i) => <button key={item} type="button" role="tab" id={`highlight-${item}`} aria-controls="highlight-detail"
                   aria-label={t(pages[item].label)} aria-description={item === "routines" && count > 0 ? t("highlights.pending", { count }) : undefined}
                   aria-selected={index === i} tabIndex={index === i ? 0 : -1} onClick={() => select(i)}
-                  className={cn(pair ? "w-[88px]" : "flex-1", "flex h-[30px] min-w-0 items-center justify-center gap-1 rounded-full text-[13px] font-medium text-ink-secondary hover:bg-ink/5 aria-selected:bg-composer aria-selected:font-semibold aria-selected:text-ink aria-selected:shadow-sm",
+                  className={cn(pair ? "min-w-[88px] px-3 max-[360px]:px-2" : "flex-1", "flex h-[30px] min-w-0 items-center justify-center gap-1 rounded-full text-[13px] font-medium text-ink-secondary hover:bg-ink/5 aria-selected:bg-composer aria-selected:font-semibold aria-selected:text-ink aria-selected:shadow-sm",
                     !compact && (item === "calendar" || item === "codex" || item === "routines" && count > 0) && "grow-[1.2]")}>
                   <span className="truncate">{label(item)}</span>{dot(item)}
                 </button>)}
@@ -145,15 +190,15 @@ export function UpgradeHighlights({ items: approved, version, previous = [], pre
             <span className="w-8 shrink-0 text-end text-[13px] whitespace-nowrap text-ink-secondary tabular-nums max-[380px]:hidden">{index + 1} / {items.length}</span>
           </div>}
           <div id="highlight-detail" role={multiple ? "tabpanel" : undefined} aria-label={extra ? t(pages[current].label) : undefined}
-            aria-labelledby={multiple && !extra ? `highlight-${current}` : undefined} aria-live="polite" aria-atomic="true" className="grid">
+            aria-labelledby={multiple && !extra ? `highlight-${current}` : undefined} aria-live="polite" aria-atomic="true" className={cn("grid", history && multiple && "sm:min-h-[208px]")}>
             {items.map((item, i) => {
-              const Icon = item === "memory" ? ShieldCheck : item === "routines" ? CalendarClock : item === "filter" ? BookOpenCheck : pages[item].icon;
-              const SecondIcon = item === "memory" ? History : ListChecks;
+              const Icon = item === "routines" ? CalendarClock : item === "filter" ? BookOpenCheck : pages[item].icon;
               const key = pages[item].action;
               const action = key ? t(key) : null;
               return <section key={item} inert={index !== i} aria-hidden={index !== i}
                 className="col-start-1 row-start-1 min-w-0 aria-hidden:invisible">
-                <h2 className="text-[22px] leading-[1.36] font-semibold tracking-tight text-balance sm:text-[25px]">{t(pages[item].title)}</h2>
+                <h2 className="text-[22px] leading-[1.36] font-semibold tracking-tight text-balance sm:text-[25px]">{(item === "connectorUpdate" || item === "backgroundTask") && activeLocale().startsWith("zh")
+                  ? t(pages[item].title).split(/(?<=，)/).map(part => <span key={part} className="inline-block">{part}</span>) : t(pages[item].title)}</h2>
                 <p className="mt-2.5 text-[14px] leading-[1.7] text-pretty text-ink-secondary sm:text-[15px]">{emphasis(t(pages[item].body))}
                   {item === "management" && <span className="block">{t("highlights.managementExample")}</span>}
                   {item === "vault" && <span className="block text-[13px]">{t("highlights.vaultScope")}</span>}
@@ -166,8 +211,8 @@ export function UpgradeHighlights({ items: approved, version, previous = [], pre
                       <span className="text-[12px] text-ink-secondary">{t("highlights.paused")}</span></span>
                     <span className="flex items-center font-medium text-accent-text">{t("highlights.tasks")}<ChevronRight size={15} /></span>
                   </button>
-                ) : item === "filter" && !botId ? (
-                  <p className="mt-4 text-[14px] text-ink-secondary">{t(pages.filter.note)}</p>
+                ) : (item === "memory" || item === "filter" || item === "backgroundTask") && !botId ? (
+                  <p className="mt-4 text-[14px] text-ink-secondary">{emphasis(t(pages[item].note))}</p>
                 ) : action ? (
                   <button type="button" aria-label={action} aria-describedby={`highlight-note-${item}`}
                     className="mt-4 flex min-h-[63px] w-full items-center gap-3 rounded-2xl bg-ink/[0.045] px-4 py-2.5 text-start hover:bg-ink/[0.08] max-[430px]:gap-2 max-[430px]:px-3 sm:mt-5"
@@ -182,7 +227,7 @@ export function UpgradeHighlights({ items: approved, version, previous = [], pre
                 ) : (
                   <div className="mt-4 flex min-h-[63px] flex-col justify-center gap-2.5 text-[13px] leading-[23px] sm:mt-5 sm:text-[14px]">
                     <p className="flex gap-2.5"><Icon size={18} className="mt-0.5 shrink-0 text-accent-text" />{t(pages[item].note)}</p>
-                    <p className="flex gap-2.5"><SecondIcon size={18} className="mt-0.5 shrink-0 text-accent-text" /><span>{emphasis(t(item === "memory" ? "highlights.undo" : "highlights.review"))}</span></p>
+                    <p className="flex gap-2.5"><ListChecks size={18} className="mt-0.5 shrink-0 text-accent-text" /><span>{emphasis(t("highlights.review"))}</span></p>
                   </div>
                 )}
               </section>;
@@ -193,7 +238,7 @@ export function UpgradeHighlights({ items: approved, version, previous = [], pre
           <button type="button" onClick={onUpdates} className="-ms-2 flex min-h-9 items-center gap-1.5 rounded-full px-2 text-[13px] font-medium text-ink-secondary hover:bg-ink/5 hover:text-ink">
             <History size={16} />{t("highlights.all")}
           </button>
-          <button type="button" onClick={last ? onClose : () => select(index + 1)}
+          <button type="button" onClick={last ? finish : () => select(index + 1)}
             className="flex h-10 min-w-[100px] items-center justify-center gap-1.5 rounded-full bg-accent px-5 text-[14px] font-semibold text-accent-ink hover:brightness-95">
             {last ? t("highlights.done") : <>{t("highlights.next")}<ArrowRight size={17} /></>}
           </button>

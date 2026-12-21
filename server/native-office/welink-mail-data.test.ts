@@ -1,8 +1,27 @@
 import { expect, test } from "vitest";
 import { assertMailProcess, mailProcess, mailSubmission, parseMailList, parseMailDetail, parseMailFolders } from "./welink-mail-data.ts";
 import type { OfficeProcessResult } from "./cli.ts";
+import { switchConnector } from "../connector-packages/runtime.ts";
+import { parseWelinkMessages } from "./welink-message-data.ts";
 
 const result = (stdout: string, extra: Partial<OfficeProcessResult> = {}): OfficeProcessResult => ({ stdout, stderr: "", exitCode: 0, started: true, timedOut: false, cancelled: false, truncated: false, ...extra });
+test("WeLink package parsing selects only existing message and mail containers without exposing contents", () => {
+  const raw = JSON.stringify({ code: 200, data: { hasMore: true, messageList: [{ sender: "owner", msgId: "123", sendTime: 1796745600, text: "hello" }] } });
+  const mail = result(JSON.stringify({ code: 200, result: [{ itemId: "native-a", subject: "hello" }], secret: ["not mail"] }));
+  const install = (adapter: string) => switchConnector("welink", {
+    tools: ["read"], instance: "fixture", config: { service: "welink", transport: "native" }, adapter,
+  });
+  try {
+    expect(() => parseWelinkMessages(raw)).toThrow();
+    install('(op, input) => JSON.stringify(input).includes("hello") ? null : input.fields[0]');
+    expect(parseWelinkMessages(raw)).toMatchObject({ hasMore: true, items: [{ id: "123", sender: "owner", text: "hello" }] });
+    expect(parseMailList(mailProcess(mail)).messages).toMatchObject([{ itemId: "native-a", subject: "hello" }]);
+    expect(() => mailProcess(result('{"code":500,"result":[]}'))).toThrow("business_error");
+    install('() => "secret"');
+    expect(() => parseWelinkMessages(raw)).toThrow();
+    expect(() => mailProcess(mail)).toThrow("unsupported_output");
+  } finally { switchConnector("welink", undefined); }
+});
 test.each(["stdout", "stderr"] as const)("exit zero cannot hide a business error in %s", stream => {
   expect(() => mailProcess({ ...result("[]"), [stream]: JSON.stringify({ code: 400, message: "PRIVATE_CREDENTIAL" }) })).toThrow("business_error");
 });

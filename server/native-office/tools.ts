@@ -1,4 +1,5 @@
 import { isWelinkSend } from "../../shared/welink-send.ts";
+import { officeToolAllowed } from "./enterprise.ts";
 import { z } from "zod";
 import type { officeRunner } from "./cli.ts";
 import { setTimeout as delay } from "node:timers/promises";
@@ -65,6 +66,10 @@ export async function checkWelinkAccount(runner: Pick<ReturnType<typeof officeRu
 export async function callWelink(runner: Pick<ReturnType<typeof officeRunner>, "run">, account: string, name: string, value: unknown, signal: AbortSignal, maintenance?: WelinkAuth, beforeRun?: () => void) {
   signal.throwIfAborted();
   const input = command.parse(value), reads = name === "WELINK_READ", list = reads ? READS : WRITES;
+  const permitted = () => {
+    if (!officeToolAllowed("welink", name, input)) throw Object.assign(new OfficeOperationError("permission_denied"), { preflight: true });
+  };
+  permitted();
   if (!["WELINK_READ", "WELINK_WRITE"].includes(name) || !list[input.service]?.includes(input.subcommand) || input.args.some(arg => blockedFlag.test(arg) || arg.includes("\0") || arg.startsWith("@"))) throw new Error("Office command is not permitted");
   if (reads && input.args.some(arg => arg.startsWith("-") && !readFlags[input.service + "/" + input.subcommand]?.includes(arg.split("=")[0]!))) throw new Error("Office read option is not permitted");
   if (input.service === "mail") throw new Error("Office mail is not permitted outside its conversation-scoped host");
@@ -78,12 +83,14 @@ export async function callWelink(runner: Pick<ReturnType<typeof officeRunner>, "
   }
   let output: string;
   signal.throwIfAborted();
+  permitted();
   beforeRun?.();
   try { output = await runner.run([input.service, ...global, input.subcommand, ...local], 30_000, signal); }
   catch (error) {
     if (!reads || !officeFailure(error, name).retryable) throw error;
     await delay(250, undefined, { signal });
     await checkAccount();
+    permitted();
     beforeRun?.();
     output = await runner.run([input.service, ...global, input.subcommand, ...local], 30_000, signal);
   }

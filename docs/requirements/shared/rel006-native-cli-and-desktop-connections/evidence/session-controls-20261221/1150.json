@@ -1,0 +1,45 @@
+{
+  "calls": [
+    {
+      "botId": "fixture",
+      "threadId": "chat",
+      "messageId": "record3",
+      "action": "inspect"
+    },
+    {
+      "botId": "fixture",
+      "threadId": "chat",
+      "messageId": "record3",
+      "action": "inspect"
+    },
+    {
+      "botId": "fixture",
+      "threadId": "chat",
+      "messageId": "record3",
+      "action": "stop",
+      "token": "test"
+    }
+  ],
+  "errors": [],
+  "maxActive": 2,
+  "batchCalls": [
+    {
+      "botId": "fixture",
+      "threadId": "chat",
+      "messageId": "record3",
+      "action": "inspect"
+    },
+    {
+      "botId": "fixture",
+      "threadId": "chat",
+      "messageId": "record2",
+      "action": "inspect"
+    },
+    {
+      "botId": "fixture",
+      "threadId": "chat",
+      "messageId": "record1",
+      "action": "inspect"
+    }
+  ]
+}

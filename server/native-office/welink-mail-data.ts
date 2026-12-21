@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { runAdapter } from "../connector-packages/adapter.ts";
 import type { OfficeProcessResult } from "./cli.ts";
 
 export class WelinkMailError extends Error {
@@ -41,7 +42,13 @@ export function mailProcess(result: OfficeProcessResult): unknown {
   const data = assertMailProcess(result, true);
   if (!result.stderr.trim() && result.stdout.trim() === "No messages found.") return [];
   if (data === undefined) throw new WelinkMailError("unsupported_output");
-  return mailObject(data) && "data" in data && (data.code !== undefined || data.resultCode !== undefined || data.ok !== undefined || data.success !== undefined) ? data.data : data;
+  if (!mailObject(data) || (data.code === undefined && data.resultCode === undefined && data.ok === undefined && data.success === undefined)) return data;
+  const fields = ["data", "result", "payload", "respData"].filter(name => Object.hasOwn(data, name));
+  const selected = runAdapter("welink", "mail-result", { fields, populated: fields.filter(name => data[name] != null) });
+  if (selected === undefined) return "data" in data ? data.data : data;
+  if (selected === null && !fields.length) return data;
+  if (typeof selected !== "string" || !fields.includes(selected) || failed(data[selected])) throw new WelinkMailError("unsupported_output");
+  return data[selected];
 }
 const nativeId = z.string().min(1).max(8192).refine(value => !value.startsWith("-") && !/[\r\n\0]/.test(value));
 const sender = z.union([z.string().max(1000), z.object({ name: z.string().max(1000).optional(), address: z.string().max(320).optional(), emailAddress: z.string().max(320).optional() })]);

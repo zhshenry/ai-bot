@@ -1,9 +1,15 @@
 import { createHash, randomUUID } from "node:crypto";
 import { createReadStream, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { createServer } from "node:net";
 import { execFile, spawn } from "node:child_process";
 import { promisify } from "node:util";
+
+export function leaveInstallDirectory(resources) {
+  const install = dirname(resources);
+  // The embedded Windows SDK inherits the host's working directory and has no cwd option.
+  if (!relative(install, process.cwd())) process.chdir(dirname(install));
+}
 
 export async function updateDirectoryBlock(resources, ownPids) {
   const guard = join(resources, "file-guard", "aibot-file-guard.exe");
