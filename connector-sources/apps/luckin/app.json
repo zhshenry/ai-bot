@@ -1,0 +1,12 @@
+{
+  "id": "luckin",
+  "name": "瑞幸咖啡",
+  "category": "life",
+  "description": "瑞幸咖啡 连接服务",
+  "connectors": [
+    {
+      "id": "luckin",
+      "type": "mcp"
+    }
+  ]
+}

@@ -28,6 +28,7 @@ export interface DesktopLanguageBridge {
   shown?(language: string): void;
 }
 export interface DesktopPrefs {
+  previewHighlights(platform?: string): void;
   prepareHighlights(from: string | null, to: string, platform?: string): void;
   replayHighlights(): DesktopNoticesState["replay"];
   pendingHighlights(): DesktopNoticesState["highlights"];

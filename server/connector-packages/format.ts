@@ -2,6 +2,7 @@ import { createHash, verify, type KeyObject } from "node:crypto";
 import { gunzipSync } from "node:zlib";
 import { isDeepStrictEqual } from "node:util";
 import { z } from "zod";
+import { ConnectorFailure } from "./problem.ts";
 import { connectorIds, enterpriseConnectorIds, isEnterpriseConnectorId, publicConnectorIds, type ConnectorId } from "../../shared/connector-packages.ts";
 import { HOSTED_MCP_ENDPOINTS } from "../../shared/hosted-mcp.ts";
 
@@ -115,10 +116,10 @@ export function sha256(data: Uint8Array) {
   return createHash("sha256").update(data).digest("hex");
 }
 
-function checkSignature(data: Uint8Array, value: string, source: PublicSource) {
+export function checkSignature(data: Uint8Array, value: string, source: PublicSource) {
   if (source.key.type !== "public" || source.key.asymmetricKeyType !== "ed25519"
     || !verify(null, data, source.key, Buffer.from(signature.parse(value), "base64"))) {
-    throw new Error("Invalid connector signature");
+    throw new ConnectorFailure("signature", "Invalid connector signature");
   }
 }
 
@@ -128,7 +129,7 @@ export function verifyCatalog(input: unknown, source: PublicSource) {
   if (data.length > maxCatalogBytes) throw new Error("Connector catalog too large");
   checkSignature(data, signed.signature, source);
   const result = catalog.parse(JSON.parse(signed.body));
-  if (result.source !== (source.kind ?? "public") || result.keyId !== source.keyId) throw new Error("Unexpected connector signing key");
+  if (result.source !== (source.kind ?? "public") || result.keyId !== source.keyId) throw new ConnectorFailure("signature", "Unexpected connector signing key");
   return result;
 }
 
@@ -139,7 +140,7 @@ export function checkCompatibility(item: PackageEntry, source: PublicSource) {
 }
 
 export function verifyPackage(data: Buffer, item: PackageEntry, source: PublicSource) {
-  if (data.length !== item.bytes || sha256(data) !== item.sha256) throw new Error("Connector content changed");
+  if (data.length !== item.bytes || sha256(data) !== item.sha256) throw new ConnectorFailure("integrity", "Connector content changed");
   checkSignature(data, item.signature, source);
   // Never extract paths or import connector code into Node.
   const json = gunzipSync(data, { maxOutputLength: maxPackageBytes });

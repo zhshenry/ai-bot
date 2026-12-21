@@ -2,6 +2,14 @@
 
 [v0.3.0-rc.2](shared/rel002-release-and-issue-workflow/release-v0.3.0-rc.2-20261221.md#rc-发行结果) 已公开预发布。Windows 安装及从 v0.3.0-rc.1、v0.2.4 升级均通过。本批涉及 REL002、REL003、REL005、REL006、REL007、REL009、REL018、REL019、REL020、REL021、REL022、REL023，仅覆盖各项交接列出的主程序改动。
 
+2026-12-22 · REL002 [应用管理与六种连接方式](shared/rel002-release-and-issue-workflow/proposal.md#应用管理与六种连接方式)已在 dev 接入并通过隔离验证，沿用 0.3.0 的展示记录。待与 REL007 一同验收，未发布。
+
+2026-12-22 · REL007 [按应用组织连接器](shared/rel007-domestic-app-catalog-and-im-channels/application-catalog-v3.md)已完成本地开发与[隔离验证](shared/rel007-domestic-app-catalog-and-im-channels/qa.md#按应用组织连接器)。内网仓已打包，真实内部署和上线另验。未纳入冻结的 RC2。
+
+2026-12-21 · REL002 [本地开发版回看更新亮点](shared/rel002-release-and-issue-workflow/proposal.md#本地开发版回看更新亮点)已通过隔离验证。仅供本机开发预览，未纳入已冻结的 v0.3.0-rc.2。
+
+2026-12-21 · REL007 [下载失败原因提示](shared/rel007-domestic-app-catalog-and-im-channels/qa.md#下载失败原因提示)已完成隔离验证。仅开发版，未纳入 v0.3.0-rc.2 候选。
+
 2026-12-21 · REL007 [应用详情与代理下载](shared/rel007-domestic-app-catalog-and-im-channels/qa.md#应用详情与代理下载)已完成本地隔离验证。连接器版本先读本机，公网下载支持桌面系统代理与腾讯会议组件续传。公司代理实机及发布另验。
 
 2026-12-21 · REL002 [0.3.0 连接器更新与后台任务](shared/rel002-release-and-issue-workflow/proposal.md#030-连接器更新与后台任务)已完成本地界面验证，回看可切换 0.2.4。REL006 跟踪交接通过，两张卡已接入开发版。未发布。

@@ -6,6 +6,7 @@ import { z } from "zod";
 import { createNetworkEnvironment } from "../../electron/network-environment.mjs";
 import { enterpriseConnectorIds, isEnterpriseConnectorId, publicConnectorIds, type ConnectorPackageStatus, type ConnectorPlan, type ConnectorId } from "../../shared/connector-packages.ts";
 import { installTmeetDependency, tmeetDependency } from "../native-office/tmeet-connection.ts";
+import { ConnectorFailure, connectorProblem } from "./problem.ts";
 import { readAsset } from "./download.ts";
 import { maxCatalogBytes, type PublicSource } from "./format.ts";
 import { activeConnector, switchConnector } from "./runtime.ts";
@@ -51,7 +52,7 @@ export class ConnectorHost {
   private readonly transfers = new Map<ConnectorId, Transfer>();
   private refreshTask?: Promise<void>;
   private checked = 0;
-  private offline = false;
+  private failure?: ConnectorFailure;
 
   constructor(options: Options) {
     this.options = options;
@@ -95,8 +96,10 @@ export class ConnectorHost {
         save();
         this.activate(id);
       }
-      this.offline = false;
-    })().catch(() => { this.offline = true; }).finally(() => {
+      this.failure = undefined;
+    })().catch(error => {
+      this.failure = new ConnectorFailure(connectorProblem(error), "Connector catalog unavailable");
+    }).finally(() => {
       this.checked = Date.now();
       this.refreshTask = undefined;
     });
@@ -106,10 +109,10 @@ export class ConnectorHost {
   async status(id: ConnectorId): Promise<ConnectorPackageStatus> {
     const store = this.store(id);
     const item = store.status();
-    const offer = this.offline ? undefined : this.available(id);
+    const offer = this.failure ? undefined : this.available(id);
     const progress = this.transfers.get(id)?.progress;
     return {
-      configured: true, offline: this.offline, removed: store.removed(),
+      configured: true, offline: !!this.failure, problem: this.failure?.problem, removed: store.removed(),
       ...(progress && { progress }),
       ...(item && { installed: { version: item.version, enabled: item.enabled, revoked: item.revoked } }),
       ...(offer && { available: { version: offer.manifest.version, changes: offer.changes, bytes: offer.bytes } }),
@@ -122,8 +125,8 @@ export class ConnectorHost {
   }
 
   async prepare(id: ConnectorId): Promise<ConnectorPlan> {
-    await this.refresh(this.offline);
-    if (this.offline) throw new Error("Connector catalog unavailable");
+    await this.refresh(!!this.failure);
+    if (this.failure) throw this.failure;
     const dependency = id === "tmeet" ? await tmeetDependency(this.options.dataDir) : undefined;
     const item = this.store(id).prepare(dependency?.installed === false);
     const plan: ConnectorPlan = {
@@ -146,7 +149,7 @@ export class ConnectorHost {
     try {
       await this.refresh(true);
       signal.throwIfAborted();
-      if (this.offline) throw new Error("Cannot recheck the catalog");
+      if (this.failure) throw this.failure;
       const dependency = transfer.plan.dependencies[0];
       await this.store(id).install(token, signal, update, dependency ? async dependencySignal => {
         const current = await tmeetDependency(this.options.dataDir);

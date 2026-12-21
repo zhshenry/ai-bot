@@ -1,5 +1,7 @@
 # REL007 分期与依赖
 
+2026-12-22 · [新版分期和操作说明](application-catalog-v3.md)覆盖目录协议、界面、包迁移、Web 和内网交接。下文的旧版规模和发布流程按历史阶段保留。
+
 [业务正文](proposal.md) · [技术规则](spec.md) · [当前任务](tasks.md) · [验收](qa.md)。状态：首批三张出行卡片与飞书私聊首版已完成本地实现及隔离验收；2026-12-02 微信与 QQ 私聊首版也已完成。真实账号待联调，其余分期保留为计划。
 
 ## 公网实施方案
@@ -25,11 +27,11 @@
 
 ## 公网发布机制
 
-[公网仓](https://github.com/zhshenry/ai_bot_connectors)的 [dist](https://github.com/zhshenry/ai_bot_connectors/tree/main/dist) 存放签名目录、公钥和 27 个版本包。早期 [demo](https://github.com/zhshenry/ai_bot_connectors/tree/main/demo) 使用独立测试密钥。公开包内的脚本可阅读。连接器源文件保留在同级项目的 connectors 目录。内网实现、客户配置、真实账号、凭据、依赖程序和主程序均不进入分发目录。
+[公网仓](https://github.com/zhshenry/ai_bot_connectors)的 [dist](https://github.com/zhshenry/ai_bot_connectors/tree/main/dist) 存放签名目录、公钥和 27 个版本包。早期 [demo](https://github.com/zhshenry/ai_bot_connectors/tree/main/demo) 使用独立测试密钥。公开包内的脚本可阅读。新源码输入位于主仓的 connector-sources/apps。旧副本保留供比对。内网实现、客户配置、真实账号、凭据、依赖程序和主程序均不进入分发目录。
 
 ### 从修复到用户更新
 
-1. 修改同级仓库 `connectors/<id>/package.json` 和对应的 `adapter.js`。每个版本不可覆盖。先跑受影响的宿主和业务测试，复查解压内容、授权变化、版本与兼容范围。更新时只选择受影响的 ID。
+1. 修改主仓 `connector-sources/apps/<应用>/connectors/<方式>/package.json` 和对应的 `adapter.js`。每个版本不可覆盖。先跑受影响的宿主和业务测试，复查解压内容、授权变化、版本与兼容范围。更新时只选择受影响的 ID。
 2. 在 AI Bot 工作区运行 `node scripts/release/connector-publish.ts --repo ../ai_bot_connectors tmeet` 生成本地预览。省略 ID 可构建全部。检查通过且获得分发授权后，在相同命令追加 `--publish`。工具核对目标仓、远端提交和工作区，用同一次 Git 提交发布签名目录、公钥及版本包。使用 `--revoke <sha256>` 撤销包，回收版本不能复用。
 3. 发布端使用 Windows 当前用户 DPAPI 保护的 Ed25519 密钥，位于本机 LocalAppData 的 AI Bot Connector Publisher 目录。私钥不写进仓库。更换机器前先落实受控密钥托管或新公钥发布，遗失密钥后无法继续用原身份签名。签名目录有效期 30 天，须在到期前由发布方重新签发。没有配置无人值守的续签服务。
 4. 固定宿主，从公有源匿名下载并逐包比对大小、摘要与签名，验证升级后新增能力默认关闭。真实账号、渠道连续性和安装的验收另记。参见[实际记录](qa.md#公网多连接器开发验证)。

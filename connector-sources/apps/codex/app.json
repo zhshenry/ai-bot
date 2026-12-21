@@ -1,0 +1,16 @@
+{
+  "id": "codex",
+  "name": "Codex",
+  "category": "developer-tools",
+  "description": "Codex 连接服务",
+  "connectors": [
+    {
+      "id": "codex",
+      "type": "cli"
+    },
+    {
+      "id": "codex-desktop",
+      "type": "desktop"
+    }
+  ]
+}

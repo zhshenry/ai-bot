@@ -1,0 +1,12 @@
+{
+  "id": "codeai",
+  "name": "CodeAI",
+  "category": "developer-tools",
+  "description": "CodeAI 连接服务",
+  "connectors": [
+    {
+      "id": "codeai-desktop",
+      "type": "desktop"
+    }
+  ]
+}

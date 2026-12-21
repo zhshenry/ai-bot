@@ -1,0 +1,12 @@
+{
+  "id": "amap-ride",
+  "name": "高德打车",
+  "category": "travel",
+  "description": "高德打车 连接服务",
+  "connectors": [
+    {
+      "id": "amap-ride",
+      "type": "mcp"
+    }
+  ]
+}

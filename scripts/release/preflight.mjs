@@ -55,6 +55,10 @@ const routinePermissions = ["server/peer-checkin.e2e.test.ts", "server/native-of
 const priorityFlows = [
   { source: /^(?:electron\/github-mcp-network\.mjs|server\/(?:github\/mcp-network|connector-packages\/download|native-office\/tmeet-download)\.ts)$/,
     files: ["server/connector-packages/download.test.ts", "server/github/mcp-network.test.ts", "server/native-office/tmeet-download.test.ts"] },
+  { source: /^(?:connector-sources\/apps\/|scripts\/release\/connector-(?:apps|catalog|publish)\.ts|server\/(?:connector-packages\/(?:app-|managed-apps|web)|routes\/connector-packages\.ts|agents-turn\.ts|drivers\/agents-(?:catalog|tool-groups|call|mcp-env))|src\/components\/(?:PluginsPanel|DynamicApps|ProductSources|AppCatalogRow|AppCatalogToolbar)\.tsx)/,
+    files: ["server/connector-packages/app-catalog.test.ts", "server/connector-packages/app-mcp.test.ts",
+      "server/connector-packages/managed-apps.test.ts", "server/connector-packages/web.test.ts", "server/connector-packages/web.e2e.test.ts",
+      "server/drivers/agents-tool-groups.test.ts", "server/drivers/agents-proxy.test.ts", "src/components/PluginsPanel.native.test.ts"] },
   { source: /^src\/components\/(?:DesktopConnections|CodeAICard|McpAppDetails|DesktopPeerCard|WorkBuddyCard|NativeCliAppCard|NativeOfficeCard|CodeHub|EmailCard|ImChannelCard|McpServersPanel)\.tsx$/,
     files: ["src/components/ConnectorPackage.dom.test.ts", "src/components/EnterpriseConnectorPackage.dom.test.ts"] },
   { source: /^(?:server\/(?:connector-adapter\.worker|connector-packages\/[^/]+|routes\/connector-packages|desktop-apps\/connector)|shared\/connector-packages|scripts\/release\/connector-(?:package|catalog|key|publish|enterprise)|src\/components\/(?:ConnectorPackage|HostedConnector))\.tsx?$/,

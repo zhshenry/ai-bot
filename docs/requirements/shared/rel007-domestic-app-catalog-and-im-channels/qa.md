@@ -2,9 +2,26 @@
 
 [v0.3.0-rc.2](../rel002-release-and-issue-workflow/release-v0.3.0-rc.2-20261221.md#rc-发行结果) 已包含连接器详情、系统代理下载和企业软件源支持。Windows 主程序安装和升级已验收。第三方实机、企业环境与独立连接器上架另验。
 
+## 按应用组织连接器
+
+2026-12-22 · Windows x64 开发工作区。执行 pnpm typecheck 通过。将 Git 附带的 OpenSSL 加入本次验证进程 PATH，启用 AI_BOT_CDP_E2E=1。连接器、代理、Bot 工具目录和桥接、文件大小、预检、应用界面等 41 个文件 [978 项通过](evidence/application-catalog-v3/regression.log)，无跳过。使用隔离服务、模拟传输和临时目录，Chrome 使用本地模拟订单网站。
+
+- [检查记录](evidence/application-catalog-v3/checks.json)与 [WorkBuddy](evidence/application-catalog-v3/workbuddy.png)、[窄屏](evidence/application-catalog-v3/workbuddy-cli-dark.png)、[更新列表](evidence/application-catalog-v3/updates.png)。模拟 5 个可更新包归入 4 项产品；切换与取消只作用于选中来源。
+- 新建临时密钥跑公网站点签发、续签、版本冲突、混批、撤销与旧客户端验证。重建包与本地公网 dist 比较 30/30 一致。企业 ZIP 核对摘要后重新解压，4 项发布回归、3 个包和 6 个脱敏样例通过。示例源另测动态 Web/MCP，默认试验源只含 3 个原生包。
+- 企业仓本地提交 601b88165093604ca762366bd508b24268fe298e。交接 ZIP SHA-256 为 `2d798d1847af891c612b58c4dc6f3078af6ee319f964d50808d78ed63b55054b`。不含正式密钥，未上传。
+- 真实企业登录、系统适配和制品站仍由内网验收。没有用真实账号发起读写，没有向公网分发新版目录，没有改动 RC2 或发布主程序。
+
 2026-12-21 · [v0.3.0-rc.1](../rel002-release-and-issue-workflow/release-v0.3.0-rc.1-20261221.md#rc-发行结果) 已预发布。Windows x64 支持在应用详情安装、更新和管理公网连接器。安装及两条升级路径已验收，第三方真实账号和任务连续性另验。
 
 2026-12-20 · [v0.2.4-rc.11](../rel002-release-and-issue-workflow/release-v0.2.4-rc.11-20261220.md#rc-发行结果) 应用列表支持搜索、状态筛选和返回定位。应用详情区分连接与功能，MCP 服务器可单独管理。
+
+## 下载失败原因提示
+
+2026-12-21 · dev 独立验证，未纳入 v0.3.0-rc.2 候选。11 个文件共 174 项专项测试通过。使用本机 CONNECT 代理验证 407，使用模拟 Electron 响应验证桌面管道错误分类。隔离 HTTPS 服务验证签名异常、损坏包阻断、重试及本机状态，另测签名缺失和格式错误。只有明确识别的超时、代理连接、代理认证、证书、签名、完整性校验及企业网络问题显示具体提示。未知错误保留通用提示。
+
+Chrome 隔离环境用模拟接口检查 4 个应用的状态行和弹窗，共 8 个场景。页面没有显示原始代理信息，取消未触发安装。公司真实网络和 Windows 安装升级另验。
+
+[GitHub 代理认证](evidence/download-problems-20261221/github-status.png) · [腾讯会议证书异常](evidence/download-problems-20261221/tmeet-dialog.png) · [企业网络提示](evidence/download-problems-20261221/welink-status.png) · [签名异常](evidence/download-problems-20261221/codeai-desktop-dialog.png)
 
 ## 应用详情与代理下载
 

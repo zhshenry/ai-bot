@@ -1,0 +1,12 @@
+{
+  "id": "pi",
+  "name": "Pi",
+  "category": "developer-tools",
+  "description": "Pi 连接服务",
+  "connectors": [
+    {
+      "id": "pi",
+      "type": "cli"
+    }
+  ]
+}

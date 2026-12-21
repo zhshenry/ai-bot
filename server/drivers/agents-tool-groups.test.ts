@@ -21,6 +21,7 @@ const names = (env: Record<string, string>) => listed(env).map((tool) => tool.na
 /** The catalog's every tool, across the profiles that between them mount all of it. */
 const EVERY_TOOL = new Set([
   ...names(FULLEST),
+  ...names({ AI_BOT_MANAGED_APPS: "1" }),
   ...names({ ...FULLEST, AI_BOT_TEAM_PEOPLE: "0", AI_BOT_CLOUD_HOME: "1" }),
   ...names({ ...FULLEST, AI_BOT_BOT_ID: WATCHER_OPTIONS_CARD_BOT_ID }),
 ]);
@@ -31,6 +32,14 @@ const buckets: Array<[string, ReadonlySet<string>]> = [
 ];
 
 describe("tool groups on the agents server", () => {
+  it("only offers managed apps to a direct conversation with a grant", () => {
+    const granted = { AI_BOT_MANAGED_APPS: "1" };
+    expect(names(granted)).toContain("managed_app");
+    expect(names({})).not.toContain("managed_app");
+    for (const key of ["AI_BOT_ROOM", "AI_BOT_EXTERNAL_RUNTIME", "AI_BOT_ROUTINE_STATE"])
+      expect(names({ ...granted, [key]: "1" })).not.toContain("managed_app");
+  });
+
   it("puts every catalog tool in exactly one group or the core, and names no tool the catalog lacks", () => {
     for (const tool of EVERY_TOOL) {
       expect(buckets.filter(([, members]) => members.has(tool)).map(([bucket]) => bucket), tool).toHaveLength(1);

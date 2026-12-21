@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { lstat, open, readFile, rm, type FileHandle } from "node:fs/promises";
 import { join } from "node:path";
+import { checkDownloadResponse, ConnectorFailure } from "../connector-packages/problem.ts";
 
 export const tmeetArchive = {
   version: "1.1.5",
@@ -29,7 +30,7 @@ export async function downloadTmeet(dir: string, signal: AbortSignal, download: 
   const saved = await checkpoint(file);
   const timeout = new AbortController();
   const combined = AbortSignal.any([signal, timeout.signal]);
-  const timer = setTimeout(() => timeout.abort(new Error("Tencent Meeting download stalled")), 30_000);
+  const timer = setTimeout(() => timeout.abort(new ConnectorFailure("timeout", "Tencent Meeting download stalled")), 30_000);
   let partial: FileHandle | undefined;
   let offset = saved?.bytes.length ?? 0;
   try {
@@ -50,6 +51,7 @@ export async function downloadTmeet(dir: string, signal: AbortSignal, download: 
       offset = 0;
       response = await request(0);
     }
+    await checkDownloadResponse(response);
     if (response.status === 200) offset = 0;
     const encoding = response.headers.get("content-encoding");
     if (response.status !== (offset ? 206 : 200) || !response.body || encoding && encoding !== "identity"
@@ -79,8 +81,11 @@ export async function downloadTmeet(dir: string, signal: AbortSignal, download: 
     combined.throwIfAborted();
     if (offset !== total) throw new Error("Unexpected component");
     const result = Buffer.concat(chunks);
-    if (createHash("sha512").update(result).digest("base64") !== digest) throw new Error("Unexpected component");
+    if (createHash("sha512").update(result).digest("base64") !== digest) throw new ConnectorFailure("integrity", "Unexpected component");
     return result;
+  } catch (error) {
+    combined.throwIfAborted();
+    throw error;
   } finally {
     clearTimeout(timer);
     timeout.abort();

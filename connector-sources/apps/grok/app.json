@@ -1,0 +1,16 @@
+{
+  "id": "grok",
+  "name": "Grok Build",
+  "category": "developer-tools",
+  "description": "Grok Build 连接服务",
+  "connectors": [
+    {
+      "id": "cursor-desktop",
+      "type": "desktop"
+    },
+    {
+      "id": "grok",
+      "type": "cli"
+    }
+  ]
+}

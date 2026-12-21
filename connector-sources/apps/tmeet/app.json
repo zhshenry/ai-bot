@@ -1,0 +1,12 @@
+{
+  "id": "tmeet",
+  "name": "腾讯会议",
+  "category": "communication",
+  "description": "腾讯会议 连接服务",
+  "connectors": [
+    {
+      "id": "tmeet",
+      "type": "cli"
+    }
+  ]
+}

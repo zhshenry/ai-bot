@@ -1,4 +1,9 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { ChevronRight, X } from "lucide-react";
+import { useModalDialog } from "@/hooks/use-modal-dialog";
+import { ProductSources } from "./ProductSources";
+import { ConfirmDialog } from "./ConfirmDialog";
 import type { WorkBuddyStatus } from "../../shared/workbuddy";
 import { api } from "@/state/api";
 import { t } from "@/lib/i18n";
@@ -12,10 +17,42 @@ import { CapabilityLine, ConnectionHeader, ConnectionList, ConnectionRow, Connec
 import type { WorkBuddyLocalStatus } from "../../shared/workbuddy-local";
 import { ConnectorStatus, useConnectorPackage } from "./ConnectorPackage";
 
-export function WorkBuddyCard({ icon, onOpen, cliConnected, onConnection, refreshKey = 0 }: { icon: ReactNode; onOpen?(): void; cliConnected?: boolean; onConnection?(connected: boolean): void; refreshKey?: number }) {
+type DesktopFeature = "checkin" | "history" | "control";
+
+function DesktopManager({ close, choose, labels, configured }: {
+  close(): void; choose(feature: DesktopFeature | "all"): void; labels: Record<DesktopFeature, string>; configured: boolean;
+}) {
+  const dialog = useRef<HTMLDivElement>(null);
+  useModalDialog(dialog, close);
+  return createPortal(<div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/55 p-4"
+    onMouseDown={event => { if (event.target === event.currentTarget) close(); }}>
+    <div role="dialog" data-look="dialog" aria-modal="true" tabIndex={-1} ref={dialog} aria-labelledby="workbuddy-manager"
+      className="ui-modal max-h-[90dvh] w-full max-w-[420px] overflow-y-auto rounded-2xl border border-hairline bg-panel p-5 text-[13px] leading-5 text-ink shadow-2xl">
+      <div className="flex items-center justify-between gap-2">
+        <h3 id="workbuddy-manager" className="text-[16px] font-semibold">{t("hub.desktopManager")}</h3>
+        <button type="button" aria-label={t("common.close")} className="rounded-full p-1.5 hover:bg-control" onClick={close}><X size={16} /></button>
+      </div>
+      <p className="mt-2 text-ink-secondary">{t("hub.desktopFeatures")}</p>
+      <div className="mt-3 divide-y divide-hairline overflow-hidden rounded-xl border border-hairline">
+        {(["checkin", "history", "control"] as const).map(kind => <button key={kind} data-manage-feature={kind} type="button"
+          className="flex w-full items-center gap-2 px-3 py-3 text-start hover:bg-raised" onClick={() => choose(kind)}>
+          <span className="flex-1 font-medium">{t(`desktopDetail.${kind}`)}</span>
+          <span className="text-[12px] text-ink-secondary">{labels[kind]}</span><ChevronRight size={14} />
+        </button>)}
+      </div>
+      {configured && <button type="button" className="mt-4 text-danger" onClick={() => choose("all")}>{t("hub.disconnectDesktop")}</button>}
+    </div>
+  </div>, document.body);
+}
+
+export function WorkBuddyCard({ icon, onOpen, cliConnected, onConnection, onPartial, refreshKey = 0 }: { icon: ReactNode; onOpen?(): void; cliConnected?: boolean; onConnection?(connected: boolean): void; onPartial?(partial: boolean): void; refreshKey?: number }) {
   useActiveLocale();
   const [status, setStatus] = useState<WorkBuddyStatus | null>(null);
   const connector = useConnectorPackage();
+  const multi = !!useContext(ProductSources);
+  const [manage, setManage] = useState(false);
+  const [authorize, setAuthorize] = useState<"now" | "auto">();
+  const card = useRef<HTMLDivElement>(null);
   const [local, setLocal] = useState<WorkBuddyLocalStatus | null>(null);
   const [busy, setBusy] = useState(false), [failed, setFailed] = useState(false);
   const active = useRef<AbortController | null>(null), ownedLogin = useRef<string | null>(null), pending = useRef(false), version = useRef(0);
@@ -107,31 +144,42 @@ export function WorkBuddyCard({ icon, onOpen, cliConnected, onConnection, refres
   const control = local?.control;
   const problem = local?.onDemand && control?.problem === "offline" ? undefined : control?.problem;
   const summary = connectionSummary(!!status?.connected, !!local?.connected, !!(control?.connected || local?.onDemand));
-  if (onOpen) return <AppCatalogRow attention={!!configured && !!(status?.problem || local?.problem || problem)} partial={!!summary && !(status?.connected && local?.connected && (control?.connected || local?.onDemand))} id="workbuddy-desktop" name="WorkBuddy" icon={icon} connected={cliConnected || status?.connected === true || local?.connected === true} statusLabel={summary || (cliConnected ? "CLI" : undefined)} actionLabel={t("connectors.action.connect")} onOpen={onOpen} />;
+  const partial = !!summary && !(status?.connected && local?.connected && (control?.connected || local?.onDemand));
+  useEffect(() => { if (status && local) onPartial?.(partial); }, [local, status, partial, onPartial]);
+  if (onOpen) return <AppCatalogRow attention={!!configured && !!(status?.problem || local?.problem || problem)} partial={partial || !!onPartial && (!!summary !== !!cliConnected)} id="workbuddy-desktop" name="WorkBuddy" icon={icon} connected={cliConnected || status?.connected === true || local?.connected === true} statusLabel={summary || (cliConnected ? "CLI" : undefined)} actionLabel={t("connectors.action.connect")} onOpen={onOpen} />;
   const waiting = status?.login?.state === "waiting";
   const button = "ui-button ui-button-sm rounded-full";
   const primary = () => {
     if (waiting) return change("cancel");
+    if (multi) return setManage(true);
     if (configured) return setTarget("all");
     return choice === "history" || choice === "desktop" ? changeLocal(choice === "desktop") : change("connect", choice === "all");
   };
   const canDisconnect = target === "history" ? local?.configured : target === "control" ? control?.connected || local?.onDemand : target === "checkin" ? status?.configured : configured;
-  return <div data-app-tile="workbuddy-desktop" className="flex min-w-0 flex-col gap-5">
+  const labels = {
+    checkin: t(waiting ? "desktopPeer.connecting" : status?.problem ? "desktopDetail.attention" : status?.connected ? "apps.connected" : "desktopPeer.state.disconnected"),
+    history: t(local?.problem ? "desktopDetail.attention" : local?.connected ? "apps.connected" : "desktopPeer.state.disconnected"),
+    control: t(control?.starting ? "desktopPeer.connecting" : problem ? "desktopDetail.attention" : control?.connected ? "apps.connected" : local?.onDemand ? "desktopDetail.authorized" : "desktopPeer.state.disconnected"),
+  };
+  const grantControl = (mode: "auto" | "now") => connector.connect(() => mode === "now" ? void changeControl()
+    : void changeLocal(true, !local?.configured && status?.connected ? status.account?.id : undefined), !!configured);
+  return <div ref={card} data-app-tile="workbuddy-desktop" className="flex min-w-0 flex-col gap-5">
     <ConnectionHeader name="WorkBuddy" icon={icon} disconnect={!!configured && !waiting} disabled={busy || !status?.supported}
-      onClick={() => waiting || configured ? void primary() : connector.connect(primary)} label={t(waiting ? "common.cancel" : configured ? "desktopScope.disconnect" : "connectors.action.connect")} />
+      onClick={() => waiting || configured ? void primary() : connector.connect(primary)} label={t(waiting ? "common.cancel" : configured ? multi ? "apps.mcp.manage" : "desktopScope.disconnect" : "connectors.action.connect")} />
     <AppDetailSection kind="capabilities">
       <CapabilityLine line={t("desktopPeer.sessions")} />
       <CapabilityLine line={t("desktopPeer.checkin")} />
+      {multi && <CapabilityLine title={t("appDetails.tasks")} line={t("nativeCli.details.capability.acp")} />}
     </AppDetailSection>
     <AppDetailSection kind="status">
       {failed && <p role="alert" className="text-danger">{t("workbuddy.error")}</p>}
       {!status?.supported || !local ? <>{!failed && <p role="status">{t(status ? "nativeOffice.windowsOnly" : "desktopApps.checking")}</p>}<ConnectorStatus standalone /></> : <>
-        {!configured && !waiting && <DesktopConnectionScope value={choice} select={setScope} workbuddy detected={detected} disabled={busy} />}
+        {!multi && !configured && !waiting && <DesktopConnectionScope value={choice} select={setScope} workbuddy detected={detected} disabled={busy} />}
         {accountMismatch && !local.configured && <p role="alert">{t("desktopScope.accountMismatch")}</p>}
         <ConnectionList connector>
-          <ConnectionRow group={group} kind="checkin" caption={status.account?.name}
+          <ConnectionRow group={group} kind="checkin" caption={[status.account?.name, multi && status.checkin?.status === "claimed" && t("workbuddy.checkin.claimed")].filter(Boolean).join(" · ")}
             tone={waiting ? "progress" : status.problem ? "attention" : status.connected ? "ready" : "neutral"}
-            label={t(waiting ? "desktopPeer.connecting" : status.problem ? "desktopDetail.attention" : status.connected ? "apps.connected" : "desktopPeer.state.disconnected")}
+            label={labels.checkin}
             notice={waiting ? <div role="status">{t("workbuddy.waiting")} {status.login?.url && <button type="button" className="text-accent-text underline" onClick={() => void openExternalLink(status.login!.url!).catch(() => setFailed(true))}>{t("workbuddy.openLogin")}</button>}</div>
               : status.problem && <p role="alert">{t(`workbuddy.problem.${status.problem}`)}</p>}>
             <div className="min-w-0 flex-1 basis-48 space-y-1">
@@ -139,7 +187,7 @@ export function WorkBuddyCard({ icon, onOpen, cliConnected, onConnection, refres
               <p>{t(status.checkin ? `workbuddy.checkin.${status.checkin.status}` : status.connected ? "desktopPeer.signin.ready" : "desktopPeer.signin.connect")}</p>
             </div>
             <div className="flex flex-wrap gap-2">
-              {configured && !waiting && !status.connected && <button type="button" className={button} disabled={busy} onClick={() => connector.connect(() => void change("connect"), true)}>{t(status.configured ? "workbuddy.reauthorize" : "desktopScope.enableCheckin")}</button>}
+              {(multi || configured) && !waiting && !status.connected && <button type="button" className={button} disabled={busy} onClick={() => connector.connect(() => void change("connect"), !!configured)}>{t(status.configured ? "workbuddy.reauthorize" : "desktopScope.enableCheckin")}</button>}
               {status.configured && <>
                 <button type="button" className={button} disabled={busy || waiting} onClick={() => void change("check")}>{t("workbuddy.refresh")}</button>
                 <button type="button" className={button} disabled={busy || waiting} onClick={() => setTarget("checkin")}>{t("connectors.disconnect")}</button>
@@ -147,7 +195,7 @@ export function WorkBuddyCard({ icon, onOpen, cliConnected, onConnection, refres
             </div>
           </ConnectionRow>
           <ConnectionRow group={group} kind="history" tone={local.problem ? "attention" : local.connected ? "ready" : "neutral"}
-            label={t(local.problem ? "desktopDetail.attention" : local.connected ? "apps.connected" : "desktopPeer.state.disconnected")}
+            label={labels.history}
             notice={local.problem && <p role="alert" data-workbuddy-local-status>{t(`workbuddy.local.problem.${local.problem}`)}</p>}>
             <div className="min-w-0 flex-1 basis-48 space-y-1">
               <p>{t("workbuddy.local.read")}</p>
@@ -159,7 +207,7 @@ export function WorkBuddyCard({ icon, onOpen, cliConnected, onConnection, refres
           </ConnectionRow>
           <ConnectionRow group={group} kind="control" caption={local.onDemand && !control?.starting && !problem ? t("desktopDetail.onDemand") : undefined}
             tone={control?.starting ? "progress" : problem ? "attention" : control?.connected || local.onDemand ? "ready" : "neutral"}
-            label={t(control?.starting ? "desktopPeer.connecting" : problem ? "desktopDetail.attention" : control?.connected ? "apps.connected" : local.onDemand ? "desktopDetail.authorized" : "desktopPeer.state.disconnected")}
+            label={labels.control}
             notice={control?.starting ? <p role="status" data-workbuddy-control-status>{t("workbuddy.control.starting")}</p>
               : problem && <p role="alert" data-workbuddy-control-status>{t(`workbuddy.control.problem.${problem}`)}</p>}>
             <div className="min-w-0 flex-1 basis-56 space-y-1">
@@ -168,10 +216,10 @@ export function WorkBuddyCard({ icon, onOpen, cliConnected, onConnection, refres
               {!local.configured && <p>{t(local.installed === false ? "desktopScope.missing" : "desktopScope.wbHint")}</p>}
             </div>
             <div className="flex flex-wrap gap-2">
-              {configured && !waiting && !local.onDemand && !control?.starting && <button type="button" data-enable-chats className={button} disabled={busy || !local.supported || local.installed === false}
-                onClick={() => connector.connect(() => void changeLocal(true, !local.configured && status.connected ? status.account?.id : undefined), !!configured)}>{t(local.connected ? "desktopScope.control" : "desktopScope.enable")}</button>}
+              {(multi || configured) && !waiting && !local.onDemand && !control?.starting && <button type="button" data-enable-chats className={button} disabled={busy || !local.supported || local.installed === false}
+                onClick={() => multi ? setAuthorize("auto") : grantControl("auto")}>{t(local.connected ? "desktopScope.control" : "desktopScope.enable")}</button>}
               <button type="button" data-workbuddy-control-action className={button} disabled={busy || !local.supported || waiting && !control?.starting}
-                onClick={() => control?.connected && !control.starting ? setTarget("control") : connector.connect(() => void changeControl(), !!configured)}>
+                onClick={() => control?.connected && !control.starting ? setTarget("control") : multi && !control?.starting ? setAuthorize("now") : grantControl("now")}>
                 {t(control?.starting ? "common.cancel" : control?.connected ? "connectors.disconnect" : "desktopScope.now")}
               </button>
               {local.onDemand && !control?.connected && !control?.starting && <button type="button" className={button} disabled={busy || waiting} onClick={() => setTarget("control")}>{t("connectors.disconnect")}</button>}
@@ -183,7 +231,19 @@ export function WorkBuddyCard({ icon, onOpen, cliConnected, onConnection, refres
     <AppDetailSection kind="tips">
       <ConnectionTips items={[t("workbuddy.tips.daily"), t("workbuddy.tips.chat"), t("workbuddy.tips.busy"), t("workbuddy.tips.restart")]} />
     </AppDetailSection>
-    {target && <DisconnectDialog name="WorkBuddy" target={target} disabled={busy || waiting || !canDisconnect}
+    {manage && <DesktopManager close={() => setManage(false)} configured={!!configured} labels={labels} choose={feature => {
+      setManage(false);
+      if (feature === "all") return setTarget("all");
+      requestAnimationFrame(() => {
+        const row = card.current?.querySelector<HTMLDetailsElement>(`[data-connection-kind="${feature}"]`);
+        if (row) { row.open = true; row.querySelector("summary")?.focus(); }
+      });
+    }} />}
+    {authorize && <ConfirmDialog open layer="z-[70]" tone="neutral" title={t("desktopDetail.control")}
+      body={t(local?.connected ? "desktopScope.wbHint" : "hub.controlReads")}
+      confirmLabel={t(authorize === "now" ? "desktopScope.now" : "desktopScope.control")}
+      onCancel={() => setAuthorize(undefined)} onConfirm={() => { setAuthorize(undefined); grantControl(authorize); }} />}
+    {target && <DisconnectDialog name={multi ? "WorkBuddy Desktop" : "WorkBuddy"} target={target} disabled={busy || waiting || !canDisconnect}
       onCancel={() => setTarget(null)} onConfirm={() => {
         setTarget(null);
         if (target === "history") void changeLocal();

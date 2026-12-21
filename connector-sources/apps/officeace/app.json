@@ -1,0 +1,12 @@
+{
+  "id": "officeace",
+  "name": "OfficeAce",
+  "category": "developer-tools",
+  "description": "OfficeAce 连接服务",
+  "connectors": [
+    {
+      "id": "officeace-desktop",
+      "type": "desktop"
+    }
+  ]
+}

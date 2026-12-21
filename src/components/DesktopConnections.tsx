@@ -1,4 +1,5 @@
-import { useId, useState, type ReactNode } from "react";
+import { useContext, useId, useState, type ReactNode } from "react";
+import { ProductHeading, ProductSources } from "./ProductSources";
 import { CalendarCheck, Check, ChevronDown, History, Monitor, type LucideIcon } from "lucide-react";
 import type { DesktopPeerStatus } from "../../shared/desktop-peer";
 import { t } from "@/lib/i18n";
@@ -24,7 +25,7 @@ export function ConnectionHeader({ name, icon, disconnect, disabled, onClick, la
 }) {
   return <div className="flex flex-wrap items-center gap-2 sm:gap-4 max-sm:[&>:first-child]:size-9 max-sm:[&>button]:px-2! max-sm:[&>button]:text-[12px]!">
     {icon}
-    <h3 className="flex-auto whitespace-nowrap text-[16px] font-semibold leading-7 text-ink sm:text-[20px]">{name}</h3>
+    <h3 className="flex-auto whitespace-nowrap text-[16px] font-semibold leading-7 text-ink sm:text-[20px]"><ProductHeading name={name} /></h3>
     <ConnectorActions><button type="button" data-app-action className={disconnect ? "bg-menu! text-ink! border-hairline! hover:bg-control!" : "ui-button ui-button-sm shrink-0 rounded-full"} disabled={disabled} onClick={onClick}>{label}</button></ConnectorActions>
   </div>;
 }
@@ -46,6 +47,8 @@ export function AppDisconnect({ name, body, disabled, onCancel, onConfirm }: {
 }
 
 export function ConnectionList({ children, connector }: { children: ReactNode; connector?: boolean }) {
+  const product = useContext(ProductSources);
+  if (product && connector) return <div className="divide-y divide-hairline sm:ps-8">{children}<ConnectorStatus /></div>;
   return <div className="divide-y divide-hairline overflow-hidden rounded-[14px] border border-hairline bg-menu">{children}{connector && <ConnectorStatus />}</div>;
 }
 
@@ -57,7 +60,7 @@ export function ConnectionRow({ group, kind, title, icon, expanded, stacked, cap
   const checkin = kind === "checkin";
   const Icon = icon ?? (checkin ? CalendarCheck : kind === "history" ? History : Monitor);
   return <div data-peer-checkin-status={checkin || undefined}>
-    <details open={expanded || undefined} name={group} className="group/connection">
+    <details open={expanded || undefined} data-connection-kind={kind} name={group} className="group/connection">
       <summary className={cn("flex min-h-[53px] cursor-pointer list-none items-center gap-2 px-3 py-2 hover:bg-ink/[0.035] focus-visible:outline-offset-[-3px] max-[360px]:gap-1 max-[360px]:px-2 sm:gap-3 sm:px-4",
         stacked && "max-sm:grid max-sm:grid-cols-[auto_minmax(0,1fr)_auto] max-sm:gap-y-1 max-sm:[&>svg]:row-span-2 max-sm:[&>svg]:row-start-1 max-sm:[&>svg:last-child]:col-start-3 max-sm:[&>[role=status]]:col-start-2 max-sm:[&>[role=status]]:max-w-full max-sm:[&>[role=status]]:justify-self-start")}>
         <Icon size={18} aria-hidden className="shrink-0" />

@@ -1,5 +1,7 @@
 import { generateKeyPairSync } from "node:crypto";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -8,6 +10,8 @@ import { buildConnector, signCatalog } from "../../scripts/release/connector-pac
 import * as network from "../github/mcp-network.ts";
 import { downloadTmeet, tmeetArchive } from "../native-office/tmeet-download.ts";
 import { SERVER_ROOT } from "../proxy-paths.ts";
+import { ConnectorHost } from "./host.ts";
+import { connectorProblem } from "./problem.ts";
 import { connectorTransport, readAsset } from "./download.ts";
 import { verifyCatalog, verifyPackage } from "./format.ts";
 import { publicConnectorSource } from "./source.ts";
@@ -31,6 +35,7 @@ async function desktop(env: NodeJS.ProcessEnv = {}) {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
   vi.restoreAllMocks();
 });
 
@@ -88,6 +93,48 @@ it("preserves strong validators through the desktop pipe and restarts if Electro
     [source, {}], [source, { range: "bytes=3-", "if-range": etag }], [source, { range: "bytes=7-", "if-range": etag }], [source, {}],
   ]);
   expect(direct).not.toHaveBeenCalled();
+});
+
+it.each([
+  ["ERR_PROXY_AUTH_REQUESTED", "proxyAuth"],
+  ["ERR_TUNNEL_CONNECTION_FAILED", "proxy"],
+  ["ERR_CERT_AUTHORITY_INVALID", "certificate"],
+  ["ERR_CONNECTION_TIMED_OUT", "timeout"],
+])("passes the desktop network category for %s to both download paths", async (code, problem) => {
+  const { electron, direct } = await desktop();
+  electron.mockRejectedValue(new Error("net::" + code));
+  await expect(readAsset(source, "connectors.json", 1024, signal)).rejects.toMatchObject({ problem });
+  const target = tmeetArchive.source;
+  await expect(connectorTransport(target)(target)).rejects.toMatchObject({ problem });
+  expect(direct).not.toHaveBeenCalled();
+});
+
+it("reports a CONNECT proxy challenge without exposing its details or fetching the package", async () => {
+  const proxy = createServer();
+  proxy.on("connect", (_req, socket) => {
+    socket.end("HTTP/1.1 407 Proxy Authentication Required\r\nProxy-Authenticate: Basic realm=private\r\nContent-Length: 0\r\n\r\n");
+  });
+  await new Promise<void>(resolve => proxy.listen(0, "127.0.0.1", resolve));
+  onTestFinished(() => { proxy.close(); });
+  for (const name of ["no_proxy", "NO_PROXY", "https_proxy"]) vi.stubEnv(name, undefined);
+  vi.stubEnv("HTTPS_PROXY", "http://127.0.0.1:" + (proxy.address() as AddressInfo).port);
+  const dataDir = mkdtempSync(join(tmpdir(), "connector-proxy-"));
+  onTestFinished(() => rmSync(dataDir, { recursive: true, force: true }));
+  const host = new ConnectorHost({ dataDir, source: { ...source, base: "https://fixture.invalid/" }, changed() {} });
+  await host.refresh();
+  const status = await host.status("github");
+  expect(status).toMatchObject({ offline: true, problem: "proxyAuth" });
+  expect(JSON.stringify(status)).not.toMatch(/127\.0\.0\.1|private|fixture/);
+  await expect(host.prepare("github")).rejects.toMatchObject({ problem: "proxyAuth" });
+});
+
+it("classifies nested connection failures and keeps unrelated cancellations generic", () => {
+  const failure = (code: string) => new TypeError("fetch failed", { cause: Object.assign(new Error(), { code }) });
+  expect(connectorProblem(failure("CERT_HAS_EXPIRED"))).toBe("certificate");
+  expect(connectorProblem(failure("UND_ERR_CONNECT_TIMEOUT"))).toBe("timeout");
+  expect(connectorProblem(new DOMException("", "TimeoutError"))).toBe("timeout");
+  expect(connectorProblem(new DOMException("", "AbortError"))).toBeUndefined();
+  expect(connectorProblem(failure("ECONNRESET"))).toBeUndefined();
 });
 
 it("keeps explicit proxies, bypasses, loopback and company HTTPS outside the desktop pipe", async () => {

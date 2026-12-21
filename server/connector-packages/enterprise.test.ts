@@ -74,9 +74,11 @@ it("checks the company network before catalog and asset reads and keeps the old 
   const host = new ConnectorHost({ dataDir: f.root, source: { ...f.source, base, company: async () => online }, changed() {} });
   await host.refresh();
   expect((await host.status("codehub")).offline).toBe(true);
+  expect((await host.status("codehub")).problem).toBe("companyNetwork");
   expect(requests).toEqual([]);
   online = true;
   const cancelled = await host.prepare("codehub");
+  expect((await host.status("codehub")).problem).toBeUndefined();
   host.manage("codehub", "cancel", cancelled.token);
   expect(requests).toEqual(["connectors.json"]);
   const install = async () => host.install("codehub", (await host.prepare("codehub")).token, new AbortController().signal);

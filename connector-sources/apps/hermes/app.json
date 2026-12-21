@@ -1,0 +1,12 @@
+{
+  "id": "hermes",
+  "name": "Hermes",
+  "category": "developer-tools",
+  "description": "Hermes 连接服务",
+  "connectors": [
+    {
+      "id": "hermes",
+      "type": "cli"
+    }
+  ]
+}

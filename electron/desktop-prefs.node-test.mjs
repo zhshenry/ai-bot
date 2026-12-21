@@ -127,8 +127,24 @@ function desktopMain({ offered = true, page = event => event.page, config = () =
   });
   const ask = (channel, page, ...args) => handlers.get(channel)({ page, sender: `${page}-page` }, ...args);
   const answer = channel => page => { const event = { page }; listeners.get(channel)(event); return event.returnValue; };
-  return { ask, language: answer("desktop-language:read"), told, languages, calls, channels: [...handlers.keys()], saved: () => saved, later: ms => { now += ms; } };
+  return { prefs, ask, language: answer("desktop-language:read"), told, languages, calls, channels: [...handlers.keys()], saved: () => saved, later: ms => { now += ms; } };
 }
+
+test("development previews approved local cards without triggering or recording an upgrade", async () => {
+  const record = { highlightHistory: { "connectors-background-v1": true } };
+  const main = desktopMain({ record });
+  const state = page => main.ask("desktop-notices:state", page);
+  assert.equal((await state("local")).replay, undefined);
+  main.prefs.previewHighlights("win32");
+  const local = await state("local");
+  assert.equal(local.highlights, undefined);
+  assert.deepEqual(local.replay, { version: "0.3.0", items: ["connectorUpdate", "backgroundTask"],
+    archive: { version: "0.2.4", items: ["management", "memory", "routines", "vault", "calendar"] } });
+  for (const page of ["cloud", "server"]) assert.equal((await state(page)).replay, undefined);
+  main.prefs.previewHighlights("darwin");
+  assert.deepEqual((await state("local")).replay, local.replay.archive);
+  assert.equal(main.saved(), record);
+});
 
 test("combines approved releases once, with the latest copy and only explicitly retained older items", () => {
   const batches = [

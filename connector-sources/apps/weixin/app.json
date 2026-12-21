@@ -1,0 +1,12 @@
+{
+  "id": "weixin",
+  "name": "微信",
+  "category": "communication",
+  "description": "微信 连接服务",
+  "connectors": [
+    {
+      "id": "weixin",
+      "type": "api"
+    }
+  ]
+}

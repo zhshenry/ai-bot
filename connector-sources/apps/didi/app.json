@@ -1,0 +1,12 @@
+{
+  "id": "didi",
+  "name": "滴滴出行",
+  "category": "travel",
+  "description": "滴滴出行 连接服务",
+  "connectors": [
+    {
+      "id": "didi",
+      "type": "mcp"
+    }
+  ]
+}

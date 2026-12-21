@@ -1,0 +1,26 @@
+{
+  "files": {
+    "manifest.json": {
+      "id": "pi",
+      "source": "public",
+      "version": "1.0.0",
+      "minHost": "0.3.0",
+      "api": 1,
+      "platform": "win32-x64",
+      "runtime": "local-app",
+      "entry": "connector.json",
+      "dependencies": [
+        "pi"
+      ],
+      "tools": [
+        "discover",
+        "session"
+      ]
+    },
+    "connector.json": {
+      "service": "pi",
+      "source": "cli"
+    }
+  },
+  "changes": "首次提供独立安装与版本管理。保留原账号和授权范围。"
+}

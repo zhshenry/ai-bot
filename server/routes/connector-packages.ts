@@ -3,6 +3,7 @@ import { publicConnectorIds, enterpriseConnectorIds, isConnectorId, isEnterprise
 import type { PrivateMessageChannel } from "../im-channels/private-channel.ts";
 import { ConnectorHost, enterpriseSource, publicSource } from "../connector-packages/host.ts";
 import { activeConnector, switchConnector } from "../connector-packages/runtime.ts";
+import { connectorProblem } from "../connector-packages/problem.ts";
 import { previouslyManaged } from "../connector-packages/store.ts";
 import { fromPairedDevice, isLoopbackHost, isProxied, ownerOrAdmin } from "../request-auth.ts";
 import { PASS, type RouteHandler } from "./table.ts";
@@ -10,6 +11,20 @@ import { PASS, type RouteHandler } from "./table.ts";
 export function createConnectorRoutes(publicHost: ConnectorHost | undefined,
   affected: (id: ConnectorId) => { bots: number; tasks: number }, enterpriseHost?: ConnectorHost): RouteHandler {
   return async ({ path, auth, method, req, res, json, readBody }) => {
+    if (path === "/api/connector-packages") {
+      res.setHeader("Cache-Control", "no-store");
+      if (!ownerOrAdmin(auth) || isProxied(req) || fromPairedDevice(req, auth) || !isLoopbackHost(req.headers.host))
+        return json(res, 403, { error: "Only the local owner can check connector packages." });
+      if (method !== "GET") return json(res, 405, { error: "Read-only status." });
+      const installed = async (host: ConnectorHost | undefined, ids: readonly ConnectorId[]) => {
+        if (!host) return [];
+        await host.refresh();
+        const rows = await Promise.allSettled(ids.map(async id => [id, await host.status(id)] as const));
+        return rows.flatMap(row => row.status === "fulfilled" && row.value[1].installed ? [row.value] : []);
+      };
+      const rows = await Promise.all([installed(publicHost, publicConnectorIds), installed(enterpriseHost, enterpriseConnectorIds)]);
+      return json(res, 200, { packages: Object.fromEntries(rows.flat()) });
+    }
     const match = /^\/api\/connector-packages\/([a-z-]+)(\/local)?$/.exec(path);
     if (!match || !isConnectorId(match[1])) return PASS;
     const id = match[1];
@@ -39,8 +54,8 @@ export function createConnectorRoutes(publicHost: ConnectorHost | undefined,
         if (!match[2]) await host.refresh();
       } else return json(res, 405, { error: "Invalid connector method" });
       return json(res, 200, { ...await host.status(id), affected: affected(id) });
-    } catch {
-      if (!controller.signal.aborted) return json(res, 409, { error: "Connector unavailable or changed. Refresh and try again." });
+    } catch (error) {
+      if (!controller.signal.aborted) return json(res, 409, { problem: connectorProblem(error), error: "Connector unavailable or changed. Refresh and try again." });
     } finally {
       res.off("close", abort);
     }

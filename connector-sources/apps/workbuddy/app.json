@@ -1,0 +1,16 @@
+{
+  "id": "workbuddy",
+  "name": "WorkBuddy",
+  "category": "developer-tools",
+  "description": "WorkBuddy 连接服务",
+  "connectors": [
+    {
+      "id": "workbuddy-code",
+      "type": "cli"
+    },
+    {
+      "id": "workbuddy-desktop",
+      "type": "desktop"
+    }
+  ]
+}

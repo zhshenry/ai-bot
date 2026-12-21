@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ChevronDown, CircleAlert, CircleCheck, Search, Server, X } from "lucide-react";
+import { ChevronDown, CircleAlert, CircleArrowUp, CircleCheck, Search, Server, X } from "lucide-react";
 import { t } from "@/lib/i18n";
 import { cn } from "@/lib/cn";
 import type { LocaleKey } from "@/locales";
@@ -25,14 +25,17 @@ export const filterPill = (selected: boolean) => cn("inline-flex h-7 shrink-0 it
 
 type Filters = { filter: AppsFilter; choose(id: AppsFilter): void };
 
-export function CatalogCounts({ filter, choose, connected, attention }: Filters & { connected: number; attention: number }) {
-  return <>{(["connected", "attention"] as const).map(id => {
+export function CatalogCounts({ filter, choose, connected, attention, updates = 0 }: Filters & { connected: number; attention: number; updates?: number }) {
+  return <>{(["connected", "updates", "attention"] as const).map(id => {
     const active = filter === id;
     if (id === "attention" && !attention && !active) return null;
+    if (id === "updates" && !updates && !active) return null;
     return <button type="button" key={id} data-apps-filter={id} aria-pressed={active} onClick={() => choose(active ? "all" : id)}
       className={cn("inline-flex h-8 items-center gap-1 rounded-full px-1 text-[12px] font-medium transition-colors sm:gap-1.5 sm:px-2 sm:text-[13px]", active ? "bg-raised" : "hover:bg-raised/60",
-        id === "attention" ? "text-warning" : "text-ink-secondary")}>
-      {id === "connected" ? <><CircleCheck size={15} className="text-success" />{t("apps.connectedCount", { count: connected })}</> : <><CircleAlert size={15} />{t("hub.attention")} {attention}</>}
+        id === "attention" ? "text-warning" : id === "updates" ? "text-accent-text" : "text-ink-secondary")}>
+      {id === "connected" ? <><CircleCheck size={15} className="text-success" />{t("apps.connectedCount", { count: connected })}</>
+        : id === "updates" ? <><CircleArrowUp size={15} />{t("hub.updates")} {updates}</>
+        : <><CircleAlert size={15} />{t("hub.attention")} {attention}</>}
     </button>;
   })}</>;
 }

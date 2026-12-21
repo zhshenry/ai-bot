@@ -1,0 +1,12 @@
+{
+  "id": "feishu",
+  "name": "飞书",
+  "category": "communication",
+  "description": "飞书 连接服务",
+  "connectors": [
+    {
+      "id": "feishu",
+      "type": "api"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "gmail",
+  "name": "Gmail",
+  "category": "communication",
+  "description": "Gmail 连接服务",
+  "connectors": [
+    {
+      "id": "gmail",
+      "type": "mcp"
+    }
+  ]
+}

@@ -1,0 +1,121 @@
+{
+  "log": [
+    "workbuddy-desktop:prepare",
+    "workbuddy-desktop:cancel",
+    "codex-desktop:prepare",
+    "codex-desktop:cancel"
+  ],
+  "screens": [
+    {
+      "name": "updates",
+      "left": 170,
+      "right": 950,
+      "width": 1120,
+      "height": 880,
+      "client": 778,
+      "scroll": 778,
+      "clipping": []
+    },
+    {
+      "name": "workbuddy",
+      "left": 171,
+      "right": 949,
+      "width": 1120,
+      "height": 880,
+      "client": 770,
+      "scroll": 770,
+      "clipping": []
+    },
+    {
+      "name": "workbuddy-manager",
+      "left": 350,
+      "right": 770,
+      "width": 1120,
+      "height": 880,
+      "client": 418,
+      "scroll": 418,
+      "clipping": []
+    },
+    {
+      "name": "workbuddy-update",
+      "left": 340,
+      "right": 780,
+      "width": 1120,
+      "height": 880,
+      "client": 438,
+      "scroll": 438,
+      "clipping": []
+    },
+    {
+      "name": "workbuddy-dark",
+      "left": 25,
+      "right": 350,
+      "width": 375,
+      "height": 720,
+      "client": 317,
+      "scroll": 317,
+      "clipping": []
+    },
+    {
+      "name": "workbuddy-cli-dark",
+      "left": 25,
+      "right": 350,
+      "width": 375,
+      "height": 720,
+      "client": 317,
+      "scroll": 317,
+      "clipping": []
+    },
+    {
+      "name": "updates-dark",
+      "left": 24,
+      "right": 351,
+      "width": 375,
+      "height": 720,
+      "client": 325,
+      "scroll": 325,
+      "clipping": []
+    },
+    {
+      "name": "codex-dark",
+      "left": 25,
+      "right": 350,
+      "width": 375,
+      "height": 720,
+      "client": 317,
+      "scroll": 317,
+      "clipping": []
+    },
+    {
+      "name": "codex-desktop",
+      "left": 171,
+      "right": 949,
+      "width": 1120,
+      "height": 880,
+      "client": 770,
+      "scroll": 770,
+      "clipping": []
+    },
+    {
+      "name": "trae",
+      "left": 171,
+      "right": 949,
+      "width": 1120,
+      "height": 880,
+      "client": 770,
+      "scroll": 770,
+      "clipping": []
+    },
+    {
+      "name": "qoder",
+      "left": 171,
+      "right": 949,
+      "width": 1120,
+      "height": 880,
+      "client": 770,
+      "scroll": 770,
+      "clipping": []
+    }
+  ],
+  "errors": []
+}

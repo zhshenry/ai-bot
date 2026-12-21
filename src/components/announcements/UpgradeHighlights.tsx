@@ -1,5 +1,5 @@
 import { useRef, useState, type KeyboardEvent } from "react";
-import { ArrowRight, BookOpenCheck, Cable, CalendarClock, CalendarDays, Check, ChevronDown, ChevronRight, FileClock, GitBranch, History, ListChecks, ListFilter, PanelsTopLeft, Puzzle, ShieldCheck, SlidersHorizontal, Sparkles, SquareTerminal, X } from "lucide-react";
+import { ArrowRight, BookOpenCheck, Cable, CalendarClock, CalendarDays, Check, ChevronDown, ChevronRight, CodeXml, FileClock, GitBranch, Globe, History, LayoutGrid, ListChecks, ListFilter, Monitor, PanelsTopLeft, Plug, Server, ShieldCheck, SlidersHorizontal, Sparkles, SquareTerminal, X } from "lucide-react";
 import type { DesktopNoticesState, HighlightCatalog, HighlightItem } from "../../../electron/desktop-prefs.mjs";
 import connectorUpdate from "@/assets/whats-new/connector-update.webp";
 import backgroundTask from "@/assets/whats-new/background-task.webp";
@@ -22,7 +22,7 @@ import { SidebarPopoverMenu } from "../SidebarPopoverMenu";
 import { useOpenRoutineUpgrade, useRoutineUpgrade } from "../routines/RoutineUpgradeNotice";
 
 const pages = {
-  connectorUpdate: { image: connectorUpdate, icon: Puzzle, label: "highlights.connectors", short: "highlights.connectors", title: "highlights.connectorsTitle", body: "highlights.connectorsBody", note: "highlights.connectorsNote", action: "highlights.manageApps" },
+  connectorUpdate: { image: connectorUpdate, icon: LayoutGrid, label: "highlights.connectors", short: "highlights.connectors", title: "highlights.connectorsTitle", body: "highlights.connectorsBody", note: "highlights.connectorsNote", action: "highlights.manageApps" },
   backgroundTask: { image: backgroundTask, icon: PanelsTopLeft, label: "highlights.background", short: "highlights.background", title: "highlights.backgroundTitle", body: "highlights.backgroundBody", note: "highlights.backgroundNote", action: "highlights.openSessions" },
   memory: { image: filter, icon: BookOpenCheck, label: "highlights.memory", short: "highlights.shortMemory", title: "highlights.filterTitle", body: "highlights.memoryBody", note: "highlights.retained", action: "highlights.openFilter" },
   routines: { image: routines, icon: ListChecks, label: "routines.title", short: "highlights.shortTasks", title: "highlights.routineTitle", body: "highlights.routineBody", note: "highlights.schedule", action: null },
@@ -34,6 +34,11 @@ const pages = {
   codex: { image: codex, icon: SquareTerminal, label: "highlights.codex", short: "highlights.shortCodex", title: "highlights.codexTitle", body: "highlights.codexBody", note: "highlights.codexNote", action: "highlights.openCodex" },
   filter: { image: filter, icon: ListFilter, label: "highlights.filter", short: "highlights.shortFilter", title: "highlights.filterTitle", body: "highlights.filterBody", note: "highlights.filterNote", action: "highlights.openFilter" },
 } as const;
+
+const connectionMethods = [
+  [Server, "highlights.methodMcp"], [Monitor, "highlights.methodDesktop"], [SquareTerminal, "highlights.methodCli"],
+  [Globe, "highlights.methodWeb"], [CodeXml, "highlights.methodApi"], [Plug, "highlights.methodLocal"],
+] as const;
 
 function emphasis(text: string) {
   return text.split("**").map((part, i) => i % 2 ? <strong key={i} className="font-bold text-ink">{part}</strong> : part);
@@ -199,10 +204,20 @@ export function UpgradeHighlights({ items: latest, version: latestVersion, archi
                 className="col-start-1 row-start-1 min-w-0 aria-hidden:invisible">
                 <h2 className="text-[22px] leading-[1.36] font-semibold tracking-tight text-balance sm:text-[25px]">{(item === "connectorUpdate" || item === "backgroundTask") && activeLocale().startsWith("zh")
                   ? t(pages[item].title).split(/(?<=，)/).map(part => <span key={part} className="inline-block">{part}</span>) : t(pages[item].title)}</h2>
-                <p className="mt-2.5 text-[14px] leading-[1.7] text-pretty text-ink-secondary sm:text-[15px]">{emphasis(t(pages[item].body))}
+                <p className={cn("mt-2.5 text-[14px] leading-[1.7] text-ink-secondary sm:text-[15px]",
+                  item === "connectorUpdate" ? "text-balance" : "text-pretty")}>{emphasis(t(pages[item].body))}
                   {item === "management" && <span className="block">{t("highlights.managementExample")}</span>}
                   {item === "vault" && <span className="block text-[13px]">{t("highlights.vaultScope")}</span>}
                 </p>
+                {item === "connectorUpdate" && (
+                  <ul className="mt-4 grid grid-cols-[1fr_1.17fr_1fr] gap-x-3.5 gap-y-3 text-[13.5px] leading-5 font-medium max-[510px]:mt-3.5 max-[510px]:grid-cols-[1.15fr_1fr] max-[510px]:gap-x-2 max-[510px]:gap-y-2.5 max-[510px]:text-[13px] max-[350px]:text-[12px]">
+                    {connectionMethods.map(([MethodIcon, methodLabel]) => (
+                      <li key={methodLabel} className="flex items-center gap-2 max-[510px]:gap-1.5 max-[350px]:gap-1">
+                        <MethodIcon aria-hidden="true" size={16} className="shrink-0 text-accent-text max-[350px]:size-3.5" />{t(methodLabel)}
+                      </li>
+                    ))}
+                  </ul>
+                )}
                 {item === "routines" && count > 0 ? (
                   <button type="button" onClick={() => { onClose(); openTasks(); }}
                     className="mt-4 flex min-h-[63px] w-full items-center gap-2 rounded-2xl bg-accent/[0.07] p-2.5 text-start text-[13px] hover:bg-accent/10 sm:mt-5 sm:gap-3 sm:px-4">

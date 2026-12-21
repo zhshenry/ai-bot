@@ -1,0 +1,12 @@
+{
+  "id": "email",
+  "name": "通用邮箱",
+  "category": "communication",
+  "description": "通用邮箱 连接服务",
+  "connectors": [
+    {
+      "id": "email",
+      "type": "local"
+    }
+  ]
+}

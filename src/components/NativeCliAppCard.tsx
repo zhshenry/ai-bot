@@ -1,6 +1,6 @@
 import { AppDisconnect, CapabilityLine, ConnectionList, ConnectionRow, ConnectionTips } from "./DesktopConnections";
 import { ConnectorActions, ConnectorStatus, useConnectorPackage } from "./ConnectorPackage";
-import { useCallback, useEffect, useId, useState } from "react";
+import { useCallback, useEffect, useId, useState, type ReactNode } from "react";
 import { Check, ChevronRight, Loader2, Puzzle, Terminal } from "lucide-react";
 import { api, type InstanceInfo } from "@/state/store";
 import { useStoreActions } from "@/state/store-select";
@@ -13,6 +13,7 @@ import { NativeCliSetup, nativeCliStatus } from "./NativeCliSettings";
 import { SettingsLook } from "./SettingsPrimitives";
 import { AppCatalogRow } from "./AppCatalogRow";
 import { AppDetailSection } from "./AppDetailSection";
+import { ProductHeading } from "./ProductSources";
 import { Select } from "./Select";
 
 type PluginState = "checking" | "absent" | "inactive" | "enabled" | "needsTrust" | "conflict" | "accountChanged" | "signIn" | "unavailable";
@@ -51,7 +52,8 @@ function CodexStatusPlugin({ instanceId, page }: { instanceId: string; page: boo
     </div>;
 }
 
-export function NativeCliAppCard({ definition, instance: initialInstance, sources, product, onHost = false, onOpen, page = false }: {
+export function NativeCliAppCard({ definition, instance: initialInstance, sources, product, productIcon, onHost = false, onOpen, page = false }: {
+  productIcon?: ReactNode;
   product?: { id: string; name: string };
   definition: NativeAppDefinition; instance?: InstanceInfo; sources?: readonly InstanceInfo[]; onHost?: boolean; onOpen?(): void; page?: boolean;
 }) {
@@ -110,10 +112,10 @@ export function NativeCliAppCard({ definition, instance: initialInstance, source
   return <div data-app-tile={`cli-${definition.instanceId}`} data-native-cli={definition.driverKind} data-native-source={definition.source} data-cli-connected={connected}
     className={page ? "flex min-w-0 flex-col gap-5" : "flex min-w-0 flex-col rounded-xl px-2 py-2 transition-colors hover:bg-raised/40"}>
     <div className={page ? "flex flex-wrap items-center gap-2 sm:gap-4" : "flex items-center gap-3"}>
-      {icon}
+      {productIcon ?? icon}
       <div className={page ? "min-w-0 flex-auto" : "min-w-0 flex-1"}>
         <div className="flex min-w-0 items-center gap-1.5">
-          <span title={name} className={page ? "min-w-0 break-words max-sm:text-[16px] text-[20px] font-semibold leading-7 text-ink" : "truncate text-[14px] font-semibold leading-5 text-ink"}>{name}</span>
+          <span title={name} className={page ? "min-w-0 break-words max-sm:text-[16px] text-[20px] font-semibold leading-7 text-ink" : "truncate text-[14px] font-semibold leading-5 text-ink"}><ProductHeading name={name} /></span>
           {!page && connected && <Check size={13} strokeWidth={2.5} className="shrink-0 text-success" aria-label={t("apps.connected")} />}
         </div>
         {!page && <p className="truncate text-[13px] leading-[18px] text-ink-secondary" title={description}>{description}</p>}
@@ -135,7 +137,7 @@ export function NativeCliAppCard({ definition, instance: initialInstance, source
         </button>}
         {page ? <ConnectionList connector>
           <ConnectionRow icon={Terminal} title={t("appDetails.setup")} tone={needsSetup ? "attention" : connected ? "ready" : "neutral"}
-            label={t(connected ? "apps.connected" : "apps.detail.disconnected")} expanded={!!error || needsSetup}>
+            label={t(connected ? "apps.connected" : "apps.detail.disconnected")} expanded={!!error || !product && needsSetup}>
             <p className="break-all">{description}</p>
             {setup}
           </ConnectionRow>

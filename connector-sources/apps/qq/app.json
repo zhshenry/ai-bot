@@ -1,0 +1,12 @@
+{
+  "id": "qq",
+  "name": "QQ",
+  "category": "communication",
+  "description": "QQ 连接服务",
+  "connectors": [
+    {
+      "id": "qq",
+      "type": "api"
+    }
+  ]
+}

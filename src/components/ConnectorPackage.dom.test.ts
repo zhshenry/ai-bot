@@ -2,14 +2,15 @@
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { publicConnectorIds, type ConnectorPackageStatus, type ConnectorPlan } from "../../shared/connector-packages";
+import { ApiError } from "@/state/api";
+import { connectorProblems, publicConnectorIds, type ConnectorPackageStatus, type ConnectorPlan } from "../../shared/connector-packages";
 import { setLocale, t } from "@/lib/i18n";
 import { ConnectorActions, ConnectorPackage, ConnectorStatus, useConnectorPackage } from "./ConnectorPackage";
 import { HostedConnector } from "./HostedConnector";
 import { HOSTED_MCP_APPS } from "@/lib/hosted-mcp-apps";
 
 const fixture = vi.hoisted(() => ({ api: vi.fn() }));
-vi.mock("@/state/api", () => ({ api: fixture.api }));
+vi.mock("@/state/api", async importOriginal => ({ ...await importOriginal<typeof import("@/state/api")>(), api: fixture.api }));
 
 const plan: ConnectorPlan = {
   token: "test-confirm", source: "https://example.invalid/", version: "1.0.1",
@@ -229,6 +230,36 @@ it("offers a confirmed reinstall for a removed connector without reconnecting th
   await click(button(t("package.confirm")));
   expect(login).not.toHaveBeenCalled();
   expect(host.textContent).toContain("v1.0.1");
+});
+
+it.each(connectorProblems)("shows %s for background checks and preparation, clearing it after a successful retry", async problem => {
+  state = { configured: true, offline: true, problem };
+  await open();
+  const message = t(`package.problem.${problem}`);
+  expect(host.textContent).toContain(message);
+  expect(host.textContent).not.toContain(t("package.offline"));
+  fixture.api.mockRejectedValueOnce(new ApiError("private.proxy.invalid", 409, { problem }));
+  await click(button("Connect"));
+  expect(dialog()?.querySelector('[role="alert"]')?.textContent).toBe(message);
+  expect(document.body.textContent).not.toContain("private.proxy.invalid");
+  await click(button(t("connectors.action.retry")));
+  expect(document.body.textContent).not.toContain(message);
+  expect(actions).toEqual(["prepare"]);
+  await click(button(t("common.cancel")));
+  expect(login).not.toHaveBeenCalled();
+});
+
+it.each(["signature", "private.proxy.invalid"])("keeps the installed version on an update failure (%s)", async problem => {
+  state.installed = { ...installed, version: "1.0.0" };
+  state.available = { version: plan.version, changes: "", bytes: 128 };
+  await open();
+  await click(button(t("package.updateShort")));
+  fixture.api.mockRejectedValueOnce(new ApiError("private.proxy.invalid", 409, { problem }));
+  await click(button(t("package.confirm")));
+  expect(dialog()?.querySelector('[role="alert"]')?.textContent).toBe(t(problem === "signature" ? "package.problem.signature" : "package.failed"));
+  expect(document.body.textContent).not.toContain("private.proxy.invalid");
+  expect(host.textContent).toContain("v1.0.0");
+  expect(login).not.toHaveBeenCalled();
 });
 
 it("blocks a fast connection while source discovery is unresolved", async () => {

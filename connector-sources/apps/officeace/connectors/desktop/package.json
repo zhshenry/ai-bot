@@ -1,0 +1,30 @@
+{
+  "files": {
+    "manifest.json": {
+      "id": "officeace-desktop",
+      "source": "public",
+      "version": "1.0.0",
+      "minHost": "0.3.0",
+      "api": 1,
+      "platform": "win32-x64",
+      "runtime": "local-app",
+      "entry": "connector.json",
+      "dependencies": [
+        "officeace-desktop"
+      ],
+      "tools": [
+        "discover",
+        "session"
+      ]
+    },
+    "connector.json": {
+      "service": "officeace-desktop",
+      "source": "desktop",
+      "versionFields": [
+        "version",
+        "appVersion"
+      ]
+    }
+  },
+  "changes": "首次提供独立安装与版本管理。保留原账号和授权范围。"
+}

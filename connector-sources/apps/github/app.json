@@ -1,0 +1,12 @@
+{
+  "id": "github",
+  "name": "GitHub",
+  "category": "developer-tools",
+  "description": "GitHub 连接服务",
+  "connectors": [
+    {
+      "id": "github",
+      "type": "mcp"
+    }
+  ]
+}

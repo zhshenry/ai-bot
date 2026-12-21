@@ -1,9 +1,10 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { createContext, useContext, useEffect } from "react";
-import { Check, CircleAlert, CircleDashed } from "lucide-react";
+import { Check, CircleAlert, CircleArrowUp, CircleDashed } from "lucide-react";
 import { t } from "@/lib/i18n";
 
 export const CatalogIssues = createContext<((id: string, needsAttention: boolean) => void) | null>(null);
+export const CatalogUpdates = createContext<ReadonlySet<string>>(new Set());
 
 export function appCaption(id: string) {
   if (id.startsWith("cli-")) return t(id.endsWith("-desktop") ? "hub.desktop" : "hub.cli");
@@ -37,6 +38,7 @@ export function AppCatalogRow({ id, name, icon, connected, onOpen, actionLabel, 
   externalState?: "attention" | "connected" | "disabled"; attention?: boolean; partial?: boolean; caption?: string;
 } & ButtonHTMLAttributes<HTMLButtonElement>) {
   const report = useContext(CatalogIssues);
+  const update = useContext(CatalogUpdates).has(id);
   useEffect(() => {
     if (!report || !attention) return;
     report(id, true);
@@ -47,7 +49,10 @@ export function AppCatalogRow({ id, name, icon, connected, onOpen, actionLabel, 
     className="flex min-h-16 w-full min-w-0 items-center gap-3 rounded-2xl px-2 py-3 text-start transition-colors hover:bg-raised/60 focus-visible:outline-2 focus-visible:outline-focus">
     {icon}
     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-      <span className="truncate text-[14px] font-semibold leading-5 text-ink" title={name}>{name}</span>
+      <span className="flex min-w-0 items-center gap-1.5">
+        <span className="truncate text-[14px] font-semibold leading-5 text-ink" title={name}>{name}</span>
+        {update && !externalState && <CircleArrowUp size={14} className="shrink-0 text-accent-text" aria-label={t("hub.updates")} />}
+      </span>
       {hint && <span className="truncate text-[12px] leading-[18px] text-ink-secondary" title={hint}>{hint}</span>}
     </span>
     {externalState === "attention" || (attention && report) ? <span className="inline-flex shrink-0 items-center gap-1 text-[13px] text-warning"><CircleAlert size={14} />{t("hub.attention")}</span>

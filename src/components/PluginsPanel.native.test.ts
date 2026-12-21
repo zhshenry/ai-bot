@@ -9,13 +9,32 @@ import type { HostedCardsProps } from "./McpServersPanel";
 const fixture = vi.hoisted(() => ({
   state: { pluginsSurface: "apps", bots: [], instances: [] as InstanceInfo[], config: null },
   admin: true, weixin: false, reads: [] as string[],
+  packages: {} as Record<string, unknown>, packageCalls: [] as string[],
+  dynamic: [] as unknown[], workbuddy: false,
   connected: {} as Record<string, boolean>, email: false, x: false, postiz: false,
   office: { welink: false, weclaw: false, tmeet: false },
   refresh: [] as number[], dispatch: vi.fn(), refreshInstances: vi.fn(),
 }));
 vi.mock("@/state/store", () => ({ api: vi.fn(), useStore: () => ({ state: fixture.state, dispatch: fixture.dispatch }) }));
 vi.mock("@/lib/use-owner-or-admin", () => ({ useOwnerOrAdmin: () => fixture.admin }));
-vi.mock("@/state/api", () => ({ api: vi.fn(async (path: string) => {
+vi.mock("@/state/api", () => ({ api: vi.fn(async (path: string, init?: RequestInit) => {
+  if (path === "/api/managed-apps") return { apps: fixture.dynamic, bots: [] };
+  if (path === "/api/connector-packages") return { packages: fixture.packages };
+  if (path.startsWith("/api/connector-packages/")) {
+    const id = path.split("/")[3];
+    if (init?.body) {
+      const { action } = JSON.parse(String(init.body));
+      fixture.packageCalls.push(id + ":" + action);
+      if (action === "prepare") return { token: "mock", source: "Fixture", version: "1.2.3", permissions: [], addedPermissions: [], dependencies: [], changes: "", bytes: 100 };
+      if (action === "install") return { configured: true, installed: { version: "1.2.3", enabled: true, revoked: false } };
+    }
+    return fixture.packages[id] ?? { configured: true };
+  }
+  if (path.startsWith("/api/workbuddy") && fixture.workbuddy) {
+    if (init?.method) fixture.packageCalls.push(path + ":" + init.method);
+    return path === "/api/workbuddy" ? { supported: true, configured: true, connected: true, checkin: { status: "claimed" } }
+      : { supported: true, installed: true, configured: false, connected: false };
+  }
   if (!path.startsWith("/api/im-channels/")) return { supported: true, configured: false, connected: false, auth: "needs-login" };
   fixture.reads.push(path);
   if (path.endsWith("/login")) return { state: "idle" };
@@ -33,6 +52,7 @@ vi.mock("./McpServersPanel", () => ({ McpServersPanel: ({ embedded, hostedCards,
   embedded?: boolean; hostedCards?: HostedCardsProps; refreshKey?: number;
 }) => {
   useEffect(() => { fixture.refresh.push(refreshKey); hostedCards?.onConnections(fixture.connected); hostedCards?.onServers?.([]); }, [refreshKey, hostedCards?.onConnections, hostedCards?.onServers]);
+  useEffect(() => { hostedCards?.onPackages?.({ public: !!Object.keys(fixture.packages).length, enterprise: false }); }, [hostedCards?.onPackages]);
   const cards = HOSTED_MCP_APPS.filter(app => hostedCards?.shown(app.id)).map(app => ({ app, element: createElement("button", { key: app.id, "data-hosted-app": app.id }, app.label) }));
   return embedded ? createElement("div", { "data-mcp-servers": "" }, "Custom MCP servers")
     : hostedCards?.renderCatalog ? hostedCards.renderCatalog(cards, [], null) : createElement("div", null, cards.map(card => card.element));
@@ -67,8 +87,9 @@ const source = { getState: () => fixture.state, subscribe: () => () => {}, dispa
 const draw = async () => { await act(async () => { root.render(createElement(StoreSourceContext, { value: source }, createElement(PluginsPanel))); }); };
 const click = async (selector: string) => { await act(async () => { host.querySelector<HTMLButtonElement>(selector)!.click(); }); };
 const chooseSource = async (id: string) => {
-  const select = host.querySelector<HTMLSelectElement>("[data-product-source]")!;
-  await act(async () => { select.value = id; select.dispatchEvent(new Event("change", { bubbles: true })); });
+  await click(`[data-product-source="${id}"]`);
+  expect(document.activeElement).toBe(host.querySelector(`[data-product-source="${id}"]`));
+  expect(host.querySelectorAll('[data-product-source][aria-pressed="true"]')).toHaveLength(1);
 };
 const search = async (text: string) => {
   const input = host.querySelector("input")!;
@@ -81,6 +102,7 @@ beforeEach(() => {
   fixture.state = { pluginsSurface: "apps", bots: [], instances: [], config: null };
   fixture.connected = Object.fromEntries(HOSTED_MCP_APPS.map(app => [app.id, false])); fixture.email = false; fixture.x = false; fixture.postiz = false; fixture.refresh = [];
   fixture.admin = true; fixture.weixin = false; fixture.reads = [];
+  fixture.packages = {}; fixture.packageCalls = []; fixture.dynamic = []; fixture.workbuddy = false;
   fixture.office = { welink: false, weclaw: false, tmeet: false };
   fixture.dispatch.mockClear(); vi.mocked(api).mockClear();
   fixture.refreshInstances.mockClear();
@@ -410,13 +432,92 @@ it.each([
   expect(host.querySelector('[data-apps-filter="connected"]')!.textContent).toContain(t("apps.connectedCount", { count: 1 }));
   expect(host.querySelector(`[data-app-tile="cli-${instanceId}"]`)).toBeNull();
   await click(`[data-app-tile="${desktop}"]`);
-  expect(host.querySelector<HTMLSelectElement>("[data-product-source]")!.value).toBe(instanceId);
+  expect(host.querySelector<HTMLButtonElement>('[data-product-source][aria-pressed="true"]')!.value).toBe(instanceId);
   expect(host.querySelector("[data-native-cli-capabilities]")?.textContent).toContain(t("nativeCli.details.capability.acp"));
   await chooseSource(desktop);
   expect(host.querySelector('[data-app-detail="desktop-app"]')).not.toBeNull();
   await chooseSource(instanceId);
   expect(host.querySelector('[data-app-detail="native"]')).not.toBeNull();
   expect(api).not.toHaveBeenCalled();
+});
+
+const upgrade = (version: string) => ({
+  configured: true, installed: { version, enabled: true, revoked: false },
+  available: { version: "1.2.3", changes: "Fixture", bytes: 100 },
+});
+
+it("counts updates once per visible product and updates only the selected connector", async () => {
+  fixture.packages = { codex: upgrade("1.0.1"), "codex-desktop": upgrade("1.1.0"), github: upgrade("1.0.0"), welink: upgrade("1.0.0") };
+  await draw();
+  const filter = '[data-apps-filter="updates"]';
+  expect(host.querySelector(filter)?.textContent).toContain("2");
+  await click(filter);
+  expect(host.querySelectorAll("[data-hosted-app]")).toHaveLength(1);
+  expect(officeShown("welink")).toBe(false);
+  expect(nativeShown("email")).toBe(false);
+  await search("Codex");
+  expect(host.querySelectorAll("[data-hosted-app]")).toHaveLength(0);
+  await click('[data-app-tile="cli-codex"]');
+  expect(host.querySelector("select[data-product-source]")).toBeNull();
+  expect([...host.querySelectorAll('[data-app-detail-section="status"] [data-source-version]')].map(el => el.textContent))
+    .toEqual(["v1.0.1 → v1.2.3", "v1.1.0 → v1.2.3"]);
+  await chooseSource("codex-desktop");
+  expect(fixture.packageCalls).toEqual([]);
+  await click("[data-package-update]");
+  expect(fixture.packageCalls).toEqual(["codex-desktop:prepare"]);
+  await act(async () => { document.querySelector<HTMLButtonElement>('[aria-labelledby="connector-download-title"] button')!.click(); });
+  expect(fixture.packageCalls).toEqual(["codex-desktop:prepare", "codex-desktop:cancel"]);
+  await click("[data-package-update]");
+  await act(async () => {
+    const dialog = document.querySelector('[aria-labelledby="connector-download-title"]')!;
+    dialog.querySelectorAll<HTMLButtonElement>("button")[2].click();
+  });
+  expect(fixture.packageCalls.slice(-2)).toEqual(["codex-desktop:prepare", "codex-desktop:install"]);
+  expect(host.querySelector("[data-package-update]")).toBeNull();
+  await chooseSource("codex");
+  expect(host.querySelector('[data-product-source="codex-desktop"] [data-source-version]')?.textContent).toBe("v1.2.3");
+  expect(host.querySelector("[data-package-update]")).not.toBeNull();
+  await click("[data-apps-back]");
+  expect(host.querySelector(filter)?.getAttribute("aria-pressed")).toBe("true");
+  expect(host.querySelector("input")!.value).toBe("Codex");
+});
+
+it("preselects the source with an update and isolates WorkBuddy permissions from CLI actions", async () => {
+  fixture.workbuddy = true;
+  fixture.packages = { "workbuddy-code": upgrade("1.0.2") };
+  await draw();
+  await click('[data-apps-filter="updates"]');
+  await click('[data-app-tile="workbuddy-desktop"]');
+  expect(host.querySelector('[data-product-source="workbuddy-code"]')?.getAttribute("aria-pressed")).toBe("true");
+  expect(host.querySelector("[data-package-update]")).not.toBeNull();
+  await chooseSource("workbuddy-desktop");
+  expect(host.querySelector("[data-package-update]")).toBeNull();
+  expect(host.querySelector('[data-product-source="workbuddy-desktop"]')?.textContent).toContain(t("hub.partial"));
+  expect(host.querySelectorAll("[data-connection-kind]")).toHaveLength(3);
+  await click("[data-app-detail] [data-app-action]");
+  expect(document.querySelectorAll("[data-manage-feature]")).toHaveLength(3);
+  await act(async () => document.querySelector<HTMLButtonElement>('[aria-labelledby="workbuddy-manager"] button')!.click());
+  await click("[data-enable-chats]");
+  expect(document.querySelector('[role="alertdialog"]')?.textContent).toContain(t("hub.controlReads"));
+  await act(async () => document.querySelector<HTMLButtonElement>('[role="alertdialog"] button')!.click());
+  await chooseSource("workbuddy-code");
+  expect(host.querySelector("[data-connection-kind]")).toBeNull();
+  expect(fixture.packageCalls).toEqual([]);
+  expect(api).not.toHaveBeenCalled();
+});
+
+it("includes managed products in existing filters and groups unknown categories separately", async () => {
+  const source = { key: "public:demo:web", type: "web", connected: true, allowed: true, update: true };
+  fixture.dynamic = [{ id: "public:demo", name: "Fixture lab", category: "laboratory", description: "Testing source",
+    connected: true, update: true, sources: [source] }];
+  await draw();
+  expect(host.querySelector('[data-apps-filter="connected"]')?.textContent).toContain(t("apps.connectedCount", { count: 1 }));
+  await click('[data-apps-filter="updates"]');
+  await search("testing source");
+  await click('[data-apps-section="apps-category-other-title"] button');
+  expect(host.querySelector('[data-app-detail="dynamic"]')?.textContent).toContain("Fixture lab");
+  expect(host.querySelector("[data-package]")).toBeNull();
+  expect(fixture.packageCalls).toEqual([]);
 });
 
 it("counts a dual connection once and disconnects only the selected engine", async () => {
@@ -430,7 +531,7 @@ it("counts a dual connection once and disconnects only the selected engine", asy
   await search("Claude Code Desktop");
   expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(1);
   await click('[data-app-tile="cli-claude"]');
-  expect(host.querySelector<HTMLSelectElement>("[data-product-source]")!.value).toBe("claude");
+  expect(host.querySelector<HTMLButtonElement>('[data-product-source][aria-pressed="true"]')!.value).toBe("claude");
   await chooseSource("claude-desktop");
   expect(host.querySelector("#plugins-title")?.textContent).toContain("Claude Code Desktop");
   expect(api).not.toHaveBeenCalled();

@@ -58,6 +58,8 @@ it("installs all public packages through the isolated owner API and keeps MCP id
   expect(first.entries).toHaveLength(30);
   const bodies: string[] = [];
   let catalogs = 0;
+  let corrupt = false;
+  let damaged = false;
   const server = createServer(tls, (req, res) => {
     if (req.headers.authorization || req.headers.cookie) return res.writeHead(403).end();
     const path = req.url!.slice(1);
@@ -66,7 +68,13 @@ it("installs all public packages through the isolated owner API and keeps MCP id
       if (!/^[a-z-]+\/[a-z-]+-\d+\.\d+\.\d+\.aibot$/.test(path)) return res.writeHead(404).end();
       bodies.push(path);
     }
-    res.end(readFileSync(join(options.output, path)));
+    if (damaged && path !== "connectors.json") return res.end("private.proxy.invalid");
+    const bytes = readFileSync(join(options.output, path));
+    if (corrupt && path === "connectors.json") {
+      const signed = JSON.parse(bytes.toString());
+      return res.end(JSON.stringify({ ...signed, body: signed.body + " " }));
+    }
+    res.end(bytes);
   });
   await listenForFetch(server);
   context.onTestFinished(() => { server.closeAllConnections(); server.close(); });
@@ -141,4 +149,15 @@ it("installs all public packages through the isolated owner API and keeps MCP id
   stageCatalog({ ...options, packages: [], revoke: [hash] });
   expect((await api("connector-packages/gmail", { action: "refresh" })).installed?.revoked).toBe(true);
   await api("connector-packages/welink", undefined, 404);
+  corrupt = true;
+  expect(await api(github, { action: "refresh" })).toMatchObject({ offline: true, problem: "signature" });
+  expect(await api(github + "/local")).toMatchObject({ problem: "signature" });
+  expect(await api(github, { action: "prepare" }, 409)).toMatchObject({ problem: "signature" });
+  corrupt = false;
+  const retry = await api(github, { action: "prepare" });
+  expect((await api(github + "/local")).problem).toBeUndefined();
+  damaged = true;
+  const failure = await api(github, { action: "install", token: retry.token }, 409);
+  expect(failure.problem).toBe("integrity");
+  expect(JSON.stringify(failure)).not.toContain("private.proxy.invalid");
 }, 120000);

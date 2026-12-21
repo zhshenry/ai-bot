@@ -1,0 +1,16 @@
+{
+  "id": "claude",
+  "name": "Claude Code",
+  "category": "developer-tools",
+  "description": "Claude Code 连接服务",
+  "connectors": [
+    {
+      "id": "claude",
+      "type": "cli"
+    },
+    {
+      "id": "claude-desktop",
+      "type": "desktop"
+    }
+  ]
+}

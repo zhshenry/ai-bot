@@ -1,0 +1,16 @@
+{
+  "id": "deepseek",
+  "name": "DeepSeek Harness",
+  "category": "developer-tools",
+  "description": "DeepSeek Harness 连接服务",
+  "connectors": [
+    {
+      "id": "deepseek",
+      "type": "cli"
+    },
+    {
+      "id": "deepseek-desktop",
+      "type": "desktop"
+    }
+  ]
+}

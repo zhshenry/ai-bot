@@ -1,0 +1,12 @@
+{
+  "id": "mcd",
+  "name": "麦当劳",
+  "category": "life",
+  "description": "麦当劳 连接服务",
+  "connectors": [
+    {
+      "id": "mcd",
+      "type": "mcp"
+    }
+  ]
+}

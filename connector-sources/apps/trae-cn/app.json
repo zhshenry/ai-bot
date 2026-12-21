@@ -1,0 +1,16 @@
+{
+  "id": "trae-cn",
+  "name": "TRAE CN",
+  "category": "developer-tools",
+  "description": "TRAE CN 连接服务",
+  "connectors": [
+    {
+      "id": "trae-cn",
+      "type": "cli"
+    },
+    {
+      "id": "trae-cn-desktop",
+      "type": "desktop"
+    }
+  ]
+}

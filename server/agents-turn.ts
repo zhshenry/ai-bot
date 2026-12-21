@@ -16,6 +16,7 @@ export interface AgentsConversation {
   teamComputer: boolean;
   /** Only bots or automation drive it (`botDrivenConversation`): no turn in it is a person's own message to pick a computer for. */
   botDriven?: boolean;
+  managedApps?: boolean;
   routineState?: boolean;
   /** `x`: a research credential is held (a treg key or a plan's); `research`: research works for it too; `appHosting`:
    * the plan's included app hosting reaches this server. */
@@ -43,6 +44,7 @@ export function agentsServerEnv(conversation: AgentsConversation, turn: AgentsTu
     AI_BOT_THREAD_ID: conversation.threadId,
     AI_BOT_COMMS_TOKEN: bearer(turn),
     AI_BOT_SKILL_AUTHORING_ENABLED: flag(host.skillAuthoring),
+    ...(conversation.managedApps && !conversation.room && !conversation.botDriven && !conversation.routineState ? { AI_BOT_MANAGED_APPS: "1" } : {}),
     ...(conversation.routineState ? { AI_BOT_ROUTINE_STATE: "1" } : {}),
     AI_BOT_MEMORY_ENABLED: flag(bot.memoryEnabled !== false),
     AI_BOT_SHARED_COMPUTERS_ENABLED: flag(host.sharedComputers),

@@ -1,0 +1,12 @@
+{
+  "id": "amap",
+  "name": "高德地图",
+  "category": "travel",
+  "description": "高德地图 连接服务",
+  "connectors": [
+    {
+      "id": "amap",
+      "type": "mcp"
+    }
+  ]
+}

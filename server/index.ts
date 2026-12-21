@@ -468,6 +468,8 @@ import { createMcpConfig } from "./host/mcp-config.ts";
 import { workspaceCredentials } from "./credential-store.ts";
 import { unlockDesktopVault, workspaceVaultKey } from "./vault-key.ts";
 import { createMcpServerRoutes } from "./routes/mcp-servers.ts";
+import { ManagedApps } from "./connector-packages/managed-apps.ts";
+import { chromeTarget } from "./browser/engines.ts";
 import { connectorRoutes } from "./routes/connector-packages.ts";
 import { teamAdminSummary } from "./cloud-team-admin.ts"; import { createConnectionHealthHost } from "./host/connection-health-host.ts"; import { teamVaultReport } from "./host/team-vault-report.ts";
 import { createSetupImportRoutes } from "./routes/setup-import.ts";
@@ -1612,7 +1614,7 @@ function agentsIntegration(
   // Only advertises the tools; the routes behind them refuse regardless.
   const host = { skillAuthoring: skillAuthoringEnabled(cfg), sharedComputers: botLending(), cloudHome: Boolean(CLOUD_HOME), team: Boolean(CLOUD_TEAM),
     voiceNotes: tts.voiceReady(cfg, speaking?.voice) && speaking?.voiceNotes !== false, x: false, research: false, imageGeneration: imageGenerationReady(cfg), meetings: boat.boatConfigured(cfg), appHosting: false, localVm: localVmAvailability.available() };
-  return { ...agentsProxyLaunch(), env: agentsServerEnv({ threadId, routineState, bot: bot ?? { id: botId }, room: Boolean(store.groupByThread(threadId)), teamComputer: Boolean(bot && inheritedTeamComputer(bot)), botDriven: automated || botDrivenConversation(store.taskByThread(botId, threadId)), host },
+  return { ...agentsProxyLaunch(), env: agentsServerEnv({ threadId, routineState, managedApps: !!bot && managedApps.hasAccess(managedBot(bot)), bot: bot ?? { id: botId }, room: Boolean(store.groupByThread(threadId)), teamComputer: Boolean(bot && inheritedTeamComputer(bot)), botDriven: automated || botDrivenConversation(store.taskByThread(botId, threadId)), host },
     { generation, depth, skillAuthoring, roomHandoffId, ...(hostFiles && !CLOUD_HOME && !HOSTED_WORKSPACE ? { deliversSavedFiles: true } : {}) },
     (turn) => mintInternalCapability({ botId, threadId, kind: "agents", createdBots: 0, openedThreads: 0, ...turn }), `http://127.0.0.1:${PORT}`) };
 }
@@ -11780,7 +11782,12 @@ const qqChannel = imChannel("qq", qqTextMessage, (credentials, receive) => { if 
 onImRoutine = run => { for (const channel of [qqChannel, feishuChannel]) void channel.notifyRoutine(run).catch(() => {}); };
 const weixinLogin = new WeixinLogin((value, owner) => weixinChannel.configureCredentials(value, owner), process.env.AI_BOT_TEST_WEIXIN_ORIGIN);
 const feishuLogin = new FeishuLogin(feishuChannel);
-ROUTES.push(connectorRoutes({ dataDir: DATA_DIR, version: serverVersion(), channels: { feishu: feishuChannel, weixin: weixinChannel, qq: qqChannel }, logins: { feishu: feishuLogin, weixin: weixinLogin },
+function managedBot(bot: BotRecord) {
+  return { id: bot.id, name: bot.name, profile: bot.browser === false || bot.computer === "off" || !builtInBrowserEnabled(cfg)
+    || bot.browserProfile === "guest" || usesMyChrome(bot.browserProfile) ? "" : currentBrowserSession(bot.id, bot.browserProfile) };
+}
+const managedApps = new ManagedApps(DATA_DIR, serverVersion(), () => store.bots.map(managedBot));
+ROUTES.push(managedApps.route, connectorRoutes({ dataDir: DATA_DIR, version: serverVersion(), channels: { feishu: feishuChannel, weixin: weixinChannel, qq: qqChannel }, logins: { feishu: feishuLogin, weixin: weixinLogin },
   bots: () => store.bots, routines: () => routines?.listRoutines() ?? [], servers: () => cfg.mcpServers }), createImChannelRoutes(feishuChannel, "feishu", feishuLogin), createImChannelRoutes(weixinChannel, "weixin", weixinLogin), createImChannelRoutes(qqChannel, "qq"));
 for (const channel of [feishuChannel, weixinChannel, qqChannel]) void channel.start();
 
@@ -12663,6 +12670,49 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
           throw Object.assign(new Error(TURN_ENDED_REFUSAL), { status: 401 });
         }
       };
+      if (method === "POST" && path === "/api/internal/managed-app") {
+        const { threadId, botId } = internalCapability;
+        const bot = managedBot(internalSender);
+        const abort = new AbortController();
+        res.once("close", () => abort.abort());
+        const valid = () => {
+          const current = store.bot(botId);
+          return !!current && internalCapabilityIsActive(internalCapability) && !store.groupByThread(threadId)
+            && !cloudGuestDriven(threadId) && !restrictedExternalThread(threadId) && !activeRoutineRunForThread(threadId)
+            && !directRequestOwners.get(threadId)?.automation && internalCapability.depth === 0 && ownersOwnAsk(store.activePath(threadId))
+            && managedBot(current).profile === bot.profile;
+        };
+        try {
+          const result = await managedApps.invoke(await readInternalBody(), {
+            bot, valid, signal: abort.signal,
+            notify: key => { store.appendMessage(threadId, { role: "bot", kind: "text",
+              text: "请在「应用」中打开对应的连接方式，核对并确认本次操作（2 分钟内有效） " + key }); },
+            takeover: () => { void handoffRequests.request(internalSender, threadId, { target: "browser", kind: "other", instruction: "请核对网页和登录账号后继续。" }); },
+            browser: async () => {
+              if (!bot.profile || !valid()) throw Error("No browser");
+              const browser = await browserIntegration(botId, internalSender.browserProfile, undefined, teamHost.browserAudience(threadId));
+              const target = browser && chromeTarget(browser.session, browser.spec);
+              if (!browser || !target || browser.session !== bot.profile || await browserSeats.take(internalCapability, browser.session, abort.signal))
+                throw Error("Browser unavailable");
+              return { target, browser: { agentRpc: async (_, method, params, guard) => {
+                const check = () => {
+                  guard?.();
+                  if (!valid() || !claimTurnResource(internalCapability, "browser:" + browser.session)) throw Error("Browser changed");
+                };
+                check();
+                const value = await browserRuntime.agentRpc(browser.session, browser.spec, method, params, check);
+                check();
+                browserSeats.used(internalCapability, browser.session);
+                return value;
+              } } };
+            },
+          });
+          requireActiveInternalCapability();
+          return json(res, 200, { result });
+        } catch {
+          return json(res, 409, { error: "Application access unavailable or not confirmed. Do not retry writes." });
+        }
+      }
       if (method === "POST" && path === "/api/internal/folder-access/check") {
         requireActiveInternalCapability();
         const body = await readInternalBody() as { path?: unknown; write?: unknown };

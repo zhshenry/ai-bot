@@ -27,6 +27,10 @@ const approvedHighlights = [{
 }];
 const releaseVersion = /^\d+\.\d+\.\d+(?:-rc\.[1-9]\d*)?$/;
 
+function highlightsForPlatform(platform) {
+  return approvedHighlights.filter(group => !group.platform || group.platform === platform);
+}
+
 function replayFor(batches, to) {
   if (!releaseVersion.test(to)) return;
   const catalog = version => {
@@ -167,8 +171,13 @@ export function createDesktopPrefs({ read, write }) {
     save({ ...current(), highlightHistory });
   };
   return {
+    previewHighlights(platform = process.platform) {
+      const available = highlightsForPlatform(platform);
+      const latest = available.sort(newestFirst)[0];
+      replay = latest && replayFor(available, latest.version);
+    },
     prepareHighlights(from, to, platform = process.platform) {
-      const available = approvedHighlights.filter(group => !group.platform || group.platform === platform);
+      const available = highlightsForPlatform(platform);
       replay = replayFor(available, to);
       pending = selectHighlights(available, current().highlightHistory ?? {}, from, to);
       if (pending) remember(false);

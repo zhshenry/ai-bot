@@ -1945,6 +1945,7 @@ setCuaStateListener((connection) => {
 
 app.whenReady().then(async () => { launchRecord.mark("ready");
   if (app.isPackaged) nativeText.prefs.prepareHighlights(readLastRunVersion(app.getPath("userData")), app.getVersion());
+  else if (process.env.AI_BOT_DEV_LAUNCH === "1") nativeText.prefs.previewHighlights();
   await evictStartupCacheOnce({
     userData: app.getPath("userData"),
     currentVersion: app.getVersion(),

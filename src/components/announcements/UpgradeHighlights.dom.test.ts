@@ -190,10 +190,18 @@ it("resumes the dismissed card across different page orders and resets only on D
 it("keeps the archive out of automatic highlights and opens only the chosen destination", async () => {
   setHighlights(["connectorUpdate", "backgroundTask"], [], "0.3.0");
   await render();
-  expect(tabs()).toEqual(["连接器更新", "后台任务"]);
+  expect(tabs()).toEqual(["应用管理", "后台任务"]);
   expect(menuTrigger()).toBeNull();
-  expect(dialog()!.querySelector('section[aria-hidden=false] p strong')?.textContent).toBe("无需重装 AI Bot");
+  const page = dialog()!.querySelector("section[aria-hidden=false]")!;
+  expect(page.querySelector("h2")?.textContent).toBe("一个应用，一个入口");
+  expect(page.querySelector("p strong")?.textContent).toBe("单独管理、单独更新");
+  expect([...page.querySelectorAll("ul li")].map(item => item.textContent)).toEqual([
+    "MCP 服务", "桌面客户端", "命令行（CLI）", "网页版", "开放接口（API）", "本地服务",
+  ]);
+  expect(page.querySelector("ul button")).toBeNull();
+  expect(button("管理应用").textContent).toContain("选择连接方式，按需设置权限。");
   await act(async () => button("下一项").click());
+  expect(dialog()!.querySelector("section[aria-hidden=false] ul")).toBeNull();
   expect(dialog()!.querySelector('section[aria-hidden=false] p strong')?.textContent).toBe("在原聊天通知你");
   await act(async () => button("查看应用会话").click());
   expect(dispatch).toHaveBeenCalledWith({ type: "toggleSettings", open: true, section: "overview", botId: "active" });
@@ -223,7 +231,7 @@ it("switches catalogs only in replay, resumes an archived card and returns to th
   await act(async () => button("下一项").click());
   await act(async () => button("知道了").click());
   await replay();
-  expect(button("连接器更新").getAttribute("aria-selected")).toBe("true");
+  expect(button("应用管理").getAttribute("aria-selected")).toBe("true");
   expect(button("查看应用会话")).toBeUndefined();
   await act(async () => button("管理应用").click());
   expect(dispatch).toHaveBeenCalledWith({ type: "togglePlugins", open: true, surface: "apps" });

@@ -1,0 +1,16 @@
+{
+  "id": "qoder-cn",
+  "name": "Qoder CN",
+  "category": "developer-tools",
+  "description": "Qoder CN 连接服务",
+  "connectors": [
+    {
+      "id": "qoder-cn",
+      "type": "cli"
+    },
+    {
+      "id": "qoder-cn-desktop",
+      "type": "desktop"
+    }
+  ]
+}
