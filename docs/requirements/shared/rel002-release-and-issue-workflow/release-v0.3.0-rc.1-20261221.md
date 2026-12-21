@@ -1,5 +1,14 @@
 # AI Bot v0.3.0-rc.1 公网连接器预发布
 
+## RC 发行结果
+
+2026-12-21 · [v0.3.0-rc.1](https://github.com/zhshenry/ai-bot/releases/tag/v0.3.0-rc.1) 已发布 Windows x64 预发布版，正式版仍为 v0.2.4。候选提交为 3727dccd7cb6c36b7f3bf0839b8fc5503bd1f29e。
+
+- 公网连接器开发交接、候选预检及[完整 Windows 八片](https://github.com/zhshenry/ai-bot/actions/runs/50736249582)通过。跳过项不计为通过。
+- [草稿安装](https://github.com/zhshenry/ai-bot/actions/runs/50751417078)、[公开安装](https://github.com/zhshenry/ai-bot/actions/runs/50752015731)及下列升级路径通过。见[发行证据](evidence/release-v0.3.0-rc.1-20261221/manifest.json)。
+- 0.2.4-rc.12 → 0.3.0-rc.1: https://github.com/zhshenry/ai-bot/actions/runs/50752015318
+- 0.2.4 → 0.3.0-rc.1: https://github.com/zhshenry/ai-bot/actions/runs/50752015374
+
 ## 发布范围
 
 2026-12-21 · 用户在发版会话指定连接器安装及更新任务完成后发布 v0.3.0-rc.1。公网批次开发已交接。本次仅发布 Windows x64 主程序预发布版，沿用已上架的 27 个签名连接器。企业内网、后续 Coding 产品整合及其他并行开发不在本轮范围。
