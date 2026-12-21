@@ -1,34 +1,53 @@
 import qrcode from "qrcode-generator";
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { mkdir, mkdtemp, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { stripVTControlCharacters } from "node:util";
 import type { NativeOfficeStatus } from "../../shared/native-office.ts";
 import { nativeOfficeApp } from "../../shared/native-office.ts";
+import { connectorTransport } from "../connector-packages/download.ts";
+import { configuredConnectorSource } from "../connector-packages/source.ts";
+import { runAdapter } from "../connector-packages/adapter.ts";
 import { parseStoredMcpServer } from "../mcp-registry.ts";
 import type { McpConfig } from "../host/mcp-config.ts";
 import { SPAWNED_PROXIES } from "../proxy-paths.ts";
 import { officeFixture, officeRunner } from "./cli.ts";
 import { meetingAccount, validTmeet as valid } from "./tmeet.ts";
+import { downloadTmeet, tmeetArchive } from "./tmeet-download.ts";
 
-const digest = "JNjePhAxcJOvkXCd2PJk5jI/jGfevVlcH0mC1cXiMXSABKqiU2VeCbZr6P38K2zJd074vWigkPh6canHEV+9KQ==";
+const active = new Set<string>();
 
-export async function prepareTmeet(dir: string, signal: AbortSignal, download = fetch) {
+export async function tmeetDependency(dataDir: string) {
+  const installed = !!officeFixture() || await valid(join(dataDir, "tools", "tmeet", "tmeet.exe")).catch(() => false);
+  const { version, source, bytes } = tmeetArchive;
+  return { id: "tmeet" as const, version, source, bytes: installed ? 0 : bytes, installed };
+}
+
+export async function installTmeetDependency(dataDir: string, signal: AbortSignal, progress?: (received: number) => void) {
+  const dir = join(dataDir, "tools", "tmeet");
+  signal.throwIfAborted();
+  if (officeFixture()) return join(dir, "tmeet.exe");
+  return prepareTmeet(dir, signal, connectorTransport(tmeetArchive.source), progress);
+}
+
+export async function prepareTmeet(dir: string, signal: AbortSignal, download = fetch, progress?: (received: number) => void) {
   const file = join(dir, "tmeet.exe");
+  signal.throwIfAborted();
   if (await valid(file).catch(() => false)) return file;
-  const response = await download("https://registry.npmjs.org/@tencentcloud/tmeet/-/tmeet-1.1.5.tgz", {
-    redirect: "error", signal: AbortSignal.any([signal, AbortSignal.timeout(150000)]),
-  });
-  if (!response.ok || !response.body) throw new Error("Component download failed");
-  const chunks: Uint8Array[] = [];
-  let size = 0;
-  for await (const chunk of response.body) {
-    if ((size += chunk.length) > 24 * 1024 * 1024) throw new Error("Component too large");
-    chunks.push(chunk);
+  if (active.has(file)) throw new Error("Tencent Meeting download already running");
+  active.add(file);
+  try {
+    await mkdir(dir, { recursive: true });
+    const bytes = await downloadTmeet(dir, signal, download, progress);
+    signal.throwIfAborted();
+    await extractBinary(dir, file, bytes, signal);
+    return file;
+  } finally {
+    active.delete(file);
   }
-  const bytes = Buffer.concat(chunks);
-  if (createHash("sha512").update(bytes).digest("base64") !== digest) throw new Error("Unexpected component");
-  await mkdir(dir, { recursive: true });
+}
+
+async function extractBinary(dir: string, file: string, bytes: Buffer, signal: AbortSignal) {
   const stage = await mkdtemp(join(dir, "stage-"));
   try {
     const archive = join(stage, "cli.tgz"), name = "tmeet-Windows-x86_64.exe";
@@ -39,13 +58,15 @@ export async function prepareTmeet(dir: string, signal: AbortSignal, download = 
     if (!await valid(extracted)) throw new Error("Invalid binary");
     signal.throwIfAborted();
     await rename(extracted, file);
-    return file;
   } finally { await rm(stage, { recursive: true, force: true }); }
 }
 
 export function authorizationUrl(raw: string) {
-  const link = /authorize url:[ \t]*(https:\/\/meeting\.tencent\.com\/marketplace\/tencentmeeting-cli-auth\.html\?code=[a-zA-Z0-9%.~_+=-]+)[ \t]*\r?\n/i.exec(stripVTControlCharacters(raw))?.[1];
-  return link && link.length < 2048 ? link : undefined;
+  const match = /(authorize url|authorization url|login url|授权链接)[：:][ \t]*(https:\/\/meeting\.tencent\.com\/marketplace\/tencentmeeting-cli-auth\.html\?code=[a-zA-Z0-9%.~_+=-]+)[ \t]*\r?\n/i.exec(stripVTControlCharacters(raw));
+  if (!match || match[2]!.length >= 2048) return;
+  const label = match[1]!.toLowerCase();
+  const recognized = runAdapter("tmeet", "login-label", { label });
+  if (recognized === true || (recognized === undefined && label === "authorize url")) return match[2];
 }
 
 type Deps = { supported: boolean; dataDir?: string; servers(): Record<string, unknown>; config: Pick<McpConfig, "add" | "remove"> };
@@ -95,14 +116,21 @@ export class TencentMeeting {
     }).finally(() => { if (this.pending?.id === id) this.pending = undefined; });
   }
   private async authorize(signal: AbortSignal) {
-    if (!officeFixture()) await prepareTmeet(join(this.deps.dataDir!, "tools", "tmeet"), signal);
+    if (!officeFixture() && !configuredConnectorSource()) {
+      await installTmeetDependency(this.deps.dataDir!, signal);
+    }
     let account = await this.account(signal);
     if (!account) {
       let output = "";
       await officeRunner("tmeet", this.file).login(chunk => {
         if (this.pending?.controller.signal !== signal || this.pending.url) return;
         output = (output + chunk).slice(-4096);
-        this.pending.url = authorizationUrl(output);
+        try { this.pending.url = authorizationUrl(output); }
+        catch {
+          this.failure = "unavailable";
+          this.pending.controller.abort();
+          return;
+        }
         if (this.pending.url && this.pending.url.length < 1024) {
           const qr = qrcode(0, "M");
           qr.addData(this.pending.url);

@@ -303,7 +303,10 @@ export async function launchVerificationServer(
   boatFixtureApi?: string,
   /** Programmatic web UI qualification against the fixture's static server. */
   staticDir?: string,
+  connectorFixture?: { base: string; publicKey: string; cert: string },
 ): Promise<VerificationServer> {
+  if (connectorFixture && !/^https:\/\/127\.0\.0\.1:[1-9]\d{0,4}\/$/.test(connectorFixture.base))
+    throw new ControlAiBotError("Connector verification requires an isolated loopback HTTPS server");
   if (boatFixtureApi) {
     if (!/^http:\/\/127\.0\.0\.1:[1-9]\d{0,4}$/.test(boatFixtureApi)) {
       throw new ControlAiBotError("Boat verification requires an explicit loopback HTTP provider");
@@ -393,6 +396,12 @@ export async function launchVerificationServer(
 
   const log = openSync(logPath, "a", 0o600);
   const childEnv = verificationServerEnvironment(parentEnv, dataDir, port);
+  if (connectorFixture) {
+    const { base, publicKey, cert } = connectorFixture;
+    childEnv.NODE_EXTRA_CA_CERTS = join(dataDir, "connector-test.pem");
+    writeFileSync(childEnv.NODE_EXTRA_CA_CERTS, cert);
+    childEnv.AI_BOT_PUBLIC_CONNECTOR_SOURCE = JSON.stringify({ base, publicKey, keyId: "test" });
+  }
   // Opt-in live Local VM fixture: keep the temporary home and fake engine,
   // granting only the explicitly selected machine connection and static UI.
   if (localVm) Object.assign(childEnv, {

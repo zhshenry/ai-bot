@@ -36,6 +36,7 @@ const NODE_REQUIRE = {
 const ENTRY_POINTS = [
   "index.ts",
   "message-search.worker.ts",
+  "connector-adapter.worker.ts",
   "text-changes.worker.ts",
   // the `aibot` command
   "ai-bot.ts",
@@ -137,6 +138,7 @@ await build({ entryPoints: [piMcpExtSrc], outfile: piMcpExtDest, bundle: true,
 // The version rides along: an image ships dist-server without the root
 // package.json, and the server reports this one (server/environment.ts).
 const { version } = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+copyFileSync(join(root, "node_modules/@jitl/quickjs-singlefile-cjs-release-sync/LICENSE"), join(output, "QuickJS-LICENSE.txt"));
 writeFileSync(join(root, ".aibot-scratch/build/server", "package.json"), `${JSON.stringify({ type: "module", version })}\n`);
 
 // tsc copies the language packs server/server-lines.ts imports (13 MB) beside its own output. The bundles above carry

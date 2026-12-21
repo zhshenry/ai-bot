@@ -8,6 +8,8 @@ import { basename, join } from "node:path";
 import { isIP } from "node:net";
 
 import type { EmailAccount, EmailServer } from "./store.ts";
+import { hasAdapter, runAdapter } from "../connector-packages/adapter.ts";
+import { connectorAllows } from "../connector-packages/runtime.ts";
 
 export class EmailError extends Error {
   /** `password`: the server refused the sign-in. `network`: no answer, or no valid TLS. `server`: it answered no.
@@ -233,6 +235,19 @@ export async function listMailboxes(account: EmailAccount, guard: EmailGuard): P
   return imapSession(account, guard, async (client) => (await client.list()).map((box) => ({ path: box.path, ...(box.specialUse ? { role: box.specialUse.replace(/^\\/u, "").toLowerCase() } : {}) })));
 }
 
+function searchPage(uids: number[], limit: number, beforeUid?: number): number[] {
+  if (!uids.length) return [];
+  if (!connectorAllows("email", "read")) throw new Error("Mail search disabled");
+  if (!hasAdapter("email")) return uids.slice(-limit);
+  const candidates = uids.length <= 4096 ? uids : [...uids].sort((a, b) => b - a).slice(0, 4096);
+  const selected = runAdapter("email", "search-page", { uids: candidates, limit, beforeUid });
+  if (!Array.isArray(selected) || selected.length > limit || new Set(selected).size !== selected.length ||
+      selected.some(uid => !Number.isSafeInteger(uid) || uid < 1 || (beforeUid && uid >= beforeUid) || !candidates.includes(uid))) {
+    throw new Error("Invalid search results");
+  }
+  return selected;
+}
+
 export async function listMessages(account: EmailAccount, guard: EmailGuard, input: { mailbox: string; limit: number; beforeUid?: number }): Promise<{ total: number; messages: MessageSummary[] }> {
   return imapSession(account, guard, async (client) => {
     const lock = await client.getMailboxLock(input.mailbox, { readOnly: true });
@@ -243,7 +258,8 @@ export async function listMessages(account: EmailAccount, guard: EmailGuard, inp
       const out: MessageSummary[] = [];
       if (input.beforeUid) {
         const uids = (await client.search({ uid: `1:${input.beforeUid - 1}` }, { uid: true })) || [];
-        for await (const message of client.fetch(uids.slice(-input.limit), QUERY, { uid: true })) out.push(summary(message));
+        const page = searchPage(uids, input.limit, input.beforeUid);
+        if (page.length) for await (const message of client.fetch(page, QUERY, { uid: true })) out.push(summary(message));
       } else {
         for await (const message of client.fetch(`${Math.max(1, total - input.limit + 1)}:*`, QUERY)) out.push(summary(message));
       }
@@ -263,7 +279,8 @@ export async function searchMessages(account: EmailAccount, guard: EmailGuard, i
         ...(input.since ? { since: input.since } : {}), ...(input.before ? { before: input.before } : {}), ...(input.unread ? { seen: false } : {}),
       }, { uid: true })) || [];
       const out: MessageSummary[] = [];
-      if (uids.length) for await (const message of client.fetch(uids.slice(-input.limit), QUERY, { uid: true })) out.push(summary(message));
+      const page = searchPage(uids, input.limit);
+      if (page.length) for await (const message of client.fetch(page, QUERY, { uid: true })) out.push(summary(message));
       return { found: uids.length, messages: out.sort((a, b) => b.uid - a.uid) };
     } finally { lock.release(); }
   });
@@ -430,12 +447,11 @@ export async function sendMessage(account: EmailAccount, guard: EmailGuard, inpu
   const envelope = composed.getEnvelope();
   const raw = await composed.build();
   let sent: { accepted?: unknown[]; rejected?: unknown[]; messageId?: string };
-  let transport: Awaited<ReturnType<typeof smtpTransport>> | undefined;
+  const transport = await smtpTransport(account, server, guard).catch(error => { throw sendingError(error, server); });
   try {
-    transport = await smtpTransport(account, server, guard);
     assertActive?.();
-    sent = await transport.sendMail({ envelope, raw });
-  } catch (error) { throw sendingError(error, server); } finally { transport?.close(); }
+    sent = await transport.sendMail({ envelope, raw }).catch(error => { throw sendingError(error, server); });
+  } finally { transport.close(); }
   const text = (list: unknown[] | undefined) => (list ?? []).map((entry) => (typeof entry === "string" ? entry : (entry as Address).address ?? "")).filter(Boolean);
   let filed = false;
   try {

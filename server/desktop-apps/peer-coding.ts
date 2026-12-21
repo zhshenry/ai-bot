@@ -1,3 +1,4 @@
+import { localConnectorAllows } from "./connector.ts";
 import { createHash, randomUUID } from "node:crypto";
 import { mkdirSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { isAbsolute, join } from "node:path";
@@ -33,7 +34,7 @@ export function createPeerCoding(deps: { host: ReturnType<typeof createPeerHost>
   const thread = (row: PeerSession) => ({ id: row.id, title: row.title, cwd: row.project, model: row.model, status: row.status, updatedAt: row.updatedAt, ephemeral: false, ...(row.cloud ? { cloud: true } : {}) });
   const seal = (value: unknown) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
   return {
-    list: () => Object.values(deps.host.connections).filter(value => { const state = value.status(); return state.connected || state.onDemand; }).map(value => ({ id: value.id, name: desktopPeerName(value.id), canCreateConversation: true })),
+    list: () => Object.values(deps.host.connections).filter(value => { if (!localConnectorAllows(value.id, "session")) return false; const state = value.status(); return state.connected || state.onDemand; }).map(value => ({ id: value.id, name: desktopPeerName(value.id), canCreateConversation: true })),
     async conversations(query, parent, signal) {
       const access = await open(query.application, parent, signal, false, undefined, query.action === "list"), mine = () => bindings().filter(row => row.app === query.application && row.bot === parent.botId && row.revision === access.revision);
       if (query.action === "bindings") return reply({ threads: mine().map(row => ({ id: row.id, cwd: row.project })) });

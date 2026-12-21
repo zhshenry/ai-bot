@@ -1,3 +1,4 @@
+import { localConnectorAllows, localConnectorGuard } from "./desktop-apps/connector.ts";
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -30,7 +31,7 @@ export class RoutineAppActions {
   private permitted(botId: string, id: RoutineAppAction["connectionId"]) {
     const bot = this.deps.bot(botId);
     const server = id === "workbuddy-desktop" ? "workbuddy" : id;
-    if (!bot || bot.mcpServers && !bot.mcpServers.includes(server) || !canUseMcpServer(bot.toolScope, server)
+    if (!localConnectorAllows(id, "checkin") || !bot || bot.mcpServers && !bot.mcpServers.includes(server) || !canUseMcpServer(bot.toolScope, server)
       || !["APP_CHECKIN_STATUS", "APP_CHECKIN_CLAIM"].every(name => allowsTool(bot.toolScope, { kind: "mcp", server, name }))) throw new WorkBuddyError("blocked");
   }
   prepare(botId: string, kind: RoutineAppAction["kind"] = "app-checkin", id: RoutineAppAction["connectionId"] = "workbuddy-desktop"): RoutineAppAction {
@@ -73,9 +74,10 @@ export class RoutineAppActions {
   }
   async execute(run: RoutineRun, current: () => Routine | undefined, signal: AbortSignal, checkpoint: (result: RoutineActionResult) => void): Promise<RoutineActionResult> {
     const result: RoutineActionResult = { actionId: run.id, connectionId: run.appAction?.connectionId ?? "workbuddy-desktop", status: "not-executed", claimedThisRun: false, modelTokens: 0 };
+    const valid = localConnectorGuard(result.connectionId, "checkin");
     const check = () => {
       signal.throwIfAborted(); const routine = current();
-      if (!routine || run.appAction?.kind !== "app-checkin" || JSON.stringify(routine.appAction) !== JSON.stringify(run.appAction) || routine.botId !== run.botId) throw new WorkBuddyError("changed");
+      if (!valid() || !routine || run.appAction?.kind !== "app-checkin" || JSON.stringify(routine.appAction) !== JSON.stringify(run.appAction) || routine.botId !== run.botId) throw new WorkBuddyError("changed");
       this.assert(routine, run.appAction);
     };
     try {

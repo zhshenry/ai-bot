@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { z } from "zod";
+import { runAdapterCode } from "../connector-packages/adapter.ts";
 import type { officeRunner } from "./cli.ts";
 import { OfficeOperationError } from "./errors.ts";
 
@@ -14,6 +15,11 @@ export function meetingAccount(status: string) {
 const eventKeys = ["meeting.started", "meeting.end", "meeting.canceled", "meeting.created", "meeting.updated", "recording.completed", "smart.minutes", "smart.transcripts"] as const;
 const reads = ["upcoming", "ended", "search", "details", "invitees", "recordings", "minutes", "todos", "transcript", "participants", "events", "subscribe"] as const;
 const writes = ["create", "update", "cancel"] as const;
+const dataKeys = z.array(z.enum(["data", "payload", "result"])).min(1).max(3);
+
+export function tmeetDataKeys(value: string | undefined) {
+  return dataKeys.parse(value === undefined ? ["data"] : JSON.parse(value));
+}
 const id = z.string().regex(/^[a-zA-Z0-9_-]{1,128}$/);
 const date = z.string().datetime({ offset: true });
 const label = z.string().trim().min(1).max(200).regex(/^[^\0\r\n]+$/);
@@ -48,7 +54,10 @@ function writeArgs(input: z.infer<typeof write>) {
   if (action === "cancel" ? subject || when.length : !subject && !when.length) invalid();
   return ["meeting", action, ...(meetingId ? ["--meeting-id", meetingId] : []), ...(subject ? ["--subject=" + subject] : []), ...when];
 }
-function readArgs(input: z.infer<typeof read>) {
+const readPlan = z.strictObject({
+  command: z.tuple([z.string(), z.string()]), fields: z.array(z.string()).max(8), pageSize: z.number().int().min(1).max(5).optional(),
+});
+function readArgs(input: z.infer<typeof read>, adapter?: string) {
   const { action, meetingId, recordFileId, query, paragraphId, pageToken, event } = input;
   const when = timeArgs(input), target = meetingId ? ["--meeting-id", meetingId] : [];
   const material = ["minutes", "todos", "transcript"].includes(action);
@@ -63,13 +72,27 @@ function readArgs(input: z.infer<typeof read>) {
       (pageToken && (material || ["details", "events", "subscribe"].includes(action)))) invalid();
   if (action === "events") return ["event", "list"];
   if (action === "subscribe") return ["event", "consume", "--event-id", event!, "--timeout", "12s", "--max-events", "1", ...(meetingId ? ["--param", "meeting_id=" + meetingId] : [])];
-  if (material) return ["record", "content", "--action", action, "--record-file-id", recordFileId!, ...target,
-    ...(paragraphId ? ["--pid", paragraphId] : []), ...(query ? ["--text=" + query] : [])];
-  if (action === "details") return ["meeting", "get", ...target];
   const cmd = { upcoming: ["meeting", "list"], ended: ["meeting", "list-ended"], search: ["meeting", "search"],
     recordings: ["record", "search"], invitees: ["meeting", "invitees-list"], participants: ["report", "participants"] };
-  return [...cmd[action as keyof typeof cmd], ...target, ...when, ...(query ? ["--query=" + query] : []),
-    "--page-size", "5", ...(pageToken ? ["--page-token=" + pageToken] : []), "--compact"];
+  const paged = !material && action !== "details";
+  const command = material ? ["record", "content"] : paged ? cmd[action as keyof typeof cmd] : ["meeting", "get"];
+  const options: Record<string, string[]> = {
+    material: material ? ["--action", action, "--record-file-id", recordFileId!] : [],
+    target, when, paragraph: paragraphId ? ["--pid", paragraphId] : [],
+    query: query ? [(material ? "--text=" : "--query=") + query] : [],
+    size: paged ? ["--page-size", "5"] : [], token: pageToken ? ["--page-token=" + pageToken] : [],
+    compact: paged ? ["--compact"] : [],
+  };
+  const fields = Object.keys(options).filter(key => options[key]!.length);
+  let order = fields;
+  if (adapter) {
+    const plan = readPlan.parse(runAdapterCode(adapter, "read-plan", { action, fields }));
+    if (command.some((part, i) => plan.command[i] !== part) || paged !== (plan.pageSize !== undefined) ||
+        plan.fields.length !== fields.length || !fields.every(field => plan.fields.includes(field))) invalid();
+    if (paged) options.size = ["--page-size", String(plan.pageSize)];
+    order = plan.fields;
+  }
+  return [...command, ...order.flatMap(key => options[key]!)];
 }
 
 function page(data: unknown, args: string[], cursor?: string) {
@@ -86,11 +109,12 @@ function page(data: unknown, args: string[], cursor?: string) {
     partial: end < json.length, instruction: "JSON text fragment. Repeat the same read with cursor while present. If the source changed restart the read." };
 }
 
-export async function callTmeet(runner: Runner, account: string, name: string, input: unknown, signal: AbortSignal, confirmed: boolean) {
+export async function callTmeet(runner: Runner, account: string, name: string, input: unknown, signal: AbortSignal, confirmed: boolean,
+  keys: ReturnType<typeof tmeetDataKeys> = ["data"], adapter?: string) {
   const writing = name === "TMEET_WRITE";
   if (writing && !confirmed) throw Object.assign(new OfficeOperationError("permission_denied"), { preflight: true });
   const params = name === "TMEET_READ" ? read.parse(input) : undefined;
-  const args = params ? readArgs(params) : writing ? writeArgs(write.parse(input)) : invalid();
+  const args = params ? readArgs(params, adapter) : writing ? writeArgs(write.parse(input)) : invalid();
   async function check() {
     const current = meetingAccount(await runner.run(["auth", "status"], 6000, signal));
     if (current !== account) throw new OfficeOperationError(current ? "account_changed" : "authentication_required", "account_check");
@@ -112,5 +136,17 @@ export async function callTmeet(runner: Runner, account: string, name: string, i
     const receipt = page(result.data ?? {}, args);
     return { accepted: true, traceId: result.trace_id, partial: !!result.hints?.length, result: receipt.fragment ? "Verify via meeting list" : receipt };
   }
-  return page(result.data, args, params?.cursor);
+  const available = keys.filter(field => Object.hasOwn(result, field));
+  let key: typeof available[number] | undefined = available[0];
+  if (adapter) {
+    const known = ["meeting_info_list", "meeting_list", "meetings", "minutes", "smart_minutes", "todos",
+      "transcript", "recordings", "participants", "invitees", "next_page_token"];
+    const candidates = available.map(name => ({
+      name, present: result[name] != null, fields: known.filter(field => Object.hasOwn(result[name] ?? {}, field)),
+    }));
+    const selected = runAdapterCode(adapter, "read-result", { action: params!.action, candidates });
+    key = available.find(field => field === selected);
+  }
+  if (!key) throw new OfficeOperationError("operation_failed");
+  return page(result[key], args, params?.cursor);
 }

@@ -7,6 +7,8 @@ import { startFakeSmtp, testCertificate, trustTestCertificate, type FakeSmtp } f
 import { createEmailHost } from "./host.ts";
 import { createEmailService } from "./service.ts";
 import type { EmailToolResult } from "./tools.ts";
+import { flushDecisionLog } from "../decision-log.ts";
+import { switchConnector } from "../connector-packages/runtime.ts";
 
 const stored = vi.hoisted(() => ({ copies: 0 }));
 vi.mock("imapflow", () => ({ ImapFlow: class {
@@ -21,15 +23,20 @@ const servers: FakeSmtp[] = [], dirs: string[] = [];
 let untrust = () => {};
 beforeAll(() => { if (certificate) untrust = trustTestCertificate(certificate.cert); });
 afterAll(() => untrust());
-afterEach(() => {
+afterEach(async () => {
+  switchConnector("email", undefined);
   for (const server of servers.splice(0)) server.close();
-  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
+  for (const dir of dirs.splice(0)) {
+    await flushDecisionLog(dir);
+    rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
+  }
 });
 
 describe.skipIf(!certificate)("mail dispatch after a turn ends", () => {
   it.each([
     { wait: "reply", stop: true }, { wait: "smtp address", stop: true },
     { wait: "reply", stop: false }, { wait: "smtp address", stop: false },
+    { wait: "reply", stop: "disable" }, { wait: "smtp address", stop: "disable" },
   ])("waits on $wait with stop=$stop before contacting SMTP", async ({ wait, stop }) => {
     stored.copies = 0;
     const smtp = await startFakeSmtp({ certificate: certificate!, security: "tls", mechanisms: ["PLAIN"], users: { [ADDRESS]: PASSWORD } });
@@ -60,10 +67,12 @@ describe.skipIf(!certificate)("mail dispatch after a turn ends", () => {
     }) as Promise<EmailToolResult>).catch((error: unknown) => error);
     try {
       await waiting;
-      if (stop) active = false;
+      if (stop === "disable") switchConnector("email", null);
+      else if (stop) active = false;
       release();
       const answer = await pending;
       if (stop) {
+        expect(service.sendingProblem(ADDRESS)).toBeUndefined();
         expect(smtp.received).toEqual([]);
         expect(smtp.signIns).toEqual([]);
         expect(stored.copies).toBe(0);

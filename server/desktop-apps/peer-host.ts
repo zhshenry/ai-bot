@@ -1,3 +1,4 @@
+import { localConnectorAllows } from "./connector.ts";
 import { PeerBridgeError } from "./peer-protocol.ts";
 import { z } from "zod";
 import { DESKTOP_PEER_READ_TOOLS, isDesktopPeerServer, type DesktopPeerId } from "../../shared/desktop-peer.ts";
@@ -20,12 +21,13 @@ export function createPeerHost(deps: { connections: Record<DesktopPeerId, PeerCo
   mint(botId: string, turn: Turn, revision: string, id: DesktopPeerId): string; canClaim(turn: Capability): boolean;
   botCheckin?(turn: Capability, id: Exclude<DesktopPeerId, "officeace-desktop">): { period?: string; record(value: WorkBuddyCheckin): void } | undefined }) {
   const connection = (id: DesktopPeerId) => deps.connections[id];
-  const allowed = (id: DesktopPeerId, bot: Bot | null | undefined, name: string) => !!bot && connection(id).serves(bot.id) && (!bot.mcpServers || bot.mcpServers.includes(id)) && canUseMcpServer(bot.toolScope, id) && allowsTool(bot.toolScope, { kind: "mcp", server: id, name });
+  const allowed = (id: DesktopPeerId, bot: Bot | null | undefined, name: string) => localConnectorAllows(id, name.startsWith("APP_CHECKIN_") ? "checkin" : "session") && !!bot && connection(id).serves(bot.id) && (!bot.mcpServers || bot.mcpServers.includes(id)) && canUseMcpServer(bot.toolScope, id) && allowsTool(bot.toolScope, { kind: "mcp", server: id, name });
   const routes: RouteHandler = async ({ path, method, auth, req, res, readBody, json }) => {
     const match = /^\/api\/desktop-peers\/(qoder-cn-desktop|trae-cn-desktop|officeace-desktop)(\/checkin(?:\/login)?)?$/.exec(path); if (!match) return PASS;
     res.setHeader("Cache-Control", "no-store");
     if (!ownerOrAdmin(auth)) return json(res, 403, { error: "Only the owner or administrator can manage native desktop connections." });
-    const use = connection(match[1] as DesktopPeerId);
+    const id = match[1] as DesktopPeerId, use = connection(id);
+    if (method !== "DELETE" && !localConnectorAllows(id, match[2] ? "checkin" : "session")) return json(res, 409, { error: "Desktop connector unavailable" });
     try {
       if (match[2]) {
         if (!use.signin) return json(res, 400, { error: "Independent check-in is unavailable on this host." });
@@ -38,7 +40,7 @@ export function createPeerHost(deps: { connections: Record<DesktopPeerId, PeerCo
         if (match[2] === "/checkin" && method === "DELETE") return json(res, 200, use.disconnectSignin());
         return json(res, 405, { error: "Method not allowed" });
       }
-      if (method === "GET") { await use.signin?.status(); return json(res, 200, use.status()); }
+      if (method === "GET") { if (localConnectorAllows(id, "checkin")) await use.signin?.status(); return json(res, 200, use.status()); }
       if (method === "POST") { const { id, onDemand } = z.object({ id: z.string().uuid(), onDemand: z.boolean().optional() }).strict().parse(await readBody(req)); return json(res, 200, onDemand && use.status().configured ? use.enableOnDemand() : use.start(id, onDemand)); }
       if (method === "DELETE") { const { id } = z.object({ id: z.string().uuid().optional() }).strict().parse(await readBody(req)); return json(res, 200, use.disconnect(id)); }
       return json(res, 405, { error: "Method not allowed" });

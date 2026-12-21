@@ -2,6 +2,22 @@ import { isNativeConnection, NATIVE_APPS, nativeCliInstallationSource, type Nati
 import type { InstanceConfigMap } from "./contracts.ts";
 import { findCliCandidates } from "./env-path.ts";
 import { nativeCliEnvironment } from "./native-cli-environment.ts";
+import { isPublicConnectorId } from "../shared/connector-packages.ts";
+import { hasAdapter, runAdapter } from "./connector-packages/adapter.ts";
+import { localConnectorAllows } from "./desktop-apps/connector.ts";
+
+export function nativeAppVersion(driver: string, cli: string, banner: string): string {
+  const source = nativeCliInstallationSource(driver, cli);
+  const app = NATIVE_APPS.find(item => item.driverKind === driver && item.source === source);
+  const id = app?.instanceId === "cursor" ? "grok" : app?.instanceId;
+  if (!id || !isPublicConnectorId(id) || !hasAdapter(id) || !localConnectorAllows(id, "discover")) return banner;
+  const tokens = banner.slice(0, 512).match(/\b(?:claude|code|codex|cli|grok|build|cursor|agent|dsh|deepseek|hermes|pi|version|v?\d+\.\d+\.\d+(?:-[\w.-]+)?(?:\+[\w.-]+)?)\b/gi) ?? [];
+  const version = runAdapter(id, "cliVersion", { tokens });
+  if (version === null) return banner;
+  if (typeof version !== "string" || !/^\d+\.\d+\.\d+(?:-[\w.-]+)?(?:\+[\w.-]+)?$/.test(version)
+    || !tokens.some(value => value.replace(/^v/i, "") === version)) throw new Error("Invalid CLI version mapping");
+  return version;
+}
 
 export function nativeAppPrograms(app: NativeAppDefinition, cli?: string, environment: Record<string, string> = {}): string[] {
   return findCliCandidates(cli || app.command, nativeCliEnvironment(environment).PATH)

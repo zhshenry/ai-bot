@@ -199,8 +199,10 @@ export function createMcpConfig(deps: McpConfigDeps & { changed(): void }): McpC
       // ...and to one sign-in app with its scopes; a new secret for the same app keeps it.
       const app = (entry: StoredMcpServer) => isRemoteMcpServer(entry) && entry.oauth
         ? JSON.stringify([entry.oauth.clientId, entry.oauth.scopes ?? []]) : null;
-      if (before !== after || app(found.existing) !== app(server)
-        || (after && mcpOAuth.authState(name, after) === "needs-sign-in")) mcpOAuth.forget(name);
+      const bindingOnly = isRemoteMcpServer(server) && isRemoteMcpServer(found.existing) && server.connectorId
+        && !found.existing.connectorId && JSON.stringify({ ...server, connectorId: undefined }) === JSON.stringify(found.existing);
+      if (!bindingOnly && (before !== after || app(found.existing) !== app(server)
+        || (after && mcpOAuth.authState(name, after) === "needs-sign-in"))) mcpOAuth.forget(name);
       return saved(200);
     }),
     setEnabled: (name, enabled) => write(() => {

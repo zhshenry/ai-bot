@@ -1,4 +1,5 @@
 import { AppDisconnect, CapabilityLine, ConnectionList, ConnectionRow, ConnectionTips } from "./DesktopConnections";
+import { useConnectorPackage } from "./ConnectorPackage";
 import { useCallback, useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { Check, Loader2, Mail, MoreHorizontal, Plus } from "lucide-react";
 
@@ -98,6 +99,7 @@ export function EmailCard({ refreshKey = 0, onConnection, onOpen, page = false }
   onConnection?: (connected: boolean | null) => void;
 }) {
   const [status, setStatus] = useState<EmailStatus | null>(null);
+  const connector = useConnectorPackage();
   const [loadFailed, setLoadFailed] = useState(false);
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -137,6 +139,7 @@ export function EmailCard({ refreshKey = 0, onConnection, onOpen, page = false }
   if (status?.state === "unavailable") return null;
   const accounts = status?.accounts ?? [];
   const connected = accounts.length > 0;
+  const addAccount = () => connector.connect(() => { setOpen(true); setError(null); }, connected);
   const description = connected ? accounts.map((account) => account.address).join(", ") : t("email.description");
   if (onOpen) return <AppCatalogRow attention={accounts.some(account => !!(account.problem || account.sendingProblem))} id="email" name={t("email.title")} icon={<EmailIcon />} connected={connected} onOpen={onOpen} data-email-state={status?.state ?? "loading"} />;
 
@@ -157,14 +160,14 @@ export function EmailCard({ refreshKey = 0, onConnection, onOpen, page = false }
             : <button type="button" data-app-action={page || undefined} disabled className={EMAIL_PILL} aria-label={t("common.checking")}><Loader2 size={14} className="animate-spin" /></button>
         ) : (
           <div className="flex shrink-0 items-center gap-1.5">
-            {(!connected || open) && <button type="button" data-app-action={page || undefined} data-app-connect={page && !open || undefined} onClick={() => { setOpen(!open); setError(null); }} className={EMAIL_PILL} aria-expanded={open}>{open ? t("common.cancel") : t("connectors.action.connect")}</button>}
+            {(!connected || open) && <button type="button" data-app-action={page || undefined} data-app-connect={page && !open || undefined} onClick={() => open ? setOpen(false) : addAccount()} className={EMAIL_PILL} aria-expanded={open}>{open ? t("common.cancel") : t("connectors.action.connect")}</button>}
             {connected && (
               <SidebarPopoverMenu
                 placement="below"
                 ariaLabel={t("email.menu")}
                 triggerClassName="shrink-0"
                 items={[
-                  { key: "email-add", label: t("email.addAnother"), onSelect: () => { setOpen(true); setError(null); } },
+                  { key: "email-add", label: t("email.addAnother"), onSelect: addAccount },
                   ...accounts.map((account) => ({ key: `email-remove-${account.address}`, label: t("email.disconnect", { address: account.address }), onSelect: () => page ? setRemove(account) : void disconnect(account.address) })),
                 ]}
                 renderTrigger={() => <span className="inline-flex size-7 items-center justify-center rounded-full bg-control/80 text-ink hover:bg-raised-hover"><MoreHorizontal size={15} aria-hidden="true" /></span>}
@@ -188,7 +191,7 @@ export function EmailCard({ refreshKey = 0, onConnection, onOpen, page = false }
         {error && <p role="alert" className="text-[12px] text-danger">{error}</p>}
         {open && <EmailConnectForm submit={connect} footer={!page && <p className="text-[12px] leading-relaxed text-ink-secondary">{t("email.help")}</p>} />}
         {connected && !open && (
-          <button type="button" onClick={() => { setOpen(true); setError(null); }} className="inline-flex items-center gap-1 self-start text-[12px] text-ink-secondary hover:text-ink">
+          <button type="button" onClick={addAccount} className="inline-flex items-center gap-1 self-start text-[12px] text-ink-secondary hover:text-ink">
             <Plus size={12} aria-hidden="true" />{t("email.addAnotherAddress")}
           </button>
         )}

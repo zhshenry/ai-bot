@@ -1,11 +1,12 @@
 import { randomInt } from "node:crypto";
+import { receiveText } from "./adapter.ts";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import appPackage from "../../package.json" with { type: "json" };
 import { writeFileAtomic } from "../atomic.ts";
 import type { CredentialStore } from "../credential-store.ts";
-import { loopbackOrigin, weixinOrigin, type ChannelTransport, type PrivateTextMessage, type WeixinCredentials } from "./transport.ts";
+import { loopbackOrigin, mappedCommand, weixinOrigin, type ChannelConnector, type ChannelTransport, type PrivateTextMessage, type WeixinCredentials } from "./transport.ts";
 
 const ORIGIN = "https://ilinkai.weixin.qq.com";
 // Tencent/openclaw-weixin ffc7ae1686e84da944579af37f4fbef522183688 declares protocol generation 3.0.0-beta-1.
@@ -42,15 +43,18 @@ export class WeixinClient {
   }
 }
 
-export function weixinTextMessage(value: unknown): PrivateTextMessage | null {
+export function weixinTextMessage(value: unknown, field: ChannelConnector["textField"] = "text"): PrivateTextMessage | null {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
   const message = value as Record<string, unknown>;
   if (message.message_type !== 1 || message.message_state === 1 || message.group_id || !Array.isArray(message.item_list)) return null;
   const { message_id: messageId, from_user_id: openId, context_token: contextToken } = message;
   if (![messageId, openId, contextToken].every(one => typeof one === "string" && one.length > 0) || (messageId as string).length > 200 || (openId as string).length > 200 || (contextToken as string).length > 8192) return null;
   if (message.item_list.some(item => !item || item.type !== 1)) return null;
-  const text = message.item_list.map(item => item.text_item?.text).filter(item => typeof item === "string").join("\n");
-  return text.trim() && text.length <= 12_000 ? { messageId: messageId as string, openId: openId as string, chatId: openId as string, contextToken: contextToken as string, text } : null;
+  const alternate = field === "content" && message.item_list.some(item => item.text_item?.text === undefined && typeof item.text_item?.content === "string");
+  const items = message.item_list.map(item => item.text_item?.text === undefined ? item.text_item?.[field] : item.text_item.text).filter(item => typeof item === "string");
+  const parsed = receiveText("weixin", items);
+  if (!parsed?.text.trim() || (alternate && mappedCommand(parsed.text))) return null;
+  return { messageId: messageId as string, openId: openId as string, chatId: openId as string, contextToken: contextToken as string, text: parsed.text };
 }
 
 export function createWeixinTransport(credentials: WeixinCredentials, receive: (event: unknown) => void, deps: { dataDir: string; credentials: Pick<CredentialStore, "save" | "read">; fixtureOrigin?: string }): ChannelTransport {
@@ -73,10 +77,12 @@ export function createWeixinTransport(credentials: WeixinCredentials, receive: (
         if (!Array.isArray(result.msgs) || result.msgs.length > 500) throw new Error("Invalid Weixin updates");
         state = "connected"; failures = 0;
         for (const message of result.msgs) receive(message);
+        if (abort.signal.aborted) return;
         if (typeof result.get_updates_buf === "string" && result.get_updates_buf && result.get_updates_buf !== cursor) {
-          cursor = result.get_updates_buf;
-          cursorRef = deps.credentials.save(JSON.stringify({ botId: credentials.botId, userId: credentials.userId, cursor }), scope, true, [cursor]);
+          const next = result.get_updates_buf;
+          cursorRef = deps.credentials.save(JSON.stringify({ botId: credentials.botId, userId: credentials.userId, cursor: next }), scope, true, [next]);
           writeFileAtomic(file, JSON.stringify({ credential: cursorRef }), { mode: 0o600 });
+          cursor = next;
         }
         if (Date.now() - started < 250) await delay(250, undefined, { signal: abort.signal });
       } catch (error) {

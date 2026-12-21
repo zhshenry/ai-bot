@@ -9,10 +9,12 @@ import { useActiveLocale } from "@/lib/use-active-locale";
 import { AppCatalogRow } from "./AppCatalogRow";
 import { AppDetailSection } from "./AppDetailSection";
 import { CompanyCliControls } from "./CompanyCliControls";
+import { useConnectorPackage } from "./ConnectorPackage";
 
 export { NATIVE_OFFICE_APPS };
 export function NativeOfficeCard({ id, refreshKey, onConnection, onOpen, page = false }: { id: NativeOfficeApp; refreshKey: number; onConnection(id: NativeOfficeApp, connected: boolean): void; onOpen?(): void; page?: boolean }) {
   const locale = useActiveLocale();
+  const connector = useConnectorPackage();
   const [confirm, setConfirm] = useState(false);
   const endpoint = `/api/native-office/${id}`, label = t(`nativeOffice.${id}`);
   const [status, setStatus] = useState<NativeOfficeStatus | null>(null);
@@ -87,7 +89,7 @@ export function NativeOfficeCard({ id, refreshKey, onConnection, onOpen, page = 
       <div className="min-w-0 flex-1"><div className="flex items-center gap-1.5"><span className={page ? "break-words text-[20px] font-semibold leading-7 text-ink" : "truncate text-[14px] font-semibold text-ink"}>{label}</span>{!page && connected && <Check size={13} className="text-success" aria-label={t("apps.connected")} />}</div>{!page && <p className="truncate text-[13px] text-ink-secondary" title={t(`nativeOffice.${id}Description`)}>{t(`nativeOffice.${id}Description`)}</p>}</div>
       <button type="button" data-app-action={page || undefined} data-app-connect={page && !configured || undefined} className={page && configured ? "bg-menu! text-ink! border-hairline! hover:bg-control!" : "ui-button ui-button-sm shrink-0 whitespace-nowrap rounded-full"} disabled={busy || installing || !status || !status.supported || waiting}
         aria-label={t(configured ? "hostedMcp.disconnect" : "hostedMcp.connect", { service: label })}
-        onClick={() => page && configured ? setConfirm(true) : void change(configured ? "DELETE" : "POST", configured ? "" : "/connect", configured ? undefined : path.trim() ? { executable: path.trim() } : {})}>{t(configured ? "connectors.disconnect" : "connectors.action.connect")}</button>
+        onClick={() => configured ? page ? setConfirm(true) : void change("DELETE") : connector.connect(() => void change("POST", "/connect", path.trim() ? { executable: path.trim() } : {}))}>{t(configured ? "connectors.disconnect" : "connectors.action.connect")}</button>
     </div>
     {page && <AppDetailSection kind="capabilities"><CapabilityLine title={t(`appDetails.${id}`)} line={t(`nativeOffice.${id}Description`)} /></AppDetailSection>}
     <AppDetailSection kind="status" page={page}>
@@ -113,7 +115,7 @@ export function NativeOfficeCard({ id, refreshKey, onConnection, onOpen, page = 
         {!page && status?.account && <p className="mt-1 break-all">{t("nativeOffice.account", { account: status.account })}</p>}
         {!page && id === "welink" && configured && status?.executable && !status.cliInstall && <p className="mt-1 break-all">{t("welinkCli.bound", { path: status.executable })}</p>}
         {auth && auth.state !== "ready" && <p role={["checking", "renewing"].includes(auth.state) ? "status" : "alert"} className="mt-2">{t(`nativeOffice.auth.${auth.state}`)}</p>}
-        {id === "tmeet" && configured && auth?.state === "needs-login" && !waiting && <button type="button" className="ui-button ui-button-sm mt-2" disabled={busy} onClick={() => void change("POST", "/connect", {})}>{t("nativeOffice.reauthorize")}</button>}
+        {id === "tmeet" && configured && auth?.state === "needs-login" && !waiting && <button type="button" className="ui-button ui-button-sm mt-2" disabled={busy} onClick={() => connector.connect(() => void change("POST", "/connect", {}), true)}>{t("nativeOffice.reauthorize")}</button>}
         {id !== "tmeet" && configured && auth && !waiting && ["needs-login", "account-changed"].includes(auth.state) && <button type="button" className="ui-button ui-button-sm mt-2" disabled={busy || installing} onClick={() => void change("POST", "/login")}>{t("nativeOffice.reauthorize")}</button>}
         {configured && auth && !waiting && ["client-closed", "unavailable"].includes(auth.state) && <button type="button" className="ui-button ui-button-sm mt-2" disabled={busy} onClick={() => void change("POST", "/check")}>{t("nativeCli.rescan")}</button>}
         {(failed || status?.problem) && <p role="alert" className="mt-2 text-danger">{t(status?.problem === "missing" ? "nativeOffice.missing" : status?.problem === "needs-login" ? `nativeOffice.${id}Login` : "nativeOffice.error")}</p>}

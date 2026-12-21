@@ -1,4 +1,4 @@
-import { TMEET_TOOLS, callTmeet, validTmeet } from "./native-office/tmeet.ts";
+import { TMEET_TOOLS, callTmeet, tmeetDataKeys, validTmeet } from "./native-office/tmeet.ts";
 import { StringDecoder } from "node:string_decoder";
 import { meetingContentQuerySchema, meetingTranscriptQuerySchema } from "../shared/office-meeting.ts";
 import { officeRunner } from "./native-office/cli.ts";
@@ -20,7 +20,11 @@ const boundEnv = id === "weclaw" ? process.env.WECLAW_BOUND_ENV : undefined;
 if (boundEnv && !/^[a-z0-9._-]{1,32}$/.test(boundEnv)) throw new Error("Invalid employee assistant environment binding");
 const originalRunner = officeRunner(id as "welink" | "weclaw" | "tmeet", executable, fixtureOrigin);
 const runner = { ...originalRunner, run: async (...args: Parameters<typeof originalRunner.run>) => { const value = await originalRunner.run(...args); if (boundEnv && args[0][0] === "whoami" && weclawIdentity(value).env !== boundEnv) throw new WeclawFailure("Employee Assistant environment changed.", { reason: "account-mismatch" }); return value; } };
-const canWriteMeeting = process.env.AI_BOT_OFFICE_CONFIRMED_CHAT === "1" && process.env.AI_BOT_TMEET_INTERACTIVE === "1";
+const canWriteMeeting = process.env.AI_BOT_OFFICE_CONFIRMED_CHAT === "1" && process.env.AI_BOT_TMEET_INTERACTIVE === "1"
+  && process.env.AI_BOT_TMEET_READ_ONLY !== "1";
+const meetingKeys = id === "tmeet" ? tmeetDataKeys(process.env.AI_BOT_TMEET_DATA_KEYS) : undefined;
+const meetingCode = id === "tmeet" && process.env.AI_BOT_TMEET_ADAPTER
+  ? Buffer.from(process.env.AI_BOT_TMEET_ADAPTER + (process.env.AI_BOT_TMEET_ADAPTER_TAIL ?? ""), "base64").toString() : undefined;
 let closing = false;
 const welinkAuth = id === "welink" ? new WelinkAuth(runner, account, () => !closing) : undefined;
 const welinkMessages = new WelinkMessages({ account, read: (command, signal) => callWelink(runner, account!, "WELINK_READ", command, signal, welinkAuth), check: signal => checkWelinkAccount(runner, account!, signal, welinkAuth) });
@@ -37,7 +41,7 @@ async function call(request: { name: string; arguments?: unknown; id?: string | 
     let answer: unknown;
     if (id === "tmeet") {
       if (!runner.fixture && !await validTmeet(executable!).catch(() => false)) throw Object.assign(new Error("Invalid Tencent Meeting component"), { preflight: true });
-      answer = await callTmeet(runner, account!, request.name, request.arguments, signal, canWriteMeeting);
+      answer = await callTmeet(runner, account!, request.name, request.arguments, signal, canWriteMeeting, meetingKeys, meetingCode);
     } else if (id === "welink") {
       if (welinkMailTool(request.name, request.arguments)) return welinkMailFailure(new WelinkMailError("host_required"));
       if (request.name === "WELINK_WRITE" && process.env.AI_BOT_OFFICE_CONFIRMED_CHAT !== "1") throw new Error("Office write not permitted outside the main confirmed chat");

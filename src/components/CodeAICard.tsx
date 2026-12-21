@@ -1,5 +1,6 @@
 import { Server } from "lucide-react";
 import { AppDisconnect, CapabilityLine, ConnectionHeader, ConnectionList, ConnectionRow, ConnectionTips } from "./DesktopConnections";
+import { useConnectorPackage } from "./ConnectorPackage";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { CodeAIStatus } from "../../shared/codeai";
 import { api } from "@/state/api";
@@ -13,6 +14,7 @@ const linked = (status: CodeAIStatus | null) => status?.connected === true || st
 export function CodeAICard({ icon, onOpen, onConnection, refreshKey = 0 }: { icon: ReactNode; onOpen?(): void; onConnection?(connected: boolean): void; refreshKey?: number }) {
   useActiveLocale();
   const [status, setStatus] = useState<CodeAIStatus | null>(null);
+  const connector = useConnectorPackage();
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false), [failed, setFailed] = useState(false);
   const desktop = window.ogb?.platform === "win32" && !window.ogb.remoteClient?.active;
@@ -67,7 +69,7 @@ export function CodeAICard({ icon, onOpen, onConnection, refreshKey = 0 }: { ico
   const partial = linkedWindow && (capabilities.open || capabilities.sync);
   return <div data-app-tile="codeai-desktop" className="flex min-w-0 flex-col gap-5">
     <ConnectionHeader icon={icon} name="CodeAI" disconnect={disconnect} disabled={busy || (status ? !status.supported : !failed)}
-      label={t(label)} onClick={() => disconnect ? setConfirm(true) : void change()} />
+      label={t(label)} onClick={() => disconnect ? setConfirm(true) : connector.connect(change, status?.configured)} />
     <AppDetailSection kind="capabilities"><CapabilityLine title={t("appDetails.sessions")} line={t("codeai.description")} /></AppDetailSection>
     <AppDetailSection kind="status">
       <ConnectionList>

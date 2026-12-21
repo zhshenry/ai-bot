@@ -1,3 +1,4 @@
+import { localConnectorAllows } from "./connector.ts";
 import { mkdirSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { isAbsolute, join } from "node:path";
 import { z } from "zod";
@@ -23,7 +24,7 @@ export function createCodeAICoding(deps: { connection: CodeAIConnection; dataDir
   };
   const allowed = (parent: Pick<SendTurnInput, "botId" | "guestConfined">, name: "DESKTOP_SESSION_LIST" | "DESKTOP_SESSION_READ", write = false) => {
     const bot = parent.botId ? deps.bot(parent.botId) : undefined;
-    if (parent.guestConfined || !bot || !deps.connection.serves(bot.id) || bot.mcpServers && !bot.mcpServers.includes("codeai") || !canUseMcpServer(bot.toolScope, "codeai") || !allowsTool(bot.toolScope, { kind: "mcp", server: "codeai", name }) || write && !allowsTool(bot.toolScope, { kind: "native", name: "run_cli" })) throw new Error("This Bot cannot use the CodeAI Desktop connection.");
+    if (!localConnectorAllows("codeai-desktop", "session") || parent.guestConfined || !bot || !deps.connection.serves(bot.id) || bot.mcpServers && !bot.mcpServers.includes("codeai") || !canUseMcpServer(bot.toolScope, "codeai") || !allowsTool(bot.toolScope, { kind: "mcp", server: "codeai", name }) || write && !allowsTool(bot.toolScope, { kind: "native", name: "run_cli" })) throw new Error("This Bot cannot use the CodeAI Desktop connection.");
   };
   const listed = async (signal: AbortSignal, check: () => void, botId?: string) => {
     const all: Chat[] = []; let offset = 0;
@@ -54,7 +55,7 @@ export function createCodeAICoding(deps: { connection: CodeAIConnection; dataDir
       const access = await deps.connection.access(signal, check, true);
       return access.windowAction("open", id, rows[0].project);
     },
-    list: () => deps.connection.revision() ? [{ id: "codeai-desktop", name: "CodeAI Desktop" }] : [],
+    list: () => localConnectorAllows("codeai-desktop", "session") && deps.connection.revision() ? [{ id: "codeai-desktop", name: "CodeAI Desktop" }] : [],
     async control(query, parent, signal, approve) {
       if (query.application !== "codeai-desktop" || query.action !== "rename") throw new Error("Unsupported CodeAI action.");
       const check = () => {

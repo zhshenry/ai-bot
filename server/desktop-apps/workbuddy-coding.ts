@@ -1,3 +1,4 @@
+import { localConnectorAllows } from "./connector.ts";
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { isAbsolute, join } from "node:path";
@@ -33,7 +34,7 @@ export function createWorkBuddyCoding(deps: { local: ReturnType<typeof createWor
     return { ...access, assert, request: async <T = any>(...args: Parameters<typeof access.request>) => { assert(); const value = await access.request<T>(...args); assert(); return value; } };
   };
   return {
-    list: () => deps.local.control.state().connected || deps.local.status().onDemand ? [{ id: "workbuddy-desktop", name: "WorkBuddy Desktop", canCreateConversation: true }] : [],
+    list: () => localConnectorAllows("workbuddy-desktop", "session") && (deps.local.control.state().connected || deps.local.status().onDemand) ? [{ id: "workbuddy-desktop", name: "WorkBuddy Desktop", canCreateConversation: true }] : [],
     async conversations(query, parent, signal) {
       if (query.application !== "workbuddy-desktop") throw new Error("Unknown WorkBuddy application.");
       const access = deps.local.readAccess(signal, () => {

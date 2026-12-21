@@ -1,3 +1,4 @@
+import { localConnectorAllows, localConnectorGuard } from "./desktop-apps/connector.ts";
 import { isNativeConnection, NATIVE_APPS } from "../shared/native-cli.ts";
 import { delegatedStorageRefusal } from "./internal-storage-guard.ts";
 import { isAbsolute } from "node:path";
@@ -35,7 +36,7 @@ export function createNativeCliApps(configs: () => InstanceConfigMap, driverFor:
     const definition = NATIVE_APPS.find(cli => cli.instanceId === id);
     if (!definition) throw new Error("Choose a registered CLI application and provide its task.");
     const entry = configs()[id], driver = entry && driverFor(entry.driver);
-    if (!entry || entry.cliConnected !== true || entry.enabled === false || !driver || entry.driver !== definition.driverKind || !isNativeConnection(entry.driver, entry.config)) throw new Error("This CLI application is not connected. Connect it in Apps before delegating work.");
+    if (!localConnectorAllows(id, "session") || !entry || entry.cliConnected !== true || entry.enabled === false || !driver || entry.driver !== definition.driverKind || !isNativeConnection(entry.driver, entry.config)) throw new Error("This CLI application is not connected. Connect it in Apps before delegating work.");
     const input = { instanceId: id, displayName: definition.name, environment: entry.environment ?? {}, enabled: true,
       nativeConfig: true, config: driver.decodeConfig(entry.config) } as DriverCreateInput<{ cli: string }>;
     input.config = { ...input.config, cli: nativeAppPrograms(definition, input.config.cli, input.environment)[0] ?? "" };
@@ -67,9 +68,11 @@ export function createNativeCliApps(configs: () => InstanceConfigMap, driverFor:
   return {
     list: () => NATIVE_APPS.filter((cli) => {
       const entry = configs()[cli.instanceId];
-      return entry?.cliConnected === true && entry.enabled !== false && entry.driver === cli.driverKind && isNativeConnection(entry.driver, entry.config) && driverFor(entry.driver);
+      return localConnectorAllows(cli.instanceId, "session") && entry?.cliConnected === true && entry.enabled !== false && entry.driver === cli.driverKind && isNativeConnection(entry.driver, entry.config) && driverFor(entry.driver);
     }).map(({ instanceId, name }) => ({ id: instanceId, name })).concat(desktopApps?.()?.list() ?? []),
-    async control(query, parent, signal, approve) {
+    async control(query, parent, signal, requestApproval) {
+      const valid = localConnectorGuard(query.application, "session");
+      const approve: CliControlApproval = async preview => valid() && await requestApproval(preview) && valid();
       if (parent.guestConfined || !parent.botId || !permitsCliSessionAction(parent.toolScope, query.application, query.action)) throw new Error("This Bot does not have permission for this session action.");
       const desktop = desktopApps?.();
       if (desktop?.list().some(app => app.id === query.application) && desktop.control) return desktop.control(query, parent, signal, approve);
@@ -212,6 +215,7 @@ export function createNativeCliApps(configs: () => InstanceConfigMap, driverFor:
       return { ok: true, text: JSON.stringify(data) };
     },
     async run(id, task, parent, signal, answer, settled, activity, conversation) {
+      const valid = localConnectorGuard(id, "session");
       const selection = conversation && (conversation.model !== undefined || conversation.effort !== undefined)
         ? { model: conversation.model, effort: conversation.effort } : undefined;
       if (selection && (id !== "codex" && id !== "codex-desktop" && id !== "codeai-desktop" || !conversation?.create && !conversation?.threadId)) throw new Error("Choose a new or existing Codex or CodeAI conversation to specify model or effort.");
@@ -290,7 +294,8 @@ export function createNativeCliApps(configs: () => InstanceConfigMap, driverFor:
           if (event.type === "request.resolved") settled?.(event);
           if (event.type === "request.opened" && event.requestId) {
             const requestId = event.requestId;
-            void answer({ ...event, ...(event.command ? { command: { ...event.command, providerInstanceId: id } } : {}) }).then((decision) => instance.adapter.respondToRequest(threadId, requestId, decision)).catch(() => { abort(); });
+            void answer({ ...event, ...(event.command ? { command: { ...event.command, providerInstanceId: id } } : {}) })
+              .then(decision => instance.adapter.respondToRequest(threadId, requestId, valid() ? decision : { behavior: "deny" })).catch(() => { abort(); });
           }
           if (event.type === "turn.completed") resolve(event);
         });
@@ -302,6 +307,7 @@ export function createNativeCliApps(configs: () => InstanceConfigMap, driverFor:
         const refusal = await delegatedStorageRefusal(task, nativeThread?.cwd ?? otherThread?.cwd ?? project ?? parent.cwd);
         if (refusal) return { ok: false, text: refusal };
         signal.throwIfAborted();
+        if (!valid()) throw new Error("This CLI connector is unavailable.");
         await instance.adapter.sendTurn({ ...parent, threadId, text: task, model: undefined, effort: undefined, variant: undefined,
           resumeCursor: undefined, codexNativeSelection: selection, codexExistingThread: undefined, nativeExistingThread: undefined, sessionReset: true, ephemeral: true, startupRecovery: false, engineAdmission: undefined,
           transcript: undefined, recoveryText: undefined, botSettingsFile: undefined,

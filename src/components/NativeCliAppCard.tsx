@@ -1,4 +1,5 @@
 import { AppDisconnect, CapabilityLine, ConnectionList, ConnectionRow, ConnectionTips } from "./DesktopConnections";
+import { useConnectorPackage } from "./ConnectorPackage";
 import { useCallback, useEffect, useId, useState } from "react";
 import { Check, ChevronRight, Loader2, Puzzle, Terminal } from "lucide-react";
 import { api, type InstanceInfo } from "@/state/store";
@@ -54,6 +55,7 @@ export function NativeCliAppCard({ definition, instance: initialInstance, source
   definition: NativeAppDefinition; instance?: InstanceInfo; sources?: readonly InstanceInfo[]; onHost?: boolean; onOpen?(): void; page?: boolean;
 }) {
   const setupId = useId();
+  const connector = useConnectorPackage();
   const { refreshInstances } = useStoreActions();
   const [source, setSource] = useState<string>();
   const instance = sources ? preferredGrokCli(sources, source) : initialInstance;
@@ -115,7 +117,7 @@ export function NativeCliAppCard({ definition, instance: initialInstance, source
         {!page && <p className="truncate text-[13px] leading-[18px] text-ink-secondary" title={description}>{description}</p>}
       </div>
       <button type="button" data-cli-connect data-app-action={page || undefined} data-app-connect={page && !connected || undefined} disabled={busy || !instance} aria-busy={busy || undefined}
-        aria-label={t(connected ? "nativeCli.disconnectApp" : "nativeCli.connectApp", { name })} onClick={() => page && connected ? setConfirm(targetKey) : void connect()}
+        aria-label={t(connected ? "nativeCli.disconnectApp" : "nativeCli.connectApp", { name })} onClick={() => connected ? page ? setConfirm(targetKey) : void connect() : connector.connect(connect)}
         className={page && connected ? "bg-menu! text-ink! border-hairline! hover:bg-control!" : page ? "ui-button shrink-0 rounded-full px-4" : "inline-flex h-7 min-w-[64px] shrink-0 items-center justify-center gap-2 rounded-full bg-control/80 px-3 text-[13px] font-medium leading-5 text-ink hover:bg-raised-hover disabled:opacity-40"}>
         {busy ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : t(connected ? "connectors.disconnect" : "connectors.action.connect")}
       </button>

@@ -1,4 +1,5 @@
 import { allowsTool, canUseMcpServer } from "../shared/tool-scope.ts";
+import { localConnectorAllows } from "./desktop-apps/connector.ts";
 import { nativeOfficeApp } from "../shared/native-office.ts";
 import { isWorkBuddyServer } from "../shared/workbuddy.ts";
 import { isCodeAIServer } from "../shared/codeai.ts";
@@ -19,8 +20,11 @@ export function connectorCapabilities(input: {
     if ("bot" in raw && typeof raw.bot === "string" && raw.bot !== input.bot.id) continue;
     if (input.bot.mcpServers && !input.bot.mcpServers.includes(name)) continue;
     const server = raw as { enabled?: boolean; url?: string; args?: unknown[]; command?: string };
+    const desktop = isWorkBuddyServer(server) ? "workbuddy-desktop" : isCodeAIServer(server) ? "codeai-desktop"
+      : isDesktopPeerServer(server) ? name : undefined;
     const gate = (operation: string, tool: string | undefined, state: State, reason?: string): Operation => {
-      const available = input.modelTools === false ? "model-tools-unavailable" : server.enabled === false ? "connection-disabled"
+      const disabled = desktop && !localConnectorAllows(desktop, tool?.startsWith("APP_CHECKIN_") ? "checkin" : "session");
+      const available = input.modelTools === false ? "model-tools-unavailable" : server.enabled === false || disabled ? "connection-disabled"
         : !canUseMcpServer(input.bot.toolScope, name) || tool && !allowsTool(input.bot.toolScope, { kind: "mcp", server: name, name: tool }) ? "bot-denied" : state;
       return { operation, ...(tool ? { tool } : {}), state: available, ...(available === state && reason ? { reason } : {}) };
     };

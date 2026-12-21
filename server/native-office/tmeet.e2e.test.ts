@@ -1,7 +1,16 @@
 import { createServer } from "node:http";
-import { readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
-import { expect, test } from "vitest";
+import { generateKeyPairSync } from "node:crypto";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { expect, test, vi } from "vitest";
+import { buildConnector, signCatalog } from "../../scripts/release/connector-package.ts";
+import { ConnectorHost } from "../connector-packages/host.ts";
+import { switchConnector } from "../connector-packages/runtime.ts";
+import { tmeetToolEnvironment } from "../connector-packages/meeting.ts";
+import { ChatMcpClient } from "../drivers/chat-mcp-tools.ts";
+import { removeTempDir } from "../testing/cleanup.ts";
+import { listenForFetch } from "../testing/http-listen.ts";
 import { launchVerificationServer, runControlAiBot } from "../../scripts/control-ai-bot.ts";
 import { localFixtureClient } from "../testing/local-api.ts";
 
@@ -83,3 +92,80 @@ test("Tencent Meeting device login, scheduled reads, revocation and one-shot con
     service.close();
   }
 }, 160000);
+
+test("a signed Tencent Meeting upgrade fixes the same read without changing the CLI or granting writes", async () => {
+  const home = mkdtempSync(join(tmpdir(), "aibot-tmeet-package-"));
+  const calls: string[][] = [];
+  const server = createServer(async (req, res) => {
+    let raw = "";
+    for await (const chunk of req) raw += chunk;
+    const { args } = JSON.parse(raw);
+    calls.push(args);
+    if (args[0] === "auth") return res.end("Logged in\n  OpenId: Owner_1\n  AccessToken: valid");
+    res.end(JSON.stringify({ ok: true, code: 0, payload: { minutes: "SAME_CLI_NOTES", password: "redacted" } }));
+  });
+  try {
+    await listenForFetch(server);
+    const origin = "http://127.0.0.1:" + (server.address() as { port: number }).port;
+    vi.stubEnv("AI_BOT_TEST_OFFICE_ORIGIN", origin);
+    vi.stubEnv("NO_PROXY", "example.invalid");
+    vi.stubEnv("AI_BOT_TMEET_ADAPTER", Buffer.from("() => null").toString("base64"));
+    vi.stubEnv("AI_BOT_TMEET_ADAPTER_TAIL", Buffer.from("unexpected").toString("base64"));
+    const { privateKey, publicKey } = generateKeyPairSync("ed25519");
+    const source = { base: "https://example.invalid/", key: publicKey, keyId: "meeting",
+      hostVersion: "0.2.4", platform: "win32-x64" };
+    const host = new ConnectorHost({ dataDir: home, source, changed: () => {} });
+    for (const sequence of [1, 2, 3, 4]) {
+      const version = "1.0." + sequence;
+      const pkg = buildConnector({
+        "manifest.json": { id: "tmeet", source: "public", version, minHost: "0.2.4", api: 1, platform: "win32-x64",
+          runtime: "meeting", entry: "connector.json", dependencies: ["tmeet"], tools: ["read"] },
+        "connector.json": { service: "tmeet", meetingDataKeys: sequence === 1 ? ["data"] : ["data", "payload"] },
+        ...(sequence <= 2 ? {} : { "adapter.js": " ".repeat(26000) + `(operation, input) => operation === "read-plan"
+          ? { command: ["record", "content"], fields: input.fields }
+          : ${sequence === 3 ? '"data"' : 'input.candidates.find(item => item.fields.includes("minutes")).name'}` }),
+      }, "Fixture", privateKey);
+      const signed = signCatalog({ source: "public", keyId: "meeting", sequence, issuedAt: Date.now() - 1000,
+        expiresAt: Date.now() + 120000, entries: [pkg.item], revoked: [] }, privateKey);
+      vi.stubGlobal("fetch", async (url: URL) => {
+        if (url.href === source.base + "connectors.json") return Response.json(signed);
+        if (url.href === source.base + pkg.path) return new Response(new Uint8Array(pkg.bytes));
+        throw new Error("Unexpected download");
+      });
+      await host.refresh(true);
+      const plan = await host.prepare("tmeet");
+      expect(plan.dependencies).toMatchObject([{ name: "tmeet", version: "1.1.5", bytes: 0, reused: true }]);
+      await host.install("tmeet", plan.token, new AbortController().signal);
+      vi.unstubAllGlobals();
+      expect((await host.status("tmeet")).installed?.version).toEqual(version);
+      const client = new ChatMcpClient({ command: process.execPath,
+        args: ["--experimental-strip-types", resolve("server/native-office-mcp.ts"), "tmeet", "fixture", "Owner_1", origin],
+        env: { HOME: home, USERPROFILE: home, AI_BOT_DATA_DIR: home,
+          AI_BOT_OFFICE_CONFIRMED_CHAT: "1", AI_BOT_TMEET_INTERACTIVE: "1", ...tmeetToolEnvironment() } });
+      try {
+        const rpc = (method: string, params: object) => client.call(method, params, new AbortController().signal, 15000);
+        const list = await rpc("tools/list", {}) as { tools: { name: string }[] };
+        expect(list.tools.map(tool => tool.name)).toEqual(["TMEET_READ"]);
+        const result = await rpc("tools/call", { name: "TMEET_READ", arguments: { action: "minutes", recordFileId: "rec_A" } });
+        if (sequence % 2 === 1) expect(result).toMatchObject({ isError: true });
+        else expect(result).toMatchObject({ content: [{ text: JSON.stringify({ minutes: "SAME_CLI_NOTES" }) }] });
+        const before = calls.length;
+        expect(await rpc("tools/call", { name: "TMEET_WRITE", arguments: { action: "cancel", meetingId: "123" } }))
+          .toMatchObject({ isError: true });
+        expect(calls).toHaveLength(before);
+      } finally { await client.close(); }
+    }
+    const requests = calls.filter(args => args[0] !== "auth");
+    expect(requests).toHaveLength(4);
+    expect(requests[0]).toEqual(requests[1]);
+    expect(requests[1]).toEqual(requests[2]);
+    expect(requests[2]).toEqual(requests[3]);
+  } finally {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+    switchConnector("tmeet", undefined);
+    server.closeAllConnections();
+    server.close();
+    await removeTempDir(home);
+  }
+}, 60000);

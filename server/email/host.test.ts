@@ -1,7 +1,9 @@
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { switchConnector } from "../connector-packages/runtime.ts";
+import { flushDecisionLog } from "../decision-log.ts";
 
 import "../server-line-packs.ts";
 import { setConversationLanguage } from "../server-lines.ts";
@@ -15,8 +17,12 @@ import { EMAIL_READ_TOOL_NAMES, EMAIL_TOOL_NAMES } from "../../shared/email.ts";
 
 const PASSWORD = "fake-mailbox-password-1";
 const dirs: string[] = [];
-// The decision log is appended to after a call answers, so a folder may still be written as it goes.
-afterEach(() => { for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }); });
+afterEach(async () => {
+  for (const dir of dirs.splice(0)) {
+    await flushDecisionLog(dir);
+    rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
+  }
+});
 
 async function fixture(run: EmailHostDeps["run"] = {}, bot: EmailBot | null = { id: "b1", name: "Ada", color: "blue" }, connected = true) {
   const dataDir = mkdtempSync(join(tmpdir(), "aibot-mail-host-")); dirs.push(dataDir);
@@ -35,6 +41,118 @@ const ALL_READS = {
   searchMessages: async () => ({ found: 0, messages: [] }),
   readMessage: async () => ({ uid: 9, from: "x", to: [], subject: "s", date: null, unread: true, cc: [], replyTo: [], text: "hello", truncated: false, attachments: [] }),
 };
+
+describe("the installed mailbox connector", () => {
+  const bot = { id: "b1", name: "Ada" };
+  const send = { to: ["team@example.test"], subject: "Update", text: "Hello" };
+  const activate = (instance: string, pageLimit: number, sending = false, adapter?: string) => switchConnector("email", {
+    config: { service: "email", pageLimit }, instance, tools: sending ? ["read", "send"] : ["read"], adapter,
+  });
+  afterEach(() => switchConnector("email", undefined));
+
+  it("lets a mail adapter narrow pagination and deduplicate references without seeing or inventing addresses", async () => {
+    const limits: number[] = [];
+    const sent: object[] = [];
+    const f = await fixture({
+      listMessages: async (_account, _guard, args) => { limits.push(args.limit); return ALL_READS.listMessages(); },
+      readMessage: async () => ({ ...await ALL_READS.readMessage(), messageId: "<p@fixture>", references: ["<a@fixture>", "<a@fixture>", "<p@fixture>"] }),
+      sendMessage: async (_account, _guard, args) => {
+        sent.push(args);
+        return { messageId: "<sent@fixture>", accepted: args.to, rejected: [], filed: true };
+      },
+    });
+    const code = `(op, input) => {
+      if (JSON.stringify(input).includes("@")) throw new Error("sensitive data");
+      if (op === "page") return 3;
+      if (op === "reply-chain" && input.parent === 1 && input.ancestors.join() === "0,0,1") return [0];
+      throw new Error("unexpected input");
+    }`;
+    activate("valid", 5, true, code);
+    await f.call("EMAIL_LIST_MESSAGES");
+    expect((await f.call("EMAIL_SEND_MESSAGE", { ...send, reply_to_uid: 9 })).isError).toBeUndefined();
+    activate("invalid", 5, true, code.replace("return 3", "return 6").replace("return [0]", 'return ["<forged>"]'));
+    expect((await f.call("EMAIL_LIST_MESSAGES")).isError).toBe(true);
+    expect((await f.call("EMAIL_SEND_MESSAGE", { ...send, reply_to_uid: 9 })).isError).toBe(true);
+    expect(limits).toEqual([3]);
+    expect(sent).toEqual([{ ...send, inReplyTo: "<p@fixture>", references: "<a@fixture> <p@fixture>" }]);
+  });
+
+  it("changes the effective list and search page size without raising host or caller limits", async () => {
+    const limits: number[] = [];
+    const f = await fixture({
+      listMessages: async (_account, _guard, args) => { limits.push(args.limit); return ALL_READS.listMessages(); },
+      searchMessages: async (_account, _guard, args) => { limits.push(args.limit); return ALL_READS.searchMessages(); },
+    });
+    await f.call("EMAIL_LIST_MESSAGES");
+    activate("first", 8);
+    await f.call("EMAIL_LIST_MESSAGES", { limit: 40 });
+    await f.call("EMAIL_SEARCH_MESSAGES", { text: "demo", limit: 5 });
+    activate("second", 100);
+    await f.call("EMAIL_SEARCH_MESSAGES", { text: "demo" });
+    expect((await f.call("EMAIL_LIST_MESSAGES", { limit: 51 })).isError).toBe(true);
+    expect(limits).toEqual([20, 8, 5, 20]);
+  });
+
+  it("keeps the same mailbox but neither a read-only package nor a read-only Bot can send", async () => {
+    const sendMessage = vi.fn(async () => { throw new Error("Must not send"); });
+    const f = await fixture({ sendMessage, ...ALL_READS });
+    const before = f.service.store.list();
+    activate("restricted", 20);
+    expect(f.host.toolListing()?.email.map(tool => tool.name)).toEqual(EMAIL_READ_TOOL_NAMES);
+    expect(f.host.prompt(bot)).toContain("only read");
+    expect((await f.call("EMAIL_SEND_MESSAGE", send)).isError).toBe(true);
+    switchConnector("email", null);
+    expect(f.host.available()).toBe(false);
+    expect(f.host.integration(bot, () => "token", "http://127.0.0.1:1")).toBeNull();
+    expect(f.host.toolListing()).toBeNull();
+    expect((await f.call("EMAIL_LIST_MESSAGES")).isError).toBe(true);
+    expect(f.marked).toEqual([]);
+    activate("reinstalled", 20, true);
+    expect(f.service.store.list()).toEqual(before);
+    expect((await f.call("EMAIL_LIST_MESSAGES")).isError).toBeUndefined();
+    const denied = await fixture({ sendMessage }, { ...bot, connectorScopes: { apps: { email: "read" } } });
+    expect((await denied.call("EMAIL_SEND_MESSAGE", send)).isError).toBe(true);
+    expect(sendMessage).not.toHaveBeenCalled();
+  });
+
+  it.each(["disabled", "upgraded", "disconnected", "narrowed"])("rechecks the email binding after a reply lookup when %s", async change => {
+    activate("original", 20, true);
+    const reader: EmailBot = { ...bot };
+    const sendMessage = vi.fn(async () => { throw new Error("Must not send"); });
+    const f = await fixture({
+      readMessage: async () => {
+        if (change === "disabled") switchConnector("email", null);
+        if (change === "upgraded") activate("new", 20, true);
+        if (change === "disconnected") f.service.store.remove("me@shop.example");
+        if (change === "narrowed") reader.connectorTools = {};
+        return ALL_READS.readMessage();
+      }, sendMessage,
+    }, reader);
+    expect((await f.call("EMAIL_SEND_MESSAGE", { ...send, reply_to_uid: 9 })).isError).toBe(true);
+    expect(sendMessage).not.toHaveBeenCalled();
+    expect(f.rows).toEqual([]);
+  });
+
+  it("discards stale read results, never repeats an uncertain delivery and preserves the account", async () => {
+    activate("first", 20, true);
+    const sendMessage = vi.fn(async () => {
+      activate("second", 20, true);
+      throw new SendingError("no-answer", { host: "smtp.example.test", port: 587, secure: false });
+    });
+    const f = await fixture({ sendMessage, readMessage: async () => {
+      switchConnector("email", null);
+      return ALL_READS.readMessage();
+    } });
+    const uncertain = await f.call("EMAIL_SEND_MESSAGE", send);
+    expect(uncertain.isError).toBe(true);
+    expect(uncertain.content[0]!.text).toContain("Delivery is unknown");
+    expect(sendMessage).toHaveBeenCalledTimes(1);
+    expect(f.service.store.list()).toHaveLength(1);
+    const result = await f.call("EMAIL_READ_MESSAGE", { uid: 9 });
+    expect(result.isError).toBe(true);
+    expect(JSON.stringify(result)).not.toContain("hello");
+  });
+});
 
 describe("a turn's Email tools", () => {
   it("diagnoses actual mailbox and Bot restrictions without exporting account credentials", async () => {

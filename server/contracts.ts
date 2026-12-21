@@ -273,6 +273,8 @@ export interface RemoteMcpSpec {
   url: string;
   /** Explicitly authorize this GitHub PAT for GET https://api.github.com/user/repos. */
   githubRepositories?: true;
+  /** The installed declaration can narrow the host's existing MCP tool policy. */
+  connectorTools?: readonly string[];
   headers: Record<string, string>;
 }
 

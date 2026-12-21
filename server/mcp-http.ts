@@ -67,6 +67,16 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
+export function connectorToolAllowed(tools: readonly string[] | undefined, name: unknown) {
+  if (tools === undefined) return true;
+  if (typeof name !== "string") return false;
+  if (name === "list_my_repositories") return tools.includes("get_me") && tools.includes("search_repositories");
+  if (name === "get_me" || name === "search_repositories") return tools.includes(name);
+  if (!tools.includes("read")) return false;
+  if (tools.includes("write")) return true;
+  return /^(?:maps_(?:geo|regeocode|ip_location|weather|text_search|around_search|search_detail|distance|direction_(?:walking|driving|bicycling|transit_integrated))|get_profile|get_message|list_messages|search_messages|list_labels|get_thread|list_threads|list_issues|list_pull_requests|issue_read|pull_request_read)$/.test(name);
+}
+
 /** Validate private proxy configuration without including secrets in errors. */
 export function remoteMcpSpec(value: unknown): RemoteMcpSpec | undefined {
   if (!isRecord(value) || (value.type !== "http" && value.type !== "sse") || typeof value.url !== "string") return;
@@ -76,7 +86,9 @@ export function remoteMcpSpec(value: unknown): RemoteMcpSpec | undefined {
     const headers = value.headers ?? {};
     if (!isRecord(headers) || !Object.values(headers).every((header) => typeof header === "string")) return;
     new Headers(headers as Record<string, string>);
+    if (value.connectorTools !== undefined && (!Array.isArray(value.connectorTools) || !value.connectorTools.every(tool => typeof tool === "string"))) return;
     return { type: value.type, url: value.url, headers: headers as Record<string, string>,
+      ...(Array.isArray(value.connectorTools) && { connectorTools: value.connectorTools }),
       ...(value.githubRepositories === true && githubMcp(value.url) && value.type === "http" && { githubRepositories: true }) };
   } catch { return; }
 }
@@ -276,6 +288,9 @@ export class RemoteMcpClient {
   }
 
   request(method: string, params: unknown, signal: AbortSignal): Promise<unknown> {
+    if (method === "tools/call" && !connectorToolAllowed(this.target.connectorTools, isRecord(params) ? params.name : undefined)) {
+      return Promise.reject(new Error("This tool is not enabled by the connector."));
+    }
     if (isGmailMcp(this.target.url) && method === "tools/call" && isRecord(params)) {
       return callGmailWithApprovals(params, next => this.sendRequest(method, this.gmailParams(next), signal), signal, this.elicit);
     }
@@ -305,6 +320,9 @@ export class RemoteMcpClient {
   }
 
   async notify(method: string, params: unknown, signal: AbortSignal): Promise<void> {
+    if (method === "tools/call" && !connectorToolAllowed(this.target.connectorTools, isRecord(params) ? params.name : undefined)) {
+      throw new Error("This tool is not enabled by the connector.");
+    }
     if (isGmailMcp(this.target.url)) return;
     if (this.closed) throw new McpHttpError("protocol", "client closed");
     if (this.transactionDenied(method, params)) throw new McpHttpError("protocol", "Ride transactions cannot run without one-time confirmation.");
