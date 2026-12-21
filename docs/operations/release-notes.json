@@ -224,7 +224,7 @@
     {
       "requirement": "REL002",
       "scope": "0.3.0 应用管理更新亮点，介绍六种连接方式与独立管理、独立更新。",
-      "receiptSha256": "eda5b605e178dc788e4594534f1a4ed0af4b90dee96ce5352ac002f32979247b",
+      "receiptSha256": "902a11c75eecbc48a3608be43d16f59b8f200b3cbb3bb2823a33b99aaa655db3",
       "files": [
         "src/components/announcements/UpgradeHighlights.tsx",
         "src/components/announcements/UpgradeHighlights.dom.test.ts",
@@ -280,5 +280,5 @@
     "REL023": "仅写入 RC2 已发布的验收记录，本轮未修改此功能。"
   },
   "cumulativeSha256": "a627ef17ec34c5a73da6b9675f8157cf4c315f6d2a8cdf494fc52abd8d9736cb",
-  "reviewed": "02ba3125f45cb9cfa95efbd3a420b6f6e4dae0932c22f735e747a3e7b70d6461"
+  "reviewed": "442d719fdbaf3ff0930d25e95eed1fd3727a31b92cc7cd7af1bffb54674b143c"
 }

@@ -210,7 +210,7 @@ export function UpgradeHighlights({ items: latest, version: latestVersion, archi
                   {item === "vault" && <span className="block text-[13px]">{t("highlights.vaultScope")}</span>}
                 </p>
                 {item === "connectorUpdate" && (
-                  <ul className="mt-4 grid grid-cols-[1fr_1.17fr_1fr] gap-x-3.5 gap-y-3 text-[13.5px] leading-5 font-medium max-[510px]:mt-3.5 max-[510px]:grid-cols-[1.15fr_1fr] max-[510px]:gap-x-2 max-[510px]:gap-y-2.5 max-[510px]:text-[13px] max-[350px]:text-[12px]">
+                  <ul className="mt-4 grid grid-cols-[1fr_1.17fr_1fr] gap-x-3.5 gap-y-3 text-[14px] leading-5 font-medium max-[510px]:mt-3.5 max-[510px]:grid-cols-[1.15fr_1fr] max-[510px]:gap-x-2 max-[510px]:gap-y-2.5 max-[510px]:text-[13px] max-[350px]:text-[12px]">
                     {connectionMethods.map(([MethodIcon, methodLabel]) => (
                       <li key={methodLabel} className="flex items-center gap-2 max-[510px]:gap-1.5 max-[350px]:gap-1">
                         <MethodIcon aria-hidden="true" size={16} className="shrink-0 text-accent-text max-[350px]:size-3.5" />{t(methodLabel)}
