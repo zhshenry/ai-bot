@@ -1,0 +1,83 @@
+import { join } from "node:path";
+import { publicConnectorIds, isPublicConnectorId, type PublicConnectorId } from "../../shared/connector-packages.ts";
+import type { PrivateMessageChannel } from "../im-channels/private-channel.ts";
+import { ConnectorHost, publicSource } from "../connector-packages/host.ts";
+import { activeConnector, switchConnector } from "../connector-packages/runtime.ts";
+import { previouslyManaged } from "../connector-packages/store.ts";
+import { fromPairedDevice, isLoopbackHost, isProxied, ownerOrAdmin } from "../request-auth.ts";
+import { PASS, type RouteHandler } from "./table.ts";
+
+export function createConnectorRoutes(host: ConnectorHost | undefined,
+  affected: (id: PublicConnectorId) => { bots: number; tasks: number }): RouteHandler {
+  return async ({ path, auth, method, req, res, json, readBody }) => {
+    const match = /^\/api\/connector-packages\/([a-z-]+)$/.exec(path);
+    if (!match || !isPublicConnectorId(match[1])) return PASS;
+    const id = match[1];
+    res.setHeader("Cache-Control", "no-store");
+    if (!ownerOrAdmin(auth) || isProxied(req) || fromPairedDevice(req, auth) || !isLoopbackHost(req.headers.host))
+      return json(res, 403, { error: "Only the local owner can manage connector packages." });
+    if (!host) return json(res, method === "GET" ? 200 : 409, { configured: false });
+    const controller = new AbortController();
+    const abort = () => controller.abort();
+    res.once("close", abort);
+    try {
+      if (method === "POST") {
+        if (req.headers["content-type"]?.split(";")[0]?.trim() !== "application/json") return json(res, 415, { error: "JSON required" });
+        const body = await readBody(req);
+        switch (body?.action) {
+          case "prepare": return json(res, 200, await host.prepare(id));
+          case "install": await host.install(id, body.token, controller.signal, body.approveAdded === true); break;
+          case "enable": case "disable": case "cancel": case "uninstall":
+            host.manage(id, body.action, body.token); break;
+          case "refresh": await host.refresh(true); break;
+          default: return json(res, 400, { error: "Invalid connector action" });
+        }
+      } else if (method === "GET") await host.refresh();
+      else return json(res, 405, { error: "Invalid connector method" });
+      return json(res, 200, { ...await host.status(id), affected: affected(id) });
+    } catch {
+      if (!controller.signal.aborted) return json(res, 409, { error: "Connector unavailable or changed. Refresh and try again." });
+    } finally {
+      res.off("close", abort);
+    }
+  };
+}
+
+export function connectorRoutes(options: {
+  dataDir: string;
+  version: string;
+  channels: Record<"feishu" | "weixin" | "qq", PrivateMessageChannel>;
+  logins: Record<"feishu" | "weixin", { cancel(): void }>;
+  bots: () => readonly { id: string; mcpServers?: readonly string[] }[];
+  routines: () => readonly { botId: string }[];
+  servers: () => Record<string, unknown> | undefined;
+}) {
+  const { channels, logins, dataDir } = options;
+  const changed = (id: PublicConnectorId) => {
+    if (id !== "feishu" && id !== "weixin" && id !== "qq") return;
+    const current = activeConnector(id);
+    if (!current && id !== "qq") logins[id].cancel();
+    channels[id].setConnector(current && "textField" in current.config
+      ? { instance: current.instance, tools: current.tools, textField: current.config.textField, replyLimit: current.config.replyLimit }
+      : null);
+  };
+  let host: ConnectorHost | undefined;
+  try {
+    const source = publicSource(options.version);
+    if (source) host = new ConnectorHost({ dataDir, source, changed });
+  } catch {
+    console.warn("Public connector source unavailable. Managed connections are paused.");
+  }
+  if (!host) for (const id of publicConnectorIds) {
+    if (!previouslyManaged(join(dataDir, "connector-packages"), id)) continue;
+    switchConnector(id, null);
+    changed(id);
+  }
+  return createConnectorRoutes(host, id => {
+    const names = Object.entries(options.servers() ?? {}).filter(([, raw]) =>
+      raw && typeof raw === "object" && "connectorId" in raw && raw.connectorId === id).map(([name]) => name);
+    const bots = options.bots().filter(bot => !names.length || !bot.mcpServers || names.some(name => bot.mcpServers?.includes(name)));
+    const ids = new Set(bots.map(bot => bot.id));
+    return { bots: bots.length, tasks: options.routines().filter(task => ids.has(task.botId)).length };
+  });
+}

@@ -1,7 +1,7 @@
 import "../shared/require-supported-host.mjs";
 import { botCheckinReceipt, RoutineAppActions } from "./routine-app-actions.ts";
 import { routineActionText } from "./routine-action-text.ts";
-import { connectorCapabilities } from "./connector-capabilities.ts";
+import { connectorCapabilities } from "./connector-capabilities.ts"; import { localConnectorAllows } from "./desktop-apps/connector.ts";
 import { RoutineUnchanged, type RoutineReview } from "./routine-change.ts";
 import { isRoutineReview } from "../shared/routine-request.ts";
 import { routineDecision } from "./routine-decision.ts";
@@ -466,6 +466,7 @@ import { createMcpConfig } from "./host/mcp-config.ts";
 import { workspaceCredentials } from "./credential-store.ts";
 import { unlockDesktopVault, workspaceVaultKey } from "./vault-key.ts";
 import { createMcpServerRoutes } from "./routes/mcp-servers.ts";
+import { connectorRoutes } from "./routes/connector-packages.ts";
 import { teamAdminSummary } from "./cloud-team-admin.ts"; import { createConnectionHealthHost } from "./host/connection-health-host.ts"; import { teamVaultReport } from "./host/team-vault-report.ts";
 import { createSetupImportRoutes } from "./routes/setup-import.ts";
 import { createComputerRoutes } from "./routes/computers.ts";
@@ -11773,7 +11774,8 @@ const qqChannel = imChannel("qq", qqTextMessage, (credentials, receive) => { if 
 onImRoutine = run => { for (const channel of [qqChannel, feishuChannel]) void channel.notifyRoutine(run).catch(() => {}); };
 const weixinLogin = new WeixinLogin((value, owner) => weixinChannel.configureCredentials(value, owner), process.env.AI_BOT_TEST_WEIXIN_ORIGIN);
 const feishuLogin = new FeishuLogin(feishuChannel);
-ROUTES.push(createImChannelRoutes(feishuChannel, "feishu", feishuLogin), createImChannelRoutes(weixinChannel, "weixin", weixinLogin), createImChannelRoutes(qqChannel, "qq"));
+ROUTES.push(connectorRoutes({ dataDir: DATA_DIR, version: serverVersion(), channels: { feishu: feishuChannel, weixin: weixinChannel, qq: qqChannel }, logins: { feishu: feishuLogin, weixin: weixinLogin },
+  bots: () => store.bots, routines: () => routines?.listRoutines() ?? [], servers: () => cfg.mcpServers }), createImChannelRoutes(feishuChannel, "feishu", feishuLogin), createImChannelRoutes(weixinChannel, "weixin", weixinLogin), createImChannelRoutes(qqChannel, "qq"));
 for (const channel of [feishuChannel, weixinChannel, qqChannel]) void channel.start();
 
 let restartRequested = false;
@@ -12100,9 +12102,7 @@ const localApps = createLocalAppsHost({ supported: process.platform === "win32" 
   mint: (botId, turn, workbuddyRevision) => mintInternalCapability({ botId, ...turn, workbuddyRevision, kind: "workbuddy", depth: 0, skillAuthoring: false, createdBots: 0, openedThreads: 0 }),
   mintDesktop: (botId, turn, desktopRevision, desktopAppId) => mintInternalCapability({ botId, ...turn, desktopRevision, desktopAppId, kind: "desktop", depth: 0, skillAuthoring: false, createdBots: 0, openedThreads: 0 }) });
 ROUTES.push(createMcpServerRoutes({
-  cfg, bot: (id) => store.bot(id), sessions, mcpOAuth, teamConnections,
-  cloudHome: CLOUD_HOME,
-  fallbackPublicUrl: FALLBACK_PUBLIC_URL,
+  cfg, bot: (id) => store.bot(id), sessions, mcpOAuth, teamConnections, cloudHome: CLOUD_HOME, fallbackPublicUrl: FALLBACK_PUBLIC_URL,
   mcpServerResponse, savedCustomDomain, appCatalog: chatAppsMcp, config: mcpConfig, lender: sessionLendingPrincipal, connectionHealth, ownsVault: () => !CLOUD_TEAM && !HOSTED_WORKSPACE, place: (server, auth) => lentMcp.place(server, { principal: sessionLendingPrincipal(auth), ...(auth.kind === "session" ? { session: auth.session.id } : {}), newest: true }) }));
 ROUTES.push(createSetupImportRoutes({ local: DESKTOP_MANAGED && !CLOUD_HOME && !HOSTED_WORKSPACE, cfg, mcpPolicyRefusal, persistMcpServers: persistAnnouncedMcpServers,
   mcpConfigBusy: mcpConfig.busy, store }));
@@ -12986,7 +12986,7 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
       if (method === "GET" && path === "/api/internal/connection-capabilities") {
         const owner = connectorThread(internalSender.id, internalCapability.threadId);
         if (!owner) return json(res, 403, { error: "source conversation does not belong to sender" });
-        const capabilities = connectorCapabilities({ desktopState: localApps.desktopState, bot: internalSender, servers: cfg.mcpServers ?? {}, directUser: turnOrigin(internalCapability).kind === "user", workbuddyRoutine: !!authorizedWorkBuddyRun(internalCapability), desktopRoutines: (["qoder-cn-desktop", "trae-cn-desktop"] as const).filter(id => authorizedWorkBuddyRun(internalCapability, id)), nativeApps: NATIVE_APPS.filter(app => { const saved = providerConfigs()[app.instanceId]; return saved?.cliConnected && saved.enabled !== false && saved.driver === app.driverKind; }).map(app => ({ id: app.instanceId, name: app.name })) });
+        const capabilities = connectorCapabilities({ desktopState: localApps.desktopState, bot: internalSender, servers: cfg.mcpServers ?? {}, directUser: turnOrigin(internalCapability).kind === "user", workbuddyRoutine: !!authorizedWorkBuddyRun(internalCapability), desktopRoutines: (["qoder-cn-desktop", "trae-cn-desktop"] as const).filter(id => authorizedWorkBuddyRun(internalCapability, id)), nativeApps: NATIVE_APPS.filter(app => { const saved = providerConfigs()[app.instanceId]; return localConnectorAllows(app.instanceId, 'session') && saved?.cliConnected && saved.enabled !== false && saved.driver === app.driverKind; }).map(app => ({ id: app.instanceId, name: app.name })) });
         const mail = emailHost.capabilities(internalSender.id); if (mail) capabilities.connections.push(mail);
         const task = store.taskByThread(internalSender.id, internalCapability.threadId);
         const origin = turnOrigin(internalCapability);

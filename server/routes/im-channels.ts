@@ -13,6 +13,7 @@ export function createImChannelRoutes(channel: PrivateMessageChannel, id: ImChan
     if (!ownerOrAdmin(auth)) return json(res, 403, { error: "Messaging channels are managed by the owner or an administrator" });
     if (!channel.status().supported) return json(res, 409, { error: "Messaging channels are not available in a team workspace" });
     if (path === base && method === "GET") return json(res, 200, channel.status());
+    if (channel.connectorPaused && (method === "POST" || method === "PUT")) return json(res, 409, { error: "Messaging connector unavailable" });
     try {
       if (login && path === base + "/login") {
         if (method === "GET") return json(res, 200, login.status());

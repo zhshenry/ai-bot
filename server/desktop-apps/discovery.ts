@@ -3,28 +3,53 @@ import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { DESKTOP_APPS, type DesktopAppDiscovery, type DesktopAppId } from "../../shared/desktop-apps.ts";
 import { desktopArchiveIsFile } from "../native-desktop.ts";
+import { activeConnector } from "../connector-packages/runtime.ts";
+import { runAdapter } from "../connector-packages/adapter.ts";
+import { localConnectorAllows } from "./connector.ts";
 
 const VERSION = /^\d+\.\d+\.\d+(?:-[\w.-]+)?$/;
 const file = (path: string) => { try { return statSync(path).isFile(); } catch { return false; } };
-function versions(root: string): string[] {
-  try { return readdirSync(root, { withFileTypes: true }).filter(entry => entry.isDirectory() && VERSION.test(entry.name)).map(entry => entry.name).sort((a, b) => b.localeCompare(a, undefined, { numeric: true })); }
-  catch { return []; }
+function versions(root: string, id: "workbuddy-desktop" | "qoder-cn-desktop") {
+  let entries;
+  try { entries = readdirSync(root, { withFileTypes: true }); } catch { return []; }
+  const folders = entries.filter(entry => entry.isDirectory() && /^(?:app-|v)?\d+\.\d+\.\d+(?:-[\w.-]+)?$/.test(entry.name)).map(entry => entry.name);
+  if (!folders.length) return [];
+  const selected = runAdapter(id, "versionFolders", folders);
+  if (selected !== undefined && (!Array.isArray(selected) || selected.length !== folders.length)) throw new Error("Invalid version list");
+  return folders.flatMap((folder, index) => {
+    const version = selected === undefined ? VERSION.test(folder) ? folder : null : selected[index];
+    if (version === null) return [];
+    if (typeof version !== "string" || !VERSION.test(version) || version !== folder.replace(/^(?:app-|v)/, "")) throw new Error("Invalid directory version");
+    return [{ folder, version }];
+  }).sort((a, b) => b.version.localeCompare(a.version, undefined, { numeric: true }));
 }
-function productVersion(root: string, officeAce = false): string | undefined {
+function productVersion(root: string, id: "officeace-desktop" | "trae-cn-desktop"): string | undefined {
+  const officeAce = id === "officeace-desktop";
   const path = officeAce ? join(root, ".office-claw-release.json") : join(root, "resources", "app", "product.json");
   try {
     if (statSync(path).size > 1024 * 1024) return;
     const value: unknown = JSON.parse(readFileSync(path, "utf8"));
     if (!value || typeof value !== "object") return;
     const product = value as { name?: string; version?: unknown; appVersion?: unknown };
-    const version = officeAce ? product.name === "OfficeAce" && product.version : product.appVersion;
-    return typeof version === "string" && VERSION.test(version) ? version : undefined;
+    if (officeAce && product.name !== "OfficeAce") return;
+    const config = activeConnector(id)?.config;
+    const fields = config && "source" in config && config.versionFields || (officeAce ? ["version"] as const : ["appVersion"] as const);
+    const candidates = fields.flatMap(key => {
+      const value = product[key];
+      return typeof value === "string" && /^v?\d+\.\d+\.\d+(?:-[\w.-]+)?$/.test(value) ? [{ key, value }] : [];
+    });
+    const mapped = runAdapter(id, "productVersion", candidates);
+    if (mapped !== undefined) {
+      if (typeof mapped === "string" && VERSION.test(mapped) && candidates.some(entry => entry.value.replace(/^v/, "") === mapped)) return mapped;
+      return;
+    }
+    return candidates.find(entry => VERSION.test(entry.value))?.value;
   } catch { return; }
 }
 
 export function discoverDesktopApp(id: DesktopAppId, env: NodeJS.ProcessEnv = process.env, platform: NodeJS.Platform = process.platform): DesktopAppDiscovery {
   const out: DesktopAppDiscovery = { id, supported: platform === "win32" && !["AI_BOT_CLOUD_ROLE", "AI_BOT_CLOUD_MACHINE_ID", "AI_BOT_CLOUD_ADMIN_URL", "AI_BOT_CLOUD_BOOTSTRAP_SECRET", "AI_BOT_CLOUD_TEAM_ID"].some(key => env[key] !== undefined), installations: [] };
-  if (!out.supported) return out;
+  if (!out.supported || !localConnectorAllows(id, "discover")) return out;
   const home = env.USERPROFILE || env.HOME || homedir();
   const local = env.LOCALAPPDATA || join(home, "AppData", "Local");
   const app = DESKTOP_APPS.find(app => app.id === id)!;
@@ -39,17 +64,17 @@ export function discoverDesktopApp(id: DesktopAppId, env: NodeJS.ProcessEnv = pr
     const base = join(root, app.directory);
     if (id === "workbuddy-desktop") {
       const directory = join(base, "versions");
-      for (const version of versions(directory)) append(join(directory, version), "WorkBuddy-app.exe", version, "directory");
+      for (const { folder, version } of versions(directory, id)) append(join(directory, folder), "WorkBuddy-app.exe", version, "directory");
       append(base, "WorkBuddy-app.exe");
     } else if (id === "qoder-cn-desktop") {
       const directory = join(base, ".qoder-versions");
-      for (const version of versions(directory)) append(join(directory, version), "Qoder CN.exe", version, "directory");
+      for (const { folder, version } of versions(directory, id)) append(join(directory, folder), "Qoder CN.exe", version, "directory");
       append(base, "Qoder CN.exe");
     } else if (id === "codeai-desktop") append(base, "CodeAI.exe");
     else if (id === "officeace-desktop") {
-      const version = productVersion(base, true);
+      const version = productVersion(base, id);
       if (version && file(join(base, "OfficeAceServiceHost.exe"))) append(base, "OfficeAce.exe", version, "product");
-    } else append(base, "Trae CN.exe", productVersion(base), "product");
+    } else append(base, "Trae CN.exe", productVersion(base, id), "product");
   }
   return out;
 }

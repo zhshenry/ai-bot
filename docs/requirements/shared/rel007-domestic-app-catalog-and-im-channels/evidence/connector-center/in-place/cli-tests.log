@@ -1,0 +1,34 @@
+✔ one click downloads the scoped internal package, verifies it, and installs only the executable (31.9778ms)
+✔ a bad checksum stops before writing or running any downloaded executable (3.0473ms)
+✔ foreign, insecure or incomplete package metadata cannot select a download (8.5386ms)
+✔ package identity, version and Windows executable must match before extraction (11.8201ms)
+✔ an invalid tar header or truncated entry is rejected even when the archive checksum matches (4.4411ms)
+✔ a failed executable check preserves an existing tool and cleans up only its new staging folder (8.924ms)
+✔ network, login and proxy failures provide a retry action without exposing response bodies (13.7742ms)
+✔ advertised and streamed size limits stop oversized downloads (13.0169ms)
+✔ an HTML network-confirmation page is not treated as package metadata (1.8194ms)
+✔ CodeHub uses the native Windows package and upgrades only a managed copy (12.951ms)
+✔ failed account validation restores the previous managed file and permits retry (20.1775ms)
+✔ version checks reject downgrades, changed versions, wrong binaries and wrong package identity (7.7163ms)
+✔ trusted native selection saves, cancels, rejects wrong files and resets without invoking the CLI (16.4575ms)
+✔ every picker and installer IPC refuses untrusted windows before opening or writing (4.3874ms)
+✔ installation starts only on the explicit IPC and reports progress without checking login (6.1434ms)
+✔ desktop packages carry the shared discovery, installer and upstream license (1.872ms)
+✔ the CodeHub picker returns a path without changing the WeLink selection (4.5891ms)
+✔ custom installation roots locate a bundled CLI without knowing its drive or parent directories (10.2683ms)
+✔ existing resource, PATH and default WeClaw installations remain available and folders are not executables (10.6591ms)
+✔ a legacy default installation does not suppress discovery of custom installations (10.0813ms)
+✔ manual selection persists, takes priority and can be reset to automatic discovery (10.1695ms)
+✔ a removed manual CLI falls back to a discovered installation and bad selections do not replace it (8.2761ms)
+✔ system discovery is deduplicated, cached and retried explicitly or after expiry (1.9576ms)
+✔ unavailable discovery and corrupt preferences do not prevent manual selection (7.3314ms)
+✔ Windows discovery reads registry and process paths with a fixed noninteractive command and parses UTF-8 JSON (0.8016ms)
+✔ Windows query extracts custom install locations, icon paths, App Paths and running executables (570.1363ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 723.9114

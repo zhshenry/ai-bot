@@ -1,3 +1,4 @@
+import { localConnectorAllows } from "../desktop-apps/connector.ts";
 import { z } from "zod";
 import { fromOwnPage, fromPairedDevice, isProxied, ownerOrAdmin, provesSameOrigin } from "../request-auth.ts";
 import type { OpenCodeAIChat } from "../desktop-apps/codeai-coding.ts";
@@ -12,6 +13,7 @@ export function codeAIRoutes(connection: CodeAIConnection, openChat?: OpenCodeAI
     if (path !== "/api/codeai" && !desktop) return PASS;
     res.setHeader("Cache-Control", "no-store");
     if (!ownerOrAdmin(auth)) return json(res, 403, { error: "Only the owner or an administrator can manage CodeAI" });
+    if (method !== "DELETE" && !localConnectorAllows("codeai-desktop", "session")) return json(res, 409, { error: "CodeAI connector unavailable" });
     const abort = new AbortController(), closed = () => { if (!res.writableEnded) abort.abort(); }; res.once("close", closed);
     try {
       if (desktop) {

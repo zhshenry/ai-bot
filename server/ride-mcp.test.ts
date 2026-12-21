@@ -1,9 +1,7 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { HOSTED_MCP_ENDPOINTS } from "../shared/hosted-mcp.ts";
 import { RemoteMcpClient } from "./mcp-http.ts";
 import { hostedMcpTransport } from "./ride-mcp.ts";
-
-afterEach(() => vi.unstubAllGlobals());
 
 describe("official travel MCP authentication", () => {
   it.each(["amap", "amap-ride", "didi"] as const)("adds the %s key only at the HTTP boundary", async (id) => {
@@ -44,14 +42,15 @@ describe("official travel MCP authentication", () => {
 
   it("does not follow a redirect or expose the key in a connection error", async () => {
     const redirected = vi.fn();
-    vi.stubGlobal("fetch", vi.fn(async (_url, init: RequestInit) => {
-      if (init.redirect === "error") throw new TypeError("redirect refused");
+    const transport = vi.fn<typeof fetch>(async (_url, init) => {
+      if (init?.redirect === "error") throw new TypeError("redirect refused");
       redirected();
       return Response.json({});
-    }));
-    const client = new RemoteMcpClient({ type: "http", url: HOSTED_MCP_ENDPOINTS.amap, headers: { Authorization: "Bearer fixture-secret-key" } });
+    });
+    const client = new RemoteMcpClient({ type: "http", url: HOSTED_MCP_ENDPOINTS.amap, headers: { Authorization: "Bearer fixture-secret-key" } }, { fetch: transport });
     await expect(client.request("tools/list", {}, AbortSignal.timeout(1000))).rejects.toThrow(/^request failed$/);
     expect(redirected).not.toHaveBeenCalled();
+    expect(transport).toHaveBeenCalledOnce();
     await client.close();
   });
 });

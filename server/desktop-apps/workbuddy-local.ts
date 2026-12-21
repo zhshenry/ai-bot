@@ -1,3 +1,4 @@
+import { localConnectorAllows, localConnectorGuard } from "./connector.ts";
 import { createHash, randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, unlinkSync } from "node:fs";
 import { hostname } from "node:os";
@@ -92,16 +93,17 @@ export function createWorkBuddyLocal(deps: {
     if (current && (!isWorkBuddyServer(current) || !("body" in deps.config.remove(WORKBUDDY_LOCAL_SERVER)))) throw new WorkBuddyHistoryError("conflict");
     if (existsSync(file)) unlinkSync(file); return status();
   };
-  const permitted = (bot: Bot | null | undefined, name: string) => !!bot && (!bot.mcpServers || bot.mcpServers.includes(WORKBUDDY_LOCAL_SERVER)) && canUseMcpServer(bot.toolScope, WORKBUDDY_LOCAL_SERVER) && allowsTool(bot.toolScope, { kind: "mcp", server: WORKBUDDY_LOCAL_SERVER, name });
+  const permitted = (bot: Bot | null | undefined, name: string) => localConnectorAllows("workbuddy-desktop", "session") && !!bot && (!bot.mcpServers || bot.mcpServers.includes(WORKBUDDY_LOCAL_SERVER)) && canUseMcpServer(bot.toolScope, WORKBUDDY_LOCAL_SERVER) && allowsTool(bot.toolScope, { kind: "mcp", server: WORKBUDDY_LOCAL_SERVER, name });
   const allowed = (bot: Bot | null | undefined, name: string) => !!bot && !!deps.server() && mcpServerServes(deps.server() as { bot?: string }, bot.id) && permitted(bot, name);
   const list = (saved: ReturnType<typeof verify>, offset: number, limit: number) => {
     const rows = workBuddyHistoryList(saved.source, saved.account);
     return { sessions: rows.slice(offset, offset + limit).map(row => ({ sessionId: row.id, projectPath: row.cwd, title: (row.custom_title || row.title || row.id).slice(0, 300), model: row.model, status: row.status, updatedAt: row.updated_at })), nextOffset: offset + limit < rows.length ? offset + limit : null, total: rows.length, untrusted: true };
   };
   const historyRequest = (botId: string, language = "zh") => {
+    const current = localConnectorGuard("workbuddy-desktop", "session");
     const eligible = () => {
       const bot = deps.bot(botId);
-      return deps.supported && !closed && !deps.server() && !existsSync(file) && permitted(bot, "DESKTOP_SESSION_LIST")
+      return current() && deps.supported && !closed && !deps.server() && !existsSync(file) && permitted(bot, "DESKTOP_SESSION_LIST")
         && allowsTool(bot?.toolScope, { kind: "native", name: "request_workbuddy_history" });
     };
     if (!eligible()) return;
@@ -130,6 +132,7 @@ export function createWorkBuddyLocal(deps: {
     if (path !== "/api/workbuddy/desktop" && path !== "/api/workbuddy/desktop/control") return PASS;
     res.setHeader("Cache-Control", "no-store");
     if (!ownerOrAdmin(auth)) return json(res, 403, { error: "Only the owner or administrator can manage local WorkBuddy history" });
+    if (method !== "DELETE" && !localConnectorAllows("workbuddy-desktop", "session")) return json(res, 409, { error: "Desktop connector unavailable" });
     try {
       if (path.endsWith("/control")) {
         if (method === "POST") { const { id } = z.object({ id: z.string().uuid() }).strict().parse(await readBody(req)); control.start(id); return json(res, 200, status()); }

@@ -10,10 +10,11 @@ import { redactSecretsInText } from "../redact.ts";
 import type { RoutineRun } from "../routines.ts";
 import { qqPrompt } from "./qq-content.ts";
 import { qqProgress } from "./qq-progress.ts";
+import { replyParts } from "./adapter.ts";
 import { writeFileAtomic } from "../atomic.ts";
 import type { CredentialStore } from "../credential-store.ts";
 import { serverLine, type ServerLineKey } from "../server-lines.ts";
-import { channelCredentials, channelIdentity, type ChannelCredentials, type ChannelTransport, type ChannelTransportFactory, type PrivateTextMessage } from "./transport.ts";
+import { channelCredentials, channelIdentity, type ChannelConnector, type ChannelCredentials, type ChannelTransport, type ChannelTransportFactory, type PrivateTextMessage } from "./transport.ts";
 
 const exchangeSchema = z.object({
   botId: z.string(), runId: z.string(), receivedAt: z.number(),
@@ -41,7 +42,7 @@ export interface PrivateChannelDeps {
   run(input: { image?(path: string): void; delta?(value: string): void; botId: string; threadId: string; text: string; sendId: string; signal: AbortSignal; request(value: ImRequest): void; resolved(id: string): void }): Promise<string>;
   answer(threadId: string, requestId: string, behavior: "allow" | "deny" | "answer", text?: string): Promise<void>;
   language(): string | undefined;
-  parse(event: unknown): PrivateTextMessage | null;
+  parse(event: unknown, field?: ChannelConnector["textField"]): PrivateTextMessage | null;
   transport: ChannelTransportFactory;
   now?(): number;
 }
@@ -50,6 +51,8 @@ export class PrivateMessageChannel {
   private readonly file: string;
   private state: State;
   private transport: ChannelTransport | null = null;
+  private connector: ChannelConnector | null | undefined;
+  private starting?: AbortSignal;
   private abort = new AbortController();
   private error = false;
   private stopped = false;
@@ -71,6 +74,18 @@ export class PrivateMessageChannel {
     this.retryTimer = setInterval(() => { void this.flush(); }, 15_000); this.retryTimer.unref();
   }
   private readonly deps: PrivateChannelDeps;
+  get connectorPaused() { return this.connector === null; }
+  private allows(tool: "table" | "send" | "schedule" | "group") {
+    return this.connector === undefined || this.connector?.tools.includes(tool) === true;
+  }
+  setConnector(next: ChannelConnector | null | undefined): void {
+    const wasPaused = this.connectorPaused;
+    if (next && (!next.instance || !Number.isInteger(next.replyLimit) || next.replyLimit < 1000 || next.replyLimit > 3000
+      || !["content", "text"].includes(next.textField) || !next.tools.includes("receive") || !next.tools.includes("reply"))) next = null;
+    this.connector = next && { ...next, tools: [...next.tools] };
+    if (this.connectorPaused && !wasPaused) this.stop();
+    if (wasPaused && !this.connectorPaused) void this.start();
+  }
   private scope(field = "credentials", owner: string = this.deps.channel) { return { kind: "im-channel" as const, owner, target: this.deps.channel === "feishu" ? "https://open.feishu.cn" : this.deps.channel === "qq" ? "https://api.sgroup.qq.com" : "https://ilinkai.weixin.qq.com", field }; }
   private line(key: ServerLineKey, params?: Record<string, string | number>): string { return serverLine(this.deps.language(), key, params); }
   private save(): void { writeFileAtomic(this.file, JSON.stringify(this.state), { mode: 0o600 }); }
@@ -113,15 +128,15 @@ export class PrivateMessageChannel {
   }
   private tableCredentials() {
     const credentials = this.savedCredentials();
-    if (this.deps.channel !== "feishu" || !this.state.enabled || !credentials || !("appId" in credentials)) throw Error("Feishu unavailable");
+    if (!this.allows("table") || this.deps.channel !== "feishu" || !this.state.enabled || !credentials || !("appId" in credentials)) throw Error("Feishu unavailable");
     return credentials;
   }
   async grantTable(input: unknown) {
     const request = tableRequest.parse(input), grant = parseTable(request);
-    const credentials = this.tableCredentials(), signal = this.abort.signal;
+    const credentials = this.tableCredentials(), signal = this.abort.signal, instance = this.connector?.instance;
     const valid = () => {
       const bots = this.deps.bots(), account = this.state.accounts.find(item => item.id === grant.accountId);
-      return !signal.aborted && credentials.appId === request.appId && bots.some(bot => bot.id === grant.botId)
+      return !signal.aborted && this.allows("table") && instance === this.connector?.instance && credentials.appId === request.appId && bots.some(bot => bot.id === grant.botId)
         && (!grant.accountId || Boolean(account && !account.group && this.recipient(account, bots)?.id === grant.botId))
         && (this.state.tables?.length ?? 0) < 20 && !this.state.tables?.some(item => item.botId === grant.botId &&
           (item.name === grant.name || (item.base === grant.base && item.tableId === grant.tableId)));
@@ -139,10 +154,10 @@ export class PrivateMessageChannel {
     this.save();
   }
   sendTool(botId: string) {
-    const transport = this.transport;
+    const transport = this.transport, instance = this.connector?.instance;
     if (this.deps.channel !== "feishu" || !this.deps.supported || !transport?.sendPrivate) return;
     const recipients = () => {
-      if (!this.state.enabled || this.transport !== transport || transport.state() !== "connected") return [];
+      if (!this.allows("send") || this.connector?.instance !== instance || !this.state.enabled || this.transport !== transport || transport.state() !== "connected") return [];
       const bots = this.deps.bots();
       return this.state.accounts.filter(account => !account.group && this.recipient(account, bots)?.id === botId);
     };
@@ -151,9 +166,9 @@ export class PrivateMessageChannel {
   }
   tableTool(botId: string, incoming?: { threadId: string; sendId?: string }) {
     if (this.deps.channel !== "feishu" || !this.state.tables?.length || !this.state.enabled || !this.deps.supported) return;
-    const signal = this.abort.signal;
+    const signal = this.abort.signal, instance = this.connector?.instance;
     const authorized = (grant: TableGrant) => {
-      if (signal.aborted || grant.botId !== botId || !this.state.tables?.includes(grant)) return false;
+      if (signal.aborted || !this.allows("table") || this.connector?.instance !== instance || grant.botId !== botId || !this.state.tables?.includes(grant)) return false;
       const bots = this.deps.bots();
       if (!incoming) return bots.some(bot => bot.id === botId);
       const account = this.state.accounts.find(item => item.id === grant.accountId);
@@ -170,6 +185,7 @@ export class PrivateMessageChannel {
     await this.configureCredentials({ appId, appSecret: secret });
   }
   async configureCredentials(value: unknown, scanOwner?: string): Promise<void> {
+    if (this.connectorPaused) throw Error("Connector unavailable");
     if (!this.deps.supported) throw new Error("Messaging channels are unavailable in a team workspace");
     const credentials = channelCredentials(this.deps.channel, value), previous = this.savedCredentials();
     this.stop();
@@ -185,9 +201,10 @@ export class PrivateMessageChannel {
     this.state.enabled = true; this.error = false; this.save(); await this.start();
   }
   async start(): Promise<void> {
-    if (this.stopped || !this.state.enabled || !this.deps.supported || this.transport) return;
+    if (this.connectorPaused || this.stopped || !this.state.enabled || !this.deps.supported || this.transport || (this.starting && !this.starting.aborted)) return;
     this.abort = new AbortController();
     const signal = this.abort.signal;
+    this.starting = signal;
     try {
       const credentials = this.savedCredentials(); if (!credentials) return;
       const transport = await this.deps.transport(credentials, event => { if (!signal.aborted) this.receive(event); });
@@ -200,12 +217,13 @@ export class PrivateMessageChannel {
       this.error = true;
       this.transport?.close();
       this.transport = null;
-    }
+    } finally { if (this.starting === signal) this.starting = undefined; }
   }
   stop(): void {
     this.abort.abort(); this.answers.clear(); this.transport?.close(); this.transport = null; this.controls.clear(); this.pending.clear();
     for (const run of this.state.runs) if (this.state.accounts.some(account => account.id === run.accountId) && !this.state.replies.some(reply => reply.id === run.id)) this.state.replies.push({ ...run, text: this.line("server.imChannels.interrupted"), tries: 0, sequence: this.nextSequence(run.messageId) });
-    if (this.state.runs.length) { this.state.runs = []; this.save(); }
+    if (this.connectorPaused) for (const reply of this.state.replies) reply.tries = 5;
+    if (this.state.runs.length || (this.connectorPaused && this.state.replies.length)) { this.state.runs = []; this.save(); }
   }
   async reconnect(): Promise<void> { this.stop(); this.error = false; await this.start(); }
   disconnect(): void {
@@ -219,6 +237,7 @@ export class PrivateMessageChannel {
     this.state.receptionBotId = botId; this.save();
   }
   pair(code: string, groupBotId?: string): void {
+    if (this.connectorPaused || (groupBotId && !this.allows("group"))) throw Error("Pairing unavailable");
     if (!/^\d{6}$/.test(code)) throw new Error("Invalid or expired pairing code");
     const hash = createHash("sha256").update(code).digest();
     const found = [...this.pending].find(([, pair]) => pair.expiresAt > this.now() && timingSafeEqual(hash, pair.hash));
@@ -240,6 +259,7 @@ export class PrivateMessageChannel {
     account.botId = botId; this.save();
   }
   notifyAccount(id: string, botId: string | null): void {
+    if (botId && !this.allows("schedule")) throw Error("Notifications unavailable");
     const account = this.state.accounts.find(one => one.id === id);
     if (!account || account.group || !["qq", "feishu"].includes(this.deps.channel)) throw Error("Select a paired private Bot");
     const bots = this.deps.bots();
@@ -250,7 +270,7 @@ export class PrivateMessageChannel {
   }
   async notifyRoutine(run: RoutineRun): Promise<void> {
     const transport = this.transport;
-    if (!transport || !this.state.enabled || !this.deps.supported) return;
+    if (!transport || !this.state.enabled || !this.deps.supported || !this.allows("schedule")) return;
     const qq = this.deps.channel === "qq" ? transport.qq : undefined;
     const push = qq ? (id: string, text: string) => qq.push(id, text)
       : this.deps.channel === "feishu" ? transport.sendPrivate?.bind(transport) : undefined;
@@ -259,7 +279,7 @@ export class PrivateMessageChannel {
     const bot = this.deps.bots().find(bot => bot.id === run.botId);
     if (!bot) return;
     for (const account of this.state.accounts) {
-      if (this.transport !== transport || account.group || account.notifyBotId !== run.botId || account.notified?.includes(run.id)) continue;
+      if (this.transport !== transport || !this.allows("schedule") || account.group || account.notifyBotId !== run.botId || account.notified?.includes(run.id)) continue;
       if (qq ? account.botId !== run.botId : this.recipient(account, this.deps.bots())?.id !== run.botId) continue;
       account.notified = [...(account.notified ?? []).slice(-199), run.id];
       const result = this.line(({
@@ -279,8 +299,9 @@ export class PrivateMessageChannel {
   }
   retryReplies(): void { for (const reply of this.state.replies) reply.tries = 0; this.save(); void this.flush(); }
   receive(event: unknown): void {
-    const message = this.deps.parse(event);
-    if (!message || !this.transport || this.abort.signal.aborted) return;
+    if (this.connectorPaused || !this.transport || this.abort.signal.aborted) return;
+    const message = this.deps.parse(event, this.connector?.textField);
+    if (!message || (message.group && !this.allows("group"))) return;
     const key = message.group ? "group:" + message.chatId : message.openId;
     const seen = message.group ? key + ":" + message.messageId : message.messageId;
     if (this.state.seen.includes(seen)) return;
@@ -353,16 +374,29 @@ export class PrivateMessageChannel {
   }
   private queueReply(accountId: string, messageId: string, text: string, id: string = randomUUID(), finalAnswer = false): void {
     const exchangeId = finalAnswer ? id : undefined;
-    let chunks = Array.from(text || this.line("server.imChannels.noReply"));
-    const limit = this.deps.channel === "qq" ? 3000 : 36_000;
-    if (chunks.length > limit) { const notice = Array.from("\n\n" + this.line("server.imChannels.truncated")); chunks = [...chunks.slice(0, limit - notice.length), ...notice]; }
-    for (let offset = 0; offset < chunks.length; offset += 3000) { const sequence = this.nextSequence(messageId, accountId); this.state.replies.push({ id: offset ? randomUUID() : id, accountId, messageId, text: chunks.slice(offset, offset + 3000).join(""), tries: 0, sequence, exchangeId }); }
+    let parts: string[];
+    try {
+      parts = replyParts(this.deps.channel, text || this.line("server.imChannels.noReply"), this.connector?.replyLimit ?? 3000, "\n\n" + this.line("server.imChannels.truncated"));
+    } catch {
+      this.error = true;
+      const account = this.state.accounts.find(one => one.id === accountId);
+      if (account && exchangeId) this.recordReply(account, exchangeId, "failed");
+      this.save();
+      return;
+    }
+    for (const [index, part] of parts.entries()) {
+      const sequence = this.nextSequence(messageId, accountId);
+      this.state.replies.push({ id: index ? randomUUID() : id, accountId, messageId, text: part, tries: 0, sequence, exchangeId });
+    }
     this.save(); void this.flush();
   }
   private recordReply(account: Account, runId: string, reply: "accepted" | "failed") {
     if (account.exchange?.runId !== runId || !this.state.accounts.includes(account)) return;
     account.exchange.reply = reply;
     account.exchange.replyAt = this.now();
+  }
+  private due(reply: State["replies"][number]) {
+    return reply.tries < (this.connector ? 1 : 5) && this.state.accounts.some(account => account.id === reply.accountId && (!account.group || this.allows("group")));
   }
   private flush(): Promise<void> {
     if (this.flushing) return this.flushing;
@@ -371,7 +405,7 @@ export class PrivateMessageChannel {
     let failed = false;
     this.flushing = (async () => {
       while (!signal.aborted) {
-        const reply = this.state.replies.find(one => one.tries < 5 && this.state.accounts.some(account => account.id === one.accountId));
+        const reply = this.state.replies.find(one => this.due(one));
         if (!reply) return;
         reply.tries++; this.save();
         const account = this.state.accounts.find(one => one.id === reply.accountId)!;
@@ -386,11 +420,11 @@ export class PrivateMessageChannel {
         if (reply.exchangeId && !this.state.replies.some(one => one.exchangeId === reply.exchangeId)) this.recordReply(account, reply.exchangeId, "accepted");
         this.save();
       }
-    })().finally(() => { this.flushing = null; if (!failed && this.state.replies.some(reply => reply.tries === 0)) queueMicrotask(() => { void this.flush(); }); });
+    })().finally(() => { this.flushing = null; if (!failed && this.state.replies.some(reply => !reply.tries && this.due(reply))) queueMicrotask(() => { void this.flush(); }); });
     return this.flushing;
   }
   private async process(account: Account, message: PrivateTextMessage, signal: AbortSignal, runId: string): Promise<void> {
-    if (!this.state.accounts.includes(account)) return;
+    if (!this.state.accounts.includes(account) || (account.group && !this.allows("group"))) return;
     const bots = this.deps.bots(), switchBot = !account.group && !message.media && !message.quote && /^\/bot\s+(.+)$/i.exec(message.text.trim());
     if (switchBot) {
       const candidates = bots.filter(bot => bot.name.toLowerCase() === switchBot[1]!.trim().toLowerCase());
@@ -424,13 +458,14 @@ export class PrivateMessageChannel {
         }
         return;
       }
-      if (signal.aborted || (account.group && account.botId !== bot.id)) return;
+      if (signal.aborted || (account.group && (account.botId !== bot.id || !this.allows("group")))) return;
     }
     this.queueReply(account.id, message.messageId, this.line("server.imChannels.received"));
     const qq = this.transport?.qq;
+    const replyLimit = this.connector?.replyLimit ?? 3000;
     const progress = !account.group && qq ? qqProgress(qq, account.openId, message.messageId, () => {
       const sequence = this.nextSequence(message.messageId); this.save(); return sequence;
-    }, signal) : undefined;
+    }, signal, replyLimit) : undefined;
     try {
       const sendId = account.group ? `qq:${account.id}:${message.messageId}` : `${this.deps.channel}:${message.messageId}`;
       let imagePath: string | undefined;
@@ -449,7 +484,7 @@ export class PrivateMessageChannel {
         },
         resolved: id => { for (const [code, request] of this.controls) if (request.id === id) this.controls.delete(code); },
       });
-      if (signal.aborted || !this.state.accounts.includes(account)) return;
+      if (signal.aborted || !this.state.accounts.includes(account) || (account.group && !this.allows("group"))) return;
       if (imagePath && progress && qq) {
         try {
           const bytes = this.deps.readImage?.(imagePath);
@@ -466,8 +501,7 @@ export class PrivateMessageChannel {
       }
       if (progress && answer) {
         if (Buffer.byteLength(answer) <= 512_000) this.answers.set(account.id, answer); else this.answers.delete(account.id);
-        const chars = Array.from(answer);
-        const final = chars.length > 3000 ? chars.slice(0, 2900).join("") + "\n\n" + this.line("server.imChannels.truncated") : answer;
+        const [final] = replyParts("qq", answer, replyLimit, "\n\n" + this.line("server.imChannels.truncated"));
         if (await progress.finish(final)) { this.recordReply(account, runId, "accepted"); this.save(); return; }
         if (signal.aborted) return;
       }

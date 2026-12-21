@@ -39,6 +39,9 @@ import { loopGuardConfigSchema, type LoopGuardConfig } from "./host/loop-guard.t
 import { migrateLegacyFeatureFlags } from "./legacy-feature-flags.ts";
 import { settledFileCache, settledFileStamp } from "./settled-file.ts";
 import { isRemoteMcpServer, mcpServerServes, parseStoredMcpServer } from "./mcp-registry.ts";
+import { activeConnector } from "./connector-packages/runtime.ts";
+import { nativeOfficeApp } from "../shared/native-office.ts";
+import { tmeetToolEnvironment } from "./connector-packages/meeting.ts";
 import { parseJson, schemaIssue, type JsonObject, type JsonValue } from "./schema.ts";
 import { deciderConfigSchema, type DeciderConfig } from "./decider/config.ts";
 import { liveConfigSchema, liveConfigWithEnv, liveSettingEnv, type LiveConfig } from "./live-config.ts";
@@ -1164,9 +1167,18 @@ export function customMcpServers(cfg: AppConfig, only?: string[], botId?: string
       continue;
     }
     if (!parsed.server.enabled || parsed.server.runsOn || !mcpServerServes(parsed.server, botId)) continue; // another computer's or bot's own
-    out[name] = isRemoteMcpServer(parsed.server)
-      ? { type: parsed.server.type, url: parsed.server.url, headers: { ...parsed.server.headers }, ...(parsed.server.githubRepositories && { githubRepositories: true as const }) }
-      : { command: parsed.server.command, args: parsed.server.args, env: parsed.server.env };
+    const server = parsed.server;
+    if (isRemoteMcpServer(server)) {
+      const connector = server.connectorId && activeConnector(server.connectorId);
+      if (server.connectorId && !connector) continue;
+      out[name] = { type: server.type, url: server.url, headers: { ...server.headers },
+        ...(server.githubRepositories && { githubRepositories: true as const }),
+        ...(connector && { connectorTools: [...connector.tools] }) };
+    } else {
+      const meeting = nativeOfficeApp(server) === "tmeet";
+      if (meeting && activeConnector("tmeet") === null) continue;
+      out[name] = { command: server.command, args: server.args, env: meeting ? { ...server.env, ...tmeetToolEnvironment() } : server.env };
+    }
   }
   return out;
 }

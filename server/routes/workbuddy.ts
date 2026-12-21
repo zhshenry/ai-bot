@@ -1,3 +1,4 @@
+import { localConnectorAllows } from "../desktop-apps/connector.ts";
 import { z } from "zod";
 import type { WorkBuddyConnection } from "../desktop-apps/workbuddy-connection.ts";
 import { WorkBuddyError } from "../desktop-apps/workbuddy-api.ts";
@@ -9,6 +10,7 @@ export function workBuddyRoutes(connection: WorkBuddyConnection): RouteHandler {
     if (!/^\/api\/workbuddy(?:\/(?:login|check))?$/.test(path)) return PASS;
     res.setHeader("Cache-Control", "no-store");
     if (!ownerOrAdmin(auth)) return json(res, 403, { error: "Only the owner or an administrator can manage WorkBuddy" });
+    if (method !== "DELETE" && !localConnectorAllows("workbuddy-desktop", "checkin")) return json(res, 409, { error: "WorkBuddy check-in connector unavailable" });
     try {
       if (method === "GET" && path === "/api/workbuddy") return json(res, 200, await connection.status());
       if (method === "POST" && path.endsWith("/check")) return json(res, 200, await connection.status(true));

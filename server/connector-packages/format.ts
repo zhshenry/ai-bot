@@ -1,0 +1,147 @@
+import { createHash, verify, type KeyObject } from "node:crypto";
+import { gunzipSync } from "node:zlib";
+import { isDeepStrictEqual } from "node:util";
+import { z } from "zod";
+import { publicConnectorIds, type PublicConnectorId } from "../../shared/connector-packages.ts";
+import { HOSTED_MCP_ENDPOINTS } from "../../shared/hosted-mcp.ts";
+
+const version = z.string().regex(/^(0|[1-9]\d{0,7})\.(0|[1-9]\d{0,7})\.(0|[1-9]\d{0,7})$/);
+const digest = z.string().regex(/^[0-9a-f]{64}$/);
+const signature = z.string().regex(/^[A-Za-z0-9+/]{86}==$/);
+export type GithubRead = "get_me" | "search_repositories";
+const tool = z.enum(["get_me", "search_repositories", "read", "write", "receive", "reply", "schedule", "send", "table", "group", "session", "checkin", "discover"]);
+export function profile(id: PublicConnectorId): { runtime: string; tools: string[]; dependencies: string[] } {
+  if (Object.hasOwn(HOSTED_MCP_ENDPOINTS, id)) return { runtime: "hosted-mcp", dependencies: [],
+    tools: id === "github" ? ["get_me", "search_repositories", "read", "write"] : id === "amap" ? ["read"] : ["read", "write"] };
+  if (id === "tmeet") return { runtime: "meeting", tools: ["read", "write"], dependencies: ["tmeet"] };
+  if (id === "email") return { runtime: "mail", tools: ["read", "send"], dependencies: [] };
+  if (id === "feishu" || id === "qq" || id === "weixin") return { runtime: "channel", dependencies: [],
+    tools: ["receive", "reply", ...id === "feishu" ? ["schedule", "send", "table"] : id === "qq" ? ["schedule", "group"] : []] };
+  const checkin = ["workbuddy-desktop", "qoder-cn-desktop", "trae-cn-desktop"].includes(id);
+  return { runtime: "local-app", tools: ["discover", "session", ...checkin ? ["checkin"] : []], dependencies: [id] };
+}
+export const maxPackageBytes = 64 * 1024;
+export const maxCatalogBytes = 128 * 1024;
+
+export const manifest = z.strictObject({
+  id: z.enum(publicConnectorIds),
+  source: z.literal("public"),
+  version,
+  minHost: version,
+  api: z.literal(1),
+  platform: z.literal("win32-x64"),
+  runtime: z.enum(["hosted-mcp", "meeting", "mail", "channel", "local-app"]),
+  entry: z.literal("connector.json"),
+  dependencies: z.array(z.enum(publicConnectorIds)).max(1),
+  tools: z.array(tool).min(1).max(5),
+}).refine(value => {
+  const expected = profile(value.id);
+  return value.runtime === expected.runtime && isDeepStrictEqual(value.dependencies, expected.dependencies)
+    && value.tools.includes(expected.tools[0] as typeof value.tools[number])
+    && (value.runtime !== "channel" || value.tools.includes("reply"))
+    && new Set(value.tools).size === value.tools.length && value.tools.every(name => expected.tools.includes(name));
+});
+
+const service = z.enum(publicConnectorIds);
+const declaration = z.union([
+  z.strictObject({ service, transport: z.literal("http"), authentication: z.literal("host") }),
+  z.strictObject({ service: z.literal("tmeet"), meetingDataKeys: z.array(z.enum(["data", "payload", "result"])).min(1).max(3) }),
+  z.strictObject({ service: z.literal("email"), pageLimit: z.int().min(1).max(100) }),
+  z.strictObject({ service: z.enum(["feishu", "weixin", "qq"]), textField: z.enum(["text", "content"]), replyLimit: z.int().min(1000).max(3000) }),
+  z.strictObject({ service, source: z.enum(["desktop", "cli"]), versionFields: z.array(z.enum(["version", "appVersion"])).min(1).max(2).optional() }),
+]);
+export type Declaration = z.infer<typeof declaration>;
+
+export const archive = z.strictObject({
+  "manifest.json": manifest,
+  "connector.json": declaration,
+  "adapter.js": z.string().min(1).max(32768).refine(code => Buffer.byteLength(code) <= 32768).optional(),
+}).refine(files => {
+  const { id, runtime } = files["manifest.json"];
+  const config = files["connector.json"];
+  if (id !== config.service) return false;
+  switch (runtime) {
+    case "hosted-mcp": return "transport" in config && files["adapter.js"] === undefined;
+    case "meeting": return "meetingDataKeys" in config;
+    case "mail": return "pageLimit" in config;
+    case "channel": return "textField" in config;
+    case "local-app": return "source" in config && config.source === (id.endsWith("-desktop") ? "desktop" : "cli");
+  }
+});
+
+const entry = z.strictObject({
+  manifest,
+  bytes: z.int().positive().max(maxPackageBytes),
+  sha256: digest,
+  signature,
+  changes: z.string().trim().min(1).max(1024),
+});
+export type PackageEntry = z.infer<typeof entry>;
+
+export const catalog = z.strictObject({
+  source: z.literal("public"),
+  keyId: z.string().regex(/^[a-z0-9-]{1,64}$/),
+  sequence: z.int().positive(),
+  issuedAt: z.int().nonnegative(),
+  expiresAt: z.int().positive(),
+  entries: z.array(entry).max(128),
+  revoked: z.array(digest).max(512),
+}).refine(c => c.issuedAt < c.expiresAt && new Set(c.entries.map(e => e.manifest.id)).size === c.entries.length
+  && !c.entries.some(e => c.revoked.includes(e.sha256)));
+export const signedCatalog = z.strictObject({ body: z.string().max(maxCatalogBytes), signature });
+export type SignedCatalog = z.infer<typeof signedCatalog>;
+export interface PublicSource {
+  base: string;
+  keyId: string;
+  key: KeyObject;
+  hostVersion: string;
+  platform: string;
+}
+
+export function compareVersions(a: string, b: string) {
+  const other = version.parse(b).split(".").map(Number);
+  return version.parse(a).split(".").reduce((order, part, i) => order || Number(part) - other[i], 0);
+}
+
+export function sha256(data: Uint8Array) {
+  return createHash("sha256").update(data).digest("hex");
+}
+
+function checkSignature(data: Uint8Array, value: string, source: PublicSource) {
+  if (source.key.type !== "public" || source.key.asymmetricKeyType !== "ed25519"
+    || !verify(null, data, source.key, Buffer.from(signature.parse(value), "base64"))) {
+    throw new Error("Invalid connector signature");
+  }
+}
+
+export function verifyCatalog(input: unknown, source: PublicSource) {
+  const signed = signedCatalog.parse(input);
+  const data = Buffer.from(signed.body);
+  if (data.length > maxCatalogBytes) throw new Error("Connector catalog too large");
+  checkSignature(data, signed.signature, source);
+  const result = catalog.parse(JSON.parse(signed.body));
+  if (result.keyId !== source.keyId) throw new Error("Unexpected connector signing key");
+  return result;
+}
+
+export function checkCompatibility(item: PackageEntry, source: PublicSource) {
+  if (source.platform !== item.manifest.platform || compareVersions(source.hostVersion.replace(/-rc\.\d+$/, ""), item.manifest.minHost) < 0) {
+    throw new Error("Incompatible connector");
+  }
+}
+
+export function verifyPackage(data: Buffer, item: PackageEntry, source: PublicSource) {
+  if (data.length !== item.bytes || sha256(data) !== item.sha256) throw new Error("Connector content changed");
+  checkSignature(data, item.signature, source);
+  // Never extract paths or import connector code into Node.
+  const json = gunzipSync(data, { maxOutputLength: maxPackageBytes });
+  const content = archive.parse(JSON.parse(json.toString("utf8")));
+  if (!isDeepStrictEqual(content["manifest.json"], item.manifest)) throw new Error("Connector manifest mismatch");
+  checkCompatibility(item, source);
+  return content;
+}
+
+export function packagePath(item: PackageEntry) {
+  const { id, version } = item.manifest;
+  return id + "/" + id + "-" + version + ".aibot";
+}

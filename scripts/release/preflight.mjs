@@ -53,6 +53,12 @@ const routinePermissions = ["server/peer-checkin.e2e.test.ts", "server/native-of
   "server/native-office/weclaw-permissions.e2e.test.ts", "server/routine-unattended-approval.e2e.test.ts"];
 
 const priorityFlows = [
+  { source: /^(?:server\/(?:connector-adapter\.worker|connector-packages\/[^/]+|routes\/connector-packages|desktop-apps\/connector)|shared\/connector-packages|scripts\/release\/connector-(?:package|catalog|key|publish)|src\/components\/(?:ConnectorPackage|HostedConnector))\.tsx?$/,
+    files: ["server/connector-packages/adapter.test.ts", "server/connector-packages/publisher.test.ts", "server/connector-packages/store.test.ts",
+      "server/connector-packages/packages.e2e.test.ts", "server/connector-packages/distribution.test.ts",
+      "server/connector-packages/hosted.test.ts", "server/desktop-apps/connector.test.ts", "server/im-channels/connector-switch.test.ts",
+      "server/native-office/tmeet-download.test.ts", "server/email/host.test.ts", "server/ride-mcp.test.ts",
+      "src/components/ConnectorPackage.dom.test.ts", "src/lib/connector-inventory.test.ts", "src/components/McpServersPanel.hosted.test.ts"] },
   { source: /^server\/browser\/(?:batch|engines)\.ts$/,
     files: ["server/browser/engines.test.ts", "server/host/browser.test.ts", "server/browser/form-workflow.test.ts", "server/drivers/pi-visible-reply.test.ts", "scripts/testing/browser-input.e2e.test.ts"] },
   { source: /^server\/browser\/(?:chrome\/session-cookies|service)\.ts$/,
@@ -67,8 +73,8 @@ const priorityFlows = [
     files: ["server/drivers/pi-visible-reply.test.ts"] },
   { source: /^(?:electron\/(?:updater(?:-coordinator)?|update-(?:stage|ready|work))\.mjs|server\/update-work\.ts|electron-builder\.release\.yml|scripts\/release\/(?:update-stage\.nsh|(?:stage-manifest|stage-receipt|prepare-release|verify-upgrade|upgrade-companion)\.mjs))$/,
     files: ["electron/updater.test.mjs", "electron/update-stage.test.mjs", "server/update-work.test.ts", "src/components/UpdateIndicator.test.ts", "src/components/AppSettingsRows.updates.dom.test.ts", "src/components/UpdateBanner.test.ts", "src/components/SidebarProfileMenu.updates.test.ts"] },
-  { source: /^(?:server\/(?:native-office-mcp|native-office\/(?:tmeet(?:-connection)?|cli|connections)|routes\/native-office|drivers\/chat-mcp-tools|connector-capabilities)|shared\/native-office|src\/components\/NativeOfficeCard)\.tsx?$/,
-    files: ["server/native-office/tmeet.test.ts", "server/native-office/tmeet.e2e.test.ts", "src/components/NativeOfficeCard.dom.test.ts", "src/components/PluginsPanel.native.test.ts"] },
+  { source: /^(?:server\/(?:native-office-mcp|native-office\/(?:tmeet(?:-connection|-download)?|cli|connections)|routes\/native-office|drivers\/chat-mcp-tools|connector-capabilities)|shared\/native-office|src\/components\/NativeOfficeCard)\.tsx?$/,
+    files: ["server/native-office/tmeet.test.ts", "server/native-office/tmeet-download.test.ts", "server/native-office/tmeet.e2e.test.ts", "src/components/NativeOfficeCard.dom.test.ts", "src/components/PluginsPanel.native.test.ts"] },
   { source: /^(?:server\/(?:steer-queue|drivers\/pi-agent)\.ts|src\/components\/(?:ChatView|Composer|ComposerQueuedMessages)\.tsx)$/,
     files: ["server/steer-queue.test.ts", "server/drivers/pi-agent.test.ts", "src/components/ComposerQueuedMessages.test.ts"] },
   { source: /^(?:server\/(?:(?:routes\/)?setup-request|setup-mode|initial-greeting)|src\/components\/SetupOffer)\.tsx?$/,
@@ -135,6 +141,8 @@ const impactChecks = [
   { source: /^(?:electron\/(?:desktop-notifications|preload)\.|src\/(?:components\/(?:ApprovalReminders|SidebarInboxRow|inbox\/InboxPanel)|state\/approval-reminders|lib\/notify|hooks\/use-external-chat-links)\.)/,
     files: ["src/components/ApprovalReminders.dom.test.ts", "src/hooks/use-external-chat-links.test.ts", "src/lib/notify.test.ts",
       "src/components/inbox/InboxEverywhere.dom.test.ts", "server/place-inbox.e2e.test.ts"] },
+  { source: /^server\/(?:message-db(?:-memory-index)?|memory-(?:navigation|store|read|topics|write-policy)|recall|workspace)\.ts$/,
+    files: ["server/memory-navigation.test.ts", "server/memory-internal-read.e2e.test.ts", "server/recall.test.ts", "server/delete-bot-memory.e2e.test.ts"] },
   { source: /^server\/(?:memory-(?:capture(?:-queue)?|learning|upkeep(?:-reports)?|preference|fact-checks)|host\/conversation-compaction|recall|workspace)\.ts$/,
     files: ["server/memory-continuity.test.ts", "server/memory-capture-restart.e2e.test.ts", "server/memory-context.e2e.test.ts", "server/context-compaction.e2e.test.ts"] },
   { source: /^(?:server\/(?:memory-(?:upgrade|review|upkeep|write-policy|capture|forget)|local-upgrades|routes\/bot-memory)|src\/components\/bot-panel\/(?:MemoryText|use-memory-doc))\.tsx?$/,

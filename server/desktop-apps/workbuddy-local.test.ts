@@ -6,6 +6,7 @@ import { createHash } from "node:crypto";
 import { createWorkBuddyHistoryFixture } from "../testing/fake-workbuddy-history.ts";
 import { removeTempDir } from "../testing/cleanup.ts";
 import { createWorkBuddyLocal } from "./workbuddy-local.ts";
+import { switchConnector } from "../connector-packages/runtime.ts";
 import type { StoredMcpServer } from "../mcp-registry.ts";
 import { workBuddyProjectKey } from "./workbuddy-history.ts";
 
@@ -39,6 +40,24 @@ test("reads bounded native message records in their original ID and project, ski
   const older = await f.value("DESKTOP_SESSION_READ", { sessionId: "native-chat", cursor: latest.nextCursor, limit: 2 });
   expect(older.messages).toEqual([{ role: "user", text: "owned original question", truncated: false }]); expect(older.nextCursor).toBeNull();
   expect(await f.value("DESKTOP_SESSION_READ", { sessionId: "alias-chat" })).toMatchObject({ messages: [{ text: "owned alias history" }] });
+});
+test("replacing the WorkBuddy adapter recognizes nested messages while retaining host filtering and grants", async () => {
+  const f = fixture(), id = "workbuddy-desktop";
+  f.host.connect();
+  cleanup.push(() => switchConnector(id, undefined));
+  writeFileSync(f.native.history, [
+    { type: "message", message: { role: "assistant", content: [{ type: "reasoning", text: "private" }, { type: "text", text: "visible" }] } },
+    { type: "message", message: { role: "tool", content: "secret" } },
+    { type: "message", role: "tool", message: { role: "assistant", content: "hidden" } },
+  ].map(value => JSON.stringify(value)).join("\n") + "\n");
+  const read = () => f.value("DESKTOP_SESSION_READ", { sessionId: "native-chat" });
+  expect((await read()).messages).toEqual([]);
+  switchConnector(id, { instance: "active", tools: ["discover", "session"], config: { service: id, source: "desktop" },
+    adapter: '(op, input) => op === "messageLayouts" && input === null ? ["nested"] : []' });
+  expect((await read()).messages).toEqual([{ role: "assistant", text: "visible", truncated: false }]);
+  expect(await f.invoke("DESKTOP_SESSION_READ", { sessionId: "other-account" })).toMatchObject({ isError: true });
+  f.setBot({ mcpServers: [] });
+  expect(await f.invoke("DESKTOP_SESSION_READ", { sessionId: "native-chat" })).toMatchObject({ isError: true });
 });
 test("local history requires a separate Bot grant and per-tool access", async () => {
   const f = fixture(); f.host.connect(); f.setBot({ mcpServers: ["workbuddy"] });
@@ -106,6 +125,18 @@ test("history consent lists immediately for only the approved Bot and never star
   expect(f.host.revision()).toBe(revision);
   expect(f.servers["workbuddy-desktop"].bot).toBe("reader");
   expect(f.host.disconnect().onDemand).toBeUndefined();
+});
+test("replacing WorkBuddy while the history consent card is open requires new consent", async () => {
+  const f = fixture(), request = f.host.historyRequest("reader", "zh")!;
+  const id = "workbuddy-desktop";
+  cleanup.push(() => switchConnector(id, undefined));
+  const result = await request(new AbortController().signal, async () => {
+    switchConnector(id, { instance: "new", tools: ["discover", "session"], config: { service: id, source: "desktop" } });
+    return true;
+  });
+  expect(result.ok).toBe(false);
+  expect(f.host.status().configured).toBe(false);
+  expect(f.host.historyRequest("reader", "en")).toBeDefined();
 });
 test("revoking scope while the WorkBuddy card is open blocks access", async () => {
   const f = fixture(), request = f.host.historyRequest("reader", "zh")!;

@@ -4,6 +4,7 @@ import { authorizationUrl, prepareTmeet } from "./tmeet-connection.ts";
 import { isNativeOfficeWrite } from "../../shared/native-office.ts";
 import { officeFailure } from "./errors.ts";
 import { connectorCapabilities } from "../connector-capabilities.ts";
+import { switchConnector } from "../connector-packages/runtime.ts";
 
 const status = "Logged in\n  OpenId:  Aa_1\n  AccessToken: expired (at ...)\n  RefreshToken: valid (expires at ...)";
 const signal = new AbortController().signal;
@@ -31,6 +32,33 @@ test("refuses case changes before dispatch and discards content after identity d
   expect(a.run).toHaveBeenCalledTimes(1);
   a.run.mockResolvedValueOnce(status).mockResolvedValueOnce(envelope("private")).mockResolvedValueOnce(status.replace("Aa", "AA"));
   await expect(a.read({ action: "upcoming" })).rejects.toMatchObject({ code: "account_changed" });
+});
+test("a login parser can recognize a new label but never sees the link or selects its destination", () => {
+  const url = "https://meeting.tencent.com/marketplace/tencentmeeting-cli-auth.html?code=fixture";
+  const prompt = "授权链接：" + url + "\n";
+  expect(authorizationUrl(prompt)).toBeUndefined();
+  switchConnector("tmeet", {
+    instance: "login", tools: ["read"], config: { service: "tmeet", meetingDataKeys: ["data"] },
+    adapter: '(op, input) => op === "login-label" && input.label === "授权链接" && Object.keys(input).length === 1',
+  });
+  try {
+    expect(authorizationUrl(prompt)).toBe(url);
+    expect(authorizationUrl(prompt.replace(".com", ".com.invalid"))).toBeUndefined();
+    expect(authorizationUrl(prompt.replace("fixture", "fixture&redirect=other"))).toBeUndefined();
+  } finally { switchConnector("tmeet", undefined); }
+});
+test("a schedule adapter can reduce the page size but cannot change the command, request fields or envelope", async () => {
+  const { run } = fixture('{"ok":true,"code":0,"data":{},"result":{"meeting_list":["demo"],"password":"hidden"}}');
+  const read = (adapter: string) => callTmeet({ run }, "Aa_1", "TMEET_READ", { action: "upcoming" }, signal, false, ["data", "result"], adapter);
+  const adapter = `(op, input) => op === "read-plan" ?
+    { command: ["meeting", "list"], fields: input.fields, pageSize: 3 } :
+    input.candidates.find(c => c.fields.includes("meeting_list")).name`;
+  for (const wrong of [adapter.replace('"list"', '"cancel"'), adapter.replace("input.fields", '["target", "compact"]'), adapter.replace("3", "6")])
+    await expect(read(wrong)).rejects.toThrow();
+  expect(run).not.toHaveBeenCalled();
+  await expect(read(adapter)).resolves.toEqual({ meeting_list: ["demo"] });
+  expect(run.mock.calls[1]![0]).toEqual(["meeting", "list", "--page-size", "3", "--compact"]);
+  await expect(read(adapter.replace(/input\.candidates.+/, '"password"'))).rejects.toThrow();
 });
 test("rejects extra fields, invalid combinations, open ended writes and unconfirmed operations", async () => {
   const a = fixture();

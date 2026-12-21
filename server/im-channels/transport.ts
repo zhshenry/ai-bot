@@ -5,6 +5,17 @@ export interface AppCredentials { appId: string; appSecret: string }
 export interface WeixinCredentials { botId: string; botToken: string; userId?: string; baseUrl: string }
 export type ChannelCredentials = AppCredentials | WeixinCredentials;
 export interface ReplyTarget { group?: boolean; openId: string; contextToken?: string; sequence?: number }
+export interface ChannelConnector {
+  instance: string;
+  textField: "text" | "content";
+  replyLimit: number;
+  tools: readonly string[];
+}
+
+// Alternate message fields must not grant approvals, pair accounts or switch Bots.
+export function mappedCommand(text: string) {
+  return /^(?:\/|(?:allow|deny|answer|允许|拒绝|答复)\s)/i.test(text.trim());
+}
 export interface PrivateTextMessage { group?: boolean; media?: import("./qq-content.ts").QqMedia[]; quote?: string; messageId: string; chatId: string; openId: string; text: string; contextToken?: string }
 export interface ChannelTransport {
   sendPrivate?(openId: string, text: string, uuid: string): Promise<void>;

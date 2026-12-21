@@ -1,7 +1,7 @@
 import { redactSecretsInText } from "../redact.ts";
 import type { QqActions } from "./qq.ts";
 
-export function qqProgress(qq: QqActions, user: string, message: string, sequence: () => number, signal: AbortSignal) {
+export function qqProgress(qq: QqActions, user: string, message: string, sequence: () => number, signal: AbortSignal, limit = 3000) {
   let text = "", index = 0, id: string | undefined, seq: number | undefined;
   let sending: Promise<void> | undefined, failed = false, done = false;
   const typing = setTimeout(() => {
@@ -20,8 +20,8 @@ export function qqProgress(qq: QqActions, user: string, message: string, sequenc
   signal.addEventListener("abort", stop, { once: true });
   return {
     delta(value: string) {
-      if (done || failed || !value || text.length >= 3000) return;
-      text += value.slice(0, 3000 - text.length);
+      if (done || failed || !value || text.length >= limit) return;
+      text += value.slice(0, limit - text.length);
       if (timer) return;
       timer = setTimeout(async () => {
         await sending;

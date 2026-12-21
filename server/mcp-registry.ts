@@ -56,6 +56,7 @@ export function mcpConfiguredRedirectError(value: string): string | null {
   return null;
 }
 export interface StoredRemoteMcpServer extends RemoteMcpSpec {
+  connectorId?: keyof typeof HOSTED_MCP_ENDPOINTS;
   enabled: boolean;
   oauth?: McpOAuthClientConfig;
   resultBudget?: number;
@@ -80,6 +81,7 @@ export interface StdioMcpServerListing {
   bot?: string;
 }
 export interface RemoteMcpServerListing {
+  connectorId?: keyof typeof HOSTED_MCP_ENDPOINTS;
   name: string;
   type: "http" | "sse";
   url: string;
@@ -256,6 +258,7 @@ const oauthClientSchema = z.object({
 }).strict();
 
 const remoteEntrySchema = z.object({
+  connectorId: z.enum(Object.keys(HOSTED_MCP_ENDPOINTS) as (keyof typeof HOSTED_MCP_ENDPOINTS)[]).optional(),
   githubRepositories: z.literal(true).optional(),
   /** Streamable HTTP unless the entry says the older SSE transport. */
   type: z.enum(["http", "sse"]).optional(),
@@ -269,7 +272,7 @@ const remoteEntrySchema = z.object({
   bot: z.string().regex(BOT_ID).optional(),
 }).strict();
 
-const remoteMutationSchema = remoteEntrySchema.extend({
+const remoteMutationSchema = remoteEntrySchema.omit({ connectorId: true }).extend({
   headers: z.record(z.string(), z.union([z.string().max(16_384), z.literal(true)])).optional(),
   runsOn: runsOnSchema.nullable().optional(),
   oauth: oauthClientSchema.extend({
@@ -386,6 +389,11 @@ function parseRemote(raw: unknown, mutation: boolean, existing?: StoredMcpServer
   }
   const badUrl = urlError(parsed.data.url);
   if (badUrl) return { ok: false, error: badUrl };
+  const connectorId = mutation && existing && isRemoteMcpServer(existing) ? existing.connectorId
+    : "connectorId" in parsed.data ? parsed.data.connectorId as keyof typeof HOSTED_MCP_ENDPOINTS | undefined : undefined;
+  if (connectorId && (parsed.data.type === "sse" || parsed.data.url !== HOSTED_MCP_ENDPOINTS[connectorId])) {
+    return { ok: false, error: "A packaged connector cannot change its service address." };
+  }
   const incoming = parsed.data.headers ?? {};
   if (Object.keys(incoming).length > MAX_HEADERS) {
     return { ok: false, error: `Use at most ${MAX_HEADERS} headers.` };
@@ -410,6 +418,7 @@ function parseRemote(raw: unknown, mutation: boolean, existing?: StoredMcpServer
       type: parsed.data.type ?? "http",
       url: parsed.data.url,
       headers: headers.values,
+      ...(connectorId && { connectorId }),
       ...(parsed.data.githubRepositories && { githubRepositories: true as const }),
       ...(oauth.value ? { oauth: oauth.value } : {}),
       enabled: enabledFor(parsed.data.enabled, mutation, existing),
@@ -515,6 +524,7 @@ export function listMcpServers(raw: Record<string, unknown> | undefined): McpSer
         type: server.type,
         url: server.url,
         headerKeys: Object.keys(server.headers).sort(),
+        ...(server.connectorId && { connectorId: server.connectorId }),
         enabled: server.enabled,
         ...(server.resultBudget !== undefined ? { resultBudget: server.resultBudget } : {}),
         apps: server.apps !== false,

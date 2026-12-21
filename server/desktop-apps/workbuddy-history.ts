@@ -5,6 +5,7 @@ import { isAbsolute, join, relative, sep } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { z } from "zod";
 import { discoverDesktopApp } from "./discovery.ts";
+import { runAdapter } from "../connector-packages/adapter.ts";
 import type { WorkBuddyLocalStatus } from "../../shared/workbuddy-local.ts";
 
 export class WorkBuddyHistoryError extends Error {
@@ -67,7 +68,9 @@ function historyPath(source: WorkBuddyHistorySource, account: string, row: WorkB
   throw new WorkBuddyHistoryError("history");
 }
 const cursorSchema = z.object({ id: segment, end: z.number().int().nonnegative(), size: z.number().int().nonnegative(), mtime: z.number(), inode: z.string() }).strict();
+const messageLayouts = z.array(z.enum(["direct", "nested", "nestedByRole"])).min(1).max(3).default(["direct", "nestedByRole"]);
 export function workBuddyHistoryRead(source: WorkBuddyHistorySource, account: string, row: WorkBuddyHistoryRow, cursor: string | undefined, limit: number) {
+  const layouts = messageLayouts.parse(runAdapter("workbuddy-desktop", "messageLayouts", null));
   const file = historyPath(source, account, row), stat = statSync(file), inode = String(stat.ino);
   let end = stat.size;
   if (cursor) {
@@ -83,8 +86,14 @@ export function workBuddyHistoryRead(source: WorkBuddyHistorySource, account: st
   let offset = start + aligned;
   for (const line of lines) {
     const position = offset; offset += Buffer.byteLength(line) + 1; if (!line.trim()) continue;
-    const value = JSON.parse(line), message = value.type === "message" ? value : value.message;
-    if (!message || !["user", "assistant"].includes(message.role) || value.type !== "message" && value.type !== message.role) continue;
+    const value = JSON.parse(line);
+    const message = layouts.map(layout => {
+      if (layout === "nestedByRole") return value.type === value.message?.role ? value.message : null;
+      if (value.type !== "message") return null;
+      if (layout === "nested" && value.role !== undefined) return null;
+      return layout === "direct" ? value : value.message;
+    }).find(item => item && ["user", "assistant"].includes(item.role));
+    if (!message) continue;
     const content: unknown = message.content;
     const text = typeof content === "string" ? content : Array.isArray(content) ? content.filter(part => part?.type === "text" && typeof part.text === "string").map(part => part.text).join("\n") : "";
     if (text.trim()) messages.push({ role: message.role, text: text.slice(0, 32000), truncated: text.length > 32000, offset: position });

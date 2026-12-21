@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
 import { RoutineAppActions } from "./routine-app-actions.ts";
+import { switchConnector } from "./connector-packages/runtime.ts";
 import { VaultStore } from "./vault-store.ts";
 import { RoutineManager, type RoutineInput } from "./routines.ts";
 import { RoutineRequestService, type RoutineRequestMessage, type RoutineRequestOptionCard } from "./routine-requests.ts";
@@ -12,6 +13,22 @@ import type { RoutineRun } from "./routines.ts";
 
 const cleanups: Array<() => void> = [];
 afterEach(() => { for (const cleanup of cleanups.splice(0).reverse()) cleanup(); });
+test.each(["disabled", "updated"])("blocks claiming after a check-in connector was %s during the initial read", async state => {
+  const f = fixture(), routine = f.create();
+  const run = { id: "fixture", botId: routine.botId, appAction: routine.appAction } as RoutineRun;
+  const id = "workbuddy-desktop";
+  cleanups.push(() => switchConnector(id, undefined));
+  f.pauseReads(async () => switchConnector(id, state === "disabled" ? null : {
+    instance: "new", tools: ["discover", "session", "checkin"], config: { service: id, source: "desktop" },
+  }));
+  const checkpoint = vi.fn();
+  const result = await f.actions.execute(run, () => routine, new AbortController().signal, checkpoint);
+  expect(result.status).toBe("blocked");
+  expect(f.connection.checkin).toHaveBeenCalledOnce();
+  expect(f.connection.checkin.mock.calls[0][0]).toBeUndefined();
+  expect(checkpoint).not.toHaveBeenCalled();
+});
+
 function fixture(botReady = false) {
   const directory = mkdtempSync(join(tmpdir(), "aibot-action-")); cleanups.push(() => rmSync(directory, { recursive: true, force: true }));
   const target: RoutineAppAction = { kind: "app-checkin", connectionId: "workbuddy-desktop", accountRef: "a".repeat(64), accountName: "Fixture", connectionRevision: "00000000-0000-4000-8000-000000000001", hostRef: "fixture-host" };

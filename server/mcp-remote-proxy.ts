@@ -21,6 +21,7 @@ import {
 } from "./mcp-directory.ts";
 import {
   MAX_REMOTE_MCP_BYTES,
+  connectorToolAllowed,
   McpHttpError,
   McpRpcError,
   REMOTE_MCP_CONFIG_ENV,
@@ -162,7 +163,9 @@ function remoteStatusText(status: number | undefined): string {
   if (status !== undefined && status >= 500) return `This MCP server had a problem on its side (HTTP ${status}). Try again later.`;
   return status === undefined ? "Remote MCP request failed" : `Remote MCP request failed (HTTP ${status})`;
 }
-const allowed = (name: string) => !directory?.scope || allowsTool(directory.scope, { kind: "mcp", server: directory.server, name });
+const connectorTools = spec.connectorTools;
+const allowed = (name: string) => connectorToolAllowed(connectorTools, name)
+  && (!directory?.scope || allowsTool(directory.scope, { kind: "mcp", server: directory.server, name }));
 
 interface Catalog { tools: ToolDirectory; searched: boolean; ownedLookup?: string }
 const CATALOG_PAGES = 100;

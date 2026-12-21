@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Check,
   CheckCircle2,
@@ -25,6 +25,8 @@ import { reserveConnectionPage } from "@/lib/connector-oauth";
 import { completeMcpSignIn, mcpSignInLink, runMcpSignIn, type McpSignInStatus } from "@/lib/mcp-sign-in";
 import { listenLiveFrames } from "@/lib/live-events";
 import { api, useStore } from "@/state/store";
+import { useConnectorPackage } from "./ConnectorPackage";
+import { HostedConnector, type HostedCardsProps } from "./HostedConnector";
 
 import { McpAppsSwitch } from "./McpAppsSwitch";
 import { Switch } from "./SettingsPrimitives";
@@ -36,7 +38,7 @@ import { AppCatalogRow } from "./AppCatalogRow";
 import type { McpMessage } from "./McpResultBudgetField";
 import { McpServerEditor, type McpServerSubmission } from "./McpServerEditor";
 import { isRemoteMcpListing, type McpServerListing } from "./mcp-draft";
-import { HOSTED_KEY_HEADER, HOSTED_MCP_APPS, hostedConnections, hostedMcpApp, hostedServerName, mcpServerConnected, ownMcpServer, type HostedApp, type HostedConnections, type HostedMcpAppId } from "@/lib/hosted-mcp-apps";
+import { HOSTED_KEY_HEADER, HOSTED_MCP_APPS, hostedConnections, hostedMcpApp, hostedServerName, mcpServerConnected, ownMcpServer, type HostedApp, type HostedMcpAppId } from "@/lib/hosted-mcp-apps";
 import { isRetiredAppServer } from "../../shared/retired-connected-apps";
 import { CHAT_TOOL_LIMIT, chatToolBudgetFit } from "../../shared/tool-budget";
 import { McpAppDetails } from "./McpAppDetails";
@@ -112,19 +114,7 @@ export function connectedLabel(result: Pick<ProbeResult, "tools" | "total">): st
   return fit === "fits" ? connected : `${connected}. ${t(fit === "exceeds" ? "mcp.check.overLimit" : "mcp.check.crowdsLimit", { count, limit: CHAT_TOOL_LIMIT })}`;
 }
 
-export interface HostedCardsProps {
-  /** Whether this app's card shows now (search, filter, category view). A hidden card stays mounted. */
-  shown(id: HostedMcpAppId): boolean;
-  onConnections(connected: HostedConnections): void;
-  /** Every server listed, for the Connected count. */
-  onServers?(servers: McpServerListing[]): void;
-  onOpen?(app: HostedApp): void;
-  onOpenServer?(server: McpServerListing): void;
-  page?: boolean;
-  renderCatalog?(cards: { app: HostedApp; element: ReactNode }[], ownServers: ReactNode[], error: ReactNode): ReactNode;
-  /** Set in the Connected view: which of the person's own switched-on servers show as tiles beside the apps. */
-  ownServers?: { shown(server: McpServerListing): boolean; manage(): void };
-}
+export type { HostedCardsProps };
 
 /** `hostedCards`: render the one-click card of each hosted MCP app (one instance, one server load, one sign-in at a time)
  * instead of the server list. `hideHosted`: leave hosted apps' servers (and Postiz's) out of the list, since their cards show them. */
@@ -137,6 +127,8 @@ export function McpServersPanel({ embedded = false, startAdding = false, onBusy,
   refreshKey?: number;
 } = {}) {
   const { state: store } = useStore();
+  const connector = useConnectorPackage();
+  const onPackages = hostedCards?.onPackages;
   const botName = (id: string) => store.bots?.find((bot) => bot.id === id)?.name ?? id;
   const policy = store.config?.managedPolicy;
   const restricted = Boolean(policy && !policy.mcp.allowCustom);
@@ -200,6 +192,7 @@ export function McpServersPanel({ embedded = false, startAdding = false, onBusy,
         if (generation === loadGeneration.current) {
           setServers(result.servers ?? []);
           updateMcpServers(result.servers ?? []);
+          onPackages?.(result.connectorPackages === true);
         }
       })
       .catch((cause) => {
@@ -208,7 +201,7 @@ export function McpServersPanel({ embedded = false, startAdding = false, onBusy,
       .finally(() => {
         if (generation === loadGeneration.current) setBusy(null);
       });
-  }, []);
+  }, [onPackages]);
 
   useEffect(() => {
     mounted.current = true;
@@ -462,7 +455,7 @@ export function McpServersPanel({ embedded = false, startAdding = false, onBusy,
       const entry = { type: "http", url: app.url, headers: {}, enabled: false,
         oauth: { clientId, clientSecret: secret || true, scopes: app.oauth.scopes } };
       const result = await api(existing ? `/api/mcp/servers/${name}` : "/api/mcp/servers", {
-        method: existing ? "PUT" : "POST", body: JSON.stringify(existing ? entry : { name, ...entry }),
+        method: existing ? "PUT" : "POST", body: JSON.stringify(existing ? entry : { name, ...entry, ...(connector.installed && { connectorId: app.id }) }),
       });
       if (!mounted.current) return;
       added = listed(result.servers).find(server => server.name === name && hostedOf(server) === app);
@@ -500,7 +493,7 @@ export function McpServersPanel({ embedded = false, startAdding = false, onBusy,
     let added: McpServerListing | undefined;
     try {
       const name = hostedServerName(app, servers);
-      const result = await api("/api/mcp/servers", { method: "POST", body: JSON.stringify({ name, type: "http", url: app.url, enabled: false }) });
+      const result = await api("/api/mcp/servers", { method: "POST", body: JSON.stringify({ name, type: "http", url: app.url, enabled: false, ...(connector.installed && { connectorId: app.id }) }) });
       if (!mounted.current) return;
       added = listed(result.servers).find((server: McpServerListing) => server.name === name && hostedOf(server) === app);
       if (!added) throw new Error(t("hostedMcp.setupFailed", { service: app.label }));
@@ -528,7 +521,7 @@ export function McpServersPanel({ embedded = false, startAdding = false, onBusy,
           ...(app.id === "github" && githubRepositories && { githubRepositories: true }) };
         listed((await api(existing ? `/api/mcp/servers/${name}` : "/api/mcp/servers", {
           method: existing ? "PUT" : "POST",
-          body: JSON.stringify(existing ? entry : { name, ...entry }),
+          body: JSON.stringify(existing ? entry : { name, ...entry, ...(connector.installed && { connectorId: app.id }) }),
         })).servers);
         if (app.id === "github") setKeys(current => ({ ...current, [app.id]: "" }));
       }
@@ -700,7 +693,7 @@ export function McpServersPanel({ embedded = false, startAdding = false, onBusy,
             disabled={pending || (servers !== null && !connected && blocked)}
             onClick={(event) => {
               if (("key" in app || app.oauth) && !connected && !setupOpen) keySetupTrigger.current = event.currentTarget;
-              void (servers === null ? load() : connected && server ? setConfirm({ server, action: "signout", card: app }) : keySetupOpen ? cancelKeySetup(app) : oauthSetupOpen ? cancelOauthSetup() : connectHosted(app));
+              void (servers === null ? load() : connected && server ? setConfirm({ server, action: "signout", card: app }) : keySetupOpen ? cancelKeySetup(app) : oauthSetupOpen ? cancelOauthSetup() : connector.connect(() => void connectHosted(app), !!server));
             }}
             className={page ? "ui-button shrink-0 rounded-full px-4" : "inline-flex h-7 min-w-[64px] shrink-0 items-center justify-center gap-2 rounded-full bg-control/80 px-3 text-[13px] font-medium leading-5 text-ink hover:bg-raised-hover disabled:opacity-40"}>
             {pending && (mine || busy === "load") && !setupOpen ? <Loader2 size={14} className="animate-spin" /> : servers === null ? t("connectors.action.retry") : setupOpen ? t("mcp.auth.cancel") : page && savedKey ? t("githubMcp.changeKey") : t(connected ? "connectors.disconnect" : "connectors.action.connect")}
@@ -709,7 +702,7 @@ export function McpServersPanel({ embedded = false, startAdding = false, onBusy,
       <McpAppDetails page={page} app={app} server={server} connected={connected} attention={Boolean(failed || savedKey)} pending={mine || servers === null}
         label={t(servers === null ? "common.checking" : failed ? "desktopDetail.attention" : connected ? "apps.connected" : savedKey ? "githubMcp.saved" : "apps.detail.disconnected")}>
       {"key" in app && keySetupOpen && servers !== null && <form id={`hosted-key-${app.id}`} noValidate className="mt-2 flex flex-col items-start gap-2"
-        onSubmit={(event) => { event.preventDefault(); void connectHosted(app); }}>
+        onSubmit={(event) => { event.preventDefault(); connector.connect(() => void connectHosted(app), !!server); }}>
         <strong className="text-[13px]">1. {t("hub.authorize")}</strong>
         <p id={`hosted-key-hint-${app.id}`} className="text-[12px] leading-relaxed text-ink-secondary">{t(app.key.hint ?? "hostedMcp.keySetupHint", { service: app.label })}</p>
         <button type="button" onClick={() => void openExternalLink(app.key.url)} className="inline-flex items-center gap-1 text-[12px] font-medium text-accent-text hover:underline">
@@ -732,7 +725,7 @@ export function McpServersPanel({ embedded = false, startAdding = false, onBusy,
         </button>
       </form>}
       {app.oauth && oauthSetupOpen && <form id={`hosted-oauth-${app.id}`} className="mt-2 flex flex-col gap-2"
-        onSubmit={event => { event.preventDefault(); void connectHosted(app); }}
+        onSubmit={event => { event.preventDefault(); connector.connect(() => void connectHosted(app), !!server); }}
         onKeyDown={event => { if (event.key === "Escape" && !pending) { event.preventDefault(); event.stopPropagation(); cancelOauthSetup(); } }}>
         <strong className="text-[13px]">1. {t("hub.authorize")}</strong>
         <p className="text-[12px] leading-relaxed text-ink-secondary">{t("gmailMcp.setupHint")}</p>
@@ -744,13 +737,15 @@ export function McpServersPanel({ embedded = false, startAdding = false, onBusy,
           aria-label={t("mcp.oauth.clientSecret")} placeholder={t("mcp.oauth.clientSecret")} className="h-8 min-w-0 rounded-lg bg-inset px-2.5 text-[13px] text-ink focus:outline-none focus:ring-1 focus:ring-accent/50" />
         <button type="submit" className="ui-button ui-button-primary self-end" disabled={pending || !oauthClientId.trim() || !oauthClientSecret.trim() && !(server && isRemoteMcpListing(server) && server.oauth?.clientId === oauthClientId.trim() && server.oauth.clientSecretConfigured)}>{t("gmailMcp.authorize")}</button>
       </form>}
-      {app.oauth && server && !connected && !setupOpen && signingIn !== server.name && <button type="button" className="mt-1 text-[12px] text-ink-secondary hover:text-ink" onClick={event => { keySetupTrigger.current = event.currentTarget; void connectWithOauth(app, server); }}>{t("gmailMcp.changeSetup")}</button>}
+      {app.oauth && server && !connected && !setupOpen && signingIn !== server.name && <button type="button" className="mt-1 text-[12px] text-ink-secondary hover:text-ink" onClick={event => { keySetupTrigger.current = event.currentTarget; connector.connect(() => void connectWithOauth(app, server), true); }}>{t("gmailMcp.changeSetup")}</button>}
       {savedKey && "key" in app && !keys[app.id]?.trim() && !blocked &&
-        <button type="button" disabled={pending} className="ui-button ui-button-secondary self-start" onClick={() => void connectWithKey(app, server, true)}>
+        <button type="button" disabled={pending} className="ui-button ui-button-secondary self-start" onClick={() => connector.connect(() => void connectWithKey(app, server, true), true)}>
           {t("githubMcp.recheck")}
         </button>}
       {failed && <p id={`hosted-key-error-${app.id}`} role="alert" className="mt-1.5 text-[12px] text-danger">{typeof failed === "string" ? failed : t(failed.key, failed.params)}</p>}
       {server && renderSignIn(server)}
+      {page && connected && connector.installed && server && servers?.filter(item => hostedOf(item) === app).length === 1 &&
+        <HostedConnector key={server.name} app={app} server={server} disabled={pending || blocked} saved={next => { if (mounted.current) { loadGeneration.current += 1; listed(next); } }} />}
       {server && result && diagnostics(server, result)}
       {!page && <details className="mt-1 text-[12px] text-ink-secondary">
         <summary className="cursor-pointer">{t("hostedMcp.access")}</summary>

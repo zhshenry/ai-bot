@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { listMessages, openGuard } from "./client.ts";
 import type { EmailAccount } from "./store.ts";
+import { switchConnector } from "../connector-packages/runtime.ts";
 
 const imap = vi.hoisted(() => ({
   search: vi.fn(),
@@ -37,6 +38,24 @@ beforeEach(() => {
 });
 
 describe("Email pagination", () => {
+  it("updates search ordering without fetching any UID outside the requested page", async () => {
+    imap.search.mockResolvedValue([3, 4, 1, 2]);
+    const read = () => listMessages(account, openGuard, { mailbox: "INBOX", limit: 2, beforeUid: 5 });
+    const activate = (adapter: string) => switchConnector("email", {
+      instance: "search", tools: ["read"], config: { service: "email", pageLimit: 20 }, adapter,
+    });
+    try {
+      activate('(op, input) => input.uids.sort((a, b) => b - a).slice(0, input.limit)');
+      expect((await read()).messages.map(item => item.uid)).toEqual([4, 3]);
+      for (const invalid of ["[5]", "[0]", "[1, 1]", "[1, 2, 3]", '["1:*"]']) {
+        activate("() => " + invalid);
+        await expect(read()).rejects.toThrow();
+      }
+      imap.search.mockImplementationOnce(async () => { switchConnector("email", null); return [1, 2]; });
+      await expect(read()).rejects.toThrow();
+      expect(imap.fetch).toHaveBeenCalledOnce();
+    } finally { switchConnector("email", undefined); }
+  });
   it("ends at UID 1 without asking the server for the invalid range 1:0", async () => {
     imap.search.mockRejectedValue(new Error("Invalid UID sequence 1:0"));
     await expect(listMessages(account, openGuard, { mailbox: "INBOX", limit: 20, beforeUid: 1 }))

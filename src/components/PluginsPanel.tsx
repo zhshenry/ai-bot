@@ -14,6 +14,7 @@ import type { LocaleKey } from "@/locales";
 import { isConnectorToolGrantShape } from "@/lib/connector-grants";
 import { connectedInventoryCopy, type ConnectorStatus } from "@/lib/connector-status";
 import { McpServersPanel } from "./McpServersPanel";
+import { ConnectorPackage } from "./ConnectorPackage";
 import { HOSTED_MCP_APPS, hostedMcpApp, ownMcpServer, type HostedApp, type HostedConnections } from "@/lib/hosted-mcp-apps";
 import { isRemoteMcpListing, type McpServerListing } from "./mcp-draft";
 import { matchesCatalogSearch } from "../../shared/app-suggestions";
@@ -137,6 +138,7 @@ export function PluginsPanel() {
   const [appsFilter, setAppsFilter] = useState<AppsFilter>("all");
   const [hostedConnected, setHostedConnected] = useState<HostedConnections | null>(null);
   const [mcpServers, setMcpServers] = useState<McpServerListing[]>([]);
+  const [packages, setPackages] = useState<boolean>();
   const [startAdding, setStartAdding] = useState(false);
   const [managerBusy, setManagerBusy] = useState(false);
   const [issues, setIssues] = useState<Set<string>>(() => new Set());
@@ -285,6 +287,9 @@ export function PluginsPanel() {
     };
   }, [dispatch]);
 
+  const packageId = !detail || detail.kind === "mcp" || detail.kind === "codehub" ? ""
+    : detail.kind === "native" ? detail.definition.instanceId === "cursor" ? "grok" : detail.definition.instanceId
+    : detail.kind === "hosted" ? detail.app.id : detail.kind === "email" ? "email" : detail.id;
   const localVisible = shownClis.length > 0 || shownDesktopApps.length > 0 || filter === "local-ai";
   const localAiSection = <section key="local-ai" hidden={!localVisible} data-apps-section="apps-local-ai-title" aria-labelledby="apps-local-ai-title" className={localVisible ? "flex min-w-0 flex-col gap-2 border-b border-hairline/60 pb-3" : "hidden"}>
     <h2 id="apps-local-ai-title" className="px-2 text-[14px] font-semibold text-ink">{t("piAgent.cliApps")}</h2>
@@ -336,7 +341,7 @@ export function PluginsPanel() {
           <SavedKeysReset notice />
           {filter !== "mcp" && <div data-apps-grid className="@container flex flex-col gap-4 pt-1">
             <CatalogIssues.Provider value={reportIssue}>
-              <McpServersPanel hostedCards={{ shown: (id) => shownHosted.has(id), onConnections: setHostedConnected, onServers: setMcpServers,
+              <McpServersPanel hostedCards={{ shown: (id) => shownHosted.has(id), onConnections: setHostedConnected, onServers: setMcpServers, onPackages: setPackages,
                 onOpen: app => openDetail({ kind: "hosted", app }), onOpenServer: server => openDetail({ kind: "mcp", server }),
                 ...(filter === "connected" || filter === "attention" ? { ownServers: { shown: ownServerShown, manage: () => chooseFilter("mcp") } } : {}),
                 renderCatalog: (cards, ownCards, error) => <>{error}{categories.map(({ id, label }) => {
@@ -372,6 +377,7 @@ export function PluginsPanel() {
           </div>}
         </div>
         {detail && <div data-app-detail={detail.kind} className="min-h-0 flex-1 overflow-y-auto px-5 pb-7 pt-3 sm:px-7">
+          <ConnectorPackage key={packageId} id={packageId} name={appDetailName(detail)} enabled={packages}>
           {detail.kind === "native" && <NativeCliAppCard key={detail.definition.instanceId} definition={detail.definition} page
             instance={detail.definition.instanceId === "grok" ? preferredGrokCli(grokSources)
               : instances.find(instance => instance.instanceId === detail.definition.instanceId && instance.driverKind === detail.definition.driverKind)}
@@ -381,9 +387,10 @@ export function PluginsPanel() {
           {detail.kind === "desktop-app" && <DesktopAppCard key={detail.id} id={detail.id} refreshKey={cardsRefresh} onConnection={desktopConnection(detail.id)} />}
           {detail.kind === "messaging" && messaging && <ImChannelCard key={detail.id} channel={detail.id} />}
           {detail.kind === "email" && <EmailCard page onConnection={setEmailConnected} />}
-          {detail.kind === "hosted" && <McpServersPanel hostedCards={{ page: true, shown: id => id === detail.app.id, onConnections: setHostedConnected, onServers: setMcpServers }} />}
+          {detail.kind === "hosted" && <McpServersPanel hostedCards={{ page: true, shown: id => id === detail.app.id, onConnections: setHostedConnected, onServers: setMcpServers, onPackages: setPackages }} />}
           {detail.kind === "mcp" && <McpServersPanel hostedCards={{ page: true, shown: () => false, onConnections: setHostedConnected,
             ownServers: { shown: server => server.name === detail.server.name, manage: () => { backToList(); chooseFilter("mcp"); } } }} />}
+          </ConnectorPackage>
         </div>}
         {appGrants.changing && <AppGrantPrompt key={appGrants.changing} app={appGrants.changing === "email" ? t("email.title") : appGrants.changing}
           slug={appGrants.changing} bots={appGrants.bots} onDone={appGrants.done} onDismiss={appGrants.dismiss} />}

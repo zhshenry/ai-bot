@@ -1,3 +1,4 @@
+import { localConnectorAllows } from "./connector.ts";
 import { z } from "zod";
 import { allowsTool, canUseMcpServer } from "../../shared/tool-scope.ts";
 import { isWorkBuddyServer, WORKBUDDY_MCP_TOOLS, WORKBUDDY_SERVER, type WorkBuddyCheckin, type WorkBuddyTool } from "../../shared/workbuddy.ts";
@@ -17,7 +18,7 @@ const errorResult = (error: unknown) => ({ isError: true, content: [{ type: "tex
 
 export function createWorkBuddyHost(deps: { connection: WorkBuddyConnection; bot(id: string): Bot | null | undefined; mint(botId: string, turn: Turn, revision: string): string; canClaim(turn: Capability): boolean; botCheckin?(turn: Capability): BotCheckin | undefined; origin: string }) {
   function allowed(bot: Bot | null | undefined, name: WorkBuddyTool): boolean {
-    return !!bot && (!bot.mcpServers || bot.mcpServers.includes(WORKBUDDY_SERVER)) && canUseMcpServer(bot.toolScope, WORKBUDDY_SERVER)
+    return localConnectorAllows("workbuddy-desktop", "checkin") && !!bot && (!bot.mcpServers || bot.mcpServers.includes(WORKBUDDY_SERVER)) && canUseMcpServer(bot.toolScope, WORKBUDDY_SERVER)
       && allowsTool(bot.toolScope, { kind: "mcp", server: WORKBUDDY_SERVER, name });
   }
   return {

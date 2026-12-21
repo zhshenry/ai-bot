@@ -3,6 +3,7 @@
 // merge. The tools run here, in the server: the box gets a turn's capability, never the password or a way to a mail server.
 import { readdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
+import { isDeepStrictEqual } from "node:util";
 
 import { EMAIL_MCP_SERVER, EMAIL_SLUG, type EmailToolName } from "../../shared/email.ts";
 import { connectorAccessDecision, describeConnectorScopes, type ConnectorScopes } from "../../shared/connector-scopes.ts";
@@ -19,6 +20,8 @@ import { sendingProblem, type EmailService } from "./service.ts";
 import type { EmailAccount } from "./store.ts";
 import { EMAIL_TOOLS, emailError, emailText, emailToolCallProblem, isEmailRead, isEmailToolName, type EmailTool, type EmailToolResult } from "./tools.ts";
 import { serverTurnedOff } from "../drivers/agents-tool-groups.ts";
+import { activeConnector, connectorAllows } from "../connector-packages/runtime.ts";
+import { runAdapter } from "../connector-packages/adapter.ts";
 
 export const EMAIL_INTERNAL_MCP_PATH = "/api/internal/email/mcp";
 
@@ -49,6 +52,7 @@ export interface EmailHostDeps {
 
 /** Whether this bot gets the Email tools at all: off with connected apps off, or with a scope or grant record that leaves it out. */
 export function emailAllowedFor(bot: Pick<EmailBot, "connectorScopes" | "connectorTools">): boolean {
+  if (!connectorAllows("email", "read")) return false;
   if (bot.connectorScopes && !Object.hasOwn(bot.connectorScopes.apps, EMAIL_SLUG)) return false;
   if (bot.connectorTools !== undefined && !Object.hasOwn(bot.connectorTools, EMAIL_SLUG)) return false;
   return true;
@@ -59,12 +63,38 @@ const action = (name: string) => { const words = name.replace(/^EMAIL_/u, "").re
 type Verdict = { ok: true; rule: string } | { ok: false; text: string; rule: string };
 
 export function emailAccess(bot: EmailBot, name: string): Verdict {
+  if (!connectorAllows("email", name === "EMAIL_SEND_MESSAGE" ? "send" : "read")) {
+    return { ok: false, rule: "connector:email", text: "This Email connector does not allow the requested operation." };
+  }
   if (!emailAllowedFor(bot)) return { ok: false, rule: `scope:${EMAIL_SLUG}:app`, text: connectorScopeRefusalText({ kind: "tools", invoked: name, names: [name] }, "app", bot.name, "Email", action(name)) };
   const verdict = evaluateConnectorTools([name], bot.connectorTools, [EMAIL_SLUG]);
   if (!verdict.allowed) return { ok: false, rule: `connectorTools.${EMAIL_SLUG}`, text: connectorRefusalText(verdict.denials) };
   const access = connectorAccessDecision(bot.connectorScopes, [{ slug: name }], [EMAIL_SLUG]);
   if (!access.ok) return { ok: false, rule: `scope:${EMAIL_SLUG}:${access.reason}`, text: connectorScopeRefusalText({ kind: "tools", invoked: name, names: [name] }, access.reason, bot.name, "Email", action(name)) };
   return { ok: true, rule: verdict.legacy ? `scope:${EMAIL_SLUG}` : verdict.rule };
+}
+
+function pageSize(name: EmailToolName, requested: number | undefined) {
+  const config = activeConnector("email")?.config;
+  const pageLimit = config && "pageLimit" in config ? config.pageLimit : LIST_MAX;
+  const limit = Math.min(requested ?? 20, LIST_MAX, pageLimit);
+  const result = runAdapter("email", "page", { name, limit, pageLimit });
+  if (result === undefined) return limit;
+  if (typeof result !== "number" || !Number.isInteger(result) || result < 1 || result > limit) throw new Error("Invalid page size");
+  return result;
+}
+
+function replyChain(ancestors: string[], parent?: string) {
+  const ids = new Map([...new Set(ancestors)].map((value, index) => [value, index]));
+  const indices = runAdapter("email", "reply-chain", {
+    ancestors: ancestors.map(value => ids.get(value)), parent: parent ? ids.get(parent) ?? null : null,
+  });
+  if (indices === undefined) return ancestors;
+  if (!Array.isArray(indices) || indices.length > ancestors.length || indices.some((index, i) =>
+    !Number.isInteger(index) || index < 0 || index >= ancestors.length || (i > 0 && index <= indices[i - 1]))) {
+    throw new Error("Invalid mail references");
+  }
+  return indices.map(index => ancestors[index]!);
 }
 
 export function createEmailHost(deps: EmailHostDeps) {
@@ -82,7 +112,7 @@ export function createEmailHost(deps: EmailHostDeps) {
     }
   });
   const run = { listMailboxes, listMessages, readMessage, searchMessages, sendMessage, ...deps.run };
-  const allowedHere = () => deps.appAllowed?.() ?? true;
+  const allowedHere = () => connectorAllows("email", "read") && (deps.appAllowed?.() ?? true);
   const shown = (bot: EmailBot) => emailAllowedFor(bot) && !serverTurnedOff(bot.toolsOff, "email");
   const mounts = (bot: EmailBot) => allowedHere() && service.mounted() && shown(bot);
 
@@ -97,7 +127,7 @@ export function createEmailHost(deps: EmailHostDeps) {
   async function call(name: EmailToolName, args: Record<string, any>, mailbox: EmailAccount, capability: { botId: string; threadId: string }, assertActive: () => void): Promise<EmailToolResult> {
     const { guard } = service;
     const box = typeof args.mailbox === "string" && args.mailbox ? args.mailbox : "INBOX";
-    const limit = Math.min(args.limit ?? 20, LIST_MAX);
+    const limit = name === "EMAIL_LIST_MESSAGES" || name === "EMAIL_SEARCH_MESSAGES" ? pageSize(name, args.limit) : 0;
     const from = mailbox.address;
     switch (name) {
       case "EMAIL_LIST_MAILBOXES": return emailText({ account: from, mailboxes: await run.listMailboxes(mailbox, guard) });
@@ -108,9 +138,10 @@ export function createEmailHost(deps: EmailHostDeps) {
         let threading = {};
         if (args.reply_to_uid) {
           const original = await run.readMessage(mailbox, guard, { mailbox: box, uid: args.reply_to_uid });
+          assertActive();
           // RFC 5322 section 3.6.4: keep the parent's ancestors, then append its own ID.
           const ancestors = original.references ?? (original.inReplyTo && /^<[^<>\s]+>$/u.test(original.inReplyTo) ? [original.inReplyTo] : []);
-          const references = [...ancestors, ...(original.messageId ? [original.messageId] : [])];
+          const references = [...replyChain(ancestors, original.messageId), ...(original.messageId ? [original.messageId] : [])];
           threading = { ...(original.messageId ? { inReplyTo: original.messageId } : {}), ...(references.length ? { references: references.join(" ") } : {}) };
         }
         return emailText({ account: from, ...await run.sendMessage(mailbox, guard, { to: args.to, subject: args.subject, text: args.text, ...pick(args, ["cc", "bcc", "html", "inline_images"]), ...threading }, assertActive) });
@@ -133,15 +164,22 @@ export function createEmailHost(deps: EmailHostDeps) {
       const grant = bot.connectorTools?.[EMAIL_SLUG];
       const granted = grant && grant.tools !== "*" ? ` Of the email tools, this bot was granted only: ${grant.tools.join(", ")}.` : "";
       const cantSend = service.store.list().flatMap((one) => { const problem = sendingProblem(one); return problem ? [EMAIL_CANT_SEND_PROMPT(one.address, problem)] : []; }).join("");
-      return EMAIL_PROMPT(service.store.list().map((one) => one.address)) + cantSend + granted + describeConnectorScopes(scopes);
+      return EMAIL_PROMPT(service.store.list().map((one) => one.address), connectorAllows("email", "send")) + cantSend + granted + describeConnectorScopes(scopes);
     },
-    toolListing: () => (service.status().state === "unavailable" ? null : { email: EMAIL_TOOLS.map(({ name, description }) => ({ name, description })) }),
+    toolListing: () => (!allowedHere() || service.status().state === "unavailable" ? null : {
+      email: EMAIL_TOOLS.filter(tool => isEmailRead(tool.name) || connectorAllows("email", "send")).map(({ name, description }) => ({ name, description })),
+    }),
 
     /** The JSON-RPC entry the harness proxy reaches: tools/list (what this bot may run) and tools/call (validate, verdict, run). */
     async handle(body: unknown, capability: { botId: string; threadId: string }, assertActive: () => void): Promise<{ tools: EmailTool[]; instructions: string } | EmailToolResult> {
       const request = (body ?? {}) as { method?: unknown; params?: unknown };
       // Re-read the live bot on every call, so a permission change wins over a request authenticated under the old one.
-      const verdict = (name: string): Verdict => { const bot = deps.bot(capability.botId); return bot ? emailAccess(bot, name) : { ok: false, text: "This bot no longer exists.", rule: "bot" }; };
+      const verdict = (name: string): Verdict => {
+        const bot = deps.bot(capability.botId);
+        if (!bot) return { ok: false, text: "This bot no longer exists.", rule: "bot" };
+        if (!allowedHere() || serverTurnedOff(bot.toolsOff, "email")) return { ok: false, rule: "connector:email", text: "Email is disabled." };
+        return emailAccess(bot, name);
+      };
       if (request.method === "tools/list") {
         assertActive();
         return { tools: EMAIL_TOOLS.filter((tool) => verdict(tool.name).ok), instructions: EMAIL_INSTRUCTIONS };
@@ -161,13 +199,20 @@ export function createEmailHost(deps: EmailHostDeps) {
       if ("content" in mailbox) return mailbox;
       const cantSend = name === "EMAIL_SEND_MESSAGE" ? sendingProblem(mailbox) : undefined;
       if (cantSend) return emailError(EMAIL_CANT_SEND_TEXT(mailbox.address, cantSend));
+      const instance = activeConnector("email")?.instance;
+      const stillGranted = () => instance === activeConnector("email")?.instance && verdict(name).ok
+        && isDeepStrictEqual(service.store.get(mailbox.address), mailbox);
       // Before anything comes back: a failure halfway must not leave mail in a conversation not marked as outside work.
       if (isEmailRead(name)) deps.markOutside(capability.threadId);
       let result: EmailToolResult;
       try {
-        result = await call(name, args, mailbox, capability, assertActive);
+        result = await call(name, args, mailbox, capability, () => {
+          assertActive();
+          if (!stillGranted()) throw new EmailError("refused", "Email permissions or the mailbox changed before sending.");
+        });
       } catch (error) {
         if (error instanceof SendingError) {
+          if (error.fault === "no-answer") return emailError(`Delivery is unknown. ${error.message} Check the delivery status before sending again. Do not retry automatically.`);
           if (!LASTING_SENDING_FAULTS.has(error.fault)) return emailError(EMAIL_NOT_SENT_TEXT(error.message));
           service.store.markSendingProblem(mailbox, error.message);
           return emailError(EMAIL_CANT_SEND_TEXT(mailbox.address, error.message));
@@ -179,6 +224,7 @@ export function createEmailHost(deps: EmailHostDeps) {
           : failed.message);
       }
       assertActive();
+      if (isEmailRead(name) && !stillGranted()) return emailError("The mailbox or permissions changed during the read.");
       if (mailbox.problem && !result.isError) service.store.markProblem(mailbox.address, mailbox.password, undefined);
       if (name === "EMAIL_SEND_MESSAGE" && !result.isError) {
         deps.appendMessage(capability.threadId, {
@@ -202,7 +248,7 @@ export function createEmailHost(deps: EmailHostDeps) {
     /** Merges {email:{connected}} into the Cloud health connectors report, only while a mailbox is saved. */
     health(base: Promise<Record<string, { connected: boolean; pending?: boolean }>> | null) {
       if (!service.mounted()) return base;
-      const email = { connected: service.store.list().some((one) => !one.problem) };
+      const email = { connected: allowedHere() && service.store.list().some((one) => !one.problem) };
       return (base ?? Promise.resolve({})).then((connectors) => ({ ...connectors, email }), () => ({ email }));
     },
   };

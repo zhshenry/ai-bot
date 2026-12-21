@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { isRetiredAppServer, RETIRED_APP_MESSAGE } from "../../shared/retired-connected-apps.ts";
 import { userError, userErrorFields } from "../user-errors.ts";
 import { hostedWorkspaceConfiguration } from "../deployment-policy.ts";
@@ -13,6 +14,17 @@ import { isLoopbackHost, isProxied, provesSameOrigin, requestOrigin } from "../r
 import { PASS, type RouteHandler } from "./table.ts";
 import type { json } from "../harness/http.ts";
 import { sessionMember } from "../team-session.ts";
+import { HOSTED_MCP_ENDPOINTS } from "../../shared/hosted-mcp.ts";
+import { activeConnector } from "../connector-packages/runtime.ts";
+import { configuredConnectorSource } from "../connector-packages/source.ts";
+import { ownerOrAdmin, fromPairedDevice } from "../request-auth.ts";
+
+function connectorFor(server: StoredMcpServer, id: unknown) {
+  if (!isRemoteMcpServer(server) || server.type !== "http" || server.bot || server.runsOn || server.connectorId
+    || typeof id !== "string" || !Object.hasOwn(HOSTED_MCP_ENDPOINTS, id)) return;
+  const key = id as keyof typeof HOSTED_MCP_ENDPOINTS;
+  if (server.url === HOSTED_MCP_ENDPOINTS[key] && activeConnector(key)) return key;
+}
 
 type ListedMcpServer = { name: string; enabled: boolean; bot?: string; offFor?: readonly string[] };
 
@@ -56,6 +68,14 @@ export interface McpServerRouteDeps extends Pick<McpConfigDeps, "cfg" | "session
 }
 
 export function createMcpServerRoutes(deps: McpServerRouteDeps): RouteHandler {
+  const revisions = new WeakMap<object, string>();
+  const revision = (name: string) => {
+    const raw = cfg.mcpServers?.[name];
+    if (!raw || typeof raw !== "object") return;
+    const id = revisions.get(raw) ?? randomUUID();
+    revisions.set(raw, id);
+    return id;
+  };
   const withServerDetails = <T,>(body: T): T => {
     const hasApps = deps.appCatalog?.hasApps;
     const servers = (body as { servers?: unknown }).servers;
@@ -66,6 +86,7 @@ export function createMcpServerRoutes(deps: McpServerRouteDeps): RouteHandler {
       servers: servers.map((server: { name?: unknown }) => {
         const known = typeof server?.name === "string" ? hasApps?.(server.name) : undefined;
         return { ...server, scope: typeof server.name === "string" && personal.includes(server.name) ? "person" : "team",
+          ...(configuredConnectorSource() && typeof server.name === "string" && { connectorRevision: revision(server.name) }),
           ...(known === undefined ? {} : { hasApps: known }) };
       }),
     };
@@ -79,8 +100,20 @@ export function createMcpServerRoutes(deps: McpServerRouteDeps): RouteHandler {
     ? send(res, result.status, withServerDetails(result.body))
     : send(res, result.status, { error: result.error, ...userErrorFields(result), ...(result.code ? { code: result.code } : {}) });
   return async ({ req, res, path, method, auth, json, readBody }) => {
+    const packages = !!configuredConnectorSource() && ownerOrAdmin(auth) && !fromPairedDevice(req, auth)
+      && !isProxied(req) && isLoopbackHost(req.headers.host);
     if (method === "GET" && path === "/api/mcp/servers") {
-      return json(res, 200, withServerDetails(mcpServerResponse()));
+      return json(res, 200, { ...withServerDetails(mcpServerResponse()), ...(packages && { connectorPackages: true }) });
+    }
+    const bind = /^\/api\/mcp\/servers\/([a-z][a-z0-9_-]{0,31})\/connector$/.exec(path);
+    if (bind && method === "POST") {
+      if (!packages || !req.headers["content-type"]?.startsWith("application/json")) return json(res, 403, { error: "Local owner required" });
+      const body = await readBody(req);
+      const parsed = parseStoredMcpServer(bind[1], cfg.mcpServers?.[bind[1]]);
+      const id = parsed.ok && connectorFor(parsed.server, body?.connectorId);
+      if (!parsed.ok || !id || !isRemoteMcpServer(parsed.server) || !body?.connectorRevision
+        || body.connectorRevision !== revision(bind[1])) return json(res, 409, { error: "Connector binding changed" });
+      return answer(res, json, config.replace(bind[1], { ...parsed.server, connectorId: id }));
     }
 
     const budgetOf = /^\/api\/bots\/([\w-]+)\/tool-budget$/.exec(path);
@@ -189,6 +222,11 @@ export function createMcpServerRoutes(deps: McpServerRouteDeps): RouteHandler {
       const name = typeof body?.name === "string" ? body.name : "";
       const parsed = parseMcpServerMutation(name, mcpServerBody(body));
       if (!parsed.ok) return json(res, 400, { error: parsed.error });
+      if (body?.connectorId !== undefined) {
+        const id = packages && connectorFor(parsed.server, body.connectorId);
+        if (!id || !isRemoteMcpServer(parsed.server)) return json(res, 409, { error: "Connector unavailable" });
+        parsed.server.connectorId = id;
+      }
       const placed = deps.place ? await deps.place(parsed.server, auth) : { ok: true as const, server: parsed.server };
       if (!placed.ok) return json(res, 409, { error: placed.error });
       const added = config.add(name, placed.server, vaultKeysOf(body, ownsVault()));

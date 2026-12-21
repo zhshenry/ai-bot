@@ -1,3 +1,5 @@
+import { localConnectorAllows, localConnectorGuard } from "../desktop-apps/connector.ts";
+import { nativeAppVersion } from "../native-apps.ts";
 import { agentEndpointAddress, discoverAgentEndpointModels, hasExplicitModel, isGatewayEndpoint } from "../agent-endpoint-models.ts";
 import { codexEndpointSchema, codexEndpointUpdateSchema, newCodexEndpoint, updateCodexEndpoint, withCodexEndpointInfo, isCodexEndpoint } from "../codex-endpoints.ts";
 import { userError, userErrorFields } from "../user-errors.ts";
@@ -68,7 +70,7 @@ export interface InstanceRouteDeps {
   persistProviderInstance(instanceId: string, instances: InstanceConfigMap, options?: { contextBudgetsOnly: true }): Promise<void>;
   configStatus(): ConfigStatus;
   broadcast(payload: Record<string, unknown>): void;
-  testCliBinary(cli: string, driver: (typeof BUILT_IN_DRIVERS)[number] | undefined): Promise<unknown>;
+  testCliBinary: typeof import("../cli-probe.ts").testCliBinary;
   cliProbeEnvironment(): NodeJS.ProcessEnv;
   threadBusy(botId: string, threadId: string): boolean;
   botForThread(botId: string, threadId: string): Pick<{ modelSelection: ModelSelection }, "modelSelection"> | null;
@@ -391,7 +393,7 @@ export function createInstanceRoutes(deps: InstanceRouteDeps): RouteHandler {
         action = body.action;
       }
       const id = statusPlugin[1], entry = instanceConfigs(cfg)[id], target = registry.cliTarget(id);
-      if (!entry?.cliConnected || entry.enabled === false || entry.driver !== "codex" || !isNativeConnection(entry.driver, entry.config)
+      if ((action !== "remove" && !localConnectorAllows(id, "session")) || !entry?.cliConnected || entry.enabled === false || entry.driver !== "codex" || !isNativeConnection(entry.driver, entry.config)
         || target?.driverKind !== "codex" || !target.cli) return json(res, 409, { error: "Connect native Codex first." });
       try {
         const state = await codexStatusPlugin(target.cli, entry.environment ?? {}, action);
@@ -515,6 +517,10 @@ export function createInstanceRoutes(deps: InstanceRouteDeps): RouteHandler {
       const driver = typeof body?.driver === "string" ? BUILT_IN_DRIVERS.find((d) => d.driverKind === body.driver) : undefined;
       // testCliBinary uses a credential-redacted environment, so wrapper arguments cannot read inherited secrets.
       const probe = await testCliBinary(cli, driver);
+      if (driver && probe.ok && probe.version) {
+        try { probe.version = nativeAppVersion(driver.driverKind, cli, probe.version); }
+        catch { return json(res, 200, { ok: false, message: "The connector could not read the CLI version." }); }
+      }
       return json(res, 200, probe);
     }
 
@@ -589,7 +595,8 @@ export function createInstanceRoutes(deps: InstanceRouteDeps): RouteHandler {
           if (!definition || !isNativeConnection(entry.driver, entry.config)) return json(res, 400, { ...userError("serverError.instance.cliConnectionUnsupported") });
           if (body.cliConnected) {
             const instance = registry.get(instanceId);
-            if (entry.enabled === false || !instance?.nativeConfig || (await instance.snapshot()).state !== "available") {
+            const available = localConnectorGuard(instanceId, "session");
+            if (!available() || entry.enabled === false || !instance?.nativeConfig || (await instance.snapshot()).state !== "available" || !available()) {
               return json(res, 409, { ...userError("serverError.instance.cliConnectionUnavailable", { name: definition.name }) });
             }
           }

@@ -3,6 +3,8 @@ import { join } from "node:path";
 import { writeFileAtomic } from "../atomic.ts";
 import { decryptBrowserState, encryptBrowserState } from "../secret-cipher.ts";
 import { workspaceVaultKey } from "../vault-key.ts";
+import { runAdapter } from "../connector-packages/adapter.ts";
+import { z } from "zod";
 import type { CodeAIApi, CodeAISession } from "./codeai-api.ts";
 
 export type CodeAIPage = { sessionId?: string; projectPath?: string; offset: number; limit: number };
@@ -13,12 +15,18 @@ type Snapshot = { revision: string; botId: string; at: number } & (
 );
 const maxBytes = 4 * 1024 * 1024;
 const lifetime = 7 * 86400_000;
-function chat(session: CodeAISession) {
-  return { sessionId: session.id, projectPath: session.projectPath!, title: (session.summary || session.name || session.id).slice(0, 300), model: session.model,
+const titleFields = z.array(z.enum(["summary", "name"])).min(1).max(2).default(["summary", "name"]);
+function chats(sessions: CodeAISession[]) {
+  const fields = titleFields.parse(runAdapter("codeai-desktop", "titleFields", null));
+  return sessions.map(session => chat(session, fields));
+}
+function chat(session: CodeAISession, fields: ("summary" | "name")[]) {
+  const title = fields.map(key => session[key]).find(Boolean) || session.id;
+  return { sessionId: session.id, projectPath: session.projectPath!, title: title.slice(0, 300), model: session.model,
     engine: session.agentProvider ?? null, updatedAt: session.updatedAt, status: "unknown" };
 }
 export function codeAIList(sessions: CodeAISession[], { offset, limit }: CodeAIPage) {
-  return { sessions: sessions.slice(offset, offset + limit).map(chat), total: sessions.length,
+  return { sessions: chats(sessions.slice(offset, offset + limit)), total: sessions.length,
     nextOffset: offset + limit < sessions.length ? offset + limit : null, untrusted: true, offline: false as const };
 }
 
@@ -45,7 +53,7 @@ export class CodeAIHistory {
       const key = "codeai-history:" + secret;
       const current: Snapshot = { revision, botId, at: Date.now(), ...(history
         ? { kind: "read" as const, id: args.sessionId!, project: args.projectPath!, messages: history.messages, total: history.total }
-        : { kind: "list" as const, rows: sessions.slice(0, 500).map(chat), total: sessions.length }) };
+        : { kind: "list" as const, rows: chats(sessions.slice(0, 500)), total: sessions.length }) };
       const rows = this.load(key, revision).filter(row => {
         if (row.botId !== botId) return true;
         if (row.kind === "list") return current.kind !== "list";

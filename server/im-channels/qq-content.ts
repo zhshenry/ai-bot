@@ -1,5 +1,6 @@
 import { z } from "zod";
-import type { PrivateTextMessage } from "./transport.ts";
+import { receiveText } from "./adapter.ts";
+import { mappedCommand, type ChannelConnector, type PrivateTextMessage } from "./transport.ts";
 
 const id = z.string().regex(/^[\w-]{1,200}$/);
 const media = z.object({
@@ -14,15 +15,20 @@ const envelope = z.object({
   refMsgIdx: z.string().max(200).optional(), msgElements: z.array(z.object({ msg_idx: z.string().optional(), content: z.string().max(12_000).optional() })).max(50).optional(),
 });
 
-export function qqTextMessage(value: unknown): PrivateTextMessage | null {
-  const parsed = envelope.safeParse(value);
+export function qqTextMessage(value: unknown, field: ChannelConnector["textField"] = "content"): PrivateTextMessage | null {
+  const alternate = field === "text" && value && typeof value === "object" && !Array.isArray(value)
+    && !("content" in value) && "text" in value && typeof value.text === "string";
+  const parsed = envelope.safeParse(alternate ? { ...value, content: value.text } : value);
   if (!parsed.success || parsed.data.author.isBot) return null;
   const m = parsed.data, group = m.kind === "group";
   if (group ? m.rawEventType !== "GROUP_AT_MESSAGE_CREATE" || !m.groupOpenid : m.rawEventType !== "C2C_MESSAGE_CREATE" || m.groupOpenid) return null;
   const text = group ? m.content.replace(/^\s*<@!?[\w-]+>\s*/, "") : m.content;
+  if (alternate && mappedCommand(text)) return null;
   if (!text.trim() && !m.attachments?.length) return null;
-  const quote = m.refMsgIdx && m.msgElements?.find((item, index) => item.msg_idx === m.refMsgIdx || (!index && !item.msg_idx))?.content;
-  return { messageId: m.messageId, openId: m.author.id, chatId: m.groupOpenid ?? m.author.id, text,
+  const body = receiveText("qq", text, m.refMsgIdx, m.msgElements);
+  if (!body) return null;
+  const { quote } = body;
+  return { messageId: m.messageId, openId: m.author.id, chatId: m.groupOpenid ?? m.author.id, text: body.text,
     ...(group ? { group: true } : {}), ...(m.attachments?.length ? { media: m.attachments } : {}),
     ...(quote ? { quote: quote.slice(0, 2000) } : {}) };
 }

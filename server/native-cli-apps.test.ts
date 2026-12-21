@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { AnyProviderDriver, DriverCreateInput, InstanceConfigMap, RuntimeEvent, SendTurnInput } from "./contracts.ts";
 import { createNativeCliApps } from "./native-cli-apps.ts";
+import { switchConnector } from "./connector-packages/runtime.ts";
 import { makeFakeDriver } from "./testing/fake-driver.ts";
 
 vi.mock("./native-cli-provider.ts", () => ({ createNativeCliInstance: (input: DriverCreateInput<unknown>, driver: AnyProviderDriver) => driver.create(input) }));
@@ -97,6 +98,23 @@ describe("CLI application delegation", () => {
     expect(answer).toHaveBeenCalledWith(expect.objectContaining({ command: { command: "git status", cwd: "C:/fixture", providerInstanceId: "claude" }, commandLine: "git status" }));
     child.emit({ eventId: "done", type: "turn.completed", provider: "claudeAgent", threadId, createdAt: new Date().toISOString(), ok: false });
     expect((await pending).ok).toBe(false);expect(fake.disposed).toEqual(["claude"]);
+  });
+
+  it("does not transfer a pending CLI approval to a new connector version", async () => {
+    const { apps, fake, send, respond } = setup(true);
+    const abort = new AbortController();
+    const pending = apps.run("claude", "Inspect", parent, abort.signal, async () => {
+      switchConnector("claude", { instance: "new", tools: ["discover", "session"], config: { service: "claude", source: "cli" } });
+      return { behavior: "allow" };
+    });
+    try {
+      await vi.waitFor(() => expect(send).toHaveBeenCalledOnce());
+      const child = fake.created.get("claude")!, threadId = send.mock.calls[0][0].threadId;
+      child.emit({ eventId: "ask", type: "request.opened", provider: "claudeAgent", threadId, createdAt: new Date().toISOString(), requestId: "approval", requestType: "permission", tool: "Bash", summary: "fixture" });
+      await vi.waitFor(() => expect(respond).toHaveBeenCalledWith(threadId, "approval", { behavior: "deny" }));
+      child.emit({ eventId: "done", type: "turn.completed", provider: "claudeAgent", threadId, createdAt: new Date().toISOString(), ok: false });
+      expect((await pending).ok).toBe(false);
+    } finally { abort.abort(); switchConnector("claude", undefined); }
   });
 
   it("interrupts and disposes a child that does not emit a completion after cancellation", async () => {

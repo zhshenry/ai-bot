@@ -1,3 +1,4 @@
+import { localConnectorAllows } from "./connector.ts";
 import { z } from "zod";
 import { allowsTool, canUseMcpServer } from "../../shared/tool-scope.ts";
 import { CODEAI_MCP_TOOLS, isCodeAIServer, type CodeAITool } from "../../shared/codeai.ts";
@@ -12,7 +13,7 @@ const page = { offset: z.number().int().min(0).max(100000).default(0), limit: z.
 const listArgs = z.object(page).strict();
 const readArgs = z.object({ ...page, sessionId: z.string().min(1).max(256), projectPath: z.string().min(1).max(4096) }).strict();
 export function createCodeAIHost(deps: { connection: CodeAIConnection; bot(id: string): Bot | null | undefined; mint(botId: string, turn: Turn, revision: string): string; origin: string }) {
-  const allowed = (bot: Bot | null | undefined, name: CodeAITool) => !!bot && deps.connection.serves(bot.id) && (!bot.mcpServers || bot.mcpServers.includes("codeai")) && canUseMcpServer(bot.toolScope, "codeai") && allowsTool(bot.toolScope, { kind: "mcp", server: "codeai", name });
+  const allowed = (bot: Bot | null | undefined, name: CodeAITool) => localConnectorAllows("codeai-desktop", "session") && !!bot && deps.connection.serves(bot.id) && (!bot.mcpServers || bot.mcpServers.includes("codeai")) && canUseMcpServer(bot.toolScope, "codeai") && allowsTool(bot.toolScope, { kind: "mcp", server: "codeai", name });
   return {
     mount<T extends Record<string, unknown>>(servers: T, bot: Bot, turn: Turn): T {
       const descriptor = servers.codeai as StdioMcpSpec | undefined; if (!isCodeAIServer(descriptor)) return servers;
