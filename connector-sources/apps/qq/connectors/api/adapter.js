@@ -1,4 +1,4 @@
-(operation, input) => {
+export default (operation, input) => {
   if (operation === "receive") {
     const { breaks, candidates } = input;
     const exact = candidates.indexOf("matched");

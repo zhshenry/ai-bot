@@ -1,4 +1,4 @@
-(operation, input) => {
+export default (operation, input) => {
   if (operation === "receive") {
     const lines = input.breaks.map(gap => gap.replace(/\r\n/g, "\n").length);
     return { lines, quote: -1 };

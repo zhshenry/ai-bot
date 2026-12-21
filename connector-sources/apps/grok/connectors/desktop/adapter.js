@@ -1,4 +1,4 @@
-(operation, { tokens }) => {
+export default (operation, { tokens }) => {
   if (operation !== "cliVersion") throw new Error("Unsupported operation");
   const banner = tokens.join(" ");
   const named = /\b(?:grok(?: build)?|cursor(?: agent)?)(?: version)? v?(\d+\.\d+\.\d+\S*)/i.exec(banner);

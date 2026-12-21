@@ -1,4 +1,4 @@
-(operation, input) => {
+export default (operation, input) => {
   if (operation === "page") {
     return Math.min(input.limit, input.pageLimit)
   }

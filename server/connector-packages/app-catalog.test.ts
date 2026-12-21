@@ -22,6 +22,21 @@ function fixture() {
   return { root, key, output, source, read, pair, clean };
 }
 
+it("packages the same adapter expression from module and legacy sources", context => {
+  const { root, clean } = fixture();
+  context.onTestFinished(clean);
+  const { folders } = sources();
+  const id = "email";
+  const original = folders.get(id)!;
+  writeFileSync(join(root, "package.json"), readFileSync(join(original, "package.json")));
+  const expression = "(_, input) => input.limit";
+  writeFileSync(join(root, "adapter.js"), expression);
+  const legacy = readSource(root, id);
+  writeFileSync(join(root, "adapter.js"), "export default " + expression + "\r\n");
+  expect(readSource(root, id)).toEqual(legacy);
+  expect(legacy.files["adapter.js"]).toBe(expression);
+});
+
 it("publishes 23 products and keeps the 27 and 30 package client catalogs closed", context => {
   const { root, key, output, source, read, pair, clean } = fixture();
   context.onTestFinished(clean);

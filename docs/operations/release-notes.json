@@ -8,7 +8,7 @@
     {
       "requirement": "REL007",
       "scope": "按应用管理多种连接方式，签名动态应用目录与 Web 和只读 MCP，旧客户端兼容、公网源迁移和内网交接。",
-      "receiptSha256": "37d485f6e1130d5a778c519bf5c6db4aa3c797f3b63f4237ecc94527c83598ee",
+      "receiptSha256": "04ee4ccd41dff3c610b64461c60db94a9605f97440875357c53cf42c970a447e",
       "files": [
         "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/connector-inventory.md",
         "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/plan.md",
@@ -280,5 +280,5 @@
     "REL023": "仅写入 RC2 已发布的验收记录，本轮未修改此功能。"
   },
   "cumulativeSha256": "a627ef17ec34c5a73da6b9675f8157cf4c315f6d2a8cdf494fc52abd8d9736cb",
-  "reviewed": "02bad3dd0c204f443b421d924948b9dcbfe75933ef7c946897e20ba83d31fd34"
+  "reviewed": "02ba3125f45cb9cfa95efbd3a420b6f6e4dae0932c22f735e747a3e7b70d6461"
 }

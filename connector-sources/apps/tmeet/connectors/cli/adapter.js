@@ -1,4 +1,4 @@
-(operation, input) => {
+export default (operation, input) => {
   if (operation === "login-label") {
     return ["authorize url", "authorization url", "login url", "授权链接"].includes(input.label)
   }

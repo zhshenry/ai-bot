@@ -21,7 +21,7 @@ export function readConnector(repo: string, id: string) {
 export function readSource(root: string, id: string) {
   const source = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
   const script = join(root, "adapter.js");
-  const code = existsSync(script) ? readFileSync(script, "utf8").replaceAll("\r\n", "\n").trim() : undefined;
+  const code = existsSync(script) ? readFileSync(script, "utf8").replaceAll("\r\n", "\n").trim().replace(/^export default /, "") : undefined;
   const files = archive.parse({ ...source.files, "adapter.js": code });
   const manifest = files["manifest.json"];
   if (manifest.id !== id || (manifest.runtime === "hosted-mcp") !== !code)
