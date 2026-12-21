@@ -1,5 +1,7 @@
 # REL007 首批应用与 IM 私聊首版验收
 
+[v0.3.0-rc.2](../rel002-release-and-issue-workflow/release-v0.3.0-rc.2-20261221.md#rc-发行结果) 已包含连接器详情、系统代理下载和企业软件源支持。Windows 主程序安装和升级已验收。第三方实机、企业环境与独立连接器上架另验。
+
 2026-12-21 · [v0.3.0-rc.1](../rel002-release-and-issue-workflow/release-v0.3.0-rc.1-20261221.md#rc-发行结果) 已预发布。Windows x64 支持在应用详情安装、更新和管理公网连接器。安装及两条升级路径已验收，第三方真实账号和任务连续性另验。
 
 2026-12-20 · [v0.2.4-rc.11](../rel002-release-and-issue-workflow/release-v0.2.4-rc.11-20261220.md#rc-发行结果) 应用列表支持搜索、状态筛选和返回定位。应用详情区分连接与功能，MCP 服务器可单独管理。

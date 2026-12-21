@@ -1,5 +1,7 @@
 # REL019 验收
 
+[v0.3.0-rc.2](../rel002-release-and-issue-workflow/release-v0.3.0-rc.2-20261221.md#rc-发行结果) 已包含浏览器启动和表单写入保护。Windows 主程序安装和升级已验收。
+
 ## 显式指定内置浏览器的静默启动
 
 2026-12-21 · Windows x64，agent-browser 0.45.1，Chromium Headless Shell 153.0.8010.47。使用复制的资源包、临时主目录和本地回环页。原始日志保留在验证工具目录，未操作用户浏览器或真实站点。

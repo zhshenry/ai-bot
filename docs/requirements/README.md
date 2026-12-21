@@ -1,5 +1,7 @@
 # AI Bot 需求文档规范与总表
 
+[v0.3.0-rc.2](shared/rel002-release-and-issue-workflow/release-v0.3.0-rc.2-20261221.md#rc-发行结果) 已公开预发布。Windows 安装及从 v0.3.0-rc.1、v0.2.4 升级均通过。本批涉及 REL002、REL003、REL005、REL006、REL007、REL009、REL018、REL019、REL020、REL021、REL022、REL023，仅覆盖各项交接列出的主程序改动。
+
 2026-12-21 · REL007 [应用详情与代理下载](shared/rel007-domestic-app-catalog-and-im-channels/qa.md#应用详情与代理下载)已完成本地隔离验证。连接器版本先读本机，公网下载支持桌面系统代理与腾讯会议组件续传。公司代理实机及发布另验。
 
 2026-12-21 · REL002 [0.3.0 连接器更新与后台任务](shared/rel002-release-and-issue-workflow/proposal.md#030-连接器更新与后台任务)已完成本地界面验证，回看可切换 0.2.4。REL006 跟踪交接通过，两张卡已接入开发版。未发布。

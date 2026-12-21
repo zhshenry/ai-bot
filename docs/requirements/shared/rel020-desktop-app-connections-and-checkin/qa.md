@@ -1,5 +1,7 @@
 # REL020 设计核查与产品验收清单
 
+[v0.3.0-rc.2](../rel002-release-and-issue-workflow/release-v0.3.0-rc.2-20261221.md#rc-发行结果) 已包含TRAE CN 签到连接修复。Windows 主程序安装和升级已验收。第三方实机、企业环境与独立连接器上架另验。
+
 ## TRAE CN 空启动日志与签到
 
 2026-12-21 · Windows 开发版。在旧实现上以最新目录缺文件、次新文件为空的夹具复现 blocked。修复后以 `pnpm exec vitest run server/desktop-apps/peer-checkin-device.test.ts server/desktop-apps/peer-checkin.test.ts server/desktop-apps/peer-checkin-http.test.ts src/components/DesktopPeerCard.dom.test.ts server/peer-checkin.e2e.test.ts` 对应的本地 Vitest 入口运行，5 个文件 75 项通过。沙箱限制回环网络，改用沙箱外的隔离服务。覆盖空目录、零字节、非空无标记、超出读取上限、身份变更、授权失败、平台拒绝、中英文卡片和模拟定时签到。类型及语言检查通过。

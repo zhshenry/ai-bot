@@ -1,5 +1,7 @@
 # REL019 · 工具审批与文件保护
 
+[v0.3.0-rc.2](../rel002-release-and-issue-workflow/release-v0.3.0-rc.2-20261221.md#rc-发行结果) 已包含浏览器启动和表单写入保护。Windows 主程序安装和升级已验收。
+
 ## 显式指定内置浏览器的静默启动
 
 2026-12-21 · Windows 上，显式指定 AI Bot 自带的 Chromium Headless Shell 时，应用与开发验证都应通过同包的静默启动器运行。通过应用资源目录或配套引擎和清单识别资源包。识别后如启动器缺失，应停止并说明原因。默认使用 `--use-angle=default`，保留启动配置已指定的 ANGLE 后端。外部 Chrome、Edge 和接入用户已有浏览器的行为保持不变。

@@ -1,5 +1,7 @@
 # REL021 · 逐模型上下文预算
 
+[v0.3.0-rc.2](../rel002-release-and-issue-workflow/release-v0.3.0-rc.2-20261221.md#rc-发行结果) 已包含浏览器操作草稿过滤。Windows 主程序安装和升级已验收。
+
 2026-12-19 · [v0.2.4-rc.9](../rel002-release-and-issue-workflow/release-v0.2.4-rc.9-20261219.md#rc-发行结果) 减少中文工具操作笔记出现在聊天正文中的情况。
 
 ## 浏览器操作草稿

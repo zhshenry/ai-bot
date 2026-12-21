@@ -1,5 +1,7 @@
 # REL006 · CLI 与桌面端内置引擎独立连接
 
+[v0.3.0-rc.2](../rel002-release-and-issue-workflow/release-v0.3.0-rc.2-20261221.md#rc-发行结果) 已包含编程任务跟踪、会话概览和控制。Windows 主程序安装和升级已验收。第三方实机、企业环境与独立连接器上架另验。
+
 2026-12-20 · [v0.2.4-rc.10](../rel002-release-and-issue-workflow/release-v0.2.4-rc.10-20261220.md#rc-发行结果) Codex 连接核对最近轮次，提供可选的状态插件。真实安装与账号行为另验。
 
 ## 编程任务跟踪与桌面会话发现

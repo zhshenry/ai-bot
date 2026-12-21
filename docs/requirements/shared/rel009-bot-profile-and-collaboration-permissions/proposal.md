@@ -1,5 +1,7 @@
 # REL009 · Bot 资料与协作权限对齐
 
+[v0.3.0-rc.2](../rel002-release-and-issue-workflow/release-v0.3.0-rc.2-20261221.md#rc-发行结果) 已包含操作回执详情展开与收起。Windows 主程序安装和升级已验收。
+
 2026-12-21 · [v0.2.4 正式版](../rel002-release-and-issue-workflow/release-v0.2.4-20261221.md) 已发布，沿用 RC12 已验收的功能范围。
 
 2026-12-21 · [v0.2.4-rc.12](../rel002-release-and-issue-workflow/release-v0.2.4-rc.12-20261221.md#rc-发行结果) 新建 Bot 随机分配角色头像，优先选用未使用的造型，保留已有头像。

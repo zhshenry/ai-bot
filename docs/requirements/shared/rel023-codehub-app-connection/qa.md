@@ -1,5 +1,7 @@
 # REL023 · CodeHub 隔离验证
 
+[v0.3.0-rc.2](../rel002-release-and-issue-workflow/release-v0.3.0-rc.2-20261221.md#rc-发行结果) 已包含CodeHub 登录与多因素验证提示。Windows 主程序安装和升级已验收。第三方实机、企业环境与独立连接器上架另验。
+
 ## 2026-12-21 登录与 MFA
 
 | 原行为 | 新行为及保留场景 | 验证 |

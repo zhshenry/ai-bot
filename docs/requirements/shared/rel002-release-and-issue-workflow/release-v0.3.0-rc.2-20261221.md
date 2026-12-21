@@ -1,5 +1,14 @@
 # AI Bot v0.3.0-rc.2 Windows 预发布
 
+## RC 发行结果
+
+[v0.3.0-rc.2](https://github.com/zhshenry/ai-bot/releases/tag/v0.3.0-rc.2) 已发布 Windows x64 预发布版，正式版仍为 v0.2.4。候选提交为 8814552458724075323d01e3524a53369d2c4031。
+
+- 本次交接、候选预检及[完整 Windows 八片](https://github.com/zhshenry/ai-bot/actions/runs/50826909560)通过。未执行的专项不计为通过。
+- [草稿安装](https://github.com/zhshenry/ai-bot/actions/runs/50860424493)、[公开安装](https://github.com/zhshenry/ai-bot/actions/runs/50861168504)和两条升级路径均通过。原始验收报告见[发行证据目录](evidence/)中的 release-v0.3.0-rc.2 对应记录。
+- 0.3.0-rc.1 → 0.3.0-rc.2: https://github.com/zhshenry/ai-bot/actions/runs/50861168296
+- 0.2.4 → 0.3.0-rc.2: https://github.com/zhshenry/ai-bot/actions/runs/50861168400
+
 ## 范围和验收
 
 2026-12-21 · 用户在发版会话要求连接器安装及更新会话完成后，发布所有已完成并通过交接的改动。渠道为 Windows x64 预发布，升级来源为 0.3.0-rc.1 和 0.2.4。
