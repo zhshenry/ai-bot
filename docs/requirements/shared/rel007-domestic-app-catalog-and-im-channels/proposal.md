@@ -1,5 +1,7 @@
 # REL007 · 国内应用目录与 IM 消息渠道接入
 
+[v0.3.0-rc.3](../rel002-release-and-issue-workflow/release-v0.3.0-rc.3-20261222.md#rc-发行结果) 已包含按应用管理连接方式、可信目录支持及下载故障提示。Windows 主程序安装和升级已验收。第三方实机、企业环境与独立连接器上架另验。
+
 [v0.3.0-rc.2](../rel002-release-and-issue-workflow/release-v0.3.0-rc.2-20261221.md#rc-发行结果) 已包含连接器详情、系统代理下载和企业软件源支持。Windows 主程序安装和升级已验收。第三方实机、企业环境与独立连接器上架另验。
 
 2026-12-22 · [按应用组织连接器](application-catalog-v3.md)已在开发版实现。保留现有入口、单来源操作和旧版目录。多来源分别授权、更新，WorkBuddy 签到独立。增加签名目录下的 Web 及只读 MCP，不新增自定义应用或技能市场。见[原型](prototype/application-connections.html)、[实施](plan.md)、[权限](spec.md)、[任务](tasks.md)与[验收](qa.md#按应用组织连接器)。

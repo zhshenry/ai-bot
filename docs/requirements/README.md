@@ -1,5 +1,7 @@
 # AI Bot 需求文档规范与总表
 
+[v0.3.0-rc.3](shared/rel002-release-and-issue-workflow/release-v0.3.0-rc.3-20261222.md#rc-发行结果) 已公开预发布。Windows 安装及从 v0.3.0-rc.2、v0.2.4 升级均通过。本批涉及 REL002、REL007，仅覆盖各项交接列出的主程序改动。
+
 [v0.3.0-rc.2](shared/rel002-release-and-issue-workflow/release-v0.3.0-rc.2-20261221.md#rc-发行结果) 已公开预发布。Windows 安装及从 v0.3.0-rc.1、v0.2.4 升级均通过。本批涉及 REL002、REL003、REL005、REL006、REL007、REL009、REL018、REL019、REL020、REL021、REL022、REL023，仅覆盖各项交接列出的主程序改动。
 
 2026-12-22 · REL002 [应用管理与六种连接方式](shared/rel002-release-and-issue-workflow/proposal.md#应用管理与六种连接方式)已在 dev 接入并通过隔离验证，沿用 0.3.0 的展示记录。待与 REL007 一同验收，未发布。
