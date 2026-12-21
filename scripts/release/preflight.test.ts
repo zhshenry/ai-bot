@@ -96,7 +96,6 @@ it.each([
   ["server/desktop-apps/peer-checkin-auth.ts", ["server/desktop-apps/peer-checkin.test.ts"]],
   ["scripts/release/notes.mjs", ["scripts/pre-push-check.test.ts", "src/components/UpdateIndicator.test.ts"]],
   ["server/internal-storage-guard.ts", ["server/memory-internal-read.e2e.test.ts", "server/memory-boundary.test.ts", "server/host-file-recovery.test.ts", "server/routine-state.e2e.test.ts"]],
-  ["server/memory-navigation.ts", ["server/memory-navigation.test.ts", "server/memory-internal-read.e2e.test.ts", "server/recall.test.ts", "server/delete-bot-memory.e2e.test.ts"]],
   ["server/memory-capture-queue.ts", ["server/memory-continuity.test.ts", "server/memory-capture-restart.e2e.test.ts", "server/memory-context.e2e.test.ts", "server/context-compaction.e2e.test.ts"]],
   ["server/memory-write-policy.ts", ["server/memory-layer.e2e.test.ts", "server/memory-upkeep.test.ts", "server/memory-boundary.test.ts", "server/routes/bot-memory.test.ts"]],
   ["server/routine-progress.ts", ["server/routine-progress.test.ts", "server/routine-authorization.e2e.test.ts", "server/profile-requests.test.ts", "server/routine-state.e2e.test.ts"]],

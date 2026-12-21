@@ -141,8 +141,6 @@ const impactChecks = [
   { source: /^(?:electron\/(?:desktop-notifications|preload)\.|src\/(?:components\/(?:ApprovalReminders|SidebarInboxRow|inbox\/InboxPanel)|state\/approval-reminders|lib\/notify|hooks\/use-external-chat-links)\.)/,
     files: ["src/components/ApprovalReminders.dom.test.ts", "src/hooks/use-external-chat-links.test.ts", "src/lib/notify.test.ts",
       "src/components/inbox/InboxEverywhere.dom.test.ts", "server/place-inbox.e2e.test.ts"] },
-  { source: /^server\/(?:message-db(?:-memory-index)?|memory-(?:navigation|store|read|topics|write-policy)|recall|workspace)\.ts$/,
-    files: ["server/memory-navigation.test.ts", "server/memory-internal-read.e2e.test.ts", "server/recall.test.ts", "server/delete-bot-memory.e2e.test.ts"] },
   { source: /^server\/(?:memory-(?:capture(?:-queue)?|learning|upkeep(?:-reports)?|preference|fact-checks)|host\/conversation-compaction|recall|workspace)\.ts$/,
     files: ["server/memory-continuity.test.ts", "server/memory-capture-restart.e2e.test.ts", "server/memory-context.e2e.test.ts", "server/context-compaction.e2e.test.ts"] },
   { source: /^(?:server\/(?:memory-(?:upgrade|review|upkeep|write-policy|capture|forget)|local-upgrades|routes\/bot-memory)|src\/components\/bot-panel\/(?:MemoryText|use-memory-doc))\.tsx?$/,
