@@ -84,6 +84,7 @@ it("serves signed dynamic apps alongside existing packages in an isolated owner 
   expect((await request()).apps).toEqual([]);
   expect((await request({ action: "refresh" })).apps.map(app => app.id)).toEqual(["enterprise:orders"]);
   const plan = await request({ action: "prepare", key: web });
+  expect(plan.token).toBeTruthy();
   await request({ action: "install", key: web, token: plan.token });
   const installed = (await request()).apps[0].sources[0];
   expect(installed).toMatchObject({ key: web, connected: false, enabled: true });
@@ -191,7 +192,10 @@ it("runs a discovered read only after one owner answer, refusing expired, replac
     const { token } = (await current(key)).pending!;
     return { check, answer: { key, token, action: "answer", approve: true } };
   };
+  await route({ action: "prepare", key, batch: true, digest, reauthorize: true }, 409);
   const cancelled = await pending();
+  expect(await route({ action: "prepare", key }, 409)).toMatchObject({ problem: "inUse" });
+  expect(await route({ action: "install", key, token: "stale" }, 409)).toMatchObject({ problem: "inUse" });
   await route({ ...cancelled.answer, approve: false });
   await cancelled.check;
   const replaced = await pending();

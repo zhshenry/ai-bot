@@ -10,6 +10,7 @@ import { ConnectorFailure, connectorProblem } from "./problem.ts";
 import { readAsset } from "./download.ts";
 import { maxCatalogBytes, type PublicSource } from "./format.ts";
 import { activeConnector, switchConnector } from "./runtime.ts";
+import { connectorInUse } from "./activity.ts";
 import { PublicConnectorStore } from "./store.ts";
 import { configuredConnectorSource, enterpriseConfigPath, publicConnectorSource } from "./source.ts";
 
@@ -44,6 +45,7 @@ type Options = {
   dataDir: string;
   source: PublicSource;
   changed: (id: ConnectorId) => void;
+  channelBusy?: (id: ConnectorId) => boolean;
 };
 
 export class ConnectorHost {
@@ -64,6 +66,10 @@ export class ConnectorHost {
 
   private store(id: ConnectorId) {
     return this.stores.get(id)!;
+  }
+
+  private inUse(id: ConnectorId) {
+    return connectorInUse(id) || !!this.options.channelBusy?.(id);
   }
 
   private activate(id: ConnectorId) {
@@ -113,6 +119,7 @@ export class ConnectorHost {
     const progress = this.transfers.get(id)?.progress;
     return {
       configured: true, offline: !!this.failure, problem: this.failure?.problem, removed: store.removed(),
+      ...(this.inUse(id) && { inUse: true }),
       ...(progress && { progress }),
       ...(item && { installed: { version: item.version, enabled: item.enabled, revoked: item.revoked } }),
       ...(offer && { available: { version: offer.manifest.version, changes: offer.changes, bytes: offer.bytes } }),
@@ -124,11 +131,12 @@ export class ConnectorHost {
     try { return this.store(id).offer(); } catch { return; }
   }
 
-  async prepare(id: ConnectorId): Promise<ConnectorPlan> {
+  async prepare(id: ConnectorId, expectedVersion?: string | null): Promise<ConnectorPlan> {
     await this.refresh(!!this.failure);
     if (this.failure) throw this.failure;
     const dependency = id === "tmeet" ? await tmeetDependency(this.options.dataDir) : undefined;
-    const item = this.store(id).prepare(dependency?.installed === false);
+    if (expectedVersion === undefined && this.inUse(id)) throw new ConnectorFailure("inUse", "Connector is busy");
+    const item = this.store(id).prepare(dependency?.installed === false, expectedVersion);
     const plan: ConnectorPlan = {
       token: item.token, source: isEnterpriseConnectorId(id) ? "enterprise" : item.source, version: item.manifest.version,
       bytes: item.bytes + (dependency?.bytes ?? 0), changes: item.changes,
@@ -157,7 +165,7 @@ export class ConnectorHost {
         if (dependency.reused || current.version !== dependency.version || current.source !== dependency.source
           || current.bytes !== dependency.bytes) throw new Error("Dependency changed");
         await installTmeetDependency(this.options.dataDir, dependencySignal, bytes => update(total - current.bytes + bytes));
-      } : undefined, approveAdded);
+      } : undefined, approveAdded, () => this.inUse(id));
       this.activate(id);
     } finally {
       if (this.transfers.get(id) === transfer) this.transfers.delete(id);

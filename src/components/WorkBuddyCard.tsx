@@ -2,6 +2,7 @@ import { useContext, useEffect, useId, useRef, useState, type ReactNode } from "
 import { createPortal } from "react-dom";
 import { ChevronRight, X } from "lucide-react";
 import { useModalDialog } from "@/hooks/use-modal-dialog";
+import { CheckinRecovery } from "./CheckinRecovery";
 import { ProductSources } from "./ProductSources";
 import { ConfirmDialog } from "./ConfirmDialog";
 import type { WorkBuddyStatus } from "../../shared/workbuddy";
@@ -194,6 +195,7 @@ export function WorkBuddyCard({ icon, onOpen, cliConnected, onConnection, onPart
               </>}
             </div>
           </ConnectionRow>
+          <CheckinRecovery key={status.account?.id} id="workbuddy-desktop" connected={status.connected} busy={busy || waiting} />
           <ConnectionRow group={group} kind="history" tone={local.problem ? "attention" : local.connected ? "ready" : "neutral"}
             label={labels.history}
             notice={local.problem && <p role="alert" data-workbuddy-local-status>{t(`workbuddy.local.problem.${local.problem}`)}</p>}>

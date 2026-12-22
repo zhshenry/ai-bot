@@ -179,7 +179,12 @@ export function createPeerConnection(deps: { id: DesktopPeerId; supported: boole
     disconnectSignin: () => { signin?.disconnect(); if (!binding()?.source && !binding()?.onDemand) { if (deps.server() && (!isDesktopPeerServer(deps.server(), deps.id) || !("body" in deps.config.remove(deps.id)))) throw new Error("Connection configuration changed."); if (existsSync(file)) unlinkSync(file); } return signin?.current(); },
     available: (tool: string) => tool.startsWith("APP_CHECKIN_") ? signin?.configured() === true : desktopAvailable(),
     serves: (botId: string) => !!deps.server() && mcpServerServes(deps.server() as { bot?: string }, botId),
-    actionTarget: (): RoutineAppAction => { const saved = registered(); if (deps.id === "officeace-desktop" || !signin?.account()) throw new Error("Connect independent check-in in Apps first."); return { kind: "bot-checkin", connectionId: deps.id, accountRef: createHash("sha256").update(saved.account).digest("hex"), accountName: saved.account.slice(0, 128), connectionRevision: saved.revision, hostRef: saved.host }; },
+    actionTarget: (): RoutineAppAction => {
+      const saved = registered();
+      if (deps.id === "officeace-desktop" || !signin) throw new Error("Connect independent check-in in Apps first.");
+      return { kind: "bot-checkin", connectionId: deps.id, accountRef: createHash("sha256").update(saved.account).digest("hex"),
+        accountName: saved.account.slice(0, 128), connectionRevision: signin.authorizationRevision(saved.revision), hostRef: saved.host };
+    },
     close: () => { closed = true; pending?.abort.abort(); bridge?.dispose(); signin?.close(); },
   };
 }

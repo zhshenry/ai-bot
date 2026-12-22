@@ -21,6 +21,8 @@ export interface RoutineChecks {
 
 export interface RoutineManagerOptions {
   upgrade?: import("./routine-upgrade.ts").RoutineUpgrade;
+  checkinProblem?: (run: RoutineRun, task?: Routine) => string | null;
+  probeCheckin?: (id: RoutineAppAction["connectionId"], signal: AbortSignal) => Promise<string | null>;
   authorizeAppAction?: (routine: Routine) => RoutineAppAction;
   appActionBotState?: (botId: string) => "ready" | "busy" | "missing";
   executeAppAction?: (run: RoutineRun, current: () => Routine | undefined, signal: AbortSignal, checkpoint: (result: RoutineActionResult) => void) => Promise<RoutineActionResult>;

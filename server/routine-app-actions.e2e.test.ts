@@ -182,6 +182,24 @@ test("a new check-in requested in conversation requires approval while a reminde
       const card = messages.findLast((message: { card?: { routineRequest?: unknown } }) => message.card?.routineRequest)?.card;
       expect(card).toMatchObject({ answered: "allow", routineRequest: { reviewRequired: true } });
     }
+    const path = "/api/routines/checkin-review/workbuddy-desktop";
+    const scheduled = async () => (await request("GET", "/api/routines")).routines.find((t: { appAction?: unknown }) => t.appAction);
+    const original = await scheduled();
+    expect((await request("GET", path)).tasks).toEqual([]);
+    await request("DELETE", "/api/workbuddy");
+    expect((await request("GET", path)).tasks).toMatchObject([{ id: original.id, reason: "reconnect" }]);
+    await request("POST", "/api/workbuddy/login", { id: randomUUID() });
+    await expect.poll(async () => (await request("GET", "/api/workbuddy")).connected).toBe(true);
+    const { run } = await request("POST", `/api/routines/${original.id}/run`, {}, 201);
+    const history = async () => (await request("GET", "/api/routines")).runs.find((r: { id: string }) => r.id === run.id);
+    await expect.poll(history).toMatchObject({ status: "failed", actionResult: { status: "blocked", modelTokens: 0, reason: "checkin-review" } });
+    const { tasks } = await request("GET", path);
+    expect(tasks).toMatchObject([{ id: original.id, reason: "review" }]);
+    await request("POST", path, { reviews: [tasks[0].review] });
+    expect((await request("GET", path)).tasks).toEqual([]);
+    expect(await scheduled()).toMatchObject({ id: original.id, prompt: original.prompt, schedule: original.schedule, nextRunAt: original.nextRunAt });
+    expect((await scheduled()).appAction.authorization).not.toBe(original.appAction.authorization);
+    expect((await history()).actionResult.status).toBe("blocked");
     expect(provider.state.claims).toBe(0);
   } finally { await fixture.close(); await provider.close(); }
 }, 90_000);

@@ -32,6 +32,7 @@ import {
   type RoutineSchedule,
   type RoutineScheduleInput,
 } from "./routines.ts";
+import { isRoutineAppAuthorization } from "../shared/routine-request.ts";
 import type {
   RoutineRequestCardData,
   RoutineRequestChanges,
@@ -69,6 +70,7 @@ export interface RoutineRequestOptionCard {
   requestId?: string;
   tool?: string;
   held?: string;
+  heldCode?: string;
   autoApplied?: boolean;
   undone?: boolean;
   routineRequest?: RoutineRequestCardData;
@@ -1252,6 +1254,7 @@ export class RoutineRequestService {
       return { claimed: true, state: "already_settled", behavior: card.answered };
     }
 
+    let savingGrant = false;
     try {
       const fingerprint = routineRequestFingerprint(payload, message.id);
       const receipt = this.routines.routineRequestReceipt(payload.requestId);
@@ -1276,12 +1279,8 @@ export class RoutineRequestService {
         );
       }
       if (card.expired || card.stopped) {
-        return {
-          claimed: true,
-          state: "invalid",
-          error: "This routine request expired before it was confirmed. Ask for a fresh proposal.",
-          status: 409,
-        };
+        return { claimed: true, state: "invalid", status: 409,
+          error: "This routine request expired before it was confirmed. Ask for a fresh proposal." };
       }
       if (args.behavior === "deny") {
         this.store.patchMessage(args.threadId, message.id, { card: { ...card, answered: "deny", held: undefined } });
@@ -1294,24 +1293,24 @@ export class RoutineRequestService {
       }
       const manual = !card.dismissed && payload.reviewRequired && !payload.operation.forBot && payload.operation.action !== "run_now";
       const before = manual && (payload.operation.action === "update" || payload.operation.action === "delete") ? this.snapshotOf(payload.operation.routineId, args.botId) : undefined;
+      savingGrant = isRoutineAppAuthorization(payload);
       const resultId = this.apply(payload, message.id, fingerprint, args.onCreated);
+      savingGrant = false;
       const after = manual && ownedRoutine(this.routines, resultId, args.botId);
       if (manual && before && !before.appAction && payload.operation.action === "delete") payload.undo = { name: before.name, before };
       if (after) payload.undo = { name: after.name, appliedUpdatedAt: after.updatedAt, ...(before ? { before } : {}) };
       return this.settleApplied(args.threadId, message.id, card, payload, resultId);
     } catch (error) {
       const status = error instanceof RoutineRequestError ? error.status : 400;
-      const detail = error instanceof Error ? error.message : String(error);
-      const expired = error instanceof RoutineRequestError && error.terminal;
+      const unsaved = savingGrant && !this.routines.routineRequestReceipt(payload.requestId);
+      const detail = unsaved ? (conversationLanguage(args.threadId) === "zh" ? "自动签到授权未保存，请在应用中检查每日签到。" : "Check-in authorization was not saved. Check daily sign-in in Apps.")
+        : error instanceof Error ? error.message : String(error);
+      const expired = unsaved || error instanceof RoutineRequestError && error.terminal;
       this.store.patchMessage(args.threadId, message.id, {
-        card: { ...card, ...(expired ? { expired: true, options: [] } : {}), held: redactSecretsInText(detail).slice(0, 500) },
+        card: { ...card, ...(expired ? { expired: true, options: [] } : {}), held: redactSecretsInText(detail).slice(0, 500),
+          ...(unsaved ? { heldCode: "automations.change.checkinNotSaved" } : {}) },
       });
-      return {
-        claimed: true,
-        state: "invalid",
-        error: detail,
-        status,
-      };
+      return { claimed: true, state: "invalid", error: detail, status };
     }
   }
 

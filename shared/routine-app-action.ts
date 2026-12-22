@@ -1,3 +1,17 @@
+import type { RoutineSchedule } from "./routines.ts";
+
+/** Review of a previously granted task. The opaque review value is only valid for this task and current connection. */
+export interface CheckinReview {
+  id: string;
+  name: string;
+  bot: string;
+  schedule: RoutineSchedule;
+  account: string;
+  currentAccount?: string;
+  reason: "reconnect" | "restricted" | "busy" | "review" | "account";
+  review?: string;
+}
+
 /** The host captures the connected account before confirmation. The action kind distinguishes a fixed worker from a Bot turn. */
 export interface RoutineAppAction {
   kind: "app-checkin" | "bot-checkin";

@@ -2,6 +2,7 @@ import { mkdtempSync, rmSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
+import { checkinProblem, checkinRecoveryRoutes, probeCheckin } from "./checkin-recovery.ts";
 import { RoutineAppActions } from "./routine-app-actions.ts";
 import { switchConnector } from "./connector-packages/runtime.ts";
 import { VaultStore } from "./vault-store.ts";
@@ -29,7 +30,7 @@ test.each(["disabled", "updated"])("blocks claiming after a check-in connector w
   expect(checkpoint).not.toHaveBeenCalled();
 });
 
-function fixture(botReady = false) {
+function fixture(botReady = false, uncapped = false, probeCheckin?: () => Promise<string | null>) {
   const directory = mkdtempSync(join(tmpdir(), "aibot-action-")); cleanups.push(() => rmSync(directory, { recursive: true, force: true }));
   const target: RoutineAppAction = { kind: "app-checkin", connectionId: "workbuddy-desktop", accountRef: "a".repeat(64), accountName: "Fixture", connectionRevision: "00000000-0000-4000-8000-000000000001", hostRef: "fixture-host" };
   let now = Date.parse("2026-12-09T01:00:00Z"), claimed = false;
@@ -48,7 +49,8 @@ function fixture(botReady = false) {
   const manager = new RoutineManager({
     file: join(directory, "routines.json"), now: () => now,
     botState: () => botReady ? "ready" : "missing", appActionBotState: () => "ready", createTask: () => ({ threadId: crypto.randomUUID() }), startTurn,
-    capSkip: () => ({ behind: "cap", resetsAt: Date.now() + 100000, words: () => ({ text: "Model cap", codes: {} }) }), capText: () => "Model cap", prepareRun,
+    capSkip: () => ({ behind: "cap", resetsAt: Date.now() + 100000, words: () => ({ text: "Model cap", codes: {} }) }), capText: () => uncapped ? null : "Model cap", prepareRun,
+    checkinProblem: (run, current) => checkinProblem(actions, run, current), probeCheckin,
     authorizeAppAction: routine => actions.authorize(routine), executeAppAction: (run, current, signal, checkpoint) => actions.execute(run, current, signal, checkpoint), appActionFinished: finished,
   });
   cleanups.push(() => manager.close());
@@ -56,6 +58,109 @@ function fixture(botReady = false) {
   const create = () => manager.create(input(), { appActionConfirmed: true, requestId: crypto.randomUUID(), messageId: "message", botId: "bot", threadId: "source", action: "create", fingerprintVersion: 1, fingerprint: "f".repeat(64) });
   return { actions, manager, create, input, target, connection, startTurn, prepareRun, finished, directory, at: (value: number) => { now = value; }, deny: () => { allowed = false; }, changePeriod: (value: string) => { period = value; }, pauseReads: (callback: () => Promise<void>) => { beforeRead = callback; } };
 }
+
+test("a stale Bot check-in stops before model dispatch and keeps the task for review", async () => {
+  const f = fixture(true, true);
+  const task = f.manager.create({ ...f.input(), appAction: f.actions.prepare("bot", "bot-checkin") },
+    { appActionConfirmed: true, requestId: crypto.randomUUID(), messageId: "message", botId: "bot", threadId: "source", action: "create", fingerprintVersion: 1, fingerprint: "f".repeat(64) });
+  f.target.connectionRevision = crypto.randomUUID();
+  const run = f.manager.runNow(task.id)!;
+  await f.manager.tick();
+  await vi.waitFor(() => expect(f.manager.listRuns().find(item => item.id === run.id)?.actionResult)
+    .toMatchObject({ status: "blocked", reason: "checkin-review", modelTokens: 0, claimedThisRun: false }));
+  expect(f.startTurn).not.toHaveBeenCalled();
+  expect(f.connection.checkin).not.toHaveBeenCalled();
+  expect(f.manager.listRoutines()[0].enabled).toBe(true);
+});
+
+test("a Bot run checks credentials before dispatch and remains usable after a valid refresh", async () => {
+  const probe = vi.fn().mockResolvedValueOnce("checkin-reconnect").mockResolvedValueOnce(null);
+  const f = fixture(true, true, probe);
+  const task = f.manager.create({ ...f.input(), appAction: f.actions.prepare("bot", "bot-checkin") },
+    { appActionConfirmed: true, requestId: crypto.randomUUID(), messageId: "message", botId: "bot", threadId: "source", action: "create", fingerprintVersion: 1, fingerprint: "f".repeat(64) });
+  const run = f.manager.runNow(task.id)!;
+  await f.manager.tick();
+  await vi.waitFor(() => expect(f.manager.listRuns().find(value => value.id === run.id)?.actionResult)
+    .toMatchObject({ reason: "checkin-reconnect", modelTokens: 0 }));
+  expect(f.startTurn).not.toHaveBeenCalled();
+  f.manager.runNow(task.id);
+  await f.manager.tick();
+  await vi.waitFor(() => expect(f.startTurn).toHaveBeenCalledOnce());
+  expect(probe).toHaveBeenCalledTimes(2);
+});
+
+function recovery(f: ReturnType<typeof fixture>, owner = true, visible = true) {
+  const route = checkinRecoveryRoutes({ ...f, visible: () => visible, botName: () => "Fixture" }, true);
+  return async (reviews?: string[]) => {
+    const json = vi.fn();
+    await route({ method: reviews ? "POST" : "GET", path: "/api/routines/checkin-review/workbuddy-desktop",
+      json, auth: { kind: "loopback", trust: owner ? "owner" : "service" }, readBody: async () => ({ reviews }) } as unknown as Parameters<typeof route>[0]);
+    const [, status, data] = json.mock.calls[0];
+    return { status, tasks: data.tasks as import("../shared/routine-app-action.ts").CheckinReview[] };
+  };
+}
+
+test("same-account recovery checks the exact snapshot and changes only the granted tasks", async () => {
+  const f = fixture(), first = f.create(), second = f.create(), review = recovery(f);
+  expect((await review()).tasks).toEqual([]);
+  f.target.connectionRevision = crypto.randomUUID();
+  expect((await recovery(f, false)()).status).toBe(403);
+  const stale = (await review()).tasks.map(item => item.review!);
+  expect(stale).toHaveLength(2);
+  f.target.connectionRevision = crypto.randomUUID();
+  expect((await review(stale)).status).toBe(409);
+  expect(f.manager.appActionRoutine(first.id)?.appAction).toEqual(first.appAction);
+  const current = (await review()).tasks.map(item => item.review!);
+  expect((await review(current)).status).toBe(200);
+  expect((await review(current)).status).toBe(409);
+  expect((await review()).tasks).toEqual([]);
+  for (const task of [first, second]) expect(f.manager.appActionRoutine(task.id)).toMatchObject({
+    schedule: task.schedule, prompt: task.prompt, nextRunAt: task.nextRunAt, appAction: { connectionRevision: f.target.connectionRevision }
+  });
+  expect(f.manager.listRuns()).toHaveLength(0);
+  expect(f.connection.checkin).not.toHaveBeenCalled();
+});
+
+test("removing WorkBuddy forgets the login but preserves the scheduler key, missing old keys require confirmation", async () => {
+  const f = fixture(), task = f.create(), review = recovery(f);
+  const vault = new VaultStore({ dataDir: f.directory });
+  const key = readFileSync(join(f.directory, "routine-action-key"), "utf8");
+  const login = vault.saveCredential({ kind: "mcp", owner: "workbuddy", target: "workbuddy:native-checkin", field: "native-checkin" }, "fixture");
+  expect(vault.mcpServerKeys("workbuddy")).not.toContain(key);
+  vault.forgetMcpServer("workbuddy");
+  expect(vault.credential(login)).toBeNull();
+  expect(vault.credential(key)?.field).toBe("routine-grant-key");
+  expect((await review()).tasks).toHaveLength(0);
+  vault.forgetCredentials("mcp", "workbuddy", "routine-grant-key");
+  const missing = await review();
+  expect(missing.tasks).toMatchObject([{ id: task.id, reason: "review" }]);
+  expect(readFileSync(join(f.directory, "routine-action-key"), "utf8")).toBe(key);
+  expect((await review([missing.tasks[0].review!])).status).toBe(200);
+  const current = f.manager.appActionRoutine(task.id)!;
+  expect(f.actions.grantMatches(current, current.appAction!)).toBe(true);
+  expect(f.actions.grantMatches(current, task.appAction!)).toBe(false);
+});
+
+test("account changes require individual review, revoked, restricted and hidden actions cannot be restored", async () => {
+  const f = fixture(), first = f.create(), other = f.create(), review = recovery(f);
+  f.target.accountRef = "b".repeat(64);
+  const items = (await review()).tasks;
+  expect((await recovery(f, true, false)()).tasks).toEqual([]);
+  expect(items.every(item => item.reason === "account")).toBe(true);
+  expect((await review(items.map(item => item.review!))).status).toBe(409);
+  expect((await review([items.find(item => item.id === first.id)!.review!])).status).toBe(200);
+  f.deny();
+  expect((await review()).tasks.every(item => item.reason === "restricted" && !item.review)).toBe(true);
+  f.manager.revokeAppAuthorization(other.id);
+  expect((await review()).tasks.some(item => item.id === other.id)).toBe(false);
+});
+
+test("check-in preflight distinguishes expired credentials from a temporary outage", async () => {
+  const { WorkBuddyError } = await import("./desktop-apps/workbuddy-api.ts");
+  const probe = (error: Error) => probeCheckin("workbuddy-desktop", new AbortController().signal, async () => { throw error; });
+  expect(await probe(new WorkBuddyError("auth"))).toBe("checkin-reconnect");
+  expect(await probe(new Error("offline"))).toBe("checkin-unverified");
+});
 
 test("a raw create cannot grant itself automatic application authority", () => {
   const f = fixture(); expect(() => f.manager.create(f.input())).toThrow(/Confirm/); expect(f.manager.listRoutines()).toHaveLength(0);

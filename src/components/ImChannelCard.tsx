@@ -1,7 +1,7 @@
 import { Bell, MessageCircle, UsersRound } from "lucide-react";
 import { AppDetailSection } from "./AppDetailSection";
 import { AppDisconnect, CapabilityLine, ConnectionList, ConnectionRow, ConnectionTips } from "./DesktopConnections";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { ChannelConnectionState, ChannelLoginStatus, ChannelStatus, ImChannelId } from "../../shared/im-channels";
 import { openExternalLink } from "@/lib/app-links";
 import { t } from "@/lib/i18n";
@@ -18,6 +18,9 @@ export const IM_KEYWORDS = { weixin: "微信 weixin wechat", qq: "qq", feishu: "
 
 export function useChannelStates(enabled: boolean, refreshKey: number) {
   const [states, setStates] = useState<Partial<Record<ImChannelId, ChannelConnectionState>>>({});
+  const update = useCallback((channel: ImChannelId, state: ChannelConnectionState) => {
+    setStates(previous => previous[channel] === state ? previous : { ...previous, [channel]: state });
+  }, []);
   useEffect(() => {
     if (!enabled) return;
     const controller = new AbortController();
@@ -26,15 +29,15 @@ export function useChannelStates(enabled: boolean, refreshKey: number) {
       const status = await api<ChannelStatus>(`/api/im-channels/${channel}`, { signal: controller.signal, timeoutMs: 15_000, background: true }).catch(() => null);
       if (controller.signal.aborted) return;
       const state = !status ? "failed" : status.enabled ? status.state : "disconnected";
-      setStates(previous => ({ ...previous, [channel]: state }));
+      update(channel, state);
       if (state === "connecting" || state === "reconnecting") {
         timers.set(channel, setTimeout(() => void load(channel), 3000));
       }
     }
     for (const channel of IM_CHANNELS) void load(channel);
     return () => { controller.abort(); timers.forEach(clearTimeout); };
-  }, [enabled, refreshKey]);
-  return states;
+  }, [enabled, refreshKey, update]);
+  return [states, update] as const;
 }
 
 function ChannelIcon({ channel, size }: { channel: ImChannelId; size: number }) {
@@ -47,11 +50,13 @@ export function ImChannelRow({ channel, state, onOpen }: { channel: ImChannelId;
     statusLabel={!state ? t("imChannels.loading") : state === "disconnected" || state === "connected" ? undefined : t(`imChannels.${state}`)} />;
 }
 
-export function ImChannelCard({ channel }: { channel: ImChannelId }) {
+export function ImChannelCard({ channel, onState }: { channel: ImChannelId; onState?(channel: ImChannelId, state: ChannelConnectionState): void }) {
   const connector = useConnectorPackage();
   const endpoint = `/api/im-channels/${channel}`;
   useActiveLocale();
   const [status, setStatus] = useState<ChannelStatus | null>(null);
+  const current = status && (status.enabled ? status.state : "disconnected");
+  useEffect(() => { if (current) onState?.(channel, current); }, [onState, channel, current]);
   const [manual, setManual] = useState(false);
   const [appId, setAppId] = useState("");
   const [secret, setSecret] = useState("");

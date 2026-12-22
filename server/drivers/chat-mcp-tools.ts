@@ -2,6 +2,7 @@ import { isNativeOfficeWrite, nativeOfficeApp, officeTurnDescriptor } from "../.
 import { welinkMailTool, type WelinkMailOwner } from "../../shared/welink-mail.ts";
 import { isWelinkSend } from "../../shared/welink-send.ts";
 import { bindOfficeChat } from "../native-office/enterprise-chat.ts";
+import { mcpConnectorSource, trackConnectorWork } from "../connector-packages/activity.ts";
 import { WelinkReadBudget } from "./welink-read-budget.ts";
 import { remoteToolDefinition, type ChatToolCallView, type ChatToolDefinition } from "./remote-tool-review.ts";
 export type { ChatToolCallView, ChatToolDefinition } from "./remote-tool-review.ts";
@@ -903,7 +904,7 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
       const failure = tool.ready && await hostComputerFailure(tool.ready, AbortSignal.any([signal, callSignal]));
       if (failure !== undefined) return { ok: false, text: hostComputerDidNotStart(failure) };
       if (integrations?.custom && Object.hasOwn(integrations.custom, tool.server) || tool.client.officeBinding || tool.server === "email") usedConnector = true;
-      const result = await tool.client.call("tools/call", { name: tool.name, arguments: args }, AbortSignal.any([signal, callSignal]), callTimeoutMs, true, undefined, welinkRequestId);
+      const result = await trackConnectorWork(mcpConnectorSource(tool.server, integrations?.custom?.[tool.server]), tool.client.call("tools/call", { name: tool.name, arguments: args }, AbortSignal.any([signal, callSignal]), callTimeoutMs, true, undefined, welinkRequestId));
       if (signal.aborted || callSignal.aborted) throw aborted();
       if (!object(result) || !Array.isArray(result.content) || (result.isError !== undefined && typeof result.isError !== "boolean")) throw new Error("MCP tool returned an invalid result; execution outcome may be uncertain");
       observers.get(tool.server)?.returned({ name: tool.name, arguments: args }, result);

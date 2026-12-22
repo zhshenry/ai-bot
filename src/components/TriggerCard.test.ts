@@ -21,6 +21,8 @@ vi.mock("@/state/store", async (importOriginal) => ({
 vi.mock("@/lib/thread-preferences", () => ({ useShowThreads: () => false }));
 
 const { ApprovalCard } = await import("./ApprovalCard");
+const { pendingApprovals } = await import("./PendingApproval");
+const { t } = await import("@/lib/i18n");
 
 const now = Date.now();
 const bot = { id: "bot-1", name: "Scout", hidden: false };
@@ -67,6 +69,20 @@ beforeEach(() => {
 });
 
 describe("the chat card a bot-made automation leaves", () => {
+  it("replaces a failed grant with one recovery link and no pending approval", () => {
+    const message = card({ tool: "update_trigger", answered: undefined, autoApplied: false, dismissed: false,
+      held: "WorkBuddy storage", heldCode: "automations.change.checkinNotSaved", expired: true,
+      routineRequest: { ...base, operation: { action: "update", routineId: routine.id, expectedUpdatedAt: routine.updatedAt,
+        changes: { appAction: { kind: "bot-checkin", connectionId: "workbuddy-desktop", accountName: "Alice", accountRef: "a", connectionRevision: "b", hostRef: "c" } } } } });
+    expect(pendingApprovals([{ ...message, card: { ...message.card!, expired: false, held: undefined, heldCode: undefined } }])).toHaveLength(1);
+    expect(pendingApprovals([message])).toHaveLength(0);
+    const html = render(message);
+    expect(html).not.toContain("WorkBuddy storage");
+    expect(html).not.toContain(t("automations.change.warn"));
+    expect(html.match(/role="alert"/g)).toHaveLength(1);
+    click(message, t("automations.change.checkinOpen"));
+    expect(fixture.dispatch).toHaveBeenCalledWith({ type: "togglePlugins", open: true, surface: "local-ai" });
+  });
   it("shows the original and proposed times with their shared time zone only once", () => {
     const schedule = { type: "cron" as const, expression: "30 10 * * *", timeZone: "UTC" };
     fixture.state.routines = [{ ...routine, schedule }];

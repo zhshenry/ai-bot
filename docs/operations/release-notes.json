@@ -1,208 +1,131 @@
 {
-  "version": "0.3.0-rc.3",
+  "version": "0.3.0-rc.4",
   "date": "2026-12-22",
-  "tag": "v0.3.0-rc.2",
-  "base": "8814552458724075323d01e3524a53369d2c4031",
+  "tag": "v0.3.0-rc.3",
+  "base": "44e4a9f5e38e363d67feac263d8bc16bc8888818",
   "stable": "v0.2.4",
   "handoffs": [
     {
-      "requirement": "REL007",
-      "scope": "按应用管理多种连接方式，签名动态应用目录与 Web 和只读 MCP，旧客户端兼容、公网源迁移和内网交接。",
-      "receiptSha256": "04ee4ccd41dff3c610b64461c60db94a9605f97440875357c53cf42c970a447e",
+      "requirement": "REL022",
+      "scope": "WorkBuddy、TRAE CN 和 Qoder CN 原定时签到授权核验与恢复，含 REL007 已有的签到运行占用依赖",
+      "receiptSha256": "6869dd92dbeac71be0ee064a1b73b7937c0f23d0ba5584aed3a175a2e23906f9",
       "files": [
-        "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/connector-inventory.md",
-        "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/plan.md",
-        "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/proposal.md",
-        "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/qa.md",
-        "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/spec.md",
-        "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/tasks.md",
-        "scripts/release/connector-publish.ts",
-        "scripts/release/preflight.mjs",
-        "server/agents-turn.ts",
-        "server/bot-box/env.ts",
-        "server/connector-packages/download.ts",
-        "server/connector-packages/format.ts",
-        "server/drivers/agents-call.ts",
-        "server/drivers/agents-catalog-profile.ts",
-        "server/drivers/agents-catalog.ts",
-        "server/drivers/agents-mcp-env.ts",
-        "server/drivers/agents-tool-groups.test.ts",
-        "server/drivers/agents-tool-groups.ts",
+        "server/checkin-recovery.ts",
         "server/index.ts",
-        "server/routes/connector-packages.ts",
-        "shared/connector-packages.ts",
-        "src/components/AppCatalogRow.tsx",
-        "src/components/AppCatalogToolbar.tsx",
-        "src/components/AppDetailSection.tsx",
-        "src/components/ConnectorPackage.tsx",
-        "src/components/DesktopAppCard.tsx",
-        "src/components/DesktopConnections.tsx",
-        "src/components/NativeCliAppCard.tsx",
-        "src/components/PluginsPanel.native.test.ts",
-        "src/components/PluginsPanel.tsx",
+        "server/desktop-apps/peer-checkin-connection.ts",
+        "server/desktop-apps/peer-connection.ts",
+        "server/desktop-apps/peer-checkin.test.ts",
+        "server/routine-app-actions.ts",
+        "server/routine-app-actions.test.ts",
+        "server/routine-app-actions.e2e.test.ts",
+        "server/routine-manager-options.ts",
+        "server/routine-action-text.ts",
+        "server/routines.ts",
+        "server/vault-store.ts",
+        "server/credential-scope.ts",
+        "shared/routine-app-action.ts",
+        "src/components/CheckinRecovery.tsx",
+        "src/components/CheckinRecovery.dom.test.ts",
         "src/components/WorkBuddyCard.tsx",
-        "connector-sources/apps/amap-ride/app.json",
-        "connector-sources/apps/amap-ride/connectors/mcp/package.json",
-        "connector-sources/apps/amap/app.json",
-        "connector-sources/apps/amap/connectors/mcp/package.json",
-        "connector-sources/apps/claude/app.json",
-        "connector-sources/apps/claude/connectors/cli/adapter.js",
-        "connector-sources/apps/claude/connectors/cli/package.json",
-        "connector-sources/apps/claude/connectors/desktop/adapter.js",
-        "connector-sources/apps/claude/connectors/desktop/package.json",
-        "connector-sources/apps/codeai/app.json",
-        "connector-sources/apps/codeai/connectors/desktop/adapter.js",
-        "connector-sources/apps/codeai/connectors/desktop/package.json",
-        "connector-sources/apps/codex/app.json",
-        "connector-sources/apps/codex/connectors/cli/adapter.js",
-        "connector-sources/apps/codex/connectors/cli/package.json",
-        "connector-sources/apps/codex/connectors/desktop/adapter.js",
-        "connector-sources/apps/codex/connectors/desktop/package.json",
-        "connector-sources/apps/deepseek/app.json",
-        "connector-sources/apps/deepseek/connectors/cli/adapter.js",
-        "connector-sources/apps/deepseek/connectors/cli/package.json",
-        "connector-sources/apps/deepseek/connectors/desktop/adapter.js",
-        "connector-sources/apps/deepseek/connectors/desktop/package.json",
-        "connector-sources/apps/didi/app.json",
-        "connector-sources/apps/didi/connectors/mcp/package.json",
-        "connector-sources/apps/email/app.json",
-        "connector-sources/apps/email/connectors/local/adapter.js",
-        "connector-sources/apps/email/connectors/local/package.json",
-        "connector-sources/apps/feishu/app.json",
-        "connector-sources/apps/feishu/connectors/api/adapter.js",
-        "connector-sources/apps/feishu/connectors/api/package.json",
-        "connector-sources/apps/github/app.json",
-        "connector-sources/apps/github/connectors/mcp/package.json",
-        "connector-sources/apps/gmail/app.json",
-        "connector-sources/apps/gmail/connectors/mcp/package.json",
-        "connector-sources/apps/grok/app.json",
-        "connector-sources/apps/grok/connectors/cli/adapter.js",
-        "connector-sources/apps/grok/connectors/cli/package.json",
-        "connector-sources/apps/grok/connectors/desktop/adapter.js",
-        "connector-sources/apps/grok/connectors/desktop/package.json",
-        "connector-sources/apps/hermes/app.json",
-        "connector-sources/apps/hermes/connectors/cli/adapter.js",
-        "connector-sources/apps/hermes/connectors/cli/package.json",
-        "connector-sources/apps/luckin/app.json",
-        "connector-sources/apps/luckin/connectors/mcp/package.json",
-        "connector-sources/apps/mcd/app.json",
-        "connector-sources/apps/mcd/connectors/mcp/package.json",
-        "connector-sources/apps/officeace/app.json",
-        "connector-sources/apps/officeace/connectors/desktop/adapter.js",
-        "connector-sources/apps/officeace/connectors/desktop/package.json",
-        "connector-sources/apps/pi/app.json",
-        "connector-sources/apps/pi/connectors/cli/adapter.js",
-        "connector-sources/apps/pi/connectors/cli/package.json",
-        "connector-sources/apps/qoder-cn/app.json",
-        "connector-sources/apps/qoder-cn/connectors/cli/adapter.js",
-        "connector-sources/apps/qoder-cn/connectors/cli/package.json",
-        "connector-sources/apps/qoder-cn/connectors/desktop/adapter.js",
-        "connector-sources/apps/qoder-cn/connectors/desktop/package.json",
-        "connector-sources/apps/qq/app.json",
-        "connector-sources/apps/qq/connectors/api/adapter.js",
-        "connector-sources/apps/qq/connectors/api/package.json",
-        "connector-sources/apps/tmeet/app.json",
-        "connector-sources/apps/tmeet/connectors/cli/adapter.js",
-        "connector-sources/apps/tmeet/connectors/cli/package.json",
-        "connector-sources/apps/trae-cn/app.json",
-        "connector-sources/apps/trae-cn/connectors/cli/adapter.js",
-        "connector-sources/apps/trae-cn/connectors/cli/package.json",
-        "connector-sources/apps/trae-cn/connectors/desktop/adapter.js",
-        "connector-sources/apps/trae-cn/connectors/desktop/package.json",
-        "connector-sources/apps/weixin/app.json",
-        "connector-sources/apps/weixin/connectors/api/adapter.js",
-        "connector-sources/apps/weixin/connectors/api/package.json",
-        "connector-sources/apps/workbuddy/app.json",
-        "connector-sources/apps/workbuddy/connectors/cli/adapter.js",
-        "connector-sources/apps/workbuddy/connectors/cli/package.json",
-        "connector-sources/apps/workbuddy/connectors/desktop/adapter.js",
-        "connector-sources/apps/workbuddy/connectors/desktop/package.json",
-        "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/application-catalog-v3.md",
-        "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/application-catalog-v3/checks.json",
-        "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/application-catalog-v3/codex-dark.png",
-        "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/application-catalog-v3/codex-desktop.png",
-        "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/application-catalog-v3/qoder.png",
-        "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/application-catalog-v3/regression.log",
-        "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/application-catalog-v3/trae.png",
-        "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/application-catalog-v3/updates-dark.png",
-        "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/application-catalog-v3/updates.png",
-        "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/application-catalog-v3/workbuddy-cli-dark.png",
-        "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/application-catalog-v3/workbuddy-dark.png",
-        "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/application-catalog-v3/workbuddy-manager.png",
-        "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/application-catalog-v3/workbuddy-update.png",
-        "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/application-catalog-v3/workbuddy.png",
-        "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/prototype/application-connections.html",
-        "scripts/release/connector-apps.ts",
-        "server/connector-packages/app-catalog.test.ts",
-        "server/connector-packages/app-catalog.ts",
-        "server/connector-packages/app-host.ts",
-        "server/connector-packages/app-mcp.test.ts",
-        "server/connector-packages/app-mcp.ts",
-        "server/connector-packages/managed-apps.test.ts",
-        "server/connector-packages/managed-apps.ts",
-        "server/connector-packages/web-step.ts",
-        "server/connector-packages/web.e2e.test.ts",
-        "server/connector-packages/web.test.ts",
-        "server/connector-packages/web.ts",
-        "src/components/DynamicApps.tsx",
-        "src/components/ProductSources.tsx"
+        "src/components/DesktopConnections.tsx",
+        "src/components/DesktopPeerCard.tsx",
+        "scripts/release/preflight.mjs",
+        "scripts/release/preflight.test.ts",
+        "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/proposal.md",
+        "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/tasks.md",
+        "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/qa.md"
       ],
       "releaseNotes": {
         "items": [
           {
-            "category": "体验优化",
-            "text": "同一个应用的连接方式现在集中在一页。你可以分别连接和更新桌面客户端与命令行工具。",
-            "highlight": true
-          },
+            "category": "问题修复",
+            "text": "重新连接 WorkBuddy、TRAE CN 或 Qoder CN 后，可在「每日签到」下确认恢复原任务授权。需要重新授权时，任务会提前提醒并跳过模型调用。"
+          }
+        ]
+      }
+    },
+    {
+      "requirement": "REL022",
+      "scope": "单项签到授权保存失败后不再阻塞聊天，含 REL022 上次交接的签到状态文案、恢复组件及其类型与测试依赖",
+      "receiptSha256": "699e15281b9442416e9649d5ee6760f17b77753065281249db8db73c4728959b",
+      "files": [
+        "src/components/CheckinRecovery.tsx",
+        "src/components/CheckinRecovery.dom.test.ts",
+        "shared/routine-app-action.ts",
+        "server/routine-action-text.ts",
+        "server/routine-change.e2e.test.ts",
+        "server/routine-requests.ts",
+        "server/routine-decision.ts",
+        "src/components/ApprovalCard.tsx",
+        "src/components/RoutineChangeCard.tsx",
+        "src/components/OptionsCardRow.tsx",
+        "src/components/TriggerCard.test.ts",
+        "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/proposal.md",
+        "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/qa.md",
+        "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/tasks.md"
+      ],
+      "releaseNotes": {
+        "items": [
           {
-            "category": "新增功能",
-            "text": "管理员配置受信任的应用目录后，你可以直接安装目录里的网页应用，无需升级 AI Bot。",
-            "highlight": true
-          },
-          {
-            "category": "新增功能",
-            "text": "受信任的应用目录也可以提供只读 MCP 服务。连接后，你可以为指定的 Bot 单独授权。"
-          },
-          {
-            "category": "体验优化",
-            "text": "在「应用」里筛选「可更新」时，同一个应用有多种连接方式可以更新，也只计一次。"
-          },
-          {
-            "category": "体验优化",
-            "text": "WorkBuddy 桌面端的签到、读取会话和控制权限可分别管理。仅开启签到时，应用会显示部分连接。"
+            "category": "问题修复",
+            "text": "自动签到任务的授权保存失败后，确认卡片会说明处理方法，可继续聊天。"
           }
         ]
       }
     },
     {
       "requirement": "REL007",
-      "scope": "连接器后台检查、下载确认及更新失败时显示原因。保留本地状态和原代理路由，腾讯会议组件共用下载错误分类。独立于已选定的 RC2 候选。",
-      "receiptSha256": "a1bd34b714c388fcfd0843eb63041e5e7c3c2d749ff2a6b18fd26cabee404123",
+      "scope": "应用首页一键升级、旧连接内置版本迁移、单项检查反馈和在用连接器保护",
+      "receiptSha256": "7f8270a8d7de3cd19a30c4ea28c7b302205b61c0dc0759082b499abb5dea0f37",
       "files": [
-        "server/connector-packages/problem.ts",
-        "server/connector-packages/download.ts",
-        "server/connector-packages/format.ts",
-        "server/connector-packages/host.ts",
-        "server/routes/connector-packages.ts",
-        "server/native-office/tmeet-download.ts",
-        "shared/connector-packages.ts",
-        "src/components/ConnectorPackage.tsx",
-        "src/components/ConnectorPackage.dom.test.ts",
-        "server/connector-packages/download.test.ts",
+        "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/batch-upgrade/01-home.png",
+        "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/batch-upgrade/04-legacy.png",
+        "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/batch-upgrade/07-batch-dark.png",
+        "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/batch-upgrade/08-batch.png",
+        "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/batch-upgrade/09c-background.png",
+        "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/batch-upgrade/10-retry.png",
+        "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/batch-upgrade/13-codeai-upgraded.png",
+        "server/connector-packages/activity.ts",
+        "src/components/BatchUpgrade.dom.test.ts",
+        "src/components/BatchUpgrade.tsx",
+        "src/components/LegacyConnections.tsx",
+        "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/proposal.md",
+        "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/qa.md",
+        "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/spec.md",
+        "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/tasks.md",
+        "scripts/release/preflight.mjs",
+        "server/connector-packages/app-host.ts",
         "server/connector-packages/enterprise.test.ts",
+        "server/connector-packages/host.ts",
+        "server/connector-packages/managed-apps.test.ts",
+        "server/connector-packages/managed-apps.ts",
         "server/connector-packages/packages.e2e.test.ts",
-        "server/connector-packages/problem.test.ts",
-        "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/download-problems-20261221/github-status.png",
-        "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/download-problems-20261221/tmeet-dialog.png",
-        "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/download-problems-20261221/welink-status.png",
-        "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/download-problems-20261221/codeai-desktop-dialog.png"
+        "server/connector-packages/store.test.ts",
+        "server/connector-packages/store.ts",
+        "server/drivers/chat-mcp-tools.ts",
+        "server/im-channels/connector-switch.test.ts",
+        "server/im-channels/private-channel.ts",
+        "server/native-cli-apps.test.ts",
+        "server/native-cli-apps.ts",
+        "server/routes/connector-packages.ts",
+        "server/routine-app-actions.ts",
+        "shared/connector-packages.ts",
+        "src/components/ConnectorPackage.dom.test.ts",
+        "src/components/ConnectorPackage.tsx",
+        "src/components/ImChannelCard.tsx",
+        "src/components/PluginsPanel.native.test.ts",
+        "src/components/PluginsPanel.tsx",
+        "src/components/ProductSources.tsx"
       ],
       "releaseNotes": {
         "items": [
           {
+            "category": "新增功能",
+            "text": "应用首页支持一键升级。可分别选择要更新的连接方式，确认后下载，失败时可单独重试。"
+          },
+          {
             "category": "体验优化",
-            "text": "连接器下载失败时，应用详情和安装弹窗会提示可识别的网络、代理认证、证书或文件校验问题，并告诉你下一步怎么做。",
-            "highlight": true
+            "text": "旧连接会显示内置版本，可直接升级为独立连接器。检查更新时可查看进度、检查结果和失败原因。"
           }
         ]
       }
@@ -210,75 +133,23 @@
     {
       "requirement": "REL002",
       "scope": "本批共享语言资源与需求总表",
-      "receiptSha256": "234a4cd646fa6e672304b06ab6cf5789f737241981e0e8edd4ca3a22f417b727",
+      "receiptSha256": "964e956078d45a348b228a6d626f73b892fbdfd4b85ca608f3705658e8c03d33",
       "files": [
         "src/locales/en.json",
         "src/locales/zh.json",
-        "src/locales/source-hashes.json",
         "docs/requirements/README.md"
       ],
       "releaseNotes": {
         "internalReason": "汇总共享文件，功能说明保留在各需求交接。"
       }
-    },
-    {
-      "requirement": "REL002",
-      "scope": "0.3.0 应用管理更新亮点，介绍六种连接方式与独立管理、独立更新。",
-      "receiptSha256": "902a11c75eecbc48a3608be43d16f59b8f200b3cbb3bb2823a33b99aaa655db3",
-      "files": [
-        "src/components/announcements/UpgradeHighlights.tsx",
-        "src/components/announcements/UpgradeHighlights.dom.test.ts",
-        "src/assets/whats-new/connector-update.webp",
-        "docs/requirements/shared/rel002-release-and-issue-workflow/proposal.md",
-        "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/unified-apps-20261222/current-detail.png",
-        "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/unified-apps-20261222/small-detail.png",
-        "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/unified-apps-20261222/dark-detail.png",
-        "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/unified-apps-20261222/en-apps-small-detail.png",
-        "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/unified-apps-20261222/apps.png"
-      ],
-      "releaseNotes": {
-        "items": [
-          {
-            "category": "体验优化",
-            "text": "「更新亮点」中的「应用管理」介绍六种连接方式。点击「管理应用」可打开应用列表，选择要单独管理或更新的连接方式。"
-          }
-        ]
-      }
-    },
-    {
-      "requirement": "REL002",
-      "scope": "本机 Electron 开发版在个人菜单手动回看最新获批亮点和历史卡片，保持安装版升级规则。",
-      "receiptSha256": "3da905a94fd00db148e538b739a41db20d4763b9701dd72cb123af2bad29c253",
-      "files": [
-        "electron/main.mjs",
-        "electron/desktop-prefs.mjs",
-        "electron/desktop-prefs.d.mts",
-        "electron/desktop-prefs.node-test.mjs",
-        "docs/requirements/shared/rel002-release-and-issue-workflow/proposal.md",
-        "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/dev-highlights-20261221/menu.png"
-      ],
-      "releaseNotes": {
-        "internalReason": "仅本机 pnpm dev 增加获批卡片的手动预览。安装版、自动展示、已看记录和用户权限均保持原行为。"
-      }
     }
   ],
   "previous": [
-    "可在应用详情里安装和更新公网连接器，新增权限需单独授权。",
-    "已连接的编程应用支持在聊天里查询任务进度，具体操作取决于应用能力。",
-    "Windows 仅设置系统代理时也能通过代理下载公网连接器。"
+    "同一应用的多种连接方式可在应用详情中分别管理和更新。",
+    "已连接的编程应用支持后台任务跟踪，完成后可在原聊天中收到通知。",
+    "Windows 下载公网连接器时支持系统代理，下载失败会显示原因。"
   ],
-  "excludedRequirements": {
-    "REL003": "仅写入 RC2 已发布的验收记录，本轮未修改此功能。",
-    "REL005": "仅写入 RC2 已发布的验收记录，本轮未修改此功能。",
-    "REL006": "仅写入 RC2 已发布的验收记录，本轮未修改此功能。",
-    "REL009": "仅写入 RC2 已发布的验收记录，本轮未修改此功能。",
-    "REL018": "仅写入 RC2 已发布的验收记录，本轮未修改此功能。",
-    "REL019": "仅写入 RC2 已发布的验收记录，本轮未修改此功能。",
-    "REL020": "仅写入 RC2 已发布的验收记录，本轮未修改此功能。",
-    "REL021": "仅写入 RC2 已发布的验收记录，本轮未修改此功能。",
-    "REL022": "仅写入 RC2 已发布的验收记录，本轮未修改此功能。",
-    "REL023": "仅写入 RC2 已发布的验收记录，本轮未修改此功能。"
-  },
-  "cumulativeSha256": "a627ef17ec34c5a73da6b9675f8157cf4c315f6d2a8cdf494fc52abd8d9736cb",
-  "reviewed": "442d719fdbaf3ff0930d25e95eed1fd3727a31b92cc7cd7af1bffb54674b143c"
+  "excludedRequirements": {},
+  "cumulativeSha256": "0096434f84a816f7f570db8d8e62367c3b931671b7388734c33033c3f9b7d669",
+  "reviewed": "844a782fceaa6411dcf69fbb08ad2c660f7b2e810ea1a10a78c8794f4a1c8fdc"
 }

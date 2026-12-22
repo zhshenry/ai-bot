@@ -103,6 +103,15 @@ it("installs all public packages through the isolated owner API and keeps MCP id
   expect(catalogs).toBe(0);
   await api(github);
   expect(catalogs).toBe(1);
+  const offers = "connector-packages?includeAvailable=1&source=public";
+  expect(await api("connector-packages")).toEqual({ packages: {} });
+  expect(await api(offers)).toMatchObject({ packages: { "codeai-desktop": { available: { version: "1.0.0" }, removed: false } } });
+  expect(await api("connector-packages?includeAvailable=1&source=enterprise&refresh=1")).toEqual({ packages: {} });
+  await api("connector-packages?source=unknown", undefined, 400);
+  expect(catalogs).toBe(1);
+  await api(offers + "&refresh=1");
+  expect(catalogs).toBe(2);
+  await api(github, { action: "prepare", expectedVersion: "1.0.0" }, 409);
   const old = { name: "github", type: "http", url: HOSTED_MCP_ENDPOINTS.github, enabled: false };
   await api("mcp/servers", old, 201);
   const pending = await api(github, { action: "prepare" });
@@ -111,7 +120,7 @@ it("installs all public packages through the isolated owner API and keeps MCP id
   expect(bodies).toHaveLength(0);
   for (const id of publicConnectorIds) {
     const path = "connector-packages/" + id;
-    const plan = await api(path, { action: "prepare" });
+    const plan = await api(path, { action: "prepare", expectedVersion: null });
     const result = await api(path, { action: "install", token: plan.token });
     expect(result.installed).toEqual({ version: "1.0.0", enabled: true, revoked: false });
   }
@@ -139,11 +148,16 @@ it("installs all public packages through the isolated owner API and keeps MCP id
   const next = stageCatalog({ ...options, packages: [source("github", "1.0.1")] });
   expect(next.entries).toHaveLength(30);
   expect((await api(github, { action: "refresh" })).installed?.version).toBe("1.0.0");
-  const plan = await api(github, { action: "prepare" });
+  await api(github, { action: "prepare", expectedVersion: null }, 409);
+  await api(github, { action: "prepare", expectedVersion: "0.9.0" }, 409);
+  const plan = await api(github, { action: "prepare", expectedVersion: "1.0.0" });
   expect((await api(github, { action: "install", token: plan.token })).installed?.version).toBe("1.0.1");
   expect((await api(github, { action: "disable" })).installed?.enabled).toBe(false);
+  await api(github, { action: "prepare", expectedVersion: "1.0.1" }, 409);
   expect((await api(github, { action: "enable" })).installed?.enabled).toBe(true);
   expect((await api(github, { action: "uninstall" })).removed).toBe(true);
+  await api(github, { action: "prepare", expectedVersion: null }, 409);
+  expect(await api(offers)).toMatchObject({ packages: { github: { removed: true } } });
   expect((await api("mcp/servers")).servers).toHaveLength(rows.length + 1);
   const hash = next.entries.find(entry => entry.manifest.id === "gmail")!.sha256;
   stageCatalog({ ...options, packages: [], revoke: [hash] });

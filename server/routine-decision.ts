@@ -3,6 +3,10 @@ import type { RoutineRequestOptionCard } from "./routine-requests.ts";
 export async function routineDecision(read: () => RoutineRequestOptionCard | undefined, active: () => boolean) {
   while (active()) {
     const card = read();
+    if (card?.expired && card.heldCode === "automations.change.checkinNotSaved" && card.routineRequest) {
+      return { state: "reviewed", outcomes: [{ action: card.routineRequest.operation.action, state: "failed", resultId: undefined,
+        summary: card.title, error: "Check-in authorization could not be saved. No change was applied. Do not resubmit." }] };
+    }
     if (!card || card.expired || card.stopped || !card.routineRequest) break;
     if (card.answered === "deny") return { state: "denied" };
     if (card.answered === "allow") {

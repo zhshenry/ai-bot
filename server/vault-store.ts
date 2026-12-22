@@ -15,7 +15,7 @@ import { decryptBrowserState, encryptBrowserState } from "./secret-cipher.ts";
 import type { TotpKey } from "./totp.ts";
 import { STORED_VAULT_VALUE_MAX_BYTES, VAULT_VALUE_MAX_BYTES } from "./vault/value-limits.ts";
 import { PROTECTED_VAULT_KEY_FILE, workspaceVaultKey } from "./vault-key.ts";
-import { sameCredentialScope, type CredentialScope } from "./credential-scope.ts";
+import { routineGrantScope, sameCredentialScope, type CredentialScope } from "./credential-scope.ts";
 
 export const LOGINS_FILE = "logins.json.enc";
 export const LOGINS_KEY_FILE = "logins-key";
@@ -534,7 +534,11 @@ export class VaultStore {
 
   /** The items this MCP server may read a `vault:<id>` key from. */
   mcpServerKeys(server: string): string[] {
-    return this.read().mcpKeys?.[server] ?? [];
+    const data = this.read();
+    return (data.mcpKeys?.[server] ?? []).filter(id => {
+      const scope = data.credentials?.[id];
+      return !scope || !sameCredentialScope(scope, routineGrantScope);
+    });
   }
 
   mcpCredential(id: string): { server: string; url: string; value: string } | null {
@@ -555,7 +559,7 @@ export class VaultStore {
     this.write({ ...data,
       ...(scope.kind === "provider" ? { providerCredentialsReady: true } : {}),
       credentials: { ...data.credentials, [id]: { ...scope, value, ...(redactions.length ? { redactions } : {}) } },
-      ...(scope.kind === "mcp" ? { mcpKeys: { ...data.mcpKeys, [scope.owner]: [...new Set([...data.mcpKeys?.[scope.owner] ?? [], id])] } } : {}),
+      ...(scope.kind === "mcp" && !sameCredentialScope(scope, routineGrantScope) ? { mcpKeys: { ...data.mcpKeys, [scope.owner]: [...new Set([...data.mcpKeys?.[scope.owner] ?? [], id])] } } : {}),
     });
     return id;
   }
@@ -580,13 +584,14 @@ export class VaultStore {
   }
 
   forgetMcpServer(server: string): void {
-    this.forgetCredentials("mcp", server);
     const data = this.read();
+    const retained = Object.fromEntries(Object.entries(data.credentials ?? {}).filter(([, saved]) =>
+      saved.kind !== "mcp" || saved.owner !== server || sameCredentialScope(saved, routineGrantScope)));
     const credentials = Object.fromEntries(Object.entries(data.mcpCredentials ?? {}).filter(([, saved]) => saved.server !== server));
-    if (!data.mcpKeys?.[server] && Object.keys(credentials).length === Object.keys(data.mcpCredentials ?? {}).length) return;
+    if (!data.mcpKeys?.[server] && Object.keys(retained).length === Object.keys(data.credentials ?? {}).length && Object.keys(credentials).length === Object.keys(data.mcpCredentials ?? {}).length) return;
     const { [server]: _gone, ...others } = data.mcpKeys ?? {};
     const { mcpKeys: _keys, mcpCredentials: _credentials, ...rest } = data;
-    this.write({ ...rest, ...(Object.keys(others).length ? { mcpKeys: others } : {}), ...(Object.keys(credentials).length ? { mcpCredentials: credentials } : {}) });
+    this.write({ ...rest, credentials: retained, ...(Object.keys(others).length ? { mcpKeys: others } : {}), ...(Object.keys(credentials).length ? { mcpCredentials: credentials } : {}) });
   }
 
   onePasswordToken(): string | null {

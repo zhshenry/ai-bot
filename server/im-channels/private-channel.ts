@@ -5,6 +5,7 @@ import { z } from "zod";
 import { feishuTableApi, parseTable, tableGrant, tableRequest, type TableGrant } from "./feishu-base.ts";
 import { sendRunner } from "./feishu-send.ts";
 import { tableRunner } from "./feishu-base-tool.ts";
+import { trackConnectorWork } from "../connector-packages/activity.ts";
 import type { ChannelStatus, ImChannelId } from "../../shared/im-channels.ts";
 import { redactSecretsInText } from "../redact.ts";
 import type { RoutineRun } from "../routines.ts";
@@ -75,6 +76,7 @@ export class PrivateMessageChannel {
   }
   private readonly deps: PrivateChannelDeps;
   get connectorPaused() { return this.connector === null; }
+  get connectorBusy() { return this.queues.size > 0 || !!this.flushing; }
   private allows(tool: "table" | "send" | "schedule" | "group") {
     return this.connector === undefined || this.connector?.tools.includes(tool) === true;
   }
@@ -161,8 +163,10 @@ export class PrivateMessageChannel {
       const bots = this.deps.bots();
       return this.state.accounts.filter(account => !account.group && this.recipient(account, bots)?.id === botId);
     };
-    if (recipients().length) return sendRunner(recipients,
+    if (!recipients().length) return;
+    const send = sendRunner(recipients,
       (suffix, text) => this.line("server.imChannels.feishuSend", { suffix, text }), transport.sendPrivate.bind(transport));
+    return (...args: Parameters<typeof send>) => trackConnectorWork("feishu", send(...args));
   }
   tableTool(botId: string, incoming?: { threadId: string; sendId?: string }) {
     if (this.deps.channel !== "feishu" || !this.state.tables?.length || !this.state.enabled || !this.deps.supported) return;
@@ -176,7 +180,9 @@ export class PrivateMessageChannel {
         && this.state.runs.some(run => run.accountId === account.id && "feishu:" + run.messageId === incoming.sendId && account.exchange?.runId === run.id));
     };
     const grants = this.state.tables.filter(authorized);
-    if (grants.length) return tableRunner(grants, authorized, () => this.tableCredentials(), this.deps.language());
+    if (!grants.length) return;
+    const table = tableRunner(grants, authorized, () => this.tableCredentials(), this.deps.language());
+    return (...args: Parameters<typeof table>) => trackConnectorWork("feishu", table(...args));
   }
   async configure(appId: string, appSecret?: string): Promise<void> {
     if (this.deps.channel === "weixin") throw new Error("Use QR login for Weixin");
@@ -289,7 +295,8 @@ export class PrivateMessageChannel {
       try {
         this.save();
         const text = redactSecretsInText(result + (run.status === "completed" && run.output ? "\n" + Array.from(run.output).slice(0, 800).join("") : ""));
-        await push(account.openId, text, createHash("sha256").update(account.id + ":" + run.id).digest("hex").slice(0, 32));
+        await trackConnectorWork(this.deps.channel,
+          push(account.openId, text, createHash("sha256").update(account.id + ":" + run.id).digest("hex").slice(0, 32)));
       } catch { this.error = true; }
     }
   }

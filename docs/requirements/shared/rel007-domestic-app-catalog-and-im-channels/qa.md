@@ -1,5 +1,13 @@
 # REL007 首批应用与 IM 私聊首版验收
 
+## 内置连接器迁移与一键升级
+
+2026-12-22 · RC3 后的开发版，未发布。
+
+- 在隔离 Chrome 中使用模拟连接器接口验证 1120×880 浅色和 375×720 深色。[应用首页](evidence/batch-upgrade/01-home.png)按 4 个应用汇总 5 个包。[CodeAI 待机](evidence/batch-upgrade/04-legacy.png)可见内置版本和升级按钮。[批量确认](evidence/batch-upgrade/08-batch.png)与[窄屏](evidence/batch-upgrade/07-batch-dark.png)可独立勾选，取消后无安装请求，WorkBuddy 只升级签到来源。默认不启用新增能力。
+- [后台进度](evidence/batch-upgrade/09c-background.png)验证任务占用、收起和重新打开。模拟 CodeHub 超时后[仅重试失败项](evidence/batch-upgrade/10-retry.png)，结果弹窗按 Escape 返回首页。[CodeAI 升级后](evidence/batch-upgrade/13-codeai-upgraded.png)仍可断开并显示最新版本。
+- 自动化覆盖批量确认与取消、授权变化、来源失效、独立安装包、签名验证、任务占用及分源查询。真实第三方账号、内网部署及 Windows 安装升级随对应环境另验。
+
 [v0.3.0-rc.3](../rel002-release-and-issue-workflow/release-v0.3.0-rc.3-20261222.md#rc-发行结果) 已包含按应用管理连接方式、可信目录支持及下载故障提示。Windows 主程序安装和升级已验收。第三方实机、企业环境与独立连接器上架另验。
 
 [v0.3.0-rc.2](../rel002-release-and-issue-workflow/release-v0.3.0-rc.2-20261221.md#rc-发行结果) 已包含连接器详情、系统代理下载和企业软件源支持。Windows 主程序安装和升级已验收。第三方实机、企业环境与独立连接器上架另验。

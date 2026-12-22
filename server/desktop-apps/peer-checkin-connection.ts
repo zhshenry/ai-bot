@@ -11,7 +11,7 @@ import { PeerCheckinApi } from "./peer-checkin-api.ts";
 import { peerCheckinCredential, type PeerCheckinCredential, type PeerCheckinLogin } from "./peer-checkin-auth.ts";
 import { WorkBuddyError } from "./workbuddy-api.ts";
 
-const bindingSchema = z.object({ revision: z.string().uuid(), credential: z.string().uuid(), account: z.object({ id: z.string().min(1), name: z.string() }).strict() }).strict();
+const bindingSchema = z.object({ revision: z.string().uuid(), authorizationRevision: z.string().uuid().optional(), credential: z.string().uuid(), account: z.object({ id: z.string().min(1), name: z.string() }).strict() }).strict();
 type Binding = z.infer<typeof bindingSchema>;
 export class PeerCheckinConnection {
   private readonly file: string;
@@ -59,7 +59,12 @@ export class PeerCheckinConnection {
     } catch (error) { return { supported: true, configured: !!saved || existsSync(this.file), connected: false, auth: "unavailable", account: saved?.account, problem: error instanceof WorkBuddyError ? error.problem : "protocol" }; }
   }
   configured(): boolean { return existsSync(this.file); }
-  account(): string | undefined { const saved = this.binding(); if (saved) { this.assert(saved); this.auth(saved); } return saved?.account.id; }
+  authorizationRevision(legacy: string): string {
+    const saved = this.binding();
+    if (!saved) throw new WorkBuddyError("auth");
+    this.assert(saved); this.auth(saved);
+    return saved.authorizationRevision ?? legacy;
+  }
   async status(fresh = false): Promise<WorkBuddyStatus> {
     try { if (this.binding() && !this.pending && (fresh || !this.last || Date.now() - this.last.at > 30000)) { await this.checkin(undefined, this.lifetime.signal, () => {}); this.problem = undefined; } }
     catch (error) { this.problem = error instanceof WorkBuddyError ? error.problem : "protocol"; }
@@ -82,7 +87,8 @@ export class PeerCheckinConnection {
         signal.throwIfAborted(); if (this.pending !== pending) throw new WorkBuddyError("changed");
         this.deps.api.assertDevice(auth); this.deps.register(account.id, onDemand);
         const credential = this.save(auth); mkdirSync(join(this.deps.dataDir, "app-checkin"), { recursive: true });
-        writeFileAtomic(this.file, JSON.stringify({ revision: randomUUID(), credential, account }));
+        const authorizationRevision = previous ? previous.authorizationRevision : randomUUID();
+        writeFileAtomic(this.file, JSON.stringify({ revision: randomUUID(), authorizationRevision, credential, account }));
         this.pending = undefined; this.last = undefined; await this.status(true);
       })().catch(error => {
         if (this.pending !== pending) return;

@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { AnyProviderDriver, DriverCreateInput, InstanceConfigMap, RuntimeEvent, SendTurnInput } from "./contracts.ts";
 import { createNativeCliApps } from "./native-cli-apps.ts";
 import { switchConnector } from "./connector-packages/runtime.ts";
+import { connectorInUse } from "./connector-packages/activity.ts";
 import { makeFakeDriver } from "./testing/fake-driver.ts";
 
 vi.mock("./native-cli-provider.ts", () => ({ createNativeCliInstance: (input: DriverCreateInput<unknown>, driver: AnyProviderDriver) => driver.create(input) }));
@@ -31,6 +32,18 @@ function setup(stall = false) {
 }
 
 describe("CLI application delegation", () => {
+  it("holds just the selected package while a delegated task executes and releases on failure", async () => {
+    const { apps, configs } = setup();
+    const run = () => apps.run("claude", "Task", parent, new AbortController().signal, vi.fn());
+    const task = run();
+    expect(connectorInUse("claude")).toBe(true);
+    expect(connectorInUse("claude-desktop")).toBe(false);
+    await task;
+    expect(connectorInUse("claude")).toBe(false);
+    configs.claude.cliConnected = false;
+    await expect(run()).rejects.toThrow("not connected");
+    expect(connectorInUse("claude")).toBe(false);
+  });
   it("delegates to the selected source and rechecks each connection independently", async () => {
     const { apps, configs, fake } = setup();
     const cli = "C:/Tools/claude.cmd", desktop = "C:/Roaming/Claude/claude-code/2.1.197/claude.exe";

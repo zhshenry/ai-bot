@@ -3,29 +3,42 @@ import { ChevronDown, CircleArrowUp, Monitor, SquareTerminal } from "lucide-reac
 import { t } from "@/lib/i18n";
 import { cn } from "@/lib/cn";
 import { api } from "@/state/api";
-import type { ConnectorPackageStatus } from "../../shared/connector-packages";
-import { useConnectorPackage } from "./ConnectorPackage";
+import { isEnterpriseConnectorId, type ConnectorPackageStatus } from "../../shared/connector-packages";
+import { availableUpdate, useConnectorPackage } from "./ConnectorPackage";
+export { availableUpdate };
 
 type Versions = Record<string, ConnectorPackageStatus>;
 
-export function useCatalogVersions(enabled: boolean, refresh: number) {
+function useSourceVersions(source: "public" | "enterprise", enabled: boolean, refresh: number, force: number) {
   const [versions, setVersions] = useState<Versions>({});
   const [ready, setReady] = useState(false);
   const changed = useRef<Versions>({});
+  const lastForce = useRef(0);
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled) {
+      setReady(false);
+      setVersions({});
+      return;
+    }
     changed.current = {};
+    const manual = lastForce.current !== force;
+    lastForce.current = force;
     const controller = new AbortController();
     const { signal } = controller;
-    void api<{ packages: Versions }>("/api/connector-packages", { signal, background: true, timeoutMs: 45000 })
+    const url = "/api/connector-packages?includeAvailable=1&source=" + source + (manual ? "&refresh=1" : "");
+    void api<{ packages: Versions }>(url, { signal, background: true, timeoutMs: 45000 })
       .then(result => {
         if (signal.aborted || !result.packages) return;
         setVersions({ ...result.packages, ...changed.current });
         setReady(true);
       })
-      .catch(() => {});
+      .catch(() => {
+        if (signal.aborted) return;
+        setVersions({ ...changed.current });
+        setReady(true);
+      });
     return () => controller.abort();
-  }, [enabled, refresh]);
+  }, [enabled, refresh, source, force]);
   const record = (id: string, status: ConnectorPackageStatus) => {
     changed.current[id] = status;
     setVersions(previous => ({ ...previous, [id]: status }));
@@ -33,9 +46,14 @@ export function useCatalogVersions(enabled: boolean, refresh: number) {
   return { versions: enabled ? versions : {}, ready, record };
 }
 
-export function availableUpdate(status?: ConnectorPackageStatus) {
-  return status?.installed && status.available && status.available.version !== status.installed.version
-    ? status.available.version : undefined;
+export function useCatalogVersions(enabled: boolean, refresh: number, enterpriseEnabled = false, force = 0) {
+  const external = useSourceVersions("public", enabled, refresh, force);
+  const enterprise = useSourceVersions("enterprise", enterpriseEnabled, refresh, force);
+  return {
+    versions: { ...external.versions, ...enterprise.versions },
+    ready: external.ready,
+    record: (id: string, status: ConnectorPackageStatus) => (isEnterpriseConnectorId(id) ? enterprise : external).record(id, status),
+  };
 }
 
 type Source = {
@@ -69,7 +87,7 @@ export function ProductSourceRows({ children }: { children: ReactNode }) {
       const active = source.id === product.selected;
       const state = active && connector.status ? connector.status : product.versions[source.id];
       const installed = state?.installed;
-      const update = availableUpdate(state);
+      const update = availableUpdate(state, source.connected);
       const paused = installed && (!installed.enabled || installed.revoked);
       const Icon = source.desktop ? Monitor : SquareTerminal;
       return <div key={source.id}>
@@ -84,8 +102,9 @@ export function ProductSourceRows({ children }: { children: ReactNode }) {
             </span>
             {product.enabled && <span data-source-version dir="ltr" className={cn("flex flex-wrap items-center gap-1 break-all text-[12px] tabular-nums", update && "text-accent-text")}>
               {update && <CircleArrowUp size={14} aria-hidden />}
-              {installed ? <>v{installed.version}{update && <> → v{update}</>}</>
-                : t(state || product.ready ? "package.notInstalled" : "common.checking")}
+              {installed ? <>v{installed.version}</> : !state ? t(product.ready ? "package.checkFailed" : "common.checking")
+                : t(state.removed ? "package.removed" : source.connected && state.configured ? "package.legacy" : "package.notInstalled")}
+              {update && <> → v{update}</>}
             </span>}
           </span>
           <span className={cn("max-w-[42%] rounded-full px-2 py-0.5 text-[12px] font-medium",

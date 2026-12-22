@@ -229,7 +229,12 @@ export class RoutineManager {
   private frozenPending = false;
   private readonly bootedAt: number;
   private readonly historicalWorkspace: ReturnType<typeof legacyWorkspaceHistory>;
-  private readonly checking = new Set<string>(); private readonly progress = new RunProgressSave(() => this.file, () => this.save()); private readonly gate = createRunGate<RoutineRun>((run, signal) => this.options.prepareRun?.(cloneRun(run), signal) ?? null, () => this.tickInBackground());
+  private readonly checking = new Set<string>(); private readonly progress = new RunProgressSave(() => this.file, () => this.save()); private readonly gate = createRunGate<RoutineRun>((run, signal) => {
+    const ready = (run.triggerSource ?? (run.manual ? "manual" : "schedule")) === "manual" ? null : this.options.prepareRun?.(cloneRun(run), signal) ?? null;
+    if (run.appAction?.kind !== "bot-checkin" || !this.options.probeCheckin) return ready;
+    const id = run.appAction.connectionId, probe = this.options.probeCheckin;
+    return Promise.resolve(ready).then(problem => problem ?? probe(id, signal)).catch(() => "checkin-unverified");
+  }, () => this.tickInBackground());
   private readonly ledger: Occurrences; private readonly watch: RunWatch; private passedAt = -Infinity;
 
   constructor(options: RoutineManagerOptions) {
@@ -1080,7 +1085,13 @@ export class RoutineManager {
         if (state === "missing") { this.failRun(run, this.missingTargetMessage(run.target)); continue; }
         const paused = run.target === "room-goal" ? null : this.options.pausedText?.(run.botId, run);
         if (!this.ledger.ready(run)) continue; if (this.ledger.startedElsewhere(run)) { const line = codedLine("error", "routines.server.duplicate"); Object.assign(run, line.codes); void this.cancelRun(run.id, line.text); continue; }
-        if (paused) { if (triggerSource !== "manual" && this.options.held?.(run.botId)) void this.cancelRun(run.id, paused); else this.failRun(run, paused); continue; } const startedBy = run.byPerson ? "manual" : triggerSource, fixedAction = run.appAction?.kind === "app-checkin", capped = fixedAction ? null : this.options.capText?.(run.botId, startedBy); if (capped) { if (startedBy === "manual") this.failRun(run, capped); else void this.cancelRun(run.id, capped); continue; } const gated = fixedAction || triggerSource === "manual" ? false : this.gate.hold(run); if (gated === true) { if (this.options.preparing && run.attention !== this.options.preparing) { run.attention = this.options.preparing; this.emitRun(run); } continue; } if (gated) { const again = wakeRetry(run, gated, definition, this.now()); if (again === true) { this.saveLater(); this.emitRun(run); } else this.failRun(run, again); continue; }
+        if (paused) { if (triggerSource !== "manual" && this.options.held?.(run.botId)) void this.cancelRun(run.id, paused); else this.failRun(run, paused); continue; } const startedBy = run.byPerson ? "manual" : triggerSource, fixedAction = run.appAction?.kind === "app-checkin", capped = fixedAction ? null : this.options.capText?.(run.botId, startedBy); if (capped) { if (startedBy === "manual") this.failRun(run, capped); else void this.cancelRun(run.id, capped); continue; }
+        const botCheckin = run.appAction?.kind === "bot-checkin";
+        let problem = run.appAction ? this.options.checkinProblem?.(run, this.appActionRoutine(run.routineId)) : null;
+        const gated = problem || fixedAction || triggerSource === "manual" && !botCheckin ? false : this.gate.hold(run);
+        if (gated === true) { if (!botCheckin && this.options.preparing && run.attention !== this.options.preparing) { run.attention = this.options.preparing; this.emitRun(run); } continue; }
+        if (botCheckin && gated && gated.startsWith("checkin-")) problem = gated;
+        else if (gated) { const again = wakeRetry(run, gated, definition, this.now()); if (again === true) { this.saveLater(); this.emitRun(run); } else this.failRun(run, again); continue; }
         const startedAt = this.now();
         const suffix = ` · ${new Date(startedAt).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}`;
         const title = `${run.routineName.slice(0, 80 - suffix.length).trimEnd()}${suffix}`;
@@ -1109,8 +1120,8 @@ export class RoutineManager {
             continue;
           }
           const triggerSource = run.triggerSource ?? (run.manual ? "manual" : "schedule");
-          if (run.appAction?.kind === "app-checkin") {
-            void this.executeApplicationAction(run);
+          if (problem || run.appAction?.kind === "app-checkin") {
+            void this.executeApplicationAction(run, problem);
           } else if (run.target === "room-goal") {
             if (!this.options.startGoal) {
               this.failThread(task.threadId, "Room goal routines are unavailable");
@@ -1350,13 +1361,14 @@ export class RoutineManager {
     }
   }
 
-  private async executeApplicationAction(started: RoutineRun): Promise<void> {
+  private async executeApplicationAction(started: RoutineRun, problem?: string | null): Promise<void> {
     const controller = new AbortController(); this.appExecutions.set(started.id, controller);
     const active = () => this.runs.find(run => run.id === started.id && run.status === "running");
     try {
       const execute = this.options.executeAppAction;
       if (!execute) throw new Error("Application action execution is unavailable.");
-      const result = await execute(cloneRun(started), () => active() ? this.routines.find(routine => routine.id === started.routineId) : undefined, controller.signal, result => {
+      const result: RoutineActionResult = problem ? { status: "blocked", actionId: started.id, connectionId: started.appAction!.connectionId,
+        claimedThisRun: false, modelTokens: 0, reason: problem } : await execute(cloneRun(started), () => active() ? this.routines.find(routine => routine.id === started.routineId) : undefined, controller.signal, result => {
         const run = active(); if (!run || controller.signal.aborted) throw new Error("The application run ended before submission.");
         run.actionResult = { ...result }; this.save();
       });
@@ -1366,7 +1378,7 @@ export class RoutineManager {
       if (run.status === "running") {
         run.output = this.options.appActionSummary?.(cloneRun(run)) ?? `WorkBuddy · ${result.status} · ${result.period ?? ""}`;
         run.finishedAt = this.now(); run.status = result.status === "succeeded" || result.status === "already-completed" ? "completed" : "failed";
-        if (run.status === "failed") run.error = result.reason ?? result.status;
+        if (run.status === "failed") run.error = problem ? run.output : result.reason ?? result.status;
         this.clock.stop(run, "workedMs", true);
       }
       this.save();

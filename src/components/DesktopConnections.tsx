@@ -1,4 +1,5 @@
 import { useContext, useId, useState, type ReactNode } from "react";
+import { CheckinRecovery } from "./CheckinRecovery";
 import { ProductHeading, ProductSources } from "./ProductSources";
 import { CalendarCheck, Check, ChevronDown, History, Monitor, type LucideIcon } from "lucide-react";
 import type { DesktopPeerStatus } from "../../shared/desktop-peer";
@@ -83,8 +84,8 @@ export function ConnectionRow({ group, kind, title, icon, expanded, stacked, cap
   </div>;
 }
 
-export function PeerConnections({ protocol, status, busy, onCheckin, onDesktop, onDisconnect, loginLink }: {
-  protocol: string; status: DesktopPeerStatus; busy: boolean; onCheckin(): void; onDesktop(onDemand: boolean): void;
+export function PeerConnections({ id, protocol, status, busy, onCheckin, onDesktop, onDisconnect, loginLink }: {
+  id: "trae-cn-desktop" | "qoder-cn-desktop"; protocol: string; status: DesktopPeerStatus; busy: boolean; onCheckin(): void; onDesktop(onDemand: boolean): void;
   onDisconnect(target: "desktop" | "checkin"): void; loginLink: ReactNode;
 }) {
   const group = useId();
@@ -106,6 +107,7 @@ export function PeerConnections({ protocol, status, busy, onCheckin, onDesktop, 
       {canAdd && !signin?.connected && <button type="button" className={button} disabled={busy} onClick={onCheckin}>{t(signin?.configured ? "workbuddy.reauthorize" : "desktopScope.enableCheckin")}</button>}
       {signin?.configured && <button type="button" className={button} disabled={busy || waiting || connecting} onClick={() => onDisconnect("checkin")}>{t("connectors.disconnect")}</button>}
     </ConnectionRow>
+    {signin && <CheckinRecovery key={id + signin.account?.id} id={id} connected={signin.connected} busy={busy || waiting} />}
     <ConnectionRow group={group} kind="desktop" caption={status.onDemand && !problem && !connecting ? t("desktopDetail.onDemand") : undefined}
       tone={problem ? "attention" : connecting ? "progress" : desktop ? "ready" : "neutral"}
       label={t(problem ? "desktopDetail.attention" : connecting ? "desktopPeer.connecting" : status.connected ? "desktopPeer.state.ready" : status.onDemand ? "desktopDetail.authorized" : "desktopPeer.state.disconnected")}

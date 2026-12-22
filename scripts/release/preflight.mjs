@@ -53,12 +53,14 @@ const routinePermissions = ["server/peer-checkin.e2e.test.ts", "server/native-of
   "server/native-office/weclaw-permissions.e2e.test.ts", "server/routine-unattended-approval.e2e.test.ts"];
 
 const priorityFlows = [
+  { source: /^(?:server\/(?:checkin-recovery|routine-app-actions|routine-manager-options|routine-action-text|routines|credential-scope|vault-store|desktop-apps\/(?:peer-checkin-connection|peer-connection|workbuddy-connection))|shared\/routine-app-action|src\/components\/(?:CheckinRecovery|DesktopConnections|DesktopPeerCard|WorkBuddyCard))\.tsx?$/,
+    files: ["server/routine-app-actions.test.ts", "server/routine-app-actions.e2e.test.ts", "server/desktop-apps/peer-checkin.test.ts", "src/components/CheckinRecovery.dom.test.ts"] },
   { source: /^(?:electron\/github-mcp-network\.mjs|server\/(?:github\/mcp-network|connector-packages\/download|native-office\/tmeet-download)\.ts)$/,
     files: ["server/connector-packages/download.test.ts", "server/github/mcp-network.test.ts", "server/native-office/tmeet-download.test.ts"] },
-  { source: /^(?:connector-sources\/apps\/|scripts\/release\/connector-(?:apps|catalog|publish)\.ts|server\/(?:connector-packages\/(?:app-|managed-apps|web)|routes\/connector-packages\.ts|agents-turn\.ts|drivers\/agents-(?:catalog|tool-groups|call|mcp-env))|src\/components\/(?:PluginsPanel|DynamicApps|ProductSources|AppCatalogRow|AppCatalogToolbar)\.tsx)/,
+  { source: /^(?:connector-sources\/apps\/|scripts\/release\/connector-(?:apps|catalog|publish)\.ts|server\/(?:connector-packages\/(?:app-|managed-apps|web)|routes\/connector-packages\.ts|agents-turn\.ts|drivers\/agents-(?:catalog|tool-groups|call|mcp-env))|src\/components\/(?:PluginsPanel|DynamicApps|ProductSources|AppCatalogRow|AppCatalogToolbar|BatchUpgrade|LegacyConnections)\.tsx)/,
     files: ["server/connector-packages/app-catalog.test.ts", "server/connector-packages/app-mcp.test.ts",
       "server/connector-packages/managed-apps.test.ts", "server/connector-packages/web.test.ts", "server/connector-packages/web.e2e.test.ts",
-      "server/drivers/agents-tool-groups.test.ts", "server/drivers/agents-proxy.test.ts", "src/components/PluginsPanel.native.test.ts"] },
+      "server/drivers/agents-tool-groups.test.ts", "server/drivers/agents-proxy.test.ts", "src/components/PluginsPanel.native.test.ts", "src/components/BatchUpgrade.dom.test.ts"] },
   { source: /^src\/components\/(?:DesktopConnections|CodeAICard|McpAppDetails|DesktopPeerCard|WorkBuddyCard|NativeCliAppCard|NativeOfficeCard|CodeHub|EmailCard|ImChannelCard|McpServersPanel)\.tsx$/,
     files: ["src/components/ConnectorPackage.dom.test.ts", "src/components/EnterpriseConnectorPackage.dom.test.ts"] },
   { source: /^(?:server\/(?:connector-adapter\.worker|connector-packages\/[^/]+|routes\/connector-packages|desktop-apps\/connector)|shared\/connector-packages|scripts\/release\/connector-(?:package|catalog|key|publish|enterprise)|src\/components\/(?:ConnectorPackage|HostedConnector))\.tsx?$/,

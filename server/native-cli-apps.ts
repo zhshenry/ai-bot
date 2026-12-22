@@ -1,4 +1,5 @@
 import { localConnectorAllows, localConnectorGuard } from "./desktop-apps/connector.ts";
+import { trackConnectorWork } from "./connector-packages/activity.ts";
 import { isNativeConnection, NATIVE_APPS } from "../shared/native-cli.ts";
 import { delegatedStorageRefusal } from "./internal-storage-guard.ts";
 import { isAbsolute } from "node:path";
@@ -87,7 +88,7 @@ export function createNativeCliApps(configs: () => InstanceConfigMap, driverFor:
       return { source, history };
     } finally { await instance.dispose(); }
   };
-  return {
+  const apps: Required<NativeCliApps> = {
     captureSource: id => NATIVE_APPS.some(app => app.instanceId === id) ? capture(id, connected(id).input) : undefined,
     list: () => NATIVE_APPS.filter((cli) => {
       const entry = configs()[cli.instanceId];
@@ -393,5 +394,11 @@ export function createNativeCliApps(configs: () => InstanceConfigMap, driverFor:
         return { ok: completed.ok && !signal.aborted, text: [selected && JSON.stringify(selected), output, notice].filter(Boolean).join("\n\n") };
       } finally { signal.removeEventListener("abort", abort);unsubscribe();try { await instance.dispose(); } finally { unlock(); } }
     },
+  };
+  return {
+    ...apps,
+    run: (...args) => trackConnectorWork(args[0], apps.run(...args)),
+    conversations: (...args) => trackConnectorWork(args[0].application, apps.conversations(...args)),
+    control: (...args) => trackConnectorWork(args[0].application, apps.control(...args)),
   };
 }

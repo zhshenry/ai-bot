@@ -1,4 +1,5 @@
 import { localConnectorAllows, localConnectorGuard } from "./desktop-apps/connector.ts";
+import { trackConnectorWork } from "./connector-packages/activity.ts";
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -8,6 +9,7 @@ import type { WorkBuddyCheckin } from "../shared/workbuddy.ts";
 import { routineAppActionScope, routineAppActionTarget } from "./routine-app-action-schema.ts";
 import { writeFileAtomic } from "./atomic.ts";
 import type { Routine, RoutineRun } from "./routines.ts";
+import { routineGrantScope, sameCredentialScope } from "./credential-scope.ts";
 import type { VaultStore } from "./vault-store.ts";
 import type { WorkBuddyConnection } from "./desktop-apps/workbuddy-connection.ts";
 import { WorkBuddyError } from "./desktop-apps/workbuddy-api.ts";
@@ -43,14 +45,15 @@ export class RoutineAppActions {
   }
   private signature(routine: GrantedRoutine, action: RoutineAppAction, create: boolean) {
     const file = join(this.deps.dataDir, "routine-action-key");
-    if (!existsSync(file)) {
+    let saved = existsSync(file) ? this.deps.vault.credential(readFileSync(file, "utf8")) : null;
+    if (!saved) {
       if (!create) throw new WorkBuddyError("blocked");
       const value = randomBytes(32).toString("hex");
-      const reference = this.deps.vault.saveCredential({ kind: "mcp", owner: "workbuddy", target: "workbuddy:routines", field: "routine-grant-key" }, value, [value]);
+      const reference = this.deps.vault.saveCredential(routineGrantScope, value, [value]);
       mkdirSync(this.deps.dataDir, { recursive: true }); writeFileAtomic(file, reference);
+      saved = this.deps.vault.credential(reference);
     }
-    const saved = this.deps.vault.credential(readFileSync(file, "utf8"));
-    if (!saved || saved.kind !== "mcp" || saved.owner !== "workbuddy" || saved.target !== "workbuddy:routines" || saved.field !== "routine-grant-key" || !/^[a-f0-9]{64}$/.test(saved.value)) throw new WorkBuddyError("storage");
+    if (!saved || !sameCredentialScope(saved, routineGrantScope) || !/^[a-f0-9]{64}$/.test(saved.value)) throw new WorkBuddyError("storage");
     const key = saved.value;
     return createHmac("sha256", Buffer.from(key, "hex")).update(JSON.stringify([routine.id, routine.botId, action.kind, action.connectionId, action.accountRef, action.connectionRevision, action.hostRef, routineAppActionScope(routine)])).digest("hex");
   }
@@ -62,8 +65,12 @@ export class RoutineAppActions {
   private assert(routine: Routine, action: RoutineAppAction) {
     const current = this.prepare(routine.botId, action.kind, action.connectionId);
     if (current.accountRef !== action.accountRef || current.connectionRevision !== action.connectionRevision || current.hostRef !== action.hostRef) throw new WorkBuddyError("changed");
-    const expected = this.signature(routine, action, false);
-    if (!action.authorization || !/^[a-f0-9]{64}$/.test(action.authorization) || !timingSafeEqual(Buffer.from(action.authorization, "hex"), Buffer.from(expected, "hex"))) throw new WorkBuddyError("blocked");
+    if (!this.grantMatches(routine, action)) throw new WorkBuddyError("blocked");
+  }
+  grantMatches(routine: Routine, action: RoutineAppAction): boolean {
+    if (!action.authorization || !/^[a-f0-9]{64}$/.test(action.authorization)) return false;
+    try { return timingSafeEqual(Buffer.from(action.authorization, "hex"), Buffer.from(this.signature(routine, action, false), "hex")); }
+    catch { return false; }
   }
   allowsBotRun(run: RoutineRun, routine: Routine | undefined): boolean {
     if (!routine || run.routineId !== routine.id || run.botId !== routine.botId || run.target !== "bot" || run.runOn !== "maus"
@@ -73,6 +80,9 @@ export class RoutineAppActions {
     catch { return false; }
   }
   async execute(run: RoutineRun, current: () => Routine | undefined, signal: AbortSignal, checkpoint: (result: RoutineActionResult) => void): Promise<RoutineActionResult> {
+    return trackConnectorWork(run.appAction?.connectionId ?? "workbuddy-desktop", this.checkin(run, current, signal, checkpoint));
+  }
+  private async checkin(run: RoutineRun, current: () => Routine | undefined, signal: AbortSignal, checkpoint: (result: RoutineActionResult) => void): Promise<RoutineActionResult> {
     const result: RoutineActionResult = { actionId: run.id, connectionId: run.appAction?.connectionId ?? "workbuddy-desktop", status: "not-executed", claimedThisRun: false, modelTokens: 0 };
     const valid = localConnectorGuard(result.connectionId, "checkin");
     const check = () => {

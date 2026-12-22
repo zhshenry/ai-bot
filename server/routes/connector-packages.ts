@@ -10,19 +10,26 @@ import { PASS, type RouteHandler } from "./table.ts";
 
 export function createConnectorRoutes(publicHost: ConnectorHost | undefined,
   affected: (id: ConnectorId) => { bots: number; tasks: number }, enterpriseHost?: ConnectorHost): RouteHandler {
-  return async ({ path, auth, method, req, res, json, readBody }) => {
+  return async ({ path, url, auth, method, req, res, json, readBody }) => {
     if (path === "/api/connector-packages") {
       res.setHeader("Cache-Control", "no-store");
       if (!ownerOrAdmin(auth) || isProxied(req) || fromPairedDevice(req, auth) || !isLoopbackHost(req.headers.host))
         return json(res, 403, { error: "Only the local owner can check connector packages." });
       if (method !== "GET") return json(res, 405, { error: "Read-only status." });
-      const installed = async (host: ConnectorHost | undefined, ids: readonly ConnectorId[]) => {
+      const source = url.searchParams.get("source");
+      if (source !== null && source !== "public" && source !== "enterprise")
+        return json(res, 400, { error: "Unknown connector source." });
+      const includeAvailable = url.searchParams.get("includeAvailable") === "1";
+      const list = async (host: ConnectorHost | undefined, ids: readonly ConnectorId[]) => {
         if (!host) return [];
-        await host.refresh();
+        await host.refresh(url.searchParams.get("refresh") === "1");
         const rows = await Promise.allSettled(ids.map(async id => [id, await host.status(id)] as const));
-        return rows.flatMap(row => row.status === "fulfilled" && row.value[1].installed ? [row.value] : []);
+        return rows.flatMap(row => row.status === "fulfilled" && (includeAvailable || row.value[1].installed) ? [row.value] : []);
       };
-      const rows = await Promise.all([installed(publicHost, publicConnectorIds), installed(enterpriseHost, enterpriseConnectorIds)]);
+      const rows = await Promise.all([
+        source !== "enterprise" ? list(publicHost, publicConnectorIds) : [],
+        source !== "public" ? list(enterpriseHost, enterpriseConnectorIds) : [],
+      ]);
       return json(res, 200, { packages: Object.fromEntries(rows.flat()) });
     }
     const match = /^\/api\/connector-packages\/([a-z-]+)(\/local)?$/.exec(path);
@@ -43,7 +50,7 @@ export function createConnectorRoutes(publicHost: ConnectorHost | undefined,
         if (req.headers["content-type"]?.split(";")[0]?.trim() !== "application/json") return json(res, 415, { error: "JSON required" });
         const body = await readBody(req);
         switch (body?.action) {
-          case "prepare": return json(res, 200, await host.prepare(id));
+          case "prepare": return json(res, 200, await host.prepare(id, body.expectedVersion));
           case "install": await host.install(id, body.token, controller.signal, body.approveAdded === true); break;
           case "enable": case "disable": case "cancel": case "uninstall":
             host.manage(id, body.action, body.token); break;
@@ -83,7 +90,8 @@ export function connectorRoutes(options: {
   let host: ConnectorHost | undefined;
   try {
     const source = publicSource(options.version);
-    if (source) host = new ConnectorHost({ dataDir, source, changed });
+    if (source) host = new ConnectorHost({ dataDir, source, changed,
+      channelBusy: id => (id === "feishu" || id === "weixin" || id === "qq") && channels[id].connectorBusy });
   } catch {
     console.warn("Public connector source unavailable. Managed connections are paused.");
   }

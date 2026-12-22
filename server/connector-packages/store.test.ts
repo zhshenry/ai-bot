@@ -83,6 +83,23 @@ it("honors an HTTPS proxy for public downloads and keeps bypassed origins direct
   expect(connectorTransport("https://127.0.0.1/")).toBe(fetch);
 });
 
+it("keeps a legacy connection or installed version when a task starts during download", async () => {
+  const { store, install } = fixture();
+  const interrupt = async (version: string | null) => {
+    let busy = false;
+    await expect(store.install(store.prepare(false, version).token, signal, () => { busy = true; },
+      undefined, false, () => busy)).rejects.toMatchObject({ problem: "inUse" });
+  };
+  await interrupt(null);
+  expect(store.status()).toBeUndefined();
+  expect(store.removed()).toBe(false);
+  await install();
+  const before = store.status();
+  store.acceptCatalog(release(2, [two.item]));
+  await interrupt("1.0.0");
+  expect(store.status()).toEqual(before);
+});
+
 it("fetches metadata only, cancels before download and consumes one bound confirmation once", async () => {
   const { store, downloads, open } = fixture();
   await store.refresh(signal);

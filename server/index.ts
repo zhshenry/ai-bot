@@ -1,5 +1,6 @@
 import "../shared/require-supported-host.mjs";
 import { botCheckinReceipt, RoutineAppActions } from "./routine-app-actions.ts";
+import { checkinProblem, checkinRecoveryRoutes, probeCheckin } from "./checkin-recovery.ts";
 import { routineActionText } from "./routine-action-text.ts";
 import { connectorCapabilities } from "./connector-capabilities.ts"; import { localConnectorAllows } from "./desktop-apps/connector.ts";
 import { RoutineUnchanged, type RoutineReview } from "./routine-change.ts";
@@ -8441,7 +8442,10 @@ registry.onSignedIn((instanceId) => modelLimits.signedIn(instanceId));
 const automationDestinations = createAutomationDestinations({ store, mainThread: botMainThread, runs: () => routines?.listRuns() ?? [],
   cloud: CLOUD_HOME ? { owner: CLOUD_OWNER_KEY!, opener: (id, routine) => (routine && teamRoutines.opener(routine)) || routineOpener(id), reportFromOthers: cloudReportFromOthers, opened: (threadId, person) => threadStarters.set(threadId, person), outside: (threadId) => outsideLineage.mark(threadId) } : null });
 const routineModelChecks: RoutineModelChecks = { check: (raw) => checkedModelSelection(raw), bot: (botId) => store.bot(botId), engineSwitchNeedsAsk };
-const routineAppActions = new RoutineAppActions({ dataDir: DATA_DIR, vault: logins, connection: id => id === "qoder-cn-desktop" || id === "trae-cn-desktop" ? localApps.desktop.connections[id] : localApps.workbuddy.connection, bot: (id) => store.bot(id) });
+const checkinConnection = (id?: string) => id === "qoder-cn-desktop" || id === "trae-cn-desktop" ? localApps.desktop.connections[id] : localApps.workbuddy.connection;
+const checkinLinked = (id: string) => id === "trae-cn-desktop" || id === "qoder-cn-desktop"
+  ? !!localApps.desktop.connections[id].signin?.configured() : !!localApps.workbuddy.connection.revision();
+const routineAppActions = new RoutineAppActions({ dataDir: DATA_DIR, vault: logins, connection: checkinConnection, bot: (id) => store.bot(id) });
 function authorizedWorkBuddyRun(turn: Pick<InternalCapability, "botId" | "threadId" | "generation" | "roomHandoffId" | "externalRuntime">, connectionId: "workbuddy-desktop" | "qoder-cn-desktop" | "trae-cn-desktop" = "workbuddy-desktop"): RoutineRun | undefined {
   if (turn.roomHandoffId || turn.externalRuntime) return;
   const run = activeRoutineRunForThread(turn.threadId);
@@ -8472,6 +8476,8 @@ routines = new RoutineManager({
     id => { const bot = store.bot(id); return !!bot && approvalModeFor(bot) === "auto"; },
     (id, thread) => store.bot(id)?.threadId === thread ? store.messagesFor(thread) : []) : undefined,
   authorizeAppAction: (routine) => routineAppActions.authorize(routine),
+  checkinProblem: (run, task) => checkinProblem(routineAppActions, run, task, checkinLinked),
+  probeCheckin: (id, signal) => probeCheckin(id, signal, (abort, check) => checkinConnection(id).checkin(undefined, abort, check)),
   appActionBotState: (id) => store.bot(id) && !store.bot(id)?.hidden ? "ready" : "missing",
   executeAppAction: (run, current, signal, checkpoint) => routineAppActions.execute(run, current, signal, checkpoint),
   appActionSummary: (run) => routineActionText(run, threadLanguage(run.sourceThreadId ?? store.bot(run.botId)?.threadId ?? "")),
@@ -14266,7 +14272,10 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
         runs: routineRunsFor((from, to) => routines!.listRuns(from, to), url.searchParams).filter((run) => routineRunVisible(run, visible)), ...routineHistoryFor(routines!, url.searchParams, (routine) => routineVisible(routine, visible)), runLimits: routineRunLimits(),
       });
     }
-    if (await dispatchRoutes([createRoutineStateRoutes(routines!, routine => routineVisible(routine, visible), CLOUD_TEAM ? null : localRoutineAuthors)], { req, res, url, path, method, auth, json, readBody })) return;
+    if (await dispatchRoutes([
+      checkinRecoveryRoutes({ manager: routines!, actions: routineAppActions, linked: checkinLinked, visible: routine => routineVisible(routine, visible),
+        botName: id => store.bot(id)?.name }, !CLOUD_HOME && !CLOUD_TEAM && !HOSTED_WORKSPACE),
+      createRoutineStateRoutes(routines!, routine => routineVisible(routine, visible), CLOUD_TEAM ? null : localRoutineAuthors)], { req, res, url, path, method, auth, json, readBody })) return;
     const routineBodyRefusal = (body: unknown, existing?: Routine): { status: number; error: string } | null => {
       const hidden = hiddenRoutineTarget(body, visible), notYours = teamRoutines.bodyRefusal(auth, body), elsewhere = standInAmong(store.standIns, [(body as { botId?: unknown } | null)?.botId]); if (elsewhere) return { status: 409, error: elsewhere.error };
       return hidden ? { status: 404, error: hidden } : notYours ?? routineModelRefusal(body, routineModelChecks, existing);

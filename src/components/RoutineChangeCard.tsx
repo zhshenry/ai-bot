@@ -71,6 +71,20 @@ function ChangeRow({ request, detail, shared }: { request: RoutineRequestCardDat
 export function RoutineChangeCard({ card, threadId, actions }: { card: OptionCardData; threadId?: string; actions?: ReactNode }) {
   const dispatch = useStoreDispatch();
   const routine = card.routineRequest!;
+  if (card.expired && card.heldCode === "automations.change.checkinNotSaved") {
+    const op = routine.operation;
+    const app = op.action === "create" ? op.routine.appAction : op.action === "update" ? op.changes.appAction : undefined;
+    return <section data-routine-change={routine.requestId} className={cn("w-full max-w-[560px] space-y-3 rounded-[26px] p-4 text-sm text-ink", ELEVATED_CARD)}>
+      <p role="alert" className="font-medium text-warning">{app && apps[app.connectionId]?.[0]} · {t("automations.change.checkinNotSaved")}</p>
+      <p>{t(op.action === "update" ? "automations.change.checkinUnchanged" : "automations.change.checkinNotCreated")}</p>
+      <details className="text-ink-secondary"><summary className="cursor-pointer">{t("approval.applied.details")}</summary>
+        <p className="whitespace-pre-wrap break-words">{card.subtitle}</p>
+      </details>
+      <button type="button" className="ui-button ui-button-sm rounded-full" onClick={() => dispatch({ type: "togglePlugins", open: true, surface: "local-ai" })}>
+        {t("automations.change.checkinOpen")}
+      </button>
+    </section>;
+  }
   const items = routine.batch ?? [{ request: routine, detail: card.subtitle ?? "", summary: card.title }];
   const failed = items.filter(item => !item.request.resultId).length;
   const pending = !card.answered;

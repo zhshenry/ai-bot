@@ -147,7 +147,7 @@ export class AppHost {
     return { token, version: entry.version, changes: entry.changes, bytes: entry.bytes };
   }
 
-  async install(id: string, token: string, signal: AbortSignal) {
+  async install(id: string, token: string, signal: AbortSignal, inUse = () => false) {
     const plan = this.plans.get(id);
     const entry = this.usable(id);
     if (!plan || plan.token !== token || plan.expires < Date.now() || !entry || plan.sha !== entry.sha256) throw Error("Stale plan");
@@ -157,7 +157,7 @@ export class AppHost {
     signal.throwIfAborted();
     const app = this.catalog?.apps.find(app => app.connectors.some(link => link.id === id));
     const pkg = unpack(bytes, entry, this.source);
-    if (!app || this.get(id) !== old || this.usable(id)?.sha256 !== entry.sha256
+    if (!app || inUse() || this.get(id) !== old || this.usable(id)?.sha256 !== entry.sha256
       || !app.connectors.some(link => link.id === id && link.type === pkg.type)) throw Error("Changed during download");
     const record = { appId: app.id, name: app.name, type: pkg.type, entry, data: bytes.toString("base64"), enabled: old?.enabled ?? true };
     this.replace(id, record);

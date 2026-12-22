@@ -432,7 +432,8 @@ export function ApprovalCard({
   const card = message.card;
   if (!card) return null;
   if (card.folderAccess) return <FolderAccessCard key={card.requestId} card={card} />;
-  if (card.routineRequest && (card.routineRequest.batch && card.answered === "allow" || card.answered === "deny" && isRoutineReview(card.routineRequest))) {
+  if (card.routineRequest && (card.expired && card.heldCode === "automations.change.checkinNotSaved" ||
+    card.routineRequest.batch && card.answered === "allow" || card.answered === "deny" && isRoutineReview(card.routineRequest))) {
     return <RoutineChangeCard card={card} threadId={threadId} />;
   }
   if (cardAutomation(card)) return <TriggerCard card={card} threadId={threadId} />;

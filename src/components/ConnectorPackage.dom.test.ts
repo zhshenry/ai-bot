@@ -6,6 +6,8 @@ import { ApiError } from "@/state/api";
 import { connectorProblems, publicConnectorIds, type ConnectorPackageStatus, type ConnectorPlan } from "../../shared/connector-packages";
 import { setLocale, t } from "@/lib/i18n";
 import { ConnectorActions, ConnectorPackage, ConnectorStatus, useConnectorPackage } from "./ConnectorPackage";
+import { LegacyConnectionsContext } from "./LegacyConnections";
+import { useCatalogVersions } from "./ProductSources";
 import { HostedConnector } from "./HostedConnector";
 import { HOSTED_MCP_APPS } from "@/lib/hosted-mcp-apps";
 
@@ -105,6 +107,111 @@ it("preserves existing connections without adopting them or asking for downloads
   await click(button("Connect"));
   expect(login).toHaveBeenCalledOnce();
   expect(actions).toEqual([]);
+});
+
+const offer = { version: plan.version, changes: plan.changes, bytes: plan.bytes };
+async function openLegacy(id = "codeai-desktop", connected = true) {
+  await act(async () => root.render(createElement(LegacyConnectionsContext.Provider, { value: new Set(connected ? [id] : []) },
+    createElement(ConnectorPackage, { id, name: id, enabled: true, enterpriseEnabled: true, children: createElement(Card) }))));
+}
+const menu = () => click(host.querySelector<HTMLButtonElement>('[data-package-actions] button[aria-haspopup="menu"]')!);
+
+it("cancels a migration approval if the original source disconnects", async () => {
+  state.available = offer;
+  await openLegacy();
+  await click(button(t("package.upgrade")));
+  expect(actions).toEqual(["prepare"]);
+  await openLegacy("codeai-desktop", false);
+  expect(dialog()).toBeNull();
+  expect(actions).toEqual(["prepare", "cancel"]);
+  expect(host.querySelector("[data-package-update]")).toBeNull();
+});
+
+it.each(["codeai-desktop", "welink"])("offers a confirmed standalone upgrade without disconnecting or reauthorizing %s", async id => {
+  await openLegacy(id);
+  expect(host.textContent).toContain(t("package.legacy"));
+  expect(host.textContent).not.toContain(t("package.notInstalled"));
+  expect(host.querySelector("[data-package-update]")).toBeNull();
+  let finish!: (status: ConnectorPackageStatus) => void;
+  await menu();
+  fixture.api.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
+  await click(button(t("package.refresh")));
+  expect(host.textContent).toContain(t("common.checking"));
+  await act(async () => finish({ configured: true, available: offer }));
+  expect(host.textContent).toContain(t("package.available", { version: plan.version }));
+  expect(actions).toEqual([]);
+  await menu();
+  await click(button(t("package.upgradeMenu")));
+  expect(JSON.parse(fixture.api.mock.calls.at(-1)![1].body)).toEqual({ action: "prepare", expectedVersion: null });
+  expect(dialog()?.textContent).toContain(t("package.upgradeTitle", { name: id }));
+  expect(dialog()?.textContent).toContain(t("package.legacy") + " → v" + plan.version);
+  expect(actions).toEqual(["prepare"]);
+  await click(button(t("common.cancel")));
+  expect(host.textContent).toContain(t("package.legacy"));
+  await click(button(t("package.upgrade")));
+  await click(button(t("package.confirm")));
+  expect(actions).toEqual(["prepare", "cancel", "prepare", "install"]);
+  expect(login).not.toHaveBeenCalled();
+  expect(host.textContent).not.toContain(t("package.legacy"));
+  expect(host.textContent).not.toContain(t("package.available", { version: plan.version }));
+  expect(host.textContent).toContain(t("package.installed"));
+});
+
+it("does not migrate removed, disabled or revoked connectors and never adopts a new connection", async () => {
+  for (const entry of [{ removed: true }, { installed: { ...installed, enabled: false } }, { installed: { ...installed, revoked: true } }]) {
+    state = { configured: true, ...entry, available: { ...offer, version: "2.0.0" } };
+    await openLegacy();
+    await menu();
+    fixture.api.mockResolvedValueOnce(state);
+    await click(button(t("package.refresh")));
+    expect(host.textContent).not.toContain(t("package.legacy"));
+    expect(host.querySelector("[data-package-update]")).toBeNull();
+  }
+  state = { configured: true, available: offer };
+  await open("codeai-desktop");
+  await menu();
+  fixture.api.mockResolvedValueOnce(state);
+  await click(button(t("package.refresh")));
+  expect(host.textContent).toContain(t("package.readyToInstall", { version: plan.version }));
+  expect(host.querySelector("[data-package-update]")).toBeNull();
+  expect(actions).toEqual([]);
+});
+
+it("reports a failed manual check, no compatible offer, and an up-to-date result separately", async () => {
+  state.installed = installed;
+  await open();
+  for (const [next, key] of [[undefined, "package.problem.signature"], [state, "package.noVersion"],
+    [{ ...state, available: offer }, "package.latest"]] as const) {
+    await menu();
+    if (next) fixture.api.mockResolvedValueOnce(next);
+    else fixture.api.mockRejectedValueOnce(new ApiError("internal.invalid", 409, { problem: "signature" }));
+    await click(button(t("package.refresh")));
+    expect(host.textContent).toContain(t(key));
+    expect(host.textContent).not.toContain("internal.invalid");
+    expect(host.textContent).toContain("v1.0.1");
+  }
+});
+
+it("shows public updates before enterprise discovery completes and forces a new fetch only on manual refresh", async () => {
+  let finish!: (value: unknown) => void;
+  fixture.api.mockImplementation(async (url: string) => {
+    if (url.endsWith("source=enterprise")) return new Promise(resolve => { finish = resolve; });
+    return { packages: { github: { configured: true, available: offer } } };
+  });
+  function List({ refresh, force }: { refresh: number; force: number }) {
+    const { versions } = useCatalogVersions(true, refresh, true, force);
+    return Object.keys(versions).join(",");
+  }
+  const draw = (refresh: number, force: number) => act(async () => root.render(createElement(List, { refresh, force })));
+  await draw(0, 0);
+  expect(host.textContent).toBe("github");
+  await act(async () => finish({ packages: { welink: { configured: true, available: offer } } }));
+  expect(host.textContent).toBe("github,welink");
+  await draw(1, 1);
+  expect(fixture.api.mock.calls.slice(-2).map(([url]) => url)).toEqual(["public", "enterprise"]
+    .map(source => "/api/connector-packages?includeAvailable=1&source=" + source + "&refresh=1"));
+  await draw(2, 1);
+  expect(fixture.api.mock.calls.slice(-2).some(([url]) => url.includes("refresh=1"))).toBe(false);
 });
 
 it("does not request packages from a host without a source", async () => {

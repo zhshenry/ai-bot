@@ -1,7 +1,63 @@
+import { randomUUID } from "node:crypto";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
+import { join } from "node:path";
 import { expect, it } from "vitest";
 import { launchVerificationServer } from "../scripts/control-ai-bot.ts";
 import { hostTimeout } from "./testing/host-timeout.ts";
+import { localFixtureClient } from "./testing/local-api.ts";
+import { startFakeWorkBuddy } from "./testing/fake-workbuddy.ts";
+
+it.each(["create", "update"])("a failed check-in grant during %s releases the Pi turn and cannot be replayed", async action => {
+  const provider = await startFakeWorkBuddy();
+  provider.state.approved = true;
+  const fixture = await launchVerificationServer({ AI_BOT_TEST_WORKBUDDY_ORIGIN: provider.origin }, undefined, undefined, undefined, undefined, { scripted: true });
+  const { request, raw, turn } = localFixtureClient(fixture.info.url);
+  try {
+    await request("POST", "/api/workbuddy/login", { id: randomUUID() });
+    await expect.poll(async () => (await request("GET", "/api/workbuddy")).connected).toBe(true);
+    const { bot } = await request("POST", "/api/bots", { name: "Check-in review" }, 201);
+    await request("PATCH", `/api/bots/${bot.id}`, { mcpServers: ["workbuddy"] });
+    const plan = join(fixture.info.dataDir, "room-plan.json");
+    writeFileSync(plan, JSON.stringify({ [bot.id]: { steps: [{ tool: "create_trigger", arguments: {
+      when: "schedule", name: "WorkBuddy check-in", instructions: "Claim the current WorkBuddy check-in once.",
+      schedule: { type: "once", at: new Date(Date.now() + 3600000).toISOString() },
+      app_action: { kind: "app-checkin", connectionId: "workbuddy-desktop" },
+    } }], reply: "Review ended." } }));
+    const thread = `/api/threads/${bot.threadId}`;
+    const messages = async () => (await request("GET", thread + "/messages")).messages;
+    const review = async () => (await messages()).findLast((m: { card?: { routineRequest?: unknown } }) => m.card?.routineRequest)?.card;
+    const closed = async () => (await messages()).filter((m: { text?: string }) => m.text === "Review ended.").length;
+    const routines = async () => (await request("GET", "/api/routines")).routines;
+    await request("POST", `/api/bots/${bot.id}/messages`, { text: "Schedule a fixed automatic WorkBuddy check-in on this computer using the connected account." }, 202);
+    await expect.poll(review, { timeout: 15000 }).toMatchObject({ options: ["Confirm", "Cancel"] });
+    const confirm = (requestId: string) => raw("POST", thread + "/respond", { threadId: bot.threadId, requestId, behavior: "allow" });
+    if (action === "update") {
+      expect((await confirm((await review()).requestId)).status).toBe(200);
+      await expect.poll(closed, { timeout: 15000 }).toBe(1);
+      writeFileSync(plan, JSON.stringify({ [bot.id]: { steps: [{ tool: "trigger", arguments: {
+        action: "create", when: "schedule", name: "WorkBuddy Bot check-in", instructions: "Use WorkBuddy to claim when ready and keep the CSV.",
+        schedule: { type: "once", at: new Date(Date.now() + 7200000).toISOString() },
+      } }], reply: "Review ended." } }));
+      await request("POST", `/api/bots/${bot.id}/messages`, { text: "每天 10 点帮我 WorkBuddy 签到，保留 CSV。依照这次测试时间执行。" }, 202);
+      await expect.poll(review, { timeout: 15000 }).toMatchObject({ routineRequest: { operation: { action: "update", changes: { appAction: { kind: "bot-checkin" } } } } });
+      await request("DELETE", "/api/workbuddy");
+    } else mkdirSync(join(fixture.info.dataDir, "routine-action-key"));
+    const before = await routines();
+    const { requestId } = await review();
+    expect((await confirm(requestId)).status).toBe(400);
+    expect(await review()).toMatchObject({ expired: true, options: [], heldCode: "automations.change.checkinNotSaved" });
+    expect((await review()).answered).toBeUndefined();
+    expect((await confirm(requestId)).status).toBe(409);
+    await expect.poll(closed, { timeout: 15000 }).toBe(action === "update" ? 2 : 1);
+    writeFileSync(plan, JSON.stringify({ [bot.id]: { steps: [], reply: "Next message received." } }));
+    await turn(bot, "Can we continue chatting?");
+    expect(await messages()).toContainEqual(expect.objectContaining({ text: "Next message received." }));
+    expect(before).toHaveLength(action === "update" ? 1 : 0);
+    expect(await routines()).toEqual(before);
+    expect(provider.state.claims).toBe(0);
+  } finally { await fixture.close(); await provider.close(); }
+}, 60000);
 
 it("reviews only the current request, asks on denial, and refuses a scheduled self-edit", async () => {
   const reviews: any[] = [], results: string[] = [], requests: string[] = [];

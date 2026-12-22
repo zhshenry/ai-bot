@@ -23,6 +23,7 @@ interface Pending { token: string; summary: string; answer(ok: boolean): void }
 
 export class ManagedApps {
   private hosts: AppHost[] = [];
+  private running = new Map<string, number>();
   private pending = new Map<string, Pending>();
   private bots: () => AppBot[];
 
@@ -73,9 +74,17 @@ export class ManagedApps {
       if (!host || !id || extra !== undefined) throw Error("Unknown application");
       const controller = new AbortController();
       res.once("close", () => controller.abort());
+      if (body.action === "install" || body.action === "prepare") {
+        if (this.running.has(body.key)) return json(res, 409, { error: "Application is in use", problem: "inUse" });
+        if (body.batch) {
+          const row = host.list().flatMap(app => app.sources).find(item => item.key === body.key);
+          if (!row?.enabled || row.revoked || !row.update || row.digest !== body.digest || !!row.bot !== body.reauthorize)
+            throw Error("Application changed");
+        }
+      }
       switch (body.action) {
         case "prepare": return json(res, 200, host.prepare(id));
-        case "install": await host.install(id, body.token, controller.signal); break;
+        case "install": await host.install(id, body.token, controller.signal, () => this.running.has(body.key)); break;
         case "answer": {
           const pending = this.pending.get(body.key);
           if (!pending || pending.token !== body.token) throw Error("Expired");
@@ -113,6 +122,17 @@ export class ManagedApps {
 
   async invoke(raw: unknown, turn: Turn) {
     const { key, tool, input = {} } = call.parse(raw);
+    if (!key) return this.execute(key, tool, input, turn);
+    this.running.set(key, (this.running.get(key) ?? 0) + 1);
+    try { return await this.execute(key, tool, input, turn); }
+    finally {
+      const left = this.running.get(key)! - 1;
+      if (left) this.running.set(key, left);
+      else this.running.delete(key);
+    }
+  }
+
+  private async execute(key: string | undefined, tool: string | undefined, input: Record<string, unknown>, turn: Turn) {
     const active = this.hosts.flatMap(host => host.active(turn.bot).map(app => ({ ...app, host })));
     if (!turn.valid()) throw Error("Expired turn");
     if (!key) return active.map(({ key, pkg, grant }) => ({ key, type: pkg.type,

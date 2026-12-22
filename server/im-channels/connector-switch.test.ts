@@ -15,6 +15,7 @@ import { VaultStore } from "../vault-store.ts";
 import { feishuTextMessage } from "./feishu-transport.ts";
 import { replyParts } from "./adapter.ts";
 import { PrivateMessageChannel, type PrivateChannelDeps } from "./private-channel.ts";
+import { connectorInUse } from "../connector-packages/activity.ts";
 import { qqTextMessage, type QqActions } from "./qq.ts";
 import type { ChannelTransport } from "./transport.ts";
 import { weixinTextMessage } from "./weixin.ts";
@@ -183,6 +184,7 @@ it.each(["feishu", "weixin", "qq"] as const)("switches %s in flight without losi
   const first = message(id, "first", "old");
   receive(first);
   await vi.waitFor(() => expect(run).toHaveBeenCalledOnce());
+  expect(channel.connectorBusy).toBe(true);
   const newer = pkg(id, 1);
   channel.setConnector(newer);
   expect(subscribers).toHaveLength(1);
@@ -192,6 +194,7 @@ it.each(["feishu", "weixin", "qq"] as const)("switches %s in flight without losi
   pending.resolve("x".repeat(1200));
   await vi.waitFor(() => expect(reply.mock.calls.some(([, text]) => text.startsWith("xxx"))).toBe(true));
   await vi.waitFor(() => expect(channel.status().pendingReplies).toBe(0));
+  await vi.waitFor(() => expect(channel.connectorBusy).toBe(false));
   expect(run.mock.calls.map(([arg]) => arg.botId)).toEqual(["A", "B"]);
   expect(reply.mock.calls.every(([, text]) => Array.from(text).length <= 1000)).toBe(true);
   expect(channel.status().accounts).toEqual(accounts);
@@ -224,10 +227,12 @@ it.each(["qq", "feishu"] as const)("does not replay %s scheduled delivery during
   const pending = pendingResult<void>();
   push.mockImplementationOnce(() => pending.promise);
   const delivery = channel.notifyRoutine(task);
+  expect(connectorInUse(id)).toBe(true);
   channel.setConnector(pkg(id, 1));
   await channel.notifyRoutine(task);
   pending.resolve();
   await delivery;
+  expect(connectorInUse(id)).toBe(false);
   channel.setConnector(pkg(id, 2, ["receive", "reply"]));
   await channel.notifyRoutine({ ...task, id: "other" });
   channel.close();

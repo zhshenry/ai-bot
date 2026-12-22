@@ -5,6 +5,9 @@ export interface CredentialScope {
   field: string;
 }
 
+// This legacy vault scope belongs to the scheduler, not to the WorkBuddy MCP server.
+export const routineGrantScope = { kind: "mcp", owner: "workbuddy", target: "workbuddy:routines", field: "routine-grant-key" } as const;
+
 export const credentialId = (ref: string): string | undefined => /^credential:([0-9a-f-]{36})$/u.exec(ref)?.[1];
 export const credentialRef = (id: string): string => `credential:${id}`;
 export const sameCredentialScope = (a: CredentialScope, b: CredentialScope): boolean =>

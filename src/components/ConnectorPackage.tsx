@@ -8,6 +8,14 @@ import type { LocaleKey } from "@/locales";
 import { connectorProblems, isEnterpriseConnectorId, isPublicConnectorId, type ConnectorPackageStatus, type ConnectorPlan } from "../../shared/connector-packages";
 import { SidebarPopoverMenu } from "./SidebarPopoverMenu";
 import { ConfirmDialog } from "./ConfirmDialog";
+import { LegacyConnectionsContext } from "./LegacyConnections";
+
+export function availableUpdate(status?: ConnectorPackageStatus, connected = false) {
+  if (!status?.configured || !status.available || status.offline || status.removed) return;
+  const { installed, available } = status;
+  if (!installed) return connected ? available.version : undefined;
+  return installed.enabled && !installed.revoked && installed.version !== available.version ? available.version : undefined;
+}
 
 type Continuation = () => void;
 interface Gate {
@@ -43,14 +51,14 @@ const permissionNames = new Map<string, LocaleKey>([
   ["checkin", "package.checkin"], ["discover", "package.discover"],
 ]);
 
-function permissions(names: string[]) {
+export function permissions(names: string[]) {
   return names.map(name => {
     const key = permissionNames.get(name);
     return key ? t(key) : name;
   }).join(" · ");
 }
 
-function size(bytes: number) {
+export function size(bytes: number) {
   if (bytes < 1024) return bytes + " B";
   const [scale, unit] = bytes < 1048576 ? [1024, "KB"] as const : [1048576, "MB"] as const;
   return Math.ceil(bytes / scale * 10) / 10 + " " + unit;
@@ -58,13 +66,13 @@ function size(bytes: number) {
 
 type Step = "checking" | "confirm" | "downloading" | "error";
 
-function problemMessage(problem: unknown, fallback: LocaleKey): LocaleKey {
+export function problemMessage(problem: unknown, fallback: LocaleKey): LocaleKey {
   const known = connectorProblems.find(code => code === problem);
   return known ? `package.problem.${known}` : fallback;
 }
 
-function InstallDialog({ name, enterprise, step, error, plan, current, progress, cancel, confirm }: {
-  name: string; enterprise: boolean; step: Step; error?: LocaleKey; plan?: ConnectorPlan; current?: string; progress?: ConnectorPackageStatus["progress"];
+function InstallDialog({ name, enterprise, step, error, plan, current, legacy, progress, cancel, confirm }: {
+  name: string; enterprise: boolean; step: Step; error?: LocaleKey; plan?: ConnectorPlan; current?: string; legacy: boolean; progress?: ConnectorPackageStatus["progress"];
   cancel(): void; confirm(approveAdded: boolean): void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -83,7 +91,7 @@ function InstallDialog({ name, enterprise, step, error, plan, current, progress,
       <header className="flex shrink-0 items-center gap-2 px-5 pt-4">
         <Package size={18} className="shrink-0 text-ink-secondary" aria-hidden="true" />
         <h3 className="min-w-0 flex-1 break-words text-[16px] font-semibold" id="connector-download-title">
-          {t(updating ? "package.updateTitle" : "package.installTitle", { name })}
+          {t(legacy ? "package.upgradeTitle" : updating ? "package.updateTitle" : "package.installTitle", { name })}
         </h3>
         <button type="button" aria-label={t("common.close")} className="rounded-full p-1.5 text-ink-secondary hover:bg-control" onClick={cancel}><X size={16} /></button>
       </header>
@@ -92,7 +100,7 @@ function InstallDialog({ name, enterprise, step, error, plan, current, progress,
         {step === "error" && <p role="alert" className="text-danger">{t(error ?? "package.failed")}</p>}
         {plan && <><div className="divide-y divide-hairline rounded-xl border border-hairline bg-menu px-3">
           <div className="flex gap-2 py-2.5">
-            <div className="min-w-0 flex-1"><p className="font-medium text-ink">{t("package.connector")} · {updating && <>v{current} → </>}v{plan.version}</p>
+            <div className="min-w-0 flex-1"><p className="font-medium text-ink">{t("package.connector")} · {legacy ? <>{t("package.legacy")} → </> : updating && <>v{current} → </>}v{plan.version}</p>
               <p className="text-[12px]">{enterprise ? t("package.enterprise") : plan.source}</p>
             </div><span className="shrink-0 tabular-nums">{size(Math.max(0, plan.bytes - extra))}</span>
           </div>
@@ -134,9 +142,18 @@ interface InstallRequest {
   controller: AbortController;
   resume?: Continuation;
   existing: boolean;
+  legacy: boolean;
   plan?: ConnectorPlan;
   error?: LocaleKey;
   step: Step;
+}
+
+function refreshResult(status: ConnectorPackageStatus, legacy: boolean) {
+  const { installed, available } = status;
+  if (!available) return t("package.noVersion");
+  if (installed?.version === available.version) return t("package.latest");
+  if (installed && !installed.enabled) return t("package.enableFirst");
+  return t(installed || legacy ? "package.available" : "package.readyToInstall", { version: available.version });
 }
 
 export function ConnectorPackage({ id, name, enabled: supported, enterpriseEnabled, inlineStatus, onChange, children }: {
@@ -152,13 +169,15 @@ export function ConnectorPackage({ id, name, enabled: supported, enterpriseEnabl
   const [progress, setProgress] = useState<ConnectorPackageStatus["progress"]>();
   const [remove, setRemove] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [refresh, setRefresh] = useState<"checking" | "done">();
+  const [checkError, setCheckError] = useState<LocaleKey>();
   const active = useRef<InstallRequest | undefined>(undefined);
   const management = useRef<AbortController | undefined>(undefined);
   const initial = useRef<Promise<ConnectorPackageStatus> | undefined>(undefined);
   const discovery = useRef<AbortController | undefined>(undefined);
   const installed = status?.installed;
   const usable = !!installed?.enabled && !installed.revoked;
+  const legacy = useContext(LegacyConnectionsContext).has(id) && !!status?.configured && !installed && !status.removed;
 
   function cancelRequest() {
     const request = active.current;
@@ -180,10 +199,10 @@ export function ConnectorPackage({ id, name, enabled: supported, enterpriseEnabl
       if (!local.configured) return;
       const remote = await api<ConnectorPackageStatus>(path, { signal, background: true, timeoutMs: 45000 });
       if (!signal.aborted) setStatus(remote);
-    }).catch(() => {
+    }).catch(error => {
       if (signal.aborted) return;
       initial.current = undefined;
-      setFailed(true);
+      setCheckError(problemMessage(error instanceof ApiError ? error.body?.problem : undefined, "package.checkFailed"));
     });
     return () => { controller.abort(); initial.current = undefined; };
   }, [path, enabled]);
@@ -208,6 +227,10 @@ export function ConnectorPackage({ id, name, enabled: supported, enterpriseEnabl
     setProgress(undefined);
   }
 
+  useEffect(() => {
+    if (active.current?.legacy && !legacy) cancel();
+  }, [legacy]);
+
   function showFailure(request: InstallRequest, error: unknown) {
     if (request.controller.signal.aborted) return;
     request.step = "error";
@@ -217,10 +240,11 @@ export function ConnectorPackage({ id, name, enabled: supported, enterpriseEnabl
 
   async function prepare(resume?: Continuation, existing = false) {
     if (active.current || management.current) return;
-    const request: InstallRequest = { controller: new AbortController(), resume, existing, step: "checking" };
+    const request: InstallRequest = { controller: new AbortController(), resume, existing, legacy: !resume && legacy, step: "checking" };
     active.current = request;
     setStep("checking");
-    setFailed(false);
+    setCheckError(undefined);
+    setRefresh(undefined);
     const signal = request.controller.signal;
     try {
       const state = status ?? await (initial.current ?? api<ConnectorPackageStatus>(path + "/local", { signal, timeoutMs: 15000 }));
@@ -235,10 +259,11 @@ export function ConnectorPackage({ id, name, enabled: supported, enterpriseEnabl
       }
       if (resume && state.installed && !state.installed.enabled && !state.installed.revoked) {
         cancel();
-        setFailed(true);
+        setCheckError("package.enableFirst");
         return;
       }
-      const plan = await api<ConnectorPlan>(path, { method: "POST", body: JSON.stringify({ action: "prepare" }), signal, timeoutMs: 45000 });
+      const plan = await api<ConnectorPlan>(path, { method: "POST",
+        body: JSON.stringify({ action: "prepare", ...(request.legacy && { expectedVersion: null }) }), signal, timeoutMs: 45000 });
       if (signal.aborted) return;
       if (state.offline) setStatus({ ...state, offline: false, problem: undefined });
       request.plan = plan;
@@ -279,19 +304,31 @@ export function ConnectorPackage({ id, name, enabled: supported, enterpriseEnabl
     discovery.current?.abort();
     management.current = controller;
     setBusy(true);
-    setFailed(false);
+    setCheckError(undefined);
+    setRefresh(action === "refresh" ? "checking" : undefined);
     try {
       const next = await api<ConnectorPackageStatus>(path, { method: "POST", body: JSON.stringify({ action }), signal: controller.signal, timeoutMs: 45000 });
-      if (!controller.signal.aborted) { setStatus(next); onChange?.(id, next); setRemove(false); }
-    } catch { if (!controller.signal.aborted) { setFailed(true); setRemove(false); } }
+      if (controller.signal.aborted) return;
+      setStatus(next);
+      onChange?.(id, next);
+      setRemove(false);
+      if (action === "refresh") setRefresh("done");
+    } catch (error) {
+      if (controller.signal.aborted) return;
+      setCheckError(problemMessage(error instanceof ApiError ? error.body?.problem : undefined, "package.checkFailed"));
+      setRefresh(undefined);
+      setRemove(false);
+    }
     finally { management.current = undefined; if (!controller.signal.aborted) setBusy(false); }
   }
 
   const visible = (checking || enabled || enabled === undefined && isPublicConnectorId(id)) && status?.configured !== false;
-  const version = installed && status?.available && status.available.version !== installed.version ? status.available.version : undefined;
-  const label = !status ? failed ? "package.checkFailed" : "common.checking"
+  const version = availableUpdate(status, legacy);
+  const notice = refresh === "checking" ? t("common.checking") : status?.offline ? t(problemMessage(status.problem, "package.offline"))
+    : refresh === "done" && status ? refreshResult(status, legacy) : undefined;
+  const label = !status ? checkError ?? "common.checking"
     : installed?.revoked ? "package.revoked" : installed && !installed.enabled ? "package.disabled"
-    : status.removed ? "package.removed" : installed ? "package.installed" : "package.notInstalled";
+    : status.removed ? "package.removed" : installed ? "package.installed" : legacy ? "package.legacy" : "package.notInstalled";
   const gate: Gate = {
     status,
     installed: usable,
@@ -302,23 +339,28 @@ export function ConnectorPackage({ id, name, enabled: supported, enterpriseEnabl
         || existing && status && !installed && !status.removed) action();
       else void prepare(action, existing);
     },
-    row: visible && (!inlineStatus || failed || status?.offline) && <div data-package={id} className="px-3 py-2 text-[13px] leading-5 sm:px-4">
+    row: visible && (!inlineStatus || checkError || notice) && <div data-package={id} className="px-3 py-2 text-[13px] leading-5 sm:px-4">
       {!inlineStatus && <div className="flex min-h-[37px] flex-wrap items-center gap-x-2 gap-y-1 sm:gap-x-3">
         <Package size={16} className="shrink-0 text-ink-secondary" aria-hidden="true" />
         <span className="font-medium text-ink">{t("package.connector")}{enterprise && <> · {t("package.enterprise")}</>}</span>
         {installed && <span className="break-all text-ink-secondary tabular-nums" dir="ltr">v{installed.version}{version && <> → v{version}</>}</span>}
-        <span role="status" className="ms-auto rounded-full bg-ink/[0.06] px-2.5 py-0.5 text-[12px] text-ink-secondary">{t(label)}</span>
+        <span role="status" className="ms-auto rounded-full bg-ink/[0.06] px-2.5 py-0.5 text-[12px] text-ink-secondary">
+          {t(label)}{legacy && version && <span dir="ltr"> → v{version}</span>}
+        </span>
       </div>}
-      {(status || inlineStatus) && failed && <p role="alert" className="text-danger">{t(installed && !installed.enabled ? "package.enableFirst" : "package.checkFailed")}</p>}
-      {status?.offline && !failed && <p role="status" className="text-ink-secondary">{t(problemMessage(status.problem, "package.offline"))}</p>}
+      {(status || inlineStatus) && checkError && <p role="alert" className="text-danger">{t(checkError)}</p>}
+      {notice && !checkError && <p role="status" className="text-ink-secondary">{notice}</p>}
     </div>,
     update: visible && version && <button type="button" data-package-update="" className="inline-flex min-h-9 items-center gap-1 rounded-full bg-accent/10 px-3 text-[13px] font-medium text-accent-text hover:bg-accent/15"
-      aria-label={t("package.update", { version })} title={t("package.update", { version })} disabled={busy} onClick={() => void prepare()}>
-      <ArrowUpCircle size={15} aria-hidden="true" />{t("package.updateShort")}
+      aria-label={legacy ? t("package.upgradeMenu") : t("package.update", { version })} title={t("package.update", { version })} disabled={busy} onClick={() => void prepare()}>
+      <ArrowUpCircle size={15} aria-hidden="true" />{t(legacy ? "package.upgrade" : "package.updateShort")}
     </button>,
     menu: visible && <SidebarPopoverMenu ariaLabel={t("package.manage")} align="end" triggerClassName="shrink-0"
       renderTrigger={() => <span className="inline-flex size-8 items-center justify-center rounded-full text-ink-secondary hover:bg-control"><MoreHorizontal size={18} aria-hidden="true" /></span>}
       items={[
+        ...legacy && version ? [
+          { key: "upgrade", label: t("package.upgradeMenu"), icon: <ArrowUpCircle size={15} />, disabled: busy, onSelect: () => void prepare() },
+        ] : [],
         { key: "refresh", label: t("package.refresh"), icon: <RefreshCw size={15} />, disabled: busy || !enabled, onSelect: () => void manage("refresh") },
         ...installed ? [
           { key: "enabled", label: t(installed.enabled ? "package.disable" : "package.enable"), disabled: busy || installed.revoked, onSelect: () => void manage(installed.enabled ? "disable" : "enable") },
@@ -333,7 +375,7 @@ export function ConnectorPackage({ id, name, enabled: supported, enterpriseEnabl
   };
   return <ConnectorContext.Provider value={gate}>
     {children}
-    {step && <InstallDialog name={name} enterprise={enterprise} current={installed?.version} step={step} error={active.current?.error} plan={active.current?.plan} progress={progress} cancel={cancel} confirm={value => void confirm(value)} />}
+    {step && <InstallDialog name={name} enterprise={enterprise} current={installed?.version} legacy={legacy} step={step} error={active.current?.error} plan={active.current?.plan} progress={progress} cancel={cancel} confirm={value => void confirm(value)} />}
     {remove && <ConfirmDialog open layer="z-[70]" title={t("package.removeTitle", { name })} body={<>
       {status?.affected && <span className="mb-2 block">{t("package.affected", status.affected)}</span>}{t("package.removeBody")}
     </>} confirmLabel={t("package.uninstall")} pending={busy} onCancel={() => { if (!busy) setRemove(false); }} onConfirm={() => void manage("uninstall")} />}

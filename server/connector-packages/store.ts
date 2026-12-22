@@ -6,6 +6,7 @@ import { writeFileAtomic } from "../atomic.ts";
 import { isEnterpriseConnectorId, type ConnectorId } from "../../shared/connector-packages.ts";
 import { readAsset } from "./download.ts";
 import { validateAdapter } from "./adapter.ts";
+import { ConnectorFailure } from "./problem.ts";
 import {
   checkCompatibility, compareVersions, maxCatalogBytes, maxPackageBytes, packagePath,
   signedCatalog, verifyCatalog, verifyPackage, type GithubRead, type PublicSource, type SignedCatalog,
@@ -135,13 +136,17 @@ export class PublicConnectorStore {
     return state && this.inspect(state);
   }
 
-  prepare(repairDependency = false) {
+  prepare(repairDependency = false, expectedVersion?: string | null) {
     if (this.download) throw new Error("Installation in progress");
     const state = this.read();
     const item = state && this.offer();
     if (!state || !item) throw new Error("No public connector available");
     checkCompatibility(item, this.source);
     const previous = this.inspect(state);
+    if (expectedVersion !== undefined && (state.removed || (previous?.version ?? null) !== expectedVersion
+      || previous && (!previous.enabled || previous.revoked || previous.version === item.manifest.version))) {
+      throw new Error("Connector changed before confirmation");
+    }
     const token = randomUUID();
     const reuse = repairDependency && previous?.sha256 === item.sha256 && !previous.revoked;
     this.pending = { token, body: state.latest.body, instance: previous?.instance, reuse };
@@ -155,13 +160,14 @@ export class PublicConnectorStore {
   }
 
   async install(token: string, signal: AbortSignal, progress?: (received: number) => void,
-    ensureDependency?: (signal: AbortSignal) => Promise<void>, approveAdded = false) {
+    ensureDependency?: (signal: AbortSignal) => Promise<void>, approveAdded = false, inUse?: () => boolean) {
     const plan = this.pending;
     if (this.download || !plan || token !== plan.token) throw new Error("Installation confirmation required");
     const download = new AbortController();
     const combined = AbortSignal.any([signal, download.signal]);
     const recheck = () => {
       combined.throwIfAborted();
+      if (inUse?.()) throw new ConnectorFailure("inUse", "Connector is busy");
       const state = this.read();
       if (this.pending !== plan || !state || state.latest.body !== plan.body || state.installed?.instance !== plan.instance) {
         throw new Error("Installation details changed");

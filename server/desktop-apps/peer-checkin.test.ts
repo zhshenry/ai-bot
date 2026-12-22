@@ -42,6 +42,22 @@ async function fixture(id: DesktopPeerId = "trae-cn-desktop", authorize = true) 
   return { id, dataDir, provider, api, connect, get use() { return use; }, host, capability, call, server: () => server, direct: (value: boolean) => { direct = value; }, deny: () => { denied = true; }, readOnly: () => { readOnly = true; }, grant: (value: any) => { grant = value; }, restart: () => { use.close(); use = create(); } };
 }
 
+test.each(["qoder-cn-desktop", "trae-cn-desktop"] as const)("%s keeps a refresh but rotates the check-in grant after disconnect with Desktop still linked", async id => {
+  const f = await fixture(id, false);
+  await authorizeFakePeer(f.use.signin!, randomUUID());
+  f.use.enableOnDemand();
+  const original = f.use.actionTarget();
+  await authorizeFakePeer(f.use.signin!, randomUUID());
+  await vi.waitFor(() => expect(f.use.signin!.current().login).toBeUndefined());
+  expect(f.use.actionTarget()).toEqual(original);
+  const revision = f.use.revision();
+  f.use.disconnectSignin();
+  expect(() => f.use.actionTarget()).toThrow();
+  await authorizeFakePeer(f.use.signin!, randomUUID());
+  expect(f.use.revision()).toBe(revision);
+  expect(f.use.actionTarget().connectionRevision).not.toBe(original.connectionRevision);
+});
+
 test.each(["qoder-cn-desktop", "trae-cn-desktop"] as const)("%s authorizes and claims over HTTP without launching Desktop or creating CSVs", async id => {
   const f = await fixture(id), signal = AbortSignal.timeout(5000), initial = await f.use.checkin(undefined, signal, () => {});
   expect(f.use.status()).toMatchObject({ connected: false, checkin: { connected: true, account: { id: "owner" } } });

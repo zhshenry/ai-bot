@@ -26,11 +26,13 @@ export function isConnectorId(value: string): value is ConnectorId {
   return isPublicConnectorId(value) || isEnterpriseConnectorId(value);
 }
 
-export const connectorProblems = ["timeout", "proxyAuth", "proxy", "certificate", "signature", "integrity", "companyNetwork"] as const;
+export const connectorProblems = ["timeout", "proxyAuth", "proxy", "certificate", "signature", "integrity", "companyNetwork", "inUse"] as const;
 export type ConnectorProblem = typeof connectorProblems[number];
 
 export interface ConnectorPackageStatus {
   configured: boolean;
+  /** This source is executing work. Installation is deferred until it becomes idle. */
+  inUse?: boolean;
   installed?: { version: string; enabled: boolean; revoked: boolean };
   available?: { version: string; changes: string; bytes: number };
   progress?: { received: number; total: number };

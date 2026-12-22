@@ -6,6 +6,12 @@ import { splitContracts } from "./contract-shards.mjs";
 import { CONTRACTS, fullWindowsMatrix, phaseSteps, preflightChanges, preflightSteps, requiredConsumers, runPreflight, selectedContracts, SOURCE_GUARDS } from "./preflight.mjs";
 
 const roots: string[] = [];
+it("checks automatic check-in recovery across the scheduler, vault and application UI", () => {
+  for (const file of ["server/checkin-recovery.ts", "server/routines.ts", "server/vault-store.ts", "src/components/CheckinRecovery.tsx"]) {
+    expect(preflightSteps([file]).find(step => step.name === "affected-contracts")!.args)
+      .toEqual(expect.arrayContaining(["server/routine-app-actions.e2e.test.ts", "server/desktop-apps/peer-checkin.test.ts", "src/components/CheckinRecovery.dom.test.ts"]));
+  }
+});
 it("checks native product packages, runtime jobs and the merged catalog together", () => {
   for (const file of ["server/coding-jobs.ts", "server/drivers/acp/product-cli.ts", "shared/native-products.ts"]) {
     expect(preflightSteps([file]).find(step => step.name === "affected-contracts")!.args)

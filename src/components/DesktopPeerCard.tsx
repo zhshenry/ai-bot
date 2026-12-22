@@ -119,7 +119,7 @@ export function DesktopPeerCard({ id, icon, onOpen, cliConnected, onConnection, 
     {!officeAce && status?.supported && !failed && !configured && !signinWaiting && !connectingNow && <DesktopConnectionScope value={choice} select={setScope} detected={detected} disabled={busy || !status?.supported} />}
     {!officeAce && status?.supported ? <>
       {failed && <p role="alert" className="text-danger">{t("desktopPeer.error")}</p>}
-      <PeerConnections protocol={qoder ? "0.6.9" : "3.4.25 / 3.4.33"} status={status} busy={busy} loginLink={loginLink} onCheckin={() => signinWaiting ? void changeSignin() : connector.connect(() => void changeSignin(), !!configured)}
+      <PeerConnections id={qoder ? "qoder-cn-desktop" : "trae-cn-desktop"} protocol={qoder ? "0.6.9" : "3.4.25 / 3.4.33"} status={status} busy={busy} loginLink={loginLink} onCheckin={() => signinWaiting ? void changeSignin() : connector.connect(() => void changeSignin(), !!configured)}
         onDesktop={onDemand => connectingNow ? void change() : connector.connect(() => void change(false, onDemand), !!configured)} onDisconnect={setDisconnectTarget} />
     </> : <>
       {officeAce && status?.supported && !failed && !status.problem ? <ConnectionList connector>

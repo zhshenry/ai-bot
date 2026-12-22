@@ -19,7 +19,7 @@ vi.mock("@/state/store", () => ({ api: vi.fn(), useStore: () => ({ state: fixtur
 vi.mock("@/lib/use-owner-or-admin", () => ({ useOwnerOrAdmin: () => fixture.admin }));
 vi.mock("@/state/api", () => ({ api: vi.fn(async (path: string, init?: RequestInit) => {
   if (path === "/api/managed-apps") return { apps: fixture.dynamic, bots: [] };
-  if (path === "/api/connector-packages") return { packages: fixture.packages };
+  if (path.startsWith("/api/connector-packages?includeAvailable=1&source=")) return { packages: fixture.packages };
   if (path.startsWith("/api/connector-packages/")) {
     const id = path.split("/")[3];
     if (init?.body) {
@@ -504,6 +504,60 @@ it("preselects the source with an update and isolates WorkBuddy permissions from
   expect(host.querySelector("[data-connection-kind]")).toBeNull();
   expect(fixture.packageCalls).toEqual([]);
   expect(api).not.toHaveBeenCalled();
+});
+
+it("offers one batch per product and only prepares eligible sources before consent", async () => {
+  fixture.workbuddy = true;
+  const candidate = { configured: true, available: upgrade("1.0.0").available };
+  fixture.packages = {
+    codex: upgrade("1.0.0"), "codex-desktop": upgrade("1.1.0"),
+    "workbuddy-desktop": candidate, "workbuddy-code": candidate, gmail: candidate,
+    github: { ...candidate, removed: true }, email: { ...upgrade("1.0.0"), offline: true },
+    tmeet: { ...candidate, installed: { version: "1.0.0", enabled: false, revoked: false } },
+    "codeai-desktop": { ...candidate, installed: { version: "1.0.0", enabled: true, revoked: true } },
+  };
+  await draw();
+  expect(host.querySelector("[data-batch-upgrade]")?.textContent).toContain(t("package.batch", { count: 2 }));
+  await click("[data-batch-upgrade]");
+  expect(fixture.packageCalls.sort()).toEqual(["codex-desktop:prepare", "codex:prepare", "workbuddy-desktop:prepare"]);
+  expect(document.querySelectorAll("[data-upgrade-id]")).toHaveLength(3);
+  await act(async () => document.querySelector<HTMLButtonElement>("[data-upgrade-confirm]")!.click());
+  expect(fixture.packageCalls.filter(call => call.endsWith(":install"))).toHaveLength(3);
+  expect(document.activeElement?.closest("[data-upgrade-dialog]")).toBeTruthy();
+  await act(async () => { document.activeElement!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })); });
+  expect(document.querySelector("[data-upgrade-dialog]")).toBeNull();
+  expect(fixture.dispatch).not.toHaveBeenCalledWith({ type: "togglePlugins", open: false });
+});
+
+it("only migrates the connected WorkBuddy source, keeping the check-in-only grant", async () => {
+  fixture.workbuddy = true;
+  const candidate = { configured: true, available: upgrade("1.0.0").available };
+  fixture.packages = { "workbuddy-code": candidate, "workbuddy-desktop": candidate };
+  await draw();
+  await click('[data-apps-filter="updates"]');
+  await click('[data-app-tile="workbuddy-desktop"]');
+  expect(host.querySelector('[data-product-source="workbuddy-desktop"] [data-source-version]')?.textContent)
+    .toBe(t("package.legacy") + " → v1.2.3");
+  expect(host.querySelector('[data-product-source="workbuddy-code"] [data-source-version]')?.textContent).toBe(t("package.notInstalled"));
+  await click("[data-package-update]");
+  expect(fixture.packageCalls).toEqual(["workbuddy-desktop:prepare"]);
+  await act(async () => document.querySelector<HTMLButtonElement>('[aria-labelledby="connector-download-title"] .ui-button-primary')!.click());
+  expect(fixture.packageCalls).toEqual(["workbuddy-desktop:prepare", "workbuddy-desktop:install"]);
+  expect(host.querySelector('[data-product-source="workbuddy-desktop"]')?.textContent).toContain(t("hub.partial"));
+  await chooseSource("workbuddy-code");
+  expect(host.querySelector("[data-package-update]")).toBeNull();
+});
+
+it("drops a stale IM migration when the detail read reports a disconnected account", async () => {
+  fixture.weixin = true;
+  fixture.packages = { weixin: { configured: true, available: upgrade("1.0.0").available } };
+  await draw();
+  await click('[data-apps-filter="updates"]');
+  fixture.weixin = false;
+  await click('[data-app-tile="weixin"]');
+  expect(host.querySelector("[data-package-update]")).toBeNull();
+  expect(host.querySelector("[data-package]")?.textContent).toContain(t("package.notInstalled"));
+  expect(fixture.packageCalls).toEqual([]);
 });
 
 it("includes managed products in existing filters and groups unknown categories separately", async () => {

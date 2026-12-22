@@ -14,6 +14,7 @@ import { makeTestTls } from "../testing/test-tls.ts";
 import { archive, packagePath, profile, verifyCatalog } from "./format.ts";
 import { ConnectorHost, enterpriseSource } from "./host.ts";
 import { activeConnector, switchConnector } from "./runtime.ts";
+import { mcpConnectorSource, trackConnectorWork } from "./activity.ts";
 import { publicConnectorSource } from "./source.ts";
 
 function fixture() {
@@ -41,6 +42,36 @@ function fixture() {
 afterEach(() => {
   vi.unstubAllGlobals();
   for (const id of enterpriseConnectorIds) switchConnector(id, undefined);
+});
+
+it("previews a busy legacy source but defers activation until its last task ends", async context => {
+  const f = fixture();
+  context.onTestFinished(() => rmSync(f.root, { recursive: true, force: true }));
+  f.publish();
+  const host = new ConnectorHost({ dataDir: f.root, source: f.source, changed() {} });
+  const signal = new AbortController().signal;
+  let first!: () => void, second!: () => void;
+  const id = mcpConnectorSource("office", { command: "node", args: ["native-office-mcp.js", "welink"] });
+  const firstTask = trackConnectorWork(id, new Promise<void>(resolve => { first = resolve; }));
+  const secondTask = trackConnectorWork(id, new Promise<void>(resolve => { second = resolve; }));
+  try {
+    const plan = await host.prepare("welink", null);
+    expect((await host.status("welink")).inUse).toBe(true);
+    expect((await host.status("codehub")).inUse).toBeUndefined();
+    await expect(host.prepare("welink")).rejects.toMatchObject({ problem: "inUse" });
+    first();
+    await firstTask;
+    await expect(host.install("welink", plan.token, signal)).rejects.toMatchObject({ problem: "inUse" });
+    expect(activeConnector("welink")).toBeUndefined();
+    expect((await host.status("welink")).installed).toBeUndefined();
+  } finally {
+    first();
+    second();
+    await Promise.all([firstTask, secondTask]);
+  }
+  expect((await host.status("welink")).inUse).toBeUndefined();
+  await host.install("welink", (await host.prepare("welink", null)).token, signal);
+  expect((await host.status("welink")).installed?.enabled).toBe(true);
 });
 
 it("keeps enterprise identity separate even if an identical key is supplied", context => {
@@ -153,6 +184,12 @@ it("manages all three offline packages through an isolated owner server without 
   }
   expect(await api("mcp/servers")).toMatchObject({ enterpriseConnectorPackages: true });
   expect(await api("connector-packages/github")).toEqual({ configured: false });
+  expect(await api("connector-packages?includeAvailable=1&source=public")).toEqual({ packages: {} });
+  expect(await api("connector-packages?includeAvailable=1&source=enterprise&refresh=1")).toEqual({
+    packages: Object.fromEntries(enterpriseConnectorIds.map(id => [id, expect.objectContaining({
+      available: expect.objectContaining({ version: "1.0.0" }), removed: false,
+    })])),
+  });
   for (const id of enterpriseConnectorIds) {
     const path = "connector-packages/" + id;
     await api(path, { action: "install", token: "missing" }, 409);
