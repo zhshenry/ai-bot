@@ -1,5 +1,7 @@
 # AI Bot 需求文档规范与总表
 
+[v0.3.0-rc.4](shared/rel002-release-and-issue-workflow/release-v0.3.0-rc.4-20261222.md#rc-发行结果) 已公开预发布。Windows 安装及从 v0.3.0-rc.3、v0.2.4 升级均通过。本批涉及 REL002、REL007、REL022，仅覆盖各项交接列出的主程序改动。
+
 2026-12-22 · REL022 [签到审批保存失败](shared/rel022-connector-capabilities-and-automation-reliability/qa.md#自动签到授权恢复)已在本地隔离验证。单项授权未保存时结束等待并提供应用入口，未发布。
 
 2026-12-22 · REL022 [自动签到授权恢复](shared/rel022-connector-capabilities-and-automation-reliability/proposal.md#自动签到授权恢复)已完成本地开发与隔离专项验证，晚于 RC3。真实账号、安装升级和发布另验。

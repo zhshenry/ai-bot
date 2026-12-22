@@ -1,0 +1,34 @@
+{
+  "id": 492510320,
+  "tag_name": "v0.3.0-rc.4",
+  "draft": false,
+  "prerelease": true,
+  "published_at": "2026-12-22T08:59:25Z",
+  "html_url": "https://github.com/zhshenry/ai-bot/releases/tag/v0.3.0-rc.4",
+  "assets": [
+    {
+      "name": "AI-Bot-0.3.0-rc.4-setup.exe",
+      "state": "uploaded",
+      "size": 246153110,
+      "digest": "sha256:422545cf0c4cf09bea785016902cecdf4039cd9af5eca61725b9199aceb1682d"
+    },
+    {
+      "name": "AI-Bot-0.3.0-rc.4-setup.exe.blockmap",
+      "state": "uploaded",
+      "size": 249239,
+      "digest": "sha256:eaf3c61432f33ae2105e4b5d781c1384ccc6f465636957b7e2d8f4d10ea6d1ba"
+    },
+    {
+      "name": "latest.yml",
+      "state": "uploaded",
+      "size": 370,
+      "digest": "sha256:6e870a92a6444ab9980144a13d0679b5b23a21cbaa844aee0d650bcda1d34ea6"
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "state": "uploaded",
+      "size": 274,
+      "digest": "sha256:0ab1cde780326678c76d848d30c68a2e1de96a904475724356a8f34833b112d7"
+    }
+  ]
+}
