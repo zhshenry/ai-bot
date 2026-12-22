@@ -264,11 +264,11 @@ describe("a cloud computer goes to sleep after use and wakes on the next", () =>
   let ben: { id: string; name: string; threadId: string };
 
   it("a team's shared computer sleeps only once every bot on the team is idle", async () => {
+    ada = await newBot("Ada", { ...model("uses"), section: "Ops" });
+    ben = await newBot("Ben", { ...model("slow"), section: "Ops", computer: "off" });
     const requestId = randomUUID();
     await apiOk("POST", "/api/team-computers", { requestId, name: "Ops desktop", acknowledgeCost: true });
     teamBox = rows.at(-1)!.id;
-    ada = await newBot("Ada", { ...model("uses"), section: "Ops" });
-    ben = await newBot("Ben", { ...model("slow"), section: "Ops", computer: "off" });
     await apiOk("PATCH", `/api/team-computers/${requestId}`, { section: "Ops", acknowledgeSharedAccess: true });
 
     rmSync(gate, { force: true });

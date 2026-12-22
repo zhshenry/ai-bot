@@ -142,6 +142,18 @@
       "releaseNotes": {
         "internalReason": "汇总共享文件，功能说明保留在各需求交接。"
       }
+    },
+    {
+      "requirement": "REL002",
+      "scope": "RC4 候选复验，确保 Electron 两种模式的探测结果在退出前写完，并在创建共享云电脑前准备团队。",
+      "receiptSha256": "2e9ebb26226b00ce155ba277ec9de020168652a94f92f8f3f33e359a3df8aca2",
+      "files": [
+        "server/native-desktop-electron.test.ts",
+        "server/cloud-computer-auto-sleep.e2e.test.ts"
+      ],
+      "releaseNotes": {
+        "internalReason": "仅修正 Windows 回归测试准备时序和结果传递，不改变产品功能、断言和时限。"
+      }
     }
   ],
   "previous": [
@@ -150,6 +162,6 @@
     "Windows 下载公网连接器时支持系统代理，下载失败会显示原因。"
   ],
   "excludedRequirements": {},
-  "cumulativeSha256": "0096434f84a816f7f570db8d8e62367c3b931671b7388734c33033c3f9b7d669",
-  "reviewed": "844a782fceaa6411dcf69fbb08ad2c660f7b2e810ea1a10a78c8794f4a1c8fdc"
+  "cumulativeSha256": "5f07758c24ed8faf55ee5e2e56cd4be02c3271acce54a8e5313e8e5f6c77c670",
+  "reviewed": "0eeb60f4e4c8941340bf276be9600b71889d67dec81a86f416f72b6a5a931894"
 }
