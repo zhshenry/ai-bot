@@ -102,7 +102,7 @@
     {
       "requirement": "REL002",
       "scope": "按已核对的前一公开候选版本生成说明，拒绝跳过已有标签。",
-      "receiptSha256": "4fb936be773edbdd6aa8f29d13cca8589e641f176858cfa81df07e278884da38",
+      "receiptSha256": "b10d18534524b482a2391c8cb3545f65859957fee3a9ad973aed84e602d0755b",
       "files": [
         "scripts/release/notes.mjs",
         "scripts/release/notes.node-test.mjs"
@@ -121,5 +121,5 @@
     "REL022": "前一版发布后的验收记录归档，本次没有改动签到任务逻辑。"
   },
   "cumulativeSha256": "657217ca717bf7b66ec7fcdf27de19e5e7e60f35c43f638307695400a6d18499",
-  "reviewed": "814ae2f6ef1243b5d0f1b36d33ca26d0069d9d7f70044d9ea1d2b30c56413c11"
+  "reviewed": "2e88847533222e8d2b29433a7f863ad81cb853b1a8a431ea4a3938d81a3c531e"
 }

@@ -114,7 +114,7 @@ test("a gap requires the explicit latest previous RC and never skips a newer tag
   git("add", "."); git("commit", "-m", "baseline"); git("tag", "v0.2.3"); git("tag", "v0.2.4-rc.6");
   writeJson(file("package.json"), {version});
   writeFileSync(file("feature.ts"), "new");
-  const input = file(".checks/input.json"), receipt = file(".checks/receipt.json");
+  const receipt = file(".checks/receipt.json");
   writeJson(receipt, {requirement: "REL020", scope: "Check-in", status: "passed", files: [{file: "feature.ts"}], releaseNotes: {items}});
   const data = {version, date: "2026-12-16", handoffs: [noteRow(receipt)], previous: ["此前已支持按主题查阅记忆。"]};
   const gap = {...data, version: "0.2.4-rc.8"};
