@@ -1,5 +1,7 @@
 # AI Bot 需求文档规范与总表
 
+[v0.3.0-rc.6](shared/rel002-release-and-issue-workflow/release-v0.3.0-rc.6-20261224.md#rc-发行结果) 已公开预发布。Windows 安装及从 v0.3.0-rc.4、v0.2.4 升级均通过。本批涉及 REL002、REL003、REL007，仅覆盖各项交接列出的主程序改动。
+
 2026-12-24 · REL007 · 统一 RC6 改用 enterprise-prod-v2，旧生产身份已停用。试点目录保持不变，内网签发、部署及实际安装待验。
 
 2026-12-24 · REL007 · 内网已确认 Fix5 覆盖安装、自动首启、冷启动、重启及三个连接器保留通过。下一版统一 Windows RC 使用独立的生产目录与 enterprise-prod-v1 公钥，等待内网签发、部署、VPN 及覆盖验收，未公开发布。

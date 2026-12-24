@@ -1,5 +1,7 @@
 # REL003 · 任务与交付边界
 
+[v0.3.0-rc.6](../rel002-release-and-issue-workflow/release-v0.3.0-rc.6-20261224.md#rc-发行结果) 已包含简化企业网络检测。Windows 主程序安装和升级已验收。
+
 - [x] 2026-12-24 暂停 HiWen 探测。企业网络检查仅 Ping W3，不发送 HTTP 请求。反馈独立检查公网，网卡地址仅在本机用于缓存失效。隔离网络单测通过，真实 VPN、安装与发布另验。
 
 [v0.3.0-rc.2](../rel002-release-and-issue-workflow/release-v0.3.0-rc.2-20261221.md#rc-发行结果) 已包含单条本地反馈记录删除。Windows 主程序安装和升级已验收。
