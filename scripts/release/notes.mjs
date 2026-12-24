@@ -59,19 +59,26 @@ export function noteRow(receipt) {
     files: report.files.map(item => item.file), releaseNotes: releaseNotes.parse(report.releaseNotes)};
 }
 
-async function baseline(root, version) {
+async function baseline(root, version, selected) {
   const {base, rc} = releaseVersion(version);
   if (!rc) throw new Error("Generate notes on the RC, then promote its frozen content.");
   const stable = (await git(root, ["tag", "--list", "v*"])).split("\n").filter(tag => /^v\d+\.\d+\.\d+$/.test(tag))
     .map(tag => tag.slice(1)).filter(name => compareReleaseVersions(name, base) < 0).sort(compareReleaseVersions).at(-1);
   if (!stable) throw new Error("Fetch the previous stable release tag.");
   const tag = "v" + (rc === "1" ? stable : base + "-rc." + (Number(rc) - 1));
-  return {tag, base: await git(root, ["rev-parse", "--verify", tag + "^{commit}"]), stable: "v" + stable};
+  if (selected !== undefined && selected !== tag) {
+    const earlier = (await git(root, ["tag", "--list", "v" + base + "-rc.*"])).split("\n")
+      .filter(name => /-rc\.[1-9]\d*$/.test(name) && compareReleaseVersions(name.slice(1), version) < 0)
+      .map(name => name.slice(1)).sort(compareReleaseVersions).at(-1);
+    if (!earlier || selected !== "v" + earlier) throw new Error("Select the latest previous RC tag.");
+  }
+  const previous = selected ?? tag;
+  return {tag: previous, base: await git(root, ["rev-parse", "--verify", previous + "^{commit}"]), stable: "v" + stable};
 }
 
 export async function reviewNotes(root, data, frozen = true) {
   const {version, date, handoffs, previous, excludedRequirements} = data;
-  const source = await baseline(root, version);
+  const source = await baseline(root, version, data.tag);
   const diff = async base => (await git(root, ["diff", "--name-only", "--no-renames", "-z", base, ...(frozen ? ["HEAD"] : []), "--"])).split("\0").filter(Boolean);
   const files = await diff(source.base);
   const untracked = frozen ? [] : (await git(root, ["ls-files", "--others", "--exclude-standard", "-z"])).split("\0").filter(Boolean);

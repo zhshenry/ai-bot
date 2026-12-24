@@ -97,3 +97,30 @@ test("release preview, review and frozen checks cover source, requirements, cumu
   await verifyNotes(root, version, [receipt]);
   assert.equal((await reviewNotes(root, revised, false)).feed, correction.feed);
 });
+
+test("a gap requires the explicit latest previous RC and never skips a newer tag", async t => {
+  const parent = resolve(import.meta.dirname, "../../.aibot-scratch/verify-evidence");
+  mkdirSync(parent, {recursive: true});
+  const root = mkdtempSync(join(parent, "notes-test-"));
+  t.after(() => rmSync(root, {recursive: true, force: true}));
+  const git = (...args) => execFileSync("git", ["-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "-c", "commit.gpgsign=false", ...args], {cwd: root, stdio: "pipe"});
+  const file = name => join(root, name);
+  const feed = file("announcements/releases.json"), version = "0.2.4-rc.7";
+  git("init", "--quiet");
+  writeJson(feed, {version: 1, updatedAt: "2026-12-01T00:00:00Z", releases: []});
+  writeJson(file("package.json"), {version: "0.2.4-rc.6"});
+  writeFileSync(file("CHANGELOG.md"), "# Releases\n\n## [0.2.4-rc.6]\n\n- Old release.\n");
+  writeFileSync(file(".gitignore"), ".checks/\n");
+  git("add", "."); git("commit", "-m", "baseline"); git("tag", "v0.2.3"); git("tag", "v0.2.4-rc.6");
+  writeJson(file("package.json"), {version});
+  writeFileSync(file("feature.ts"), "new");
+  const input = file(".checks/input.json"), receipt = file(".checks/receipt.json");
+  writeJson(receipt, {requirement: "REL020", scope: "Check-in", status: "passed", files: [{file: "feature.ts"}], releaseNotes: {items}});
+  const data = {version, date: "2026-12-16", handoffs: [noteRow(receipt)], previous: ["此前已支持按主题查阅记忆。"]};
+  const gap = {...data, version: "0.2.4-rc.8"};
+  await assert.rejects(reviewNotes(root, gap, false));
+  const selected = {...gap, tag: "v0.2.4-rc.6"};
+  assert.equal((await reviewNotes(root, selected, false)).review.tag, selected.tag);
+  git("tag", "v0.2.4-rc.7");
+  await assert.rejects(reviewNotes(root, selected, false), /previous RC/);
+});

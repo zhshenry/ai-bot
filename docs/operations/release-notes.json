@@ -1,131 +1,86 @@
 {
-  "version": "0.3.0-rc.4",
-  "date": "2026-12-22",
-  "tag": "v0.3.0-rc.3",
-  "base": "44e4a9f5e38e363d67feac263d8bc16bc8888818",
+  "version": "0.3.0-rc.6",
+  "date": "2026-12-24",
+  "tag": "v0.3.0-rc.4",
+  "base": "f6d578a9f60870f8751a84cf3c61461f0d4850ce",
   "stable": "v0.2.4",
   "handoffs": [
     {
-      "requirement": "REL022",
-      "scope": "WorkBuddy、TRAE CN 和 Qoder CN 原定时签到授权核验与恢复，含 REL007 已有的签到运行占用依赖",
-      "receiptSha256": "6869dd92dbeac71be0ee064a1b73b7937c0f23d0ba5584aed3a175a2e23906f9",
-      "files": [
-        "server/checkin-recovery.ts",
-        "server/index.ts",
-        "server/desktop-apps/peer-checkin-connection.ts",
-        "server/desktop-apps/peer-connection.ts",
-        "server/desktop-apps/peer-checkin.test.ts",
-        "server/routine-app-actions.ts",
-        "server/routine-app-actions.test.ts",
-        "server/routine-app-actions.e2e.test.ts",
-        "server/routine-manager-options.ts",
-        "server/routine-action-text.ts",
-        "server/routines.ts",
-        "server/vault-store.ts",
-        "server/credential-scope.ts",
-        "shared/routine-app-action.ts",
-        "src/components/CheckinRecovery.tsx",
-        "src/components/CheckinRecovery.dom.test.ts",
-        "src/components/WorkBuddyCard.tsx",
-        "src/components/DesktopConnections.tsx",
-        "src/components/DesktopPeerCard.tsx",
-        "scripts/release/preflight.mjs",
-        "scripts/release/preflight.test.ts",
-        "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/proposal.md",
-        "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/tasks.md",
-        "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/qa.md"
-      ],
-      "releaseNotes": {
-        "items": [
-          {
-            "category": "问题修复",
-            "text": "重新连接 WorkBuddy、TRAE CN 或 Qoder CN 后，可在「每日签到」下确认恢复原任务授权。需要重新授权时，任务会提前提醒并跳过模型调用。"
-          }
-        ]
-      }
-    },
-    {
-      "requirement": "REL022",
-      "scope": "单项签到授权保存失败后不再阻塞聊天，含 REL022 上次交接的签到状态文案、恢复组件及其类型与测试依赖",
-      "receiptSha256": "699e15281b9442416e9649d5ee6760f17b77753065281249db8db73c4728959b",
-      "files": [
-        "src/components/CheckinRecovery.tsx",
-        "src/components/CheckinRecovery.dom.test.ts",
-        "shared/routine-app-action.ts",
-        "server/routine-action-text.ts",
-        "server/routine-change.e2e.test.ts",
-        "server/routine-requests.ts",
-        "server/routine-decision.ts",
-        "src/components/ApprovalCard.tsx",
-        "src/components/RoutineChangeCard.tsx",
-        "src/components/OptionsCardRow.tsx",
-        "src/components/TriggerCard.test.ts",
-        "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/proposal.md",
-        "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/qa.md",
-        "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/tasks.md"
-      ],
-      "releaseNotes": {
-        "items": [
-          {
-            "category": "问题修复",
-            "text": "自动签到任务的授权保存失败后，确认卡片会说明处理方法，可继续聊天。"
-          }
-        ]
-      }
-    },
-    {
       "requirement": "REL007",
-      "scope": "应用首页一键升级、旧连接内置版本迁移、单项检查反馈和在用连接器保护",
-      "receiptSha256": "7f8270a8d7de3cd19a30c4ea28c7b302205b61c0dc0759082b499abb5dea0f37",
+      "scope": "企业应用从内置的 OpenX 生产源检查更新，使用新版签名，保留离线状态和启动恢复。",
+      "receiptSha256": "fa73e95a220c7328ff36c01a8c8fd8979143c53fad8ba3f617252ab5076d156a",
       "files": [
-        "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/batch-upgrade/01-home.png",
-        "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/batch-upgrade/04-legacy.png",
-        "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/batch-upgrade/07-batch-dark.png",
-        "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/batch-upgrade/08-batch.png",
-        "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/batch-upgrade/09c-background.png",
-        "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/batch-upgrade/10-retry.png",
-        "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/batch-upgrade/13-codeai-upgraded.png",
-        "server/connector-packages/activity.ts",
-        "src/components/BatchUpgrade.dom.test.ts",
-        "src/components/BatchUpgrade.tsx",
-        "src/components/LegacyConnections.tsx",
+        "AGENTS.md",
+        "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/enterprise-confirmation.md",
+        "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/plan.md",
         "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/proposal.md",
         "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/qa.md",
         "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/spec.md",
         "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/tasks.md",
+        "docs/standards/README.md",
+        "docs/standards/connectors.md",
+        "electron/main.mjs",
+        "electron/server-child-launch.mjs",
+        "electron/server-child-launch.node-test.mjs",
+        "scripts/release/connector-catalog.ts",
+        "scripts/release/connector-enterprise.ts",
         "scripts/release/preflight.mjs",
+        "scripts/release/preflight.test.ts",
+        "server/connector-packages/app-catalog.ts",
         "server/connector-packages/app-host.ts",
+        "server/connector-packages/catalog-refresh.ts",
+        "server/connector-packages/download.ts",
         "server/connector-packages/enterprise.test.ts",
+        "server/connector-packages/format.ts",
         "server/connector-packages/host.ts",
-        "server/connector-packages/managed-apps.test.ts",
         "server/connector-packages/managed-apps.ts",
-        "server/connector-packages/packages.e2e.test.ts",
-        "server/connector-packages/store.test.ts",
+        "server/connector-packages/openx-url.ts",
+        "server/connector-packages/openx.test.ts",
+        "server/connector-packages/openx.ts",
+        "server/connector-packages/source.ts",
         "server/connector-packages/store.ts",
-        "server/drivers/chat-mcp-tools.ts",
-        "server/im-channels/connector-switch.test.ts",
-        "server/im-channels/private-channel.ts",
-        "server/native-cli-apps.test.ts",
-        "server/native-cli-apps.ts",
         "server/routes/connector-packages.ts",
-        "server/routine-app-actions.ts",
+        "server/routes/mcp-servers.ts",
         "shared/connector-packages.ts",
         "src/components/ConnectorPackage.dom.test.ts",
         "src/components/ConnectorPackage.tsx",
-        "src/components/ImChannelCard.tsx",
+        "src/components/DynamicApps.tsx",
+        "src/components/HostedConnector.tsx",
+        "src/components/McpServersPanel.tsx",
         "src/components/PluginsPanel.native.test.ts",
-        "src/components/PluginsPanel.tsx",
-        "src/components/ProductSources.tsx"
+        "src/components/PluginsPanel.tsx"
       ],
       "releaseNotes": {
         "items": [
           {
-            "category": "新增功能",
-            "text": "应用首页支持一键升级。可分别选择要更新的连接方式，确认后下载，失败时可单独重试。"
+            "category": "重要调整",
+            "text": "企业连接器启用新的签名。",
+            "impact": "使用旧生产签名安装的连接器需要重新确认安装。原有账号和任务保留。"
           },
           {
+            "category": "问题修复",
+            "text": "修复 Windows 重启后企业连接器无法加载，以及已在企业网络中却无法检查更新的问题。"
+          }
+        ]
+      }
+    },
+    {
+      "requirement": "REL003",
+      "scope": "简化企业网络检测，取消额外的本机地址查询。",
+      "receiptSha256": "7d5a309a5e3ec39601304f6d09b6fd2d63a00e259a4596ab6c46cb6fb9f15cc9",
+      "files": [
+        "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/network-20261216.md",
+        "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/proposal.md",
+        "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/tasks.md",
+        "electron/network-environment.d.mts",
+        "electron/network-environment.mjs",
+        "electron/network-environment.node-test.mjs"
+      ],
+      "releaseNotes": {
+        "items": [
+          {
             "category": "体验优化",
-            "text": "旧连接会显示内置版本，可直接升级为独立连接器。检查更新时可查看进度、检查结果和失败原因。"
+            "text": "检测企业网络时，减少一次向外部服务提交本机网络地址的请求。"
           }
         ]
       }
@@ -133,11 +88,12 @@
     {
       "requirement": "REL002",
       "scope": "本批共享语言资源与需求总表",
-      "receiptSha256": "964e956078d45a348b228a6d626f73b892fbdfd4b85ca608f3705658e8c03d33",
+      "receiptSha256": "493b44b90b076492d6e084bd4a27a53fd132b76ca0610ea8b0308d7e0d0d5422",
       "files": [
+        "docs/requirements/README.md",
         "src/locales/en.json",
-        "src/locales/zh.json",
-        "docs/requirements/README.md"
+        "src/locales/source-hashes.json",
+        "src/locales/zh.json"
       ],
       "releaseNotes": {
         "internalReason": "汇总共享文件，功能说明保留在各需求交接。"
@@ -145,23 +101,25 @@
     },
     {
       "requirement": "REL002",
-      "scope": "RC4 候选复验，确保 Electron 两种模式的探测结果在退出前写完，并在创建共享云电脑前准备团队。",
-      "receiptSha256": "2e9ebb26226b00ce155ba277ec9de020168652a94f92f8f3f33e359a3df8aca2",
+      "scope": "按已核对的前一公开候选版本生成说明，拒绝跳过已有标签。",
+      "receiptSha256": "4fb936be773edbdd6aa8f29d13cca8589e641f176858cfa81df07e278884da38",
       "files": [
-        "server/native-desktop-electron.test.ts",
-        "server/cloud-computer-auto-sleep.e2e.test.ts"
+        "scripts/release/notes.mjs",
+        "scripts/release/notes.node-test.mjs"
       ],
       "releaseNotes": {
-        "internalReason": "仅修正 Windows 回归测试准备时序和结果传递，不改变产品功能、断言和时限。"
+        "internalReason": "发布说明使用上一实际发布的候选标签，校验中间编号是否已发布。"
       }
     }
   ],
   "previous": [
-    "同一应用的多种连接方式可在应用详情中分别管理和更新。",
-    "已连接的编程应用支持后台任务跟踪，完成后可在原聊天中收到通知。",
-    "Windows 下载公网连接器时支持系统代理，下载失败会显示原因。"
+    "应用首页支持批量升级连接器，旧连接可以继续使用内置版本。",
+    "重新连接签到账号后，可在「每日签到」下恢复原任务授权。",
+    "已连接的编程应用支持后台任务跟踪和完成通知。"
   ],
-  "excludedRequirements": {},
-  "cumulativeSha256": "5f07758c24ed8faf55ee5e2e56cd4be02c3271acce54a8e5313e8e5f6c77c670",
-  "reviewed": "0eeb60f4e4c8941340bf276be9600b71889d67dec81a86f416f72b6a5a931894"
+  "excludedRequirements": {
+    "REL022": "前一版发布后的验收记录归档，本次没有改动签到任务逻辑。"
+  },
+  "cumulativeSha256": "657217ca717bf7b66ec7fcdf27de19e5e7e60f35c43f638307695400a6d18499",
+  "reviewed": "814ae2f6ef1243b5d0f1b36d33ca26d0069d9d7f70044d9ea1d2b30c56413c11"
 }
