@@ -1,5 +1,7 @@
 # AI Bot 需求文档规范与总表
 
+2026-12-24 · REL007 · 统一 RC6 改用 enterprise-prod-v2，旧生产身份已停用。试点目录保持不变，内网签发、部署及实际安装待验。
+
 2026-12-24 · REL007 · 内网已确认 Fix5 覆盖安装、自动首启、冷启动、重启及三个连接器保留通过。下一版统一 Windows RC 使用独立的生产目录与 enterprise-prod-v1 公钥，等待内网签发、部署、VPN 及覆盖验收，未公开发布。
 
 2026-12-24 · REL007 · Fix5 企业目录自动检查与手动刷新均直查预设 OpenX，W3 仅用于其他环境判断。保留静态源限制和离线安装。隔离验证见 [REL007 验收记录](shared/rel007-domestic-app-catalog-and-im-channels/qa.md)，待内网复测，未发布。

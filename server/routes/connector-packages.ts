@@ -1,7 +1,8 @@
 import { join } from "node:path";
 import { publicConnectorIds, enterpriseConnectorIds, isConnectorId, isEnterpriseConnectorId, type ConnectorId } from "../../shared/connector-packages.ts";
 import type { PrivateMessageChannel } from "../im-channels/private-channel.ts";
-import { ConnectorHost, enterpriseSource, publicSource } from "../connector-packages/host.ts";
+import { builtInEnterprise } from "../connector-packages/source.ts";
+import { connectorDirectory, ConnectorHost, enterpriseSource, publicSource } from "../connector-packages/host.ts";
 import { activeConnector, switchConnector } from "../connector-packages/runtime.ts";
 import { connectorProblem } from "../connector-packages/problem.ts";
 import { previouslyManaged } from "../connector-packages/store.ts";
@@ -113,7 +114,8 @@ export function connectorRoutes(options: {
     console.warn("Enterprise connector source unavailable. Managed connections are paused.");
   }
   if (!enterprise) for (const id of enterpriseConnectorIds) {
-    if (previouslyManaged(join(dataDir, "connector-packages"), id)) switchConnector(id, null);
+    if (previouslyManaged(join(dataDir, "connector-packages"), id) ||
+      previouslyManaged(connectorDirectory(dataDir, builtInEnterprise.keyId), id)) switchConnector(id, null);
   }
   return createConnectorRoutes(host, id => {
     const names = Object.entries(options.servers() ?? {}).filter(([, raw]) =>

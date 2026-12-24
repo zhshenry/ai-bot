@@ -54,7 +54,7 @@ it("refuses a mismatched offline signing key before generating production files"
   }));
   const run = promisify(execFile);
   await expect(run(process.execPath, ["scripts/release/connector-enterprise.ts", "build", "--output", f.output,
-    "--key", key, "--key-id", "enterprise-prod-v1"], { env: { ...process.env, AIBOT_SIGNING_PASSPHRASE: passphrase } }))
+    "--key", key, "--key-id", "enterprise-prod-v2"], { env: { ...process.env, AIBOT_SIGNING_PASSPHRASE: passphrase } }))
     .rejects.toThrow("Production public key mismatch");
 });
 

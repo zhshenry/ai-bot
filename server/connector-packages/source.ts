@@ -19,9 +19,9 @@ export type EnterprisePreset = {
 export const builtInEnterprise: EnterprisePreset = {
   mode: "openx",
   base: "https://openx.huawei.com/gitbook/project/8465/ai-bot/_book/production/",
-  keyId: "enterprise-prod-v1",
+  keyId: "enterprise-prod-v2",
   publicKey: `-----BEGIN PUBLIC KEY-----
-MCowBQYDK2VwAyEAIe0EZ65Khyf8ZkhHXKbIKU6JF+29DuGBmUGT9gmC1XM=
+MCowBQYDK2VwAyEAJeOQ6h9QDQn1eiCftK/pvSZQZg0IJyM0VBbYoarmMOI=
 -----END PUBLIC KEY-----
 `,
   minimumSequence: 4,

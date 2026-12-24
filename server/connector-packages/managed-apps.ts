@@ -1,10 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { join } from "node:path";
 import { z } from "zod";
 import { fromPairedDevice, isLoopbackHost, isProxied, ownerOrAdmin } from "../request-auth.ts";
 import { PASS, type RouteHandler } from "../routes/table.ts";
 import { AppHost, type AppBot } from "./app-host.ts";
-import { publicSource, enterpriseSource } from "./host.ts";
+import { connectorDirectory, publicSource, enterpriseSource } from "./host.ts";
 import { runWeb, webInput, type WebContext } from "./web.ts";
 import { runAppMcp } from "./app-mcp.ts";
 
@@ -32,7 +31,7 @@ export class ManagedApps {
     for (const get of [publicSource, enterpriseSource]) {
       try {
         const source = get(version);
-        if (source) this.hosts.push(new AppHost(join(dataDir, "connector-packages"), source));
+        if (source) this.hosts.push(new AppHost(connectorDirectory(dataDir, source.keyId), source));
       } catch { console.warn("Application catalog disabled for this source."); }
     }
   }

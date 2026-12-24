@@ -7,6 +7,7 @@ import { gzipSync } from "node:zlib";
 import { afterEach, expect, it, vi } from "vitest";
 import { buildConnector } from "../../scripts/release/connector-package.ts";
 import { ConnectorHost, enterpriseSource } from "./host.ts";
+import { activeConnector, switchConnector } from "./runtime.ts";
 import { sha256, profile } from "./format.ts";
 import { PublicConnectorStore } from "./store.ts";
 import { AppHost } from "./app-host.ts";
@@ -27,12 +28,11 @@ afterEach(() => {
   for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
 });
 
-function fixture() {
+function fixture(keyId = "fixture") {
   const dir = mkdtempSync(join(tmpdir(), "pages-test-"));
   roots.push(dir);
   const { privateKey, publicKey } = generateKeyPairSync("ed25519");
   const config = join(dir, "enterprise.json");
-  const keyId = "fixture";
   writeFileSync(config, JSON.stringify({ mode: "openx", base: pages, keyId, publicKey: publicKey.export({ format: "pem", type: "spki" }) }));
   const source = { ...enterpriseSource("0.3.0", config)!, platform: "win32-x64", company: async () => true };
   const store = new PublicConnectorStore(dir, source, "codehub");
@@ -119,18 +119,53 @@ it("activates a compiled anchor only in the packaged desktop without a managed p
 it("pins the production identity and refuses a different managed key on the packaged desktop", () => {
   const desktop = { AI_BOT_DESKTOP_PARENT: "1", AI_BOT_STATIC_DIR: "ui" };
   const preset = enterprisePreset(desktop);
-  expect(preset).toMatchObject({ keyId: "enterprise-prod-v1", base: "https://openx.huawei.com/gitbook/project/8465/ai-bot/_book/production/", minimumSequence: 4 });
-  const source = enterpriseSource("0.3.0-rc.5", "", preset)!;
+  expect(preset).toMatchObject({ keyId: "enterprise-prod-v2", base: "https://openx.huawei.com/gitbook/project/8465/ai-bot/_book/production/", minimumSequence: 4 });
+  const source = enterpriseSource("0.3.0-rc.6", "", preset)!;
   expect(source.key.asymmetricKeyType).toBe("ed25519");
   expect(createHash("sha256").update(source.key.export({ format: "der", type: "spki" })).digest("hex"))
-    .toBe("ecb125b75c4dc30c1312f56f8ab16e88d8bb271bc50f842f744b6cf6f13fd0c5");
+    .toBe("6eea2b27d3183016c3997ae9d25bff98cee82814bf692fe18a0a6abc9ae4ecf6");
   const f = fixture();
   vi.stubEnv("AI_BOT_DESKTOP_PARENT", "1");
   try {
-    expect(() => enterpriseSource("0.3.0-rc.5", f.config)).toThrow("Untrusted");
+    expect(() => enterpriseSource("0.3.0-rc.6", f.config)).toThrow("Untrusted");
     writeFileSync(f.config, JSON.stringify({ ...JSON.parse(readFileSync(f.config, "utf8")), keyId: preset!.keyId }));
-    expect(() => enterpriseSource("0.3.0-rc.5", f.config)).toThrow("Untrusted");
+    expect(() => enterpriseSource("0.3.0-rc.6", f.config)).toThrow("Untrusted");
   } finally { vi.unstubAllEnvs(); }
+});
+
+it.each(["enterprise-prod-v1", "enterprise-v1", "other"])("rejects %s even with a valid test signature", async keyId => {
+  const f = fixture(keyId);
+  f.publish(5);
+  const source = { ...f.source, keyId: builtInEnterprise.keyId };
+  await expect(readOpenX(source, f.dir, signal)).rejects.toMatchObject({ problem: "signature" });
+  expect(f.calls).toHaveLength(3);
+});
+
+it("rejects an unrelated signing key claiming the current production identity", async () => {
+  const f = fixture(builtInEnterprise.keyId);
+  f.publish(5);
+  const source = enterpriseSource("0.3.0-rc.6", "", builtInEnterprise)!;
+  await expect(readOpenX({ ...source, base: pages }, f.dir, signal)).rejects.toMatchObject({ problem: "signature" });
+});
+
+it("keeps retired receipts paused and accepts a fresh signed sequence 5 in a separate store", async () => {
+  const old = fixture("enterprise-prod-v1");
+  const legacy = new PublicConnectorStore(join(old.dir, "connector-packages"), old.source, "codehub");
+  old.publish(5);
+  await legacy.refresh(signal);
+  await legacy.install(legacy.prepare().token, signal);
+  const before = readFileSync(legacy.file);
+  const f = fixture("enterprise-prod-v2");
+  f.publish(5);
+  const previous = activeConnector("codehub");
+  try {
+    const host = new ConnectorHost({ dataDir: old.dir, source: f.source, changed() {} });
+    expect(activeConnector("codehub")).toBeNull();
+    await host.refresh(true);
+    expect(await host.status("codehub")).toMatchObject({ offline: false, available: { version: "1.0.0" } });
+    expect(activeConnector("codehub")).toBeNull();
+    expect(readFileSync(legacy.file)).toEqual(before);
+  } finally { switchConnector("codehub", previous); }
 });
 
 it("boots without a file, rejects stale first contact, and keeps the verified installation offline", async () => {

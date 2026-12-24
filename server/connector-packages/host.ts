@@ -13,7 +13,7 @@ import { CatalogRefresh } from "./catalog-refresh.ts";
 import { maxCatalogBytes, type PublicSource } from "./format.ts";
 import { activeConnector, switchConnector } from "./runtime.ts";
 import { connectorInUse } from "./activity.ts";
-import { PublicConnectorStore } from "./store.ts";
+import { previouslyManaged, PublicConnectorStore } from "./store.ts";
 import { builtInEnterprise, configuredConnectorSource, enterpriseConfigPath, enterprisePreset, publicConnectorSource } from "./source.ts";
 
 export function publicSource(version: string, value = configuredConnectorSource()): PublicSource | undefined {
@@ -69,6 +69,12 @@ function parseSource(version: string, value: unknown, kind: "public" | "enterpri
   return { kind, mode: spec.mode, company: network && (async () => (await network.read(true)).company), key, keyId: spec.keyId, base: base.href, hostVersion: version, platform: process.platform + "-" + process.arch };
 }
 
+// A new signing identity can reuse a sequence number but must never inherit earlier receipts.
+export function connectorDirectory(dataDir: string, keyId: string) {
+  const root = keyId === builtInEnterprise.keyId ? join(dataDir, builtInEnterprise.keyId) : dataDir;
+  return join(root, "connector-packages");
+}
+
 type Transfer = { plan: ConnectorPlan; progress?: { received: number; total: number } };
 type Options = {
   dataDir: string;
@@ -87,7 +93,7 @@ export class ConnectorHost {
   constructor(options: Options) {
     this.options = options;
     for (const id of options.source.kind === "enterprise" ? enterpriseConnectorIds : publicConnectorIds) {
-      this.stores.set(id, new PublicConnectorStore(join(options.dataDir, "connector-packages"), options.source, id));
+      this.stores.set(id, new PublicConnectorStore(connectorDirectory(options.dataDir, options.source.keyId), options.source, id));
       this.activate(id);
     }
   }
@@ -106,10 +112,12 @@ export class ConnectorHost {
     let next;
     try {
       const item = store.status();
+      const retired = !item && this.options.source.keyId === builtInEnterprise.keyId &&
+        previouslyManaged(join(this.options.dataDir, "connector-packages"), id);
       next = item?.config && item.enabled && !item.revoked
         ? { config: item.config, instance: item.instance, tools: item.tools, adapter: item.adapter,
           ...((id === "welink" || id === "weclaw") && { stateFile: store.file, sha256: item.sha256 }) }
-        : item || store.removed() ? null : undefined;
+        : item || retired || store.removed() ? null : undefined;
     } catch {
       next = null;
     }
@@ -121,7 +129,7 @@ export class ConnectorHost {
   async refresh(force = false) {
     const { source } = this.options;
     return this.checks.run(source.mode === "openx", force, async signal => {
-      const snapshot = source.mode && await readOpenX(source, join(this.options.dataDir, "connector-packages"), signal);
+      const snapshot = source.mode && await readOpenX(source, connectorDirectory(this.options.dataDir, source.keyId), signal);
       const signed = snapshot?.legacy ?? JSON.parse((await readAsset(source, "connectors.json", maxCatalogBytes * 2, signal)).toString());
       const writes = Array.from(this.stores, ([id, store]) => [id, store.stageCatalog(signed, snapshot)] as const);
       snapshot?.commit();
