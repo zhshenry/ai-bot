@@ -192,7 +192,8 @@ export function McpServersPanel({ embedded = false, startAdding = false, onBusy,
         if (generation === loadGeneration.current) {
           setServers(result.servers ?? []);
           updateMcpServers(result.servers ?? []);
-          onPackages?.({ public: result.connectorPackages === true, enterprise: result.enterpriseConnectorPackages === true });
+          onPackages?.({ public: result.connectorPackages === true, enterprise: result.enterpriseConnectorPackages === true,
+            ...(result.enterpriseDiscovery === true && { discovery: true }) });
         }
       })
       .catch((cause) => {

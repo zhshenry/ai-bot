@@ -154,6 +154,11 @@ it.each([
   ["src/components/DesktopConnections.tsx", ["src/components/ConnectorPackage.dom.test.ts", "src/components/EnterpriseConnectorPackage.dom.test.ts"]],
   ["server/native-office/tmeet-download.ts", ["server/connector-packages/download.test.ts", "server/native-office/tmeet-download.test.ts", "server/native-office/tmeet.e2e.test.ts"]],
   ["server/connector-adapter.worker.ts", ["server/connector-packages/adapter.test.ts", "server/connector-packages/packages.e2e.test.ts"]],
+  ["electron/network-environment.mjs", ["server/connector-packages/openx.test.ts", "server/connector-packages/enterprise.test.ts"]],
+  ["server/connector-packages/catalog-refresh.ts", ["server/connector-packages/openx.test.ts", "server/connector-packages/managed-apps.test.ts"]],
+  ["server/connector-packages/openx.ts", ["server/connector-packages/openx.test.ts", "server/connector-packages/enterprise.test.ts"]],
+  ["server/connector-packages/source.ts", ["server/connector-packages/openx.test.ts", "src/components/PluginsPanel.native.test.ts"]],
+  ["server/routes/mcp-servers.ts", ["server/connector-packages/enterprise.test.ts", "src/components/PluginsPanel.native.test.ts"]],
   ["scripts/release/connector-enterprise.ts", ["server/connector-packages/enterprise.test.ts", "src/components/EnterpriseConnectorPackage.dom.test.ts"]],
     ["scripts/release/connector-publish.ts", ["server/connector-packages/publisher.test.ts"]],
   ["shared/connector-packages.ts", ["server/connector-packages/packages.e2e.test.ts", "server/im-channels/connector-switch.test.ts", "server/desktop-apps/connector.test.ts", "src/components/ConnectorPackage.dom.test.ts"]],
@@ -323,6 +328,13 @@ it("fails when a listed test disappears rather than silently letting Vitest matc
   expect(() => runPreflight({ root, reportFile: join(root, "report.json"), files: [], candidate: "a".repeat(40), dirty: false,
     run() { called = true; } })).toThrow(/Preflight test is missing/);
   expect(called).toBe(false);
+});
+
+it("checks enterprise config delivery when the desktop server launch changes", () => {
+  for (const file of ["electron/main.mjs", "electron/server-child-launch.mjs"]) {
+    const step = preflightSteps([file]).find(row => row.name === "changed-node-tests");
+    expect(step?.args).toContain("electron/server-child-launch.node-test.mjs");
+  }
 });
 
 it("includes the Windows directory lock regression when launch or upgrade changes", () => {

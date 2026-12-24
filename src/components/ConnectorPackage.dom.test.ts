@@ -312,6 +312,14 @@ it("ignores a late catalog response after installation", async () => {
   expect(login).toHaveBeenCalledOnce();
 });
 
+it("labels the last verified offline version without offering to update", async () => {
+  state = { configured: true, installed, offline: true, problem: "gateway", cachedVersion: "1.2.3" };
+  await open();
+  expect(host.textContent).toContain(t("package.problem.gateway"));
+  expect(host.textContent).toContain(t("package.cachedVersion", { version: "1.2.3" }));
+  expect(host.querySelector("[data-package-update]")).toBeNull();
+});
+
 it("keeps management in the header and can refresh an offline source", async () => {
   state = { configured: true, installed, offline: true };
   await open();

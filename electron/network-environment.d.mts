@@ -1,6 +1,6 @@
 export type NetworkEnvironmentKind = "intranet" | "public" | "unknown";
 
-/** W3 or iData reachability and the independent public health check. Grants no remote-access permission. */
+/** W3 reachability and the independent public health check. Grants no remote-access permission. */
 export interface NetworkEnvironment {
   kind: NetworkEnvironmentKind;
   company: boolean;
@@ -8,7 +8,6 @@ export interface NetworkEnvironment {
   checkedAt: number;
 }
 
-export declare const COMPANY_PROBE: string;
 export declare const PUBLIC_PROBE: string;
 export declare function createNetworkEnvironment(options?: {
   companyOnly?: boolean;

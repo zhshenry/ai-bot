@@ -55,6 +55,8 @@ const routinePermissions = ["server/peer-checkin.e2e.test.ts", "server/native-of
 const priorityFlows = [
   { source: /^(?:server\/(?:checkin-recovery|routine-app-actions|routine-manager-options|routine-action-text|routines|credential-scope|vault-store|desktop-apps\/(?:peer-checkin-connection|peer-connection|workbuddy-connection))|shared\/routine-app-action|src\/components\/(?:CheckinRecovery|DesktopConnections|DesktopPeerCard|WorkBuddyCard))\.tsx?$/,
     files: ["server/routine-app-actions.test.ts", "server/routine-app-actions.e2e.test.ts", "server/desktop-apps/peer-checkin.test.ts", "src/components/CheckinRecovery.dom.test.ts"] },
+  { source: /^(?:server\/(?:routes\/mcp-servers|connector-packages\/(?:source|host|app-host|managed-apps|catalog-refresh|openx))\.ts|src\/components\/(?:HostedConnector|McpServersPanel)\.tsx|electron\/(?:main|server-child-launch|network-environment)\.mjs)$/,
+    files: ["server/connector-packages/openx.test.ts", "server/connector-packages/enterprise.test.ts", "server/connector-packages/managed-apps.test.ts", "src/components/PluginsPanel.native.test.ts"] },
   { source: /^(?:electron\/github-mcp-network\.mjs|server\/(?:github\/mcp-network|connector-packages\/download|native-office\/tmeet-download)\.ts)$/,
     files: ["server/connector-packages/download.test.ts", "server/github/mcp-network.test.ts", "server/native-office/tmeet-download.test.ts"] },
   { source: /^(?:connector-sources\/apps\/|scripts\/release\/connector-(?:apps|catalog|publish)\.ts|server\/(?:connector-packages\/(?:app-|managed-apps|web)|routes\/connector-packages\.ts|agents-turn\.ts|drivers\/agents-(?:catalog|tool-groups|call|mcp-env))|src\/components\/(?:PluginsPanel|DynamicApps|ProductSources|AppCatalogRow|AppCatalogToolbar|BatchUpgrade|LegacyConnections)\.tsx)/,
@@ -65,7 +67,7 @@ const priorityFlows = [
     files: ["src/components/ConnectorPackage.dom.test.ts", "src/components/EnterpriseConnectorPackage.dom.test.ts"] },
   { source: /^(?:server\/(?:connector-adapter\.worker|connector-packages\/[^/]+|routes\/connector-packages|desktop-apps\/connector)|shared\/connector-packages|scripts\/release\/connector-(?:package|catalog|key|publish|enterprise)|src\/components\/(?:ConnectorPackage|HostedConnector))\.tsx?$/,
     files: ["server/connector-packages/adapter.test.ts", "server/connector-packages/publisher.test.ts", "server/connector-packages/store.test.ts",
-      "server/connector-packages/enterprise.test.ts", "src/components/EnterpriseConnectorPackage.dom.test.ts", "server/codehub/adapter.test.ts", "server/connector-packages/packages.e2e.test.ts", "server/connector-packages/distribution.test.ts",
+      "server/connector-packages/enterprise.test.ts", "server/connector-packages/openx.test.ts", "src/components/EnterpriseConnectorPackage.dom.test.ts", "server/codehub/adapter.test.ts", "server/connector-packages/packages.e2e.test.ts", "server/connector-packages/distribution.test.ts",
       "server/connector-packages/hosted.test.ts", "server/desktop-apps/connector.test.ts", "server/im-channels/connector-switch.test.ts",
       "server/native-office/tmeet-download.test.ts", "server/email/host.test.ts", "server/ride-mcp.test.ts",
       "src/components/ConnectorPackage.dom.test.ts", "src/lib/connector-inventory.test.ts", "src/components/McpServersPanel.hosted.test.ts"] },
@@ -292,6 +294,9 @@ export function preflightSteps(files, base, platform = process.platform, changed
   const affected = selected.filter(file => !routine.includes(file));
   const nodeTests = (changedFiles ?? []).filter(file => file.endsWith(".node-test.mjs") && !RELEASE_TOOL_TESTS.includes(file) && !(groups.includes("feedback") && FEEDBACK_TESTS.includes(file)));
   const updateLocks = "electron/update-locks.node-test.mjs";
+  const childLaunch = "electron/server-child-launch.node-test.mjs";
+  if (!nodeTests.includes(childLaunch) && (!files || files.some(file => /^electron\/(?:main|server-child-launch)\.mjs$/.test(file))))
+    nodeTests.push(childLaunch);
   if (platform === "win32" && !nodeTests.includes(updateLocks) && (!files || files.some(file =>
     /^(?:server\/desktop-apps\/workbuddy-(?:bridge|pipe-worker)\.ts|native\/file-guard\/Program\.cs|electron\/(?:main|cua|update-stage|update-ready|update-work)\.mjs|scripts\/release\/(?:update-stage\.nsh|(?:verify-upgrade|upgrade-companion)\.mjs))$/.test(file)))) nodeTests.push(updateLocks);
   const delegatedBudget = groups.includes("budget")

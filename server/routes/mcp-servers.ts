@@ -16,7 +16,7 @@ import type { json } from "../harness/http.ts";
 import { sessionMember } from "../team-session.ts";
 import { HOSTED_MCP_ENDPOINTS } from "../../shared/hosted-mcp.ts";
 import { activeConnector } from "../connector-packages/runtime.ts";
-import { configuredConnectorSource, enterpriseConfigPath } from "../connector-packages/source.ts";
+import { configuredConnectorSource, enterpriseConfigPath, enterprisePreset } from "../connector-packages/source.ts";
 import { ownerOrAdmin, fromPairedDevice } from "../request-auth.ts";
 
 function connectorFor(server: StoredMcpServer, id: unknown) {
@@ -105,7 +105,8 @@ export function createMcpServerRoutes(deps: McpServerRouteDeps): RouteHandler {
     const packages = localOwner && !!configuredConnectorSource();
     if (method === "GET" && path === "/api/mcp/servers") {
       return json(res, 200, { ...withServerDetails(mcpServerResponse()), ...(packages && { connectorPackages: true }),
-        ...(localOwner && enterpriseConfigPath() && { enterpriseConnectorPackages: true }) });
+        ...(localOwner && process.env.AI_BOT_ENTERPRISE_DISABLED !== "1" && (enterpriseConfigPath() || enterprisePreset())
+          && { enterpriseConnectorPackages: true, ...(enterprisePreset() && { enterpriseDiscovery: true }) }) });
     }
     const bind = /^\/api\/mcp\/servers\/([a-z][a-z0-9_-]{0,31})\/connector$/.exec(path);
     if (bind && method === "POST") {

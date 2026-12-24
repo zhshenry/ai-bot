@@ -1,3 +1,5 @@
+import { releaseUrl } from "./openx-url.ts";
+import { getCACertificates } from "node:tls";
 import { lstat, readFile, realpath } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -5,6 +7,19 @@ import { publicConnectorSource } from "./source.ts";
 import type { PublicSource } from "./format.ts";
 import { checkDownloadResponse, ConnectorFailure } from "./problem.ts";
 import { remoteFetch, remoteRoute } from "../github/mcp-network.ts";
+
+let enterpriseAgent: import("undici").Dispatcher1Wrapper | undefined;
+export const enterpriseFetch: typeof fetch = async (input, init) => {
+  const { Agent, Dispatcher1Wrapper } = await import("undici");
+  // Enterprise URLs never inherit a global proxy dispatcher or desktop cookies.
+  // Node 24's built-in fetch still uses the v1 dispatcher callbacks with Undici 8.
+  enterpriseAgent ??= new Dispatcher1Wrapper(new Agent({ connect: {
+    ca: [...new Set([...getCACertificates("default"), ...(process.platform === "win32" ? getCACertificates("system") : [])])],
+    rejectUnauthorized: true,
+  } }));
+  const options = { ...init, dispatcher: enterpriseAgent };
+  return fetch(input, options);
+};
 
 export function connectorTransport(target: string): typeof fetch {
   const route = remoteRoute(target);
@@ -40,8 +55,19 @@ export async function readAsset(source: PublicSource, path: string, limit: numbe
     progress?.(bytes.length);
     return bytes;
   }
-  if (!await source.company?.()) throw new ConnectorFailure("companyNetwork", "Company network unavailable");
-  return readPublicAsset(source.base, path, limit, signal, progress, fetch);
+  if (source.mode === "openx") {
+    if (new URL(source.base).origin !== "https://openx.huawei.com") throw Error("Invalid Pages source");
+  } else if (!await source.company?.()) throw new ConnectorFailure("companyNetwork", "Company network unavailable");
+  return readPublicAsset(source.base, path, limit, signal, progress, enterpriseFetch);
+}
+
+export async function readPackageAsset(source: PublicSource, path: string, url: string | undefined,
+  bytes: number, signal: AbortSignal, progress?: (received: number) => void) {
+  if (url === undefined || source.base.startsWith("file:"))
+    return readAsset(source, path, bytes, signal, progress);
+  if (source.kind !== "enterprise" || source.mode !== "openx") throw Error("Unexpected attachment");
+  const target = releaseUrl(url);
+  return download(target, path, bytes, AbortSignal.any([signal, AbortSignal.timeout(30000)]), progress, enterpriseFetch, true);
 }
 
 class MissingCatalog extends Error {}
@@ -53,6 +79,11 @@ export async function readPublicAsset(base: string, path: string, limit: number,
   if (root.protocol !== "https:" || root.username || root.password || root.search || root.hash
     || !root.pathname.endsWith("/") || url.origin !== root.origin || !url.pathname.startsWith(root.pathname)
     || url.username || url.password || url.search || url.hash) throw new Error("Invalid connector source");
+  return download(url, path, limit, signal, progress, transport);
+}
+
+async function download(url: URL, path: string, limit: number, signal: AbortSignal,
+  progress?: (bytes: number) => void, transport?: typeof fetch, exact = false): Promise<Buffer> {
   const timeout = new AbortController();
   const combined = AbortSignal.any([signal, timeout.signal]);
   combined.throwIfAborted();
@@ -62,8 +93,11 @@ export async function readPublicAsset(base: string, path: string, limit: number,
     const request = transport ?? connectorTransport(url.href);
     const response = await request(url, { signal: combined, redirect: "error", credentials: "omit", cache: "no-store" });
     await checkDownloadResponse(response);
-    if (response.status !== 200 || !response.body || Number(response.headers.get("content-length")) > limit) {
+    if (response.status !== 200 || response.redirected || (exact && response.headers.has("content-length")
+      && Number(response.headers.get("content-length")) !== limit) || !response.body || Number(response.headers.get("content-length")) > limit) {
       await response.body?.cancel();
+      if (transport === enterpriseFetch && url.origin === "https://openx.huawei.com" && response.status !== 200)
+        throw new ConnectorFailure("openxHttp", "OpenX HTTP " + response.status);
       if (response.status === 404 && path === "connectors-v2.json") throw new MissingCatalog();
       throw new Error("Invalid connector download");
     }
@@ -79,6 +113,7 @@ export async function readPublicAsset(base: string, path: string, limit: number,
       progress?.(received);
     }
     combined.throwIfAborted();
+    if (exact && received !== limit) throw new ConnectorFailure("integrity", "Unexpected attachment length");
     return Buffer.concat(chunks, received);
   } catch (error) {
     combined.throwIfAborted();

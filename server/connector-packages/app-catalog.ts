@@ -1,3 +1,4 @@
+import { releaseUrl } from "./openx-url.ts";
 import { gunzipSync } from "node:zlib";
 import { z } from "zod";
 import { isConnectorId, isEnterpriseConnectorId } from "../../shared/connector-packages.ts";
@@ -17,6 +18,7 @@ export const appDefinition = z.strictObject({
 });
 const index = header.extend({ catalogSha256: digest, apps: z.array(appDefinition).max(128) });
 export const appEntry = z.strictObject({
+  url: z.string().max(2048).optional(), platform: z.literal("win32-x64").optional(),
   id, version, minHost: version, changes: z.string().min(1).max(1024), bytes: z.int().positive().max(maxPackageBytes),
   sha256: digest, signature: signedCatalog.shape.signature, format: z.enum(["legacy", "dynamic"]),
 });
@@ -27,6 +29,7 @@ export type Pair = z.infer<typeof pair>;
 
 function verifiedBody(text: string, source: PublicSource) {
   const envelope = signedCatalog.parse(JSON.parse(text));
+  if (Buffer.byteLength(envelope.body) > 131072) throw Error("Catalog too large");
   checkSignature(Buffer.from(envelope.body), envelope.signature, source);
   return JSON.parse(envelope.body);
 }
@@ -39,6 +42,11 @@ export function readPair(data: Pair, source: PublicSource) {
     || Object.keys(header.shape).some(field => meta[field as keyof typeof header.shape] !== catalog[field as keyof typeof header.shape]))
     throw Error("Invalid application catalog pair");
   const entries = new Map(catalog.entries.map(entry => [entry.id, entry]));
+  for (const entry of catalog.entries) {
+    if (entry.url === undefined && entry.platform === undefined) continue;
+    if (source.kind !== "enterprise" || (!source.mode && !source.base.startsWith("file:"))) throw Error("Unexpected Release metadata");
+    if (entry.url !== undefined) releaseUrl(entry.url);
+  }
   const seen = new Set<string>();
   if (new Set(meta.apps.map(app => app.id)).size !== meta.apps.length || entries.size !== catalog.entries.length)
     throw Error("Duplicate application or connector");

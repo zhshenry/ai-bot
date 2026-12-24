@@ -1,34 +1,63 @@
 import { createPublicKey } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { join, dirname, resolve } from "node:path";
+import { join, dirname, isAbsolute, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { z } from "zod";
 import { createNetworkEnvironment } from "../../electron/network-environment.mjs";
 import { enterpriseConnectorIds, isEnterpriseConnectorId, publicConnectorIds, type ConnectorPackageStatus, type ConnectorPlan, type ConnectorId } from "../../shared/connector-packages.ts";
 import { installTmeetDependency, tmeetDependency } from "../native-office/tmeet-connection.ts";
 import { ConnectorFailure, connectorProblem } from "./problem.ts";
+import { readOpenX } from "./openx.ts";
 import { readAsset } from "./download.ts";
+import { CatalogRefresh } from "./catalog-refresh.ts";
 import { maxCatalogBytes, type PublicSource } from "./format.ts";
 import { activeConnector, switchConnector } from "./runtime.ts";
 import { connectorInUse } from "./activity.ts";
 import { PublicConnectorStore } from "./store.ts";
-import { configuredConnectorSource, enterpriseConfigPath, publicConnectorSource } from "./source.ts";
+import { builtInEnterprise, configuredConnectorSource, enterpriseConfigPath, enterprisePreset, publicConnectorSource } from "./source.ts";
 
 export function publicSource(version: string, value = configuredConnectorSource()): PublicSource | undefined {
   if (value) return parseSource(version, JSON.parse(value), "public");
 }
 
-export function enterpriseSource(version: string, file = enterpriseConfigPath()): PublicSource | undefined {
-  if (!file) return;
-  if (/^[\\/]{2}/.test(file)) throw new Error("Enterprise configuration must be local");
-  const config = JSON.parse(readFileSync(file, "utf8").replace(/^\uFEFF/, ""));
-  if (config.base === "./dist/") config.base = pathToFileURL(resolve(dirname(file), "dist") + "/").href;
-  return parseSource(version, config, "enterprise");
+export function enterpriseSource(version: string, file = enterpriseConfigPath(), preset = enterprisePreset()): PublicSource | undefined {
+  if (process.env.AI_BOT_ENTERPRISE_DISABLED === "1") return;
+  if (!file) {
+    if (!preset) return;
+    const { minimumSequence, ...config } = preset;
+    if (!Number.isSafeInteger(minimumSequence) || minimumSequence < 1 || config.mode !== "openx") throw Error("Invalid enterprise preset");
+    return { ...parseSource(version, config, "enterprise"), minimumSequence };
+  }
+  let reason = "invalid path";
+  try {
+    if (!isAbsolute(file) || /^[\\/]{2}/.test(file) || (process.platform === "win32" && !/^[a-z]:[\\/]/i.test(file)))
+      throw new Error("Enterprise configuration must be local and absolute");
+    reason = "unreadable";
+    const raw = readFileSync(file, "utf8");
+    reason = "invalid JSON";
+    const config = JSON.parse(raw.replace(/^\uFEFF/, ""));
+    reason = "invalid source or public key";
+    if (config.base === "./dist/") config.base = pathToFileURL(resolve(dirname(file), "dist") + "/").href;
+    const source = parseSource(version, config, "enterprise");
+    const anchor = builtInEnterprise;
+    if (anchor && process.env.AI_BOT_DESKTOP_PARENT === "1") {
+      if ((!source.mode && !source.base.startsWith("file:")) || source.keyId !== anchor.keyId ||
+        !source.key.equals(createPublicKey(anchor.publicKey))) throw Error("Untrusted enterprise override");
+      if (source.mode) source.minimumSequence = anchor.minimumSequence;
+    }
+    return source;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") reason = "missing";
+    console.warn("Enterprise connector configuration: " + reason);
+    throw error;
+  }
 }
 
 function parseSource(version: string, value: unknown, kind: "public" | "enterprise"): PublicSource {
-  const spec = z.strictObject({ base: z.url(), keyId: z.string().min(1), publicKey: z.string().startsWith("-----BEGIN PUBLIC KEY-----") }).parse(value);
+  const spec = z.strictObject({ mode: z.literal("openx").optional(), base: z.url(), keyId: z.string().min(1), publicKey: z.string().startsWith("-----BEGIN PUBLIC KEY-----") }).parse(value);
   const base = new URL(spec.base);
+  if (spec.mode && (kind !== "enterprise" || base.origin !== "https://openx.huawei.com" || /[?#@]/.test(spec.base)))
+    throw new Error("Invalid OpenX Pages source");
   const local = kind === "enterprise" && base.protocol === "file:" && !base.host && !base.pathname.startsWith("//");
   if ((!local && base.protocol !== "https:") || base.username || base.password || base.search || base.hash || !base.pathname.endsWith("/")) throw new Error("Invalid connector source");
   const key = createPublicKey(spec.publicKey);
@@ -36,8 +65,8 @@ function parseSource(version: string, value: unknown, kind: "public" | "enterpri
   if (kind === "enterprise" && (key.equals(createPublicKey(publicConnectorSource.publicKey))
     || spec.keyId === publicConnectorSource.keyId || base.hostname === new URL(publicConnectorSource.base).hostname))
     throw new Error("Enterprise source must be independent");
-  const network = kind === "enterprise" && !local ? createNetworkEnvironment({ companyOnly: true }) : undefined;
-  return { kind, company: network && (async () => (await network.read(true)).company), key, keyId: spec.keyId, base: base.href, hostVersion: version, platform: process.platform + "-" + process.arch };
+  const network = kind === "enterprise" && !local && !spec.mode ? createNetworkEnvironment({ companyOnly: true }) : undefined;
+  return { kind, mode: spec.mode, company: network && (async () => (await network.read(true)).company), key, keyId: spec.keyId, base: base.href, hostVersion: version, platform: process.platform + "-" + process.arch };
 }
 
 type Transfer = { plan: ConnectorPlan; progress?: { received: number; total: number } };
@@ -52,8 +81,7 @@ export class ConnectorHost {
   private readonly options: Options;
   private readonly stores = new Map<ConnectorId, PublicConnectorStore>();
   private readonly transfers = new Map<ConnectorId, Transfer>();
-  private refreshTask?: Promise<void>;
-  private checked = 0;
+  private readonly checks = new CatalogRefresh();
   private failure?: ConnectorFailure;
 
   constructor(options: Options) {
@@ -91,37 +119,34 @@ export class ConnectorHost {
   }
 
   async refresh(force = false) {
-    if (this.refreshTask) return this.refreshTask;
-    if (!force && Date.now() - this.checked < 60000) return;
     const { source } = this.options;
-    this.refreshTask = (async () => {
-      const bytes = await readAsset(source, "connectors.json", maxCatalogBytes * 2, AbortSignal.timeout(30000));
-      const signed = JSON.parse(bytes.toString("utf8"));
-      const writes = Array.from(this.stores, ([id, store]) => [id, store.stageCatalog(signed)] as const);
+    return this.checks.run(source.mode === "openx", force, async signal => {
+      const snapshot = source.mode && await readOpenX(source, join(this.options.dataDir, "connector-packages"), signal);
+      const signed = snapshot?.legacy ?? JSON.parse((await readAsset(source, "connectors.json", maxCatalogBytes * 2, signal)).toString());
+      const writes = Array.from(this.stores, ([id, store]) => [id, store.stageCatalog(signed, snapshot)] as const);
+      snapshot?.commit();
       for (const [id, save] of writes) {
         save();
         this.activate(id);
       }
       this.failure = undefined;
-    })().catch(error => {
+    }).catch(error => {
       this.failure = new ConnectorFailure(connectorProblem(error), "Connector catalog unavailable");
-    }).finally(() => {
-      this.checked = Date.now();
-      this.refreshTask = undefined;
     });
-    return this.refreshTask;
   }
 
   async status(id: ConnectorId): Promise<ConnectorPackageStatus> {
     const store = this.store(id);
     const item = store.status();
     const offer = this.failure ? undefined : this.available(id);
+    const cachedVersion = this.failure && this.options.source.mode && item && !item.revoked && store.cachedVersion();
     const progress = this.transfers.get(id)?.progress;
     return {
       configured: true, offline: !!this.failure, problem: this.failure?.problem, removed: store.removed(),
       ...(this.inUse(id) && { inUse: true }),
       ...(progress && { progress }),
       ...(item && { installed: { version: item.version, enabled: item.enabled, revoked: item.revoked } }),
+      ...(cachedVersion && { cachedVersion }),
       ...(offer && { available: { version: offer.manifest.version, changes: offer.changes, bytes: offer.bytes } }),
       ...(id === "tmeet" && !progress && { missingDependency: !(await tmeetDependency(this.options.dataDir)).installed }),
     };

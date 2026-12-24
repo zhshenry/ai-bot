@@ -11,6 +11,18 @@ export function enterpriseConfigPath(env = process.env) {
   return env.AI_BOT_ENTERPRISE_CONNECTOR_CONFIG?.trim();
 }
 
+export type EnterprisePreset = {
+  mode: "openx"; base: string; keyId: string; publicKey: string; minimumSequence: number;
+};
+
+// The production build must never inherit the isolated test signing identity.
+export const builtInEnterprise: EnterprisePreset | undefined = undefined;
+
+export function enterprisePreset(env: NodeJS.ProcessEnv = process.env, preset = builtInEnterprise) {
+  if (env.AI_BOT_DESKTOP_PARENT === "1" && env.AI_BOT_STATIC_DIR && env.AI_BOT_ENTERPRISE_DISABLED !== "1"
+    && !enterpriseConfigPath(env)) return preset;
+}
+
 export function configuredConnectorSource(env = process.env) {
   if (process.platform === "win32" && process.arch === "x64" && env.AI_BOT_DESKTOP_PARENT === "1" && env.AI_BOT_STATIC_DIR)
     return JSON.stringify(publicConnectorSource);

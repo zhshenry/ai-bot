@@ -325,6 +325,7 @@ export function ConnectorPackage({ id, name, enabled: supported, enterpriseEnabl
   const visible = (checking || enabled || enabled === undefined && isPublicConnectorId(id)) && status?.configured !== false;
   const version = availableUpdate(status, legacy);
   const notice = refresh === "checking" ? t("common.checking") : status?.offline ? t(problemMessage(status.problem, "package.offline"))
+    + (status.cachedVersion ? " " + t("package.cachedVersion", { version: status.cachedVersion }) : "")
     : refresh === "done" && status ? refreshResult(status, legacy) : undefined;
   const label = !status ? checkError ?? "common.checking"
     : installed?.revoked ? "package.revoked" : installed && !installed.enabled ? "package.disabled"

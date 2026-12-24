@@ -103,7 +103,12 @@ export function connectorRoutes(options: {
   let enterprise: ConnectorHost | undefined;
   try {
     const source = enterpriseSource(options.version);
-    if (source) enterprise = new ConnectorHost({ dataDir, source, changed });
+    if (source) {
+      enterprise = new ConnectorHost({ dataDir, source, changed });
+      console.info("Enterprise connector source ready. System CA requested: " + (process.platform === "win32" && !source.base.startsWith("file:") || process.env.NODE_USE_SYSTEM_CA === "1")
+        + " source=" + (process.env.AI_BOT_ENTERPRISE_CONNECTOR_CONFIG ? "managed" : "builtin"));
+      if (source.minimumSequence !== undefined) void enterprise.refresh();
+    }
   } catch {
     console.warn("Enterprise connector source unavailable. Managed connections are paused.");
   }

@@ -86,6 +86,25 @@ it("keeps enterprise identity separate even if an identical key is supplied", co
   expect(() => enterpriseSource("0.3.0", f.config)).toThrow();
 });
 
+it("distinguishes local configuration failures without logging paths or contents", context => {
+  const f = fixture();
+  context.onTestFinished(() => rmSync(f.root, { recursive: true, force: true }));
+  const warning = vi.spyOn(console, "warn").mockImplementation(() => {});
+  context.onTestFinished(() => warning.mockRestore());
+  for (const path of ["relative.json", "//untrusted/config", "\\\\server\\share\\config"]) {
+    expect(() => enterpriseSource("0.3.0", path)).toThrow(/local and absolute/);
+    expect(warning).toHaveBeenLastCalledWith("Enterprise connector configuration: invalid path");
+  }
+  expect(() => enterpriseSource("0.3.0", join(f.root, "absent"))).toThrow();
+  expect(warning).toHaveBeenLastCalledWith("Enterprise connector configuration: missing");
+  writeFileSync(f.config, "not-json-private-value");
+  expect(() => enterpriseSource("0.3.0", f.config)).toThrow();
+  expect(warning).toHaveBeenLastCalledWith("Enterprise connector configuration: invalid JSON");
+  writeFileSync(f.config, "{}");
+  expect(() => enterpriseSource("0.3.0", f.config)).toThrow();
+  expect(warning).toHaveBeenLastCalledWith("Enterprise connector configuration: invalid source or public key");
+});
+
 it("checks the company network before catalog and asset reads and keeps the old instance on failure", async context => {
   const f = fixture();
   context.onTestFinished(() => rmSync(f.root, { recursive: true, force: true }));

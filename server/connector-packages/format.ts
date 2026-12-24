@@ -98,7 +98,9 @@ export const catalog = z.strictObject({
 export const signedCatalog = z.strictObject({ body: z.string().max(maxCatalogBytes), signature });
 export type SignedCatalog = z.infer<typeof signedCatalog>;
 export interface PublicSource {
+  minimumSequence?: number;
   kind?: "public" | "enterprise";
+  mode?: "openx";
   company?: () => Promise<boolean>;
   base: string;
   keyId: string;

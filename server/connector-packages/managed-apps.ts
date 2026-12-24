@@ -66,7 +66,7 @@ export class ManagedApps {
     try {
       const body = await readBody(req);
       if (body.action === "refresh") {
-        const results = await Promise.allSettled(this.hosts.map(host => host.refresh()));
+        const results = await Promise.allSettled(this.hosts.map(host => host.refresh(body.manual === true)));
         return json(res, 200, { ...this.list(), offline: results.some(r => r.status === "rejected") });
       }
       const [source, id, extra] = body.key.split(":");

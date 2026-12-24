@@ -8,7 +8,7 @@ import type { HostedCardsProps } from "./McpServersPanel";
 
 const fixture = vi.hoisted(() => ({
   state: { pluginsSurface: "apps", bots: [], instances: [] as InstanceInfo[], config: null },
-  admin: true, weixin: false, reads: [] as string[],
+  admin: true, weixin: false, discovery: false, reads: [] as string[],
   packages: {} as Record<string, unknown>, packageCalls: [] as string[],
   dynamic: [] as unknown[], workbuddy: false,
   connected: {} as Record<string, boolean>, email: false, x: false, postiz: false,
@@ -52,7 +52,7 @@ vi.mock("./McpServersPanel", () => ({ McpServersPanel: ({ embedded, hostedCards,
   embedded?: boolean; hostedCards?: HostedCardsProps; refreshKey?: number;
 }) => {
   useEffect(() => { fixture.refresh.push(refreshKey); hostedCards?.onConnections(fixture.connected); hostedCards?.onServers?.([]); }, [refreshKey, hostedCards?.onConnections, hostedCards?.onServers]);
-  useEffect(() => { hostedCards?.onPackages?.({ public: !!Object.keys(fixture.packages).length, enterprise: false }); }, [hostedCards?.onPackages]);
+  useEffect(() => { hostedCards?.onPackages?.({ public: !!Object.keys(fixture.packages).length, enterprise: fixture.discovery, discovery: fixture.discovery }); }, [hostedCards?.onPackages]);
   const cards = HOSTED_MCP_APPS.filter(app => hostedCards?.shown(app.id)).map(app => ({ app, element: createElement("button", { key: app.id, "data-hosted-app": app.id }, app.label) }));
   return embedded ? createElement("div", { "data-mcp-servers": "" }, "Custom MCP servers")
     : hostedCards?.renderCatalog ? hostedCards.renderCatalog(cards, [], null) : createElement("div", null, cards.map(card => card.element));
@@ -101,7 +101,7 @@ const officeShown = (id: string) => !host.querySelector(`[data-office-app="${id}
 beforeEach(() => {
   fixture.state = { pluginsSurface: "apps", bots: [], instances: [], config: null };
   fixture.connected = Object.fromEntries(HOSTED_MCP_APPS.map(app => [app.id, false])); fixture.email = false; fixture.x = false; fixture.postiz = false; fixture.refresh = [];
-  fixture.admin = true; fixture.weixin = false; fixture.reads = [];
+  fixture.admin = true; fixture.weixin = false; fixture.reads = []; fixture.discovery = false;
   fixture.packages = {}; fixture.packageCalls = []; fixture.dynamic = []; fixture.workbuddy = false;
   fixture.office = { welink: false, weclaw: false, tmeet: false };
   fixture.dispatch.mockClear(); vi.mocked(api).mockClear();
@@ -726,4 +726,31 @@ it("restores focus to the current Apps entry if responsive navigation replaced t
     await act(async () => root.render(null));
     expect(document.activeElement).toBe(replacement);
   } finally { replacement.remove(); }
+});
+
+it("shows installed enterprise apps offline and hides undiscovered ones on a public network", async () => {
+  fixture.discovery = true;
+  fixture.packages = { welink: { installed: { version: "1.0.0", enabled: false }, offline: true },
+    weclaw: { configured: true, offline: true } };
+  await draw();
+  expect(officeShown("welink")).toBe(true);
+  expect(officeShown("weclaw")).toBe(false);
+  expect(officeShown("tmeet")).toBe(true);
+});
+
+it("discovers enterprise apps on reconnect without reopening the panel", async () => {
+  fixture.discovery = true;
+  fixture.packages = { codehub: { configured: true, offline: true, problem: "dns" } };
+  await draw();
+  expect(officeShown("weclaw")).toBe(false);
+  fixture.packages = { weclaw: { configured: true, available: { version: "1.0.0" } } };
+  await act(async () => { window.dispatchEvent(new Event("online")); });
+  expect(officeShown("weclaw")).toBe(true);
+});
+
+it("shows verified enterprise offers without requiring a managed file", async () => {
+  fixture.discovery = true;
+  fixture.packages = { weclaw: { configured: true, available: { version: "1.0.0" } } };
+  await draw();
+  expect(officeShown("weclaw")).toBe(true);
 });

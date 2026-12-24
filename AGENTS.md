@@ -8,6 +8,14 @@ and impact before changing project rules. Creating, editing, replacing or
 deleting them requires explicit user authorization. Never weaken tests,
 handoff checks or release requirements to pass a task.
 
+## Applications and connectors
+
+For every application or connector change, follow the
+[connector standard](docs/standards/connectors.md) and record the impact on
+packages, the host, permissions and existing users in the handoff. Keep enterprise
+connector sources separate. Only signed catalogs and GitBook scaffolding belong
+on the intranet ai-bot connector_pages branch.
+
 ## Branches and worktrees
 
 Develop in the project root on local `dev`, tracking `origin/dev`. Keep only

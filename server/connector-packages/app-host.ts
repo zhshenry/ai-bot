@@ -1,10 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { z } from "zod";
 import { writeFileAtomic } from "../atomic.ts";
-import { readAsset } from "./download.ts";
-import { compareVersions, maxPackageBytes, type PublicSource } from "./format.ts";
+import { readOpenX, type OpenXSnapshot } from "./openx.ts";
+import { CatalogRefresh } from "./catalog-refresh.ts";
+import { connectorProblem } from "./problem.ts";
+import { readAsset, readPackageAsset } from "./download.ts";
+import { compareVersions, type PublicSource } from "./format.ts";
 import { appEntry, pair, readPair, unpack, type Pair, type DynamicPackage } from "./app-catalog.ts";
 
 const approval = z.strictObject({
@@ -28,9 +31,10 @@ export class AppHost {
   private readonly path: string;
   private state?: z.infer<typeof storage>;
   private catalog?: ReturnType<typeof readPair>;
-  private plans = new Map<string, { token: string; expires: number; sha: string }>();
-  private loading?: Promise<void>;
-  private checked = 0;
+  private snapshot?: OpenXSnapshot;
+  private plans = new Map<string, { token: string; expires: number; sha: string; digest?: string }>();
+  private readonly checks = new CatalogRefresh();
+  private problem?: ReturnType<typeof connectorProblem>;
 
   constructor(dir: string, source: PublicSource) {
     this.source = source;
@@ -50,7 +54,7 @@ export class AppHost {
     this.state = state;
   }
 
-  private apply(data: Pair) {
+  private apply(data: Pair, snapshot?: OpenXSnapshot) {
     const next = readPair(data, this.source);
     const prev = this.catalog;
     if (next.expiresAt <= Date.now() || (prev && (next.sequence < prev.sequence
@@ -70,26 +74,34 @@ export class AppHost {
         return { ...record, enabled: false, grant: undefined };
       return record;
     });
+    snapshot?.commit();
     this.save({ pair: data, installed, history: [...history.values()] });
     this.catalog = next;
+    this.snapshot = snapshot;
   }
 
   async refresh(force = false) {
-    if (this.loading) return this.loading;
-    if (!force && Date.now() - this.checked < 60000) return;
-    const signal = AbortSignal.timeout(30000);
-    const read = async (file: string) => (await readAsset(this.source, file, 262144, signal)).toString();
-    this.loading = (async () => {
+    return this.checks.run(this.source.mode === "openx", force, async signal => {
+      if (this.source.mode) {
+        const snapshot = await readOpenX(this.source, dirname(this.path), signal);
+        this.apply(snapshot.pair, snapshot);
+        this.problem = undefined;
+        return;
+      }
+      const read = async (file: string) => (await readAsset(this.source, file, 262144, signal)).toString();
       const apps = await read("applications.json");
       this.apply({ apps, catalog: await read("connectors-v3.json") });
-    })().finally(() => { this.checked = Date.now(); this.loading = undefined; });
-    return this.loading;
+    }).catch(error => {
+      if (this.source.mode) this.problem = connectorProblem(error) ?? "catalog";
+      throw error;
+    });
   }
 
   private usable(id: string) {
     const current = this.catalog;
     const entry = current?.entries.get(id);
-    if (!current || current.expiresAt <= Date.now() || !entry || entry.format !== "dynamic"
+    if (!current || current.expiresAt <= Date.now() || current.sequence < (this.source.minimumSequence ?? 0) || !entry || entry.format !== "dynamic"
+      || ((entry.platform || entry.url) && (entry.platform ?? "win32-x64") !== this.source.platform)
       || compareVersions(this.source.hostVersion.replace(/-rc\.\d+$/, ""), entry.minHost) < 0) return;
     return entry;
   }
@@ -124,13 +136,15 @@ export class AppHost {
         if (this.catalog?.entries.get(link.id)?.format === "legacy") return [];
         const current = this.get(link.id);
         const offer = this.usable(link.id);
+        const online = !this.source.mode || (!!this.snapshot && !this.problem);
+        if (!online && !current) return [];
         const pkg = current && this.load(current);
         const allowed = !!pkg && !!offer && this.allowed(pkg);
         return [{
           key: this.kind + ":" + link.id, type: link.type, version: current?.entry.version, digest: current?.entry.sha256,
           revoked: !!current && !pkg, enabled: current?.enabled, allowed, url: pkg?.config.url, write: pkg?.type === "web" && !!pkg.config.submit,
-          tools: pkg?.type === "mcp" ? pkg.config.tools : undefined, available: offer?.version,
-          update: !!offer && !!current && current.entry.sha256 !== offer.sha256,
+          tools: pkg?.type === "mcp" ? pkg.config.tools : undefined, available: online ? offer?.version : undefined, problem: this.problem,
+          update: online && !!offer && !!current && current.entry.sha256 !== offer.sha256,
           connected: allowed && !!current?.enabled && !!current.grant, bot: current?.grant?.bot, account: current?.grant?.account,
         }];
       });
@@ -140,24 +154,28 @@ export class AppHost {
   }
 
   prepare(id: string) {
+    if (this.source.mode && (this.problem || !this.snapshot)) throw Error("Online catalog required");
     const entry = this.usable(id);
     if (!entry) throw Error("Unavailable");
     const token = randomUUID();
-    this.plans.set(id, { token, sha: entry.sha256, expires: Date.now() + 120000 });
+    this.plans.set(id, { token, digest: this.snapshot?.digest, sha: entry.sha256, expires: Date.now() + 120000 });
     return { token, version: entry.version, changes: entry.changes, bytes: entry.bytes };
   }
 
   async install(id: string, token: string, signal: AbortSignal, inUse = () => false) {
     const plan = this.plans.get(id);
+    if (this.source.mode && plan?.token === token) await this.refresh(true);
     const entry = this.usable(id);
-    if (!plan || plan.token !== token || plan.expires < Date.now() || !entry || plan.sha !== entry.sha256) throw Error("Stale plan");
+    if (!plan || plan.token !== token || plan.expires < Date.now() || !entry || plan.digest !== this.snapshot?.digest || plan.sha !== entry.sha256) throw Error("Stale plan");
     this.plans.delete(id);
     const old = this.get(id);
-    const bytes = await readAsset(this.source, id + "/" + id + "-" + entry.version + ".aibot", maxPackageBytes, signal);
+    this.snapshot?.current();
+    const bytes = await readPackageAsset(this.source, id + "/" + id + "-" + entry.version + ".aibot", entry.url, entry.bytes, signal);
+    this.snapshot?.current();
     signal.throwIfAborted();
     const app = this.catalog?.apps.find(app => app.connectors.some(link => link.id === id));
     const pkg = unpack(bytes, entry, this.source);
-    if (!app || inUse() || this.get(id) !== old || this.usable(id)?.sha256 !== entry.sha256
+    if (!app || plan.digest !== this.snapshot?.digest || inUse() || this.get(id) !== old || this.usable(id)?.sha256 !== entry.sha256
       || !app.connectors.some(link => link.id === id && link.type === pkg.type)) throw Error("Changed during download");
     const record = { appId: app.id, name: app.name, type: pkg.type, entry, data: bytes.toString("base64"), enabled: old?.enabled ?? true };
     this.replace(id, record);

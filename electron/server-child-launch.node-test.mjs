@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import { spawnSync } from "node:child_process";
 import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -6,7 +7,143 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 
-import { serverChildLaunch } from "./server-child-launch.mjs";
+import { configureEnterpriseChild, serverChildLaunch } from "./server-child-launch.mjs";
+
+test("enterprise startup uses the test profile on each fork and honors a managed override", async () => {
+  const fallback = "C:\\Test User\\AI Bot OpenX Test\\enterprise.json";
+  const managed = "D:\\Managed\\enterprise.json";
+  const options = {platform: "win32", fallback, file: name => name === managed || name === fallback};
+  for (const config of [undefined, "  " + managed + "  ", undefined]) {
+    const env = {ai_bot_enterprise_connector_config: "stale"};
+    await configureEnterpriseChild(env, {...options, config});
+    assert.equal(env.AI_BOT_ENTERPRISE_CONNECTOR_CONFIG, config?.trim() || fallback);
+    assert.equal(env.NODE_USE_SYSTEM_CA, "1");
+    assert.equal(env.ai_bot_enterprise_connector_config, undefined);
+  }
+  const main = readFileSync(new URL("./main.mjs", import.meta.url), "utf8");
+  const body = main.slice(main.indexOf("const childEnv ="), main.indexOf("utilityProcess.fork(entry"));
+  assert.match(body, /await configureEnterpriseChild\(childEnv, \{ config: process\.env\.AI_BOT_ENTERPRISE_CONNECTOR_CONFIG/);
+  assert.match(body, /enterpriseStatus && enterpriseStatus !== "configured".*AI_BOT_ENTERPRISE_DISABLED/);
+  assert.doesNotMatch(body, /fallback:|enterprise\.json|retry:|dialog\.showMessageBox/);
+  if (JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).name !== "ai-bot-openx-test") {
+    assert.doesNotMatch(main, /AI Bot OpenX Test/);
+  }
+  assert.doesNotMatch(body, /app\.quit\(|"cancelled"/);
+});
+
+test("an absent, missing or nonlocal configuration cannot fall back or enable system trust", async () => {
+  for (const config of [undefined, "relative.json", "C:foo", "\\config", "\\\\server\\share\\x", "//host/cfg", "\\\\?\\C:\\cfg", "C:\\missing"]) {
+    const env = {AI_BOT_ENTERPRISE_CONNECTOR_CONFIG: config};
+    await configureEnterpriseChild(env, {platform: "win32", config, file: name => {
+      assert.equal(name, "C:\\missing");
+      return false;
+    }});
+    assert.deepEqual(env, {});
+  }
+  const env = {};
+  await configureEnterpriseChild(env, {platform: "linux", config: "/etc/test.json", file: () => true});
+  assert.deepEqual(env, {AI_BOT_ENTERPRISE_CONNECTOR_CONFIG: "/etc/test.json"});
+});
+
+test("the desktop checks a real local config before enabling the enterprise source", async t => {
+  const root = mkdtempSync(path.join(tmpdir(), "enterprise-source-"));
+  t.after(() => rmSync(root, {recursive: true, force: true}));
+  const config = path.join(root, "enterprise.json");
+  const env = {};
+  assert.equal(await configureEnterpriseChild(env, {config, wait: async () => {}}), "missing");
+  writeFileSync(config, "{}");
+  assert.equal(await configureEnterpriseChild(env, {config}), "configured");
+  assert.equal(env.AI_BOT_ENTERPRISE_CONNECTOR_CONFIG, config);
+  assert.equal(env.NODE_USE_SYSTEM_CA, process.platform === "win32" ? "1" : undefined);
+});
+
+test("a temporarily absent profile is checked again before forking, without logging its path", async t => {
+  const root = mkdtempSync(path.join(tmpdir(), "enterprise-delay-"));
+  t.after(() => rmSync(root, {recursive: true, force: true}));
+  const fallback = path.join(root, "enterprise.json");
+  const env = {}, lines = [], pauses = [];
+  const result = await configureEnterpriseChild(env, {fallback, log: line => lines.push(line), wait: async delay => {
+    assert.deepEqual(env, {});
+    pauses.push(delay);
+    if (pauses.length === 2) writeFileSync(fallback, "{}");
+  }});
+  assert.equal(result, "configured");
+  assert.equal(env.AI_BOT_ENTERPRISE_CONNECTOR_CONFIG, fallback);
+  assert.deepEqual(pauses, [100, 250]);
+  assert.match(lines[0], /source=fallback attempt=1 code=ENOENT/);
+  assert.match(lines.at(-1), /configured.*source=fallback attempt=3/);
+  assert.ok(!lines.join("").includes(root));
+});
+
+test("missing managed configuration stays authoritative through bounded retries and the next launch", async () => {
+  const config = "C:\\Controlled\\enterprise.json", fallback = "C:\\Profile\\enterprise.json";
+  const env = {}, pauses = [], lines = [];
+  let ready = false;
+  const options = {platform: "win32", config, fallback, wait: async ms => pauses.push(ms), log: line => lines.push(line),
+    file(name) {
+      assert.equal(name, config);
+      if (!ready) throw Object.assign(new Error(name), {code: "ENOENT"});
+      return true;
+    }};
+  assert.equal(await configureEnterpriseChild(env, options), "missing");
+  assert.deepEqual(pauses, [100, 250, 500, 1000]);
+  assert.deepEqual(env, {});
+  assert.match(lines.at(-1), /missing.*source=managed attempt=5 code=ENOENT/);
+  assert.ok(!lines.join("").includes(config));
+  ready = true;
+  assert.equal(await configureEnterpriseChild(env, options), "configured");
+  assert.equal(env.AI_BOT_ENTERPRISE_CONNECTOR_CONFIG, config);
+  assert.equal(env.NODE_USE_SYSTEM_CA, "1");
+});
+
+test("lstat ENOENT does not mask an enterprise file that opens and passes fstat", async t => {
+  const root = mkdtempSync(path.join(tmpdir(), "enterprise-handle-"));
+  t.after(() => rmSync(root, {recursive: true, force: true}));
+  const config = path.join(root, "enterprise.json");
+  writeFileSync(config, "{}");
+  const original = fs.lstatSync;
+  t.mock.method(fs, "lstatSync", (file, ...args) => {
+    if (file === config) throw Object.assign(new Error("metadata unavailable"), {code: "ENOENT"});
+    return original(file, ...args);
+  });
+  assert.throws(() => fs.lstatSync(config), {code: "ENOENT"});
+  const stat = t.mock.method(fs, "fstatSync");
+  const env = {}, pauses = [];
+  assert.equal(await configureEnterpriseChild(env, {config, wait: async ms => pauses.push(ms)}), "configured");
+  assert.deepEqual(pauses, []);
+  assert.equal(env.AI_BOT_ENTERPRISE_CONNECTOR_CONFIG, config);
+  assert.equal(stat.mock.callCount(), 1);
+  assert.throws(() => fs.fstatSync(stat.mock.calls[0].arguments[0]), {code: "EBADF"});
+});
+
+test("enterprise handle inspection fails closed and releases the descriptor on error", async t => {
+  const config = fileURLToPath(import.meta.url);
+  const original = fs.fstatSync;
+  const stat = t.mock.method(fs, "fstatSync", () => { throw Object.assign(new Error(config), {code: "EACCES"}); });
+  const env = {}, lines = [];
+  assert.equal(await configureEnterpriseChild(env, {config, log: line => lines.push(line)}), "unreadable");
+  assert.deepEqual(env, {});
+  assert.equal(lines.length, 1);
+  assert.match(lines[0], /code=EACCES/);
+  assert.ok(!lines[0].includes(config));
+  assert.throws(() => original(stat.mock.calls[0].arguments[0]), {code: "EBADF"});
+});
+
+test("enterprise configuration rejects directories and file links", async t => {
+  const root = mkdtempSync(path.join(tmpdir(), "enterprise-link-"));
+  t.after(() => rmSync(root, {recursive: true, force: true}));
+  const env = {};
+  assert.notEqual(await configureEnterpriseChild(env, {config: root}), "configured");
+  const config = path.join(root, "enterprise.json");
+  writeFileSync(config, "{}");
+  if (process.platform === "win32") t.mock.method(fs, "readlinkSync", () => "other.json");
+  else {
+    fs.renameSync(config, config + ".target");
+    fs.symlinkSync(config + ".target", config);
+  }
+  assert.notEqual(await configureEnterpriseChild(env, {config}), "configured");
+  assert.deepEqual(env, {});
+});
 
 const bootstrapSource = fileURLToPath(new URL("../scripts/desktop-server-entry.mjs", import.meta.url));
 const DAY_MS = 24 * 60 * 60 * 1000;

@@ -1,14 +1,15 @@
 import { randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { z } from "zod";
 import { writeFileAtomic } from "../atomic.ts";
 import { isEnterpriseConnectorId, type ConnectorId } from "../../shared/connector-packages.ts";
-import { readAsset } from "./download.ts";
+import { readOpenX, type OpenXSnapshot } from "./openx.ts";
+import { readAsset, readPackageAsset } from "./download.ts";
 import { validateAdapter } from "./adapter.ts";
 import { ConnectorFailure } from "./problem.ts";
 import {
-  checkCompatibility, compareVersions, maxCatalogBytes, maxPackageBytes, packagePath,
+  checkCompatibility, compareVersions, maxCatalogBytes, maxPackageBytes, packagePath, sha256,
   signedCatalog, verifyCatalog, verifyPackage, type GithubRead, type PublicSource, type SignedCatalog,
 } from "./format.ts";
 
@@ -51,6 +52,7 @@ export class PublicConnectorStore {
   private readonly source: PublicSource;
   readonly id: ConnectorId;
   private pending?: { token: string; body: string; instance?: string; reuse: boolean };
+  private snapshot?: OpenXSnapshot;
   private download?: AbortController;
 
   constructor(directory: string, source: PublicSource, id: ConnectorId = "github") {
@@ -66,6 +68,21 @@ export class PublicConnectorStore {
   }
 
   removed() { return this.read()?.removed === true; }
+
+  cachedVersion() {
+    try {
+      const state = this.read();
+      if (!state || !this.source.mode) return;
+      const meta = currentOffer(state.latest, this.source);
+      const head = JSON.parse(readFileSync(join(dirname(this.file), "enterprise-openx.json"), "utf8"));
+      if (head.sequence !== meta.sequence || meta.sequence < (this.source.minimumSequence ?? 0)
+        || head.legacyHash !== sha256(Buffer.from(state.latest.body))) return;
+      const entry = this.find(meta);
+      if (!entry || meta.revoked.includes(entry.sha256)) return;
+      checkCompatibility(entry, this.source);
+      return entry.manifest.version;
+    } catch { return; }
+  }
 
   offer() {
     const state = this.read();
@@ -90,6 +107,14 @@ export class PublicConnectorStore {
   }
 
   async refresh(signal: AbortSignal) {
+    if (this.source.mode) {
+      const snapshot = await readOpenX(this.source, dirname(this.file), signal);
+      const save = this.stageCatalog(snapshot.legacy, snapshot);
+      signal.throwIfAborted();
+      snapshot.commit();
+      save();
+      return;
+    }
     const raw = await readAsset(this.source, "connectors.json", maxCatalogBytes * 2, signal);
     signal.throwIfAborted();
     this.acceptCatalog(JSON.parse(raw.toString("utf8")));
@@ -99,13 +124,18 @@ export class PublicConnectorStore {
     this.stageCatalog(input)();
   }
 
-  stageCatalog(input: unknown) {
+  stageCatalog(input: unknown, snapshot?: OpenXSnapshot) {
     const latest = signedCatalog.parse(input);
+    if (this.source.mode && (!snapshot || snapshot.legacy.body !== latest.body)) throw Error("Missing OpenX catalog");
+    const accept = () => {
+      if (this.snapshot?.digest !== snapshot?.digest) this.pending = undefined;
+      this.snapshot = snapshot;
+    };
     const next = currentOffer(latest, this.source);
     const old = this.read();
     if (old) {
       const previous = verifyCatalog(old.latest, this.source);
-      if (previous.sequence === next.sequence && old.latest.body === latest.body) return () => {};
+      if (previous.sequence === next.sequence && old.latest.body === latest.body) return accept;
       if (next.sequence <= previous.sequence || previous.revoked.some(hash => !next.revoked.includes(hash))) {
         throw new Error("Connector catalog rollback");
       }
@@ -116,7 +146,7 @@ export class PublicConnectorStore {
       const order = compareVersions(after.manifest.version, before.manifest.version);
       if (order < 0 || (!order && after.sha256 !== before.sha256)) throw new Error("Connector version conflict");
     }
-    return () => this.save({ ...old, latest, lastOffer: after ? latest : old?.lastOffer });
+    return () => { this.save({ ...old, latest, lastOffer: after ? latest : old?.lastOffer }); accept(); };
   }
 
   private inspect(state: State) {
@@ -162,14 +192,17 @@ export class PublicConnectorStore {
   async install(token: string, signal: AbortSignal, progress?: (received: number) => void,
     ensureDependency?: (signal: AbortSignal) => Promise<void>, approveAdded = false, inUse?: () => boolean) {
     const plan = this.pending;
+    const snapshot = this.snapshot;
+    if (this.source.mode && !snapshot) throw Error("Refresh OpenX first");
     if (this.download || !plan || token !== plan.token) throw new Error("Installation confirmation required");
     const download = new AbortController();
     const combined = AbortSignal.any([signal, download.signal]);
     const recheck = () => {
       combined.throwIfAborted();
+      snapshot?.current();
       if (inUse?.()) throw new ConnectorFailure("inUse", "Connector is busy");
       const state = this.read();
-      if (this.pending !== plan || !state || state.latest.body !== plan.body || state.installed?.instance !== plan.instance) {
+      if (this.pending !== plan || !state || (snapshot && snapshot.legacy.body !== state.latest.body) || state.latest.body !== plan.body || state.installed?.instance !== plan.instance) {
         throw new Error("Installation details changed");
       }
       return state;
@@ -181,7 +214,7 @@ export class PublicConnectorStore {
       if (!item) throw new Error("Connector no longer offered");
       const bytes = plan.reuse && state.installed
         ? Buffer.from(state.installed.bytes, "base64")
-        : await readAsset(this.source, packagePath(item), item.bytes, combined, progress);
+        : await readPackageAsset(this.source, packagePath(item), snapshot?.entries.get(this.id)?.url, item.bytes, combined, progress);
       recheck();
       currentOffer(state.latest, this.source);
       const adapter = verifyPackage(bytes, item, this.source)["adapter.js"];

@@ -1,5 +1,19 @@
 # AI Bot 需求文档规范与总表
 
+2026-12-24 · REL007 · Fix5 企业目录自动检查与手动刷新均直查预设 OpenX，W3 仅用于其他环境判断。保留静态源限制和离线安装。隔离验证见 [REL007 验收记录](shared/rel007-domestic-app-catalog-and-im-channels/qa.md)，待内网复测，未发布。
+
+2026-12-24 · REL003 / REL007 暂停 HiWen 探测，企业网络自动判断只使用 W3，保留独立公网健康检查和手动选择。OpenX 试点可手动刷新签名目录。已通过隔离网络单测，真实 VPN 和整机重启待验，未发布。
+
+2026-12-24 · REL007 [OpenX Fix4](shared/rel007-domestic-app-catalog-and-im-channels/spec.md#openx-pages-与-release) 试点安装包同时使用公网和内置企业源。已完成本地专项，真实内网重启与 Catalog 3 原位升级待验。试点公钥不进入正式构建。
+
+2026-12-24 · REL007 OpenX Fix3 改为只读打开配置并验证句柄，配置不可用时主程序继续启动。Fix2 试点整机重启未通过，Fix3 待内网复测，未发布。
+
+2026-12-23 · REL007 OpenX 试点 Fix1 在 Windows 整机重启后缺失配置。Fix2 增加启动重试与诊断，测试版配置检查失败时等待用户操作，内网整机复测待完成，未发布。
+
+2026-12-23 · REL007 [应用与连接器规范](../standards/connectors.md)覆盖所有应用。内网反馈 Pages 与三个包首次安装已通过。修复企业源启动配置和 Windows 系统 CA 传递，待内网复验，未发布。
+
+2026-12-23 · REL007 [企业连接器 OpenX 分发](shared/rel007-domestic-app-catalog-and-im-channels/spec.md#openx-pages-与-release)已接入两条安装路径，本地模拟验证与真实内网验收分开记录，尚未发布。
+
 [v0.3.0-rc.4](shared/rel002-release-and-issue-workflow/release-v0.3.0-rc.4-20261222.md#rc-发行结果) 已公开预发布。Windows 安装及从 v0.3.0-rc.3、v0.2.4 升级均通过。本批涉及 REL002、REL007、REL022，仅覆盖各项交接列出的主程序改动。
 
 2026-12-22 · REL022 [签到审批保存失败](shared/rel022-connector-capabilities-and-automation-reliability/qa.md#自动签到授权恢复)已在本地隔离验证。单项授权未保存时结束等待并提供应用入口，未发布。

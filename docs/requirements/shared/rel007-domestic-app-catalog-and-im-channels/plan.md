@@ -1,5 +1,7 @@
 # REL007 分期与依赖
 
+2026-12-24 · Fix4 先使用试点签名身份和独立 OpenX Test 用户目录验证同包双源，沿用原测试安装身份。正式切换前另行批准生产公钥和签发目录，禁止把试点配置当作生产配置。
+
 2026-12-22 · [新版分期和操作说明](application-catalog-v3.md)覆盖目录协议、界面、包迁移、Web 和内网交接。下文的旧版规模和发布流程按历史阶段保留。
 
 [业务正文](proposal.md) · [技术规则](spec.md) · [当前任务](tasks.md) · [验收](qa.md)。状态：首批三张出行卡片与飞书私聊首版已完成本地实现及隔离验收；2026-12-02 微信与 QQ 私聊首版也已完成。真实账号待联调，其余分期保留为计划。
@@ -48,7 +50,7 @@
 
 参考 AI HUB 的 [OpenX Pages 配置](https://github.com/TianLin0509/ai-hub-huawei/blob/c0eb2a5b0e16868860353184d8b2ae399388e363/core/app-update/openx-config.js#L38-L52)、[版本附件索引](https://github.com/TianLin0509/ai-hub-huawei/blob/c0eb2a5b0e16868860353184d8b2ae399388e363/core/app-update/openx-source.js#L66-L104)和[组件目录验签](https://github.com/TianLin0509/ai-hub-huawei/blob/c0eb2a5b0e16868860353184d8b2ae399388e363/core/cli-tools/installer.js#L237-L260)。该项目的访问记录只作参考。AgentCenter 的技能入口不承担本方案的文件分发。
 
-1. 在企业环境申请独立项目。拟用内源 CodeHub 的 `ai_bot_enterprise_connectors` 保存代码，OpenX 版本附件放包，Pages 发布签名目录。确认创建、写分支、发布及普通员工读取分别由哪些身份授权。验证扩展名、容量、附件链接有效期、缓存刷新及发布接口，不能复用 AI HUB 项目、令牌或签名密钥。
+1. 内网企业连接器源码在独立受限仓 ai_bot_enterprise_connectors，通用仓 ai-bot 只复用 connector_pages 发布清单。OpenX Release 放包，Pages 绑定 connector_pages。分别验证源码、发布分支、签发和员工下载的权限及网络边界，禁止复用其他项目的令牌或密钥。
 2. 先用无敏感内容的测试包，在目标办公网及获准 VPN 下用普通员工环境分别试读目录、下载附件。测试不带浏览器登录状态和企业允许的登录方式。核对正文、业务状态码、目标域名及签名，HTTP 200 返回登录页、网关页或业务 401 均判失败。需要登录就接入批准的身份服务，禁止抓取浏览器凭据。另在获准的网络边界测试中确认公网拿不到目录及附件。
 3. 若 Pages 或附件不能满足要求，改用企业制品库或受控静态文件服务。保留同样的安装流程。只有经批准的离线场景才导入内网签名交付包，仍校验来源、兼容性、版本和权限。企业 CLI 缺失且无法从原源取得时明确提示，离线安装不保证能离线使用业务。
 

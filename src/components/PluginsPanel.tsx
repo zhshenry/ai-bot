@@ -146,7 +146,7 @@ export function PluginsPanel() {
   const [appsFilter, setAppsFilter] = useState<AppsFilter>("all");
   const [hostedConnected, setHostedConnected] = useState<HostedConnections | null>(null);
   const [mcpServers, setMcpServers] = useState<McpServerListing[]>([]);
-  const [packages, setPackages] = useState<{ public: boolean; enterprise: boolean }>();
+  const [packages, setPackages] = useState<{ public: boolean; enterprise: boolean; discovery?: boolean }>();
   const [startAdding, setStartAdding] = useState(false);
   const [managerBusy, setManagerBusy] = useState(false);
   const [issues, setIssues] = useState<Set<string>>(() => new Set());
@@ -160,9 +160,24 @@ export function PluginsPanel() {
     });
   }, []);
   const [cardsRefresh, setCardsRefresh] = useState(0);
-  const dynamic = useDynamicApps(cardsRefresh);
   const [forceCatalog, setForceCatalog] = useState(0);
+  const dynamic = useDynamicApps(cardsRefresh, forceCatalog);
   const { versions, ready, record } = useCatalogVersions(packages?.public === true, cardsRefresh, packages?.enterprise, forceCatalog);
+  const waitingForCatalog = packages?.discovery && versions.codehub?.offline;
+  useEffect(() => {
+    if (!packages?.discovery) return;
+    const retry = () => setCardsRefresh(value => value + 1);
+    const reconnect = () => {
+      if (waitingForCatalog) setForceCatalog(value => value + 1);
+      retry();
+    };
+    window.addEventListener("online", reconnect);
+    const timers = waitingForCatalog ? [65000, 195000, 445000].map(delay => window.setTimeout(retry, delay)) : [];
+    return () => {
+      window.removeEventListener("online", reconnect);
+      timers.forEach(timer => window.clearTimeout(timer));
+    };
+  }, [packages?.discovery, waitingForCatalog]);
   const [officeConnected, setOfficeConnected] = useState<Partial<Record<NativeOfficeApp, boolean>>>({});
   const [codeHubConnected, setCodeHubConnected] = useState<boolean | null>(null);
   const [emailConnected, setEmailConnected] = useState<boolean | null>(null);
@@ -231,8 +246,10 @@ export function PluginsPanel() {
     <DynamicAppCard key={app.id} app={app} onOpen={() => openDetail({ kind: "dynamic", app })} />);
   const shownChannels = channels.filter(id => shown(id, IM_KEYWORDS[id] + " " + t("imChannels.title") + " 消息渠道 messaging channels", channelStates[id] === "connected", "messaging"));
   const showEmail = shown("email", "email mail imap smtp mailbox " + t("email.title") + " " + t("email.description"), emailConnected, "email");
-  const shownOffice = NATIVE_OFFICE_APPS.filter(id => shown(id, [id, t(`nativeOffice.${id}`), t(`nativeOffice.${id}Description`)].join(" "), !!officeConnected[id] && !issues.has(id), officeCategory(id)));
-  const showCodeHub = shown("codehub", "CodeHub MR Issue 代码仓 合并请求 merge request repository", codeHubConnected, "company");
+  const discovered = (id: string) => !isEnterpriseConnectorId(id) || connections.has(id)
+    || !!packages && (!packages.discovery || !!versions[id]?.installed || !!versions[id]?.available);
+  const shownOffice = NATIVE_OFFICE_APPS.filter(id => discovered(id) && shown(id, [id, t(`nativeOffice.${id}`), t(`nativeOffice.${id}Description`)].join(" "), !!officeConnected[id] && !issues.has(id), officeCategory(id)));
+  const showCodeHub = discovered("codehub") && shown("codehub", "CodeHub MR Issue 代码仓 合并请求 merge request repository", codeHubConnected, "company");
   const pairedCli = (id: DesktopAppId) => cliApps.find(app => app.external?.id === id)?.preferred;
   const shownClis = cliApps.filter(({ id, name, sources, preferred, external }) => {
     if (external) return false;

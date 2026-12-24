@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Blocks, ChevronDown, Download, Globe, Server } from "lucide-react";
 import { t } from "@/lib/i18n";
 import { api } from "@/state/api";
@@ -6,8 +6,10 @@ import { AppCatalogRow } from "./AppCatalogRow";
 import { Select } from "./Select";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { AppDetailSection } from "./AppDetailSection";
+import type { ConnectorProblem } from "../../shared/connector-packages";
 
 interface Source {
+  problem?: ConnectorProblem;
   key: string; type: string; revoked?: boolean; version?: string; digest?: string; enabled?: boolean;
   connected: boolean; update: boolean; available?: string; url?: string; allowed: boolean;
   tools?: { name: string; description: string }[]; write?: boolean; bot?: string; account?: string;
@@ -22,18 +24,21 @@ type List = { apps: DynamicApp[]; bots: Bot[] };
 type Plan = { token: string; version: string; bytes: number; changes: string };
 const path = "/api/managed-apps";
 
-export function useDynamicApps(refreshKey: number) {
+export function useDynamicApps(refreshKey: number, force = 0) {
   const [apps, setApps] = useState<DynamicApp[]>([]);
+  const lastForce = useRef(0);
   const [revision, bump] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
     let monitor = false;
+    const manual = force !== lastForce.current;
+    lastForce.current = force;
     let seq = 0;
     const read = async (remote = false) => {
       const request = ++seq;
       const result = await api<List>(path, { signal, background: true, timeoutMs: 45000,
-        ...(remote && { method: "POST", body: JSON.stringify({ action: "refresh" }) }) });
+        ...(remote && { method: "POST", body: JSON.stringify({ action: "refresh", ...(manual && { manual }) }) }) });
       if (request === seq && !signal.aborted && Array.isArray(result.apps)) {
         monitor = result.apps.some(app => app.connected);
         setApps(result.apps.map(app => ({ ...app, bots: result.bots })));
@@ -44,7 +49,7 @@ export function useDynamicApps(refreshKey: number) {
       if (monitor && document.visibilityState !== "hidden") void read().catch(() => {});
     }, 5000);
     return () => { clearInterval(timer); controller.abort(); };
-  }, [refreshKey, revision]);
+  }, [refreshKey, revision, force]);
   return { apps, refresh: () => bump(n => n + 1) };
 }
 
@@ -129,7 +134,8 @@ function SourceDetail({ app, source: s, refresh, select }: { app: DynamicApp; so
           {active && <div className="space-y-3 break-words px-4 pb-4 pt-2">
       <p className="break-all text-xs text-ink-secondary">{s.key} {s.url && " · " + s.url}</p>
       {s.connected && <p>{t("apps.connected")} · {app.bots.find(b => b.id === s.bot)?.name ?? s.bot} {s.account}</p>}
-      {(s.revoked || !s.available || (s.version && !s.allowed)) && <p>{t(s.revoked ? "package.revoked" : "managed.blocked")}</p>}
+      {(s.revoked || s.problem || !s.available || (s.version && !s.allowed)) &&
+        <p>{t(s.revoked ? "package.revoked" : s.problem ? `package.problem.${s.problem}` : "managed.blocked")}</p>}
       {canGrant && <div className="grid gap-3">
         <Select popup="menu" className="w-full" aria-label={t("managed.bot")} value={bot} onChange={e => choose(e.target.value)}>
           <option value="">{t("managed.bot")}</option>{app.bots.map(b => <option key={b.id} value={b.id}>{b.name || b.id}</option>)}

@@ -26,7 +26,8 @@ export function isConnectorId(value: string): value is ConnectorId {
   return isPublicConnectorId(value) || isEnterpriseConnectorId(value);
 }
 
-export const connectorProblems = ["timeout", "proxyAuth", "proxy", "certificate", "signature", "integrity", "companyNetwork", "inUse"] as const;
+export const connectorProblems = ["timeout", "proxyAuth", "proxy", "certificate", "signature", "integrity", "companyNetwork", "inUse",
+  "gateway", "catalog", "catalogRollback", "catalogExpired", "openxOffline", "openxHttp", "dns"] as const;
 export type ConnectorProblem = typeof connectorProblems[number];
 
 export interface ConnectorPackageStatus {
@@ -35,6 +36,8 @@ export interface ConnectorPackageStatus {
   inUse?: boolean;
   installed?: { version: string; enabled: boolean; revoked: boolean };
   available?: { version: string; changes: string; bytes: number };
+  /** Last verified offline catalog version, never an installation offer. */
+  cachedVersion?: string;
   progress?: { received: number; total: number };
   offline?: boolean;
   problem?: ConnectorProblem;

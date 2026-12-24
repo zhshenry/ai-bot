@@ -38,7 +38,7 @@ import { createNetworkEnvironment } from "./network-environment.mjs";
 import { gitFallback, startGithubMcpNetwork } from "./github-mcp-network.mjs";
 import { installDesktopIsland } from "./desktop-island.mjs";
 import { installFeedback } from "./feedback-ipc.mjs";
-import { serverChildLaunch } from "./server-child-launch.mjs";
+import { configureEnterpriseChild, serverChildLaunch } from "./server-child-launch.mjs";
 import { chatLinkFrom, chatLinkFromCommandLine } from "./chat-link.mjs"; import { installDesktopNotifications } from "./desktop-notifications.mjs";
 import { createOrganizationEntry, isOrganizationDeepLink, takeOrganizationDeepLink, organizationRestartIntent, withOrganizationRestartIntent, withoutOrganizationRestartIntent } from "./organization-entry.mjs";
 import { windowBackground, windowChromeOptions } from "./window-chrome.mjs";
@@ -555,6 +555,9 @@ async function startServerOn(port, dataDir = runningDataDir ?? startupEnvironmen
   delete childEnv.AI_BOT_BROWSER_CONNECTION; if (app.isPackaged) delete childEnv.AI_BOT_TEST_COOKIE_KEY; // a live test's fixture key; never a packaged app's
   delete childEnv.AI_BOT_SERVER_COMPILE_CACHE;
   if (compileCacheDir) childEnv.AI_BOT_SERVER_COMPILE_CACHE = compileCacheDir;
+  const enterpriseStatus = await configureEnterpriseChild(childEnv, { config: process.env.AI_BOT_ENTERPRISE_CONNECTOR_CONFIG, log: slog });
+  if (enterpriseStatus && enterpriseStatus !== "configured") childEnv.AI_BOT_ENTERPRISE_DISABLED = "1";
+  if (desktopShutdownStarted) return { proc: null, abort: true };
   const githubNetwork = process.platform === "win32"
     ? await startGithubMcpNetwork(session.fromPartition("ai-bot-github-mcp", { cache: false }), gitFallback(session)).catch(() => null) : null;
   delete childEnv.AI_BOT_GITHUB_PIPE;
