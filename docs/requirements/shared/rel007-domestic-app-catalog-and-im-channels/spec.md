@@ -2,6 +2,8 @@
 
 ## OpenX Pages 与 Release
 
+2026-12-24 · 统一 RC 使用 [生产 Pages](https://openx.huawei.com/gitbook/project/8465/ai-bot/_book/production/) 和 enterprise-prod-v1，公钥 SPKI DER 的 SHA-256 为 `ecb125b75c4dc30c1312f56f8ab16e88d8bb271bc50f842f744b6cf6f13fd0c5`。试点根目录及 Catalog 3 保持原样。生产独立签发状态从序号 4 开始，首次绑定 Release 地址后发布序号 5。只向 connector_pages 的 production/ 子目录同步三份签名 JSON，制品仍放 Release。客户端不信任试点签名，不跨身份复用旧目录。普通升级沿用 AI Bot 原配置目录，不自动导入 OpenX Test 的数据。下文 Fix4 仅为试点记录。
+
 Fix4 桌面试点在同一安装包启用 GitHub 与 OpenX。项目 8465 使用 https://openx.huawei.com/gitbook/project/8465/ai-bot/_book/ 和 enterprise-v1 试点公钥，线上目录序号最低为 3。不得从序号 2 的分支重新发布。试点身份只注入独立测试构建，通用源码未配置生产信任根。正式切换须使用获批生产公钥和独立生产目录。公网源不能获取或替代企业包。
 
 无显式管理路径时不探测用户目录 enterprise.json。内置源的企业请求在 Windows 使用独立系统 CA 配置，不改变公网默认信任。Fix5 自动和手动检查均直接请求固定 OpenX Pages，无 W3 或 HiWen 前置探测，不继承公网代理。静态 HTTPS 企业源仍检查企业网络。自动检查限时 5 秒，失败后依次等待 1、2、4、5 分钟，网卡地址变化重置等待。应用面板最多安排三次定时复查。手动检查限时 15 秒，在后台请求结束后合并执行一次，跳过等待。离线只展示上次通过签名、有效期及本地序号和摘要校验的版本信息，不能作为安装依据。新用户仅展示已发现的企业包，已安装和已连接条目仍可管理。离线只保留通过本地验证且未撤销的原授权，不承诺离网业务系统可访问。

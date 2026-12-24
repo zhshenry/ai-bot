@@ -1,4 +1,4 @@
-import { generateKeyPairSync, sign } from "node:crypto";
+import { createHash, generateKeyPairSync, sign } from "node:crypto";
 import { createServer } from "node:http";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -114,6 +114,23 @@ it("activates a compiled anchor only in the packaged desktop without a managed p
   expect(enterprisePreset({ ...desktop, AI_BOT_ENTERPRISE_DISABLED: "1" }, preset)).toBeUndefined();
   expect(enterprisePreset({ ...desktop, AI_BOT_ENTERPRISE_CONNECTOR_CONFIG: "admin.json" }, preset)).toBeUndefined();
   if (builtInEnterprise) expect(builtInEnterprise.minimumSequence).toBeGreaterThan(0);
+});
+
+it("pins the production identity and refuses a different managed key on the packaged desktop", () => {
+  const desktop = { AI_BOT_DESKTOP_PARENT: "1", AI_BOT_STATIC_DIR: "ui" };
+  const preset = enterprisePreset(desktop);
+  expect(preset).toMatchObject({ keyId: "enterprise-prod-v1", base: "https://openx.huawei.com/gitbook/project/8465/ai-bot/_book/production/", minimumSequence: 4 });
+  const source = enterpriseSource("0.3.0-rc.5", "", preset)!;
+  expect(source.key.asymmetricKeyType).toBe("ed25519");
+  expect(createHash("sha256").update(source.key.export({ format: "der", type: "spki" })).digest("hex"))
+    .toBe("ecb125b75c4dc30c1312f56f8ab16e88d8bb271bc50f842f744b6cf6f13fd0c5");
+  const f = fixture();
+  vi.stubEnv("AI_BOT_DESKTOP_PARENT", "1");
+  try {
+    expect(() => enterpriseSource("0.3.0-rc.5", f.config)).toThrow("Untrusted");
+    writeFileSync(f.config, JSON.stringify({ ...JSON.parse(readFileSync(f.config, "utf8")), keyId: preset!.keyId }));
+    expect(() => enterpriseSource("0.3.0-rc.5", f.config)).toThrow("Untrusted");
+  } finally { vi.unstubAllEnvs(); }
 });
 
 it("boots without a file, rejects stale first contact, and keeps the verified installation offline", async () => {

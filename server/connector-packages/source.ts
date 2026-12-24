@@ -16,7 +16,16 @@ export type EnterprisePreset = {
 };
 
 // The production build must never inherit the isolated test signing identity.
-export const builtInEnterprise: EnterprisePreset | undefined = undefined;
+export const builtInEnterprise: EnterprisePreset = {
+  mode: "openx",
+  base: "https://openx.huawei.com/gitbook/project/8465/ai-bot/_book/production/",
+  keyId: "enterprise-prod-v1",
+  publicKey: `-----BEGIN PUBLIC KEY-----
+MCowBQYDK2VwAyEAIe0EZ65Khyf8ZkhHXKbIKU6JF+29DuGBmUGT9gmC1XM=
+-----END PUBLIC KEY-----
+`,
+  minimumSequence: 4,
+};
 
 export function enterprisePreset(env: NodeJS.ProcessEnv = process.env, preset = builtInEnterprise) {
   if (env.AI_BOT_DESKTOP_PARENT === "1" && env.AI_BOT_STATIC_DIR && env.AI_BOT_ENTERPRISE_DISABLED !== "1"

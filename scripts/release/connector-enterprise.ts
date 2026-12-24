@@ -7,6 +7,7 @@ import { enterpriseConnectorIds, type EnterpriseConnectorId } from "../../shared
 import { validateAdapter } from "../../server/connector-packages/adapter.ts";
 import { packagePath, profile, verifyCatalog, verifyPackage } from "../../server/connector-packages/format.ts";
 import { stageCatalog } from "./connector-catalog.ts";
+import { builtInEnterprise } from "../../server/connector-packages/source.ts";
 
 function json(file: string) {
   return JSON.parse(readFileSync(file, "utf8").replace(/^\uFEFF/, ""));
@@ -61,7 +62,7 @@ async function probe(dist: string, base: string, catalog: ReturnType<typeof veri
 async function run() {
   const { values, positionals } = parseArgs({ allowPositionals: true, options: {
     key: { type: "string" }, output: { type: "string" }, base: { type: "string" }, revoke: { type: "string", multiple: true },
-    root: { type: "string" },
+    root: { type: "string" }, "key-id": { type: "string" },
   } });
   const [action] = positionals;
   if (positionals.length !== 1 || !["init", "trial", "build", "renew", "verify", "probe", "configure"].includes(action))
@@ -71,6 +72,16 @@ async function run() {
   const dist = join(output, "dist");
   const config = join(output, "enterprise.json");
   const path = values.key && resolve(values.key);
+  const requested = values["key-id"];
+  const saved = existsSync(config) ? json(config) : undefined;
+  if (requested !== undefined && (action !== "build" || saved)) throw Error("Use a new output for a new identity");
+  const keyId = action === "trial" ? "enterprise-trial-v1" : saved?.keyId ?? requested ?? "enterprise-v1";
+  const production = keyId === builtInEnterprise.keyId;
+  const productionKey = createPublicKey(builtInEnterprise.publicKey);
+  if (saved && production !== createPublicKey(saved.publicKey).equals(productionKey))
+    throw Error("Production public key mismatch");
+  if (production && (action === "configure" || action === "probe" || saved?.mode))
+    throw Error("Use the enterprise OpenX publisher for online production catalogs");
   if (action === "verify" || action === "probe") {
     const spec = json(config);
     const catalog = verifyEnterprise(dist, createPublicKey(spec.publicKey), spec.keyId);
@@ -78,7 +89,7 @@ async function run() {
     return;
   }
   const trial = action === "trial";
-  const keyId = trial ? "enterprise-trial-v1" : "enterprise-v1";
+  if (!trial && !production && keyId !== "enterprise-v1") throw Error("Invalid signing identity");
   if (action === "configure") {
     const spec = json(config);
     verifyEnterprise(dist, createPublicKey(spec.publicKey), spec.keyId);
@@ -101,13 +112,15 @@ async function run() {
   }
   const key = trial ? generateKeyPairSync("ed25519").privateKey : createPrivateKey({ key: readFileSync(path!), passphrase });
   const publicKey = createPublicKey(key);
+  if (production !== publicKey.equals(productionKey)) throw Error("Production public key mismatch");
   const catalog = join(dist, "connectors.json");
   if (trial && existsSync(output)) throw new Error("Trial requires a new directory");
   if (existsSync(config) && (!publicKey.equals(createPublicKey(json(config).publicKey)) || !existsSync(catalog)))
     throw new Error("Publisher identity or prior catalog missing");
   if (action === "renew" && !existsSync(catalog)) throw new Error("No prior catalog to renew");
   const packages = action === "renew" ? [] : enterpriseConnectorIds.map(id => readPackage(root, id));
-  stageCatalog({ output: dist, key, keyId, source: "enterprise", packages, revoke: values.revoke });
+  stageCatalog({ output: dist, key, keyId, source: "enterprise", packages, revoke: values.revoke,
+    minimumSequence: production ? builtInEnterprise.minimumSequence : undefined });
   verifyEnterprise(dist, publicKey, keyId);
   if (!existsSync(config)) writeFileSync(config, JSON.stringify({
     keyId, publicKey: publicKey.export({ format: "pem", type: "spki" }), base: "./dist/",

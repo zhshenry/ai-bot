@@ -44,6 +44,20 @@ afterEach(() => {
   for (const id of enterpriseConnectorIds) switchConnector(id, undefined);
 });
 
+it("refuses a mismatched offline signing key before generating production files", async context => {
+  const f = fixture();
+  context.onTestFinished(() => rmSync(f.root, { recursive: true, force: true }));
+  const key = join(f.root, "fixture.pem");
+  const passphrase = "ephemeral-fixture-only";
+  writeFileSync(key, generateKeyPairSync("ed25519").privateKey.export({
+    format: "pem", type: "pkcs8", cipher: "aes-256-cbc", passphrase,
+  }));
+  const run = promisify(execFile);
+  await expect(run(process.execPath, ["scripts/release/connector-enterprise.ts", "build", "--output", f.output,
+    "--key", key, "--key-id", "enterprise-prod-v1"], { env: { ...process.env, AIBOT_SIGNING_PASSPHRASE: passphrase } }))
+    .rejects.toThrow("Production public key mismatch");
+});
+
 it("previews a busy legacy source but defers activation until its last task ends", async context => {
   const f = fixture();
   context.onTestFinished(() => rmSync(f.root, { recursive: true, force: true }));

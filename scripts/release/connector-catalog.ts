@@ -16,6 +16,7 @@ export function stageCatalog(options: {
   packages: { files: unknown; changes: string }[];
   revoke?: string[];
   dualPublicCatalog?: boolean;
+  minimumSequence?: number;
 }) {
   const { output, key, keyId } = options;
   const source = options.source ?? "public";
@@ -43,7 +44,8 @@ export function stageCatalog(options: {
     }
     for (const [id, item] of entries) if (revoked.has(item.sha256)) entries.delete(id);
     const issuedAt = Date.now();
-    const signed = signCatalog({ source, keyId, sequence: (current?.sequence ?? 0) + (options.dualPublicCatalog ? 2 : 1), issuedAt,
+    const sequence = Math.max((current?.sequence ?? 0) + (options.dualPublicCatalog ? 2 : 1), options.minimumSequence ?? 1);
+    const signed = signCatalog({ source, keyId, sequence, issuedAt,
       expiresAt: issuedAt + 30 * 86400000, entries: [...entries.values()], revoked: [...revoked] }, key);
     const next = verifyCatalog(signed, trust);
     for (const build of builds) {
