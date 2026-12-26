@@ -40,7 +40,7 @@ test("the real Pi and MCP keep saved history behind Bot permissions and require 
       { promptIncludes: "REVOKED_FIXTURE", plan: plan([step("weclaw_session_read", read, true)]) },
       { promptIncludes: "SCOPED_FIXTURE", plan: plan([step("weclaw_session_read", read, true)]) },
       { promptIncludes: "FULL_WRITE_FIXTURE", plan: plan([step("weclaw_session_send", { sessionId: "ses_fixture", text: "One confirmed owned task" })]) },
-      { promptIncludes: "ROUTINE_WRITE_FIXTURE", plan: plan([step("weclaw_session_send", { sessionId: "ses_fixture", text: "Do not send without approval" })]) },
+      { promptIncludes: "ROUTINE_WRITE_FIXTURE", plan: plan([{ ...step("weclaw_session_send", { sessionId: "ses_fixture", text: "Do not send without approval" }), expectError: true }]) },
       { promptIncludes: "ROUTINE_TRIGGER_FIXTURE", plan: plan([{ ...step("weclaw_session_send", { sessionId: "ses_fixture", text: "Do not fabricate interactive context" }), expectError: true }]) },
     ] } }));
     const run = (text: string) => runControlAiBot(["run", "--url", fixture.info.url, "--bot", bot.id, "--text", text, "--wait", "turn", "--timeout", "60s"]);
@@ -72,7 +72,7 @@ test("the real Pi and MCP keep saved history behind Bot permissions and require 
     await request("POST", `/api/threads/${bot.threadId}/respond`, { requestId: full.requestId, behavior: "allow" });
     await runControlAiBot(["wait", "--url", fixture.info.url, "--bot", bot.id, "--task", bot.threadId, "--timeout", "60s"]);
     expect(posts()).toHaveLength(1); expect(posts()[0]!.path).toBe("/v1/agents/fixture-agent/chat");
-    const { routine } = await request("POST", "/api/routines", { name: "WeClaw confirmation fixture", prompt: "ROUTINE_WRITE_FIXTURE: This routine must still ask for confirmation.", botId: bot.id, timeoutMinutes: 5, schedule: { type: "cron", expression: "0 7 * * *", timeZone: "Asia/Shanghai" } }, 201);
+    const { routine } = await request("POST", "/api/routines", { name: "WeClaw confirmation fixture", prompt: "ROUTINE_WRITE_FIXTURE: This routine must still ask for confirmation.", botId: bot.id, timeoutMinutes: 5, enabled: false, schedule: { type: "cron", expression: "0 7 * * *", timeZone: "Asia/Shanghai" } }, 201);
     await request("POST", `/api/routines/${routine.id}/run`, {}, 201);
     const routineRun = async () => (await request("GET", "/api/routines")).runs.find((row: any) => row.routineId === routine.id);
     await expect.poll(async () => (await routineRun())?.status, { timeout: 20_000 }).toBe("waiting");
@@ -80,6 +80,10 @@ test("the real Pi and MCP keep saved history behind Bot permissions and require 
     const scheduled = await permission(waiting.threadId); expect(scheduled).toBeTruthy(); expect(posts()).toHaveLength(1);
     await request("POST", `/api/threads/${waiting.threadId}/respond`, { requestId: scheduled.requestId, behavior: "deny" });
     await expect.poll(async () => ["completed", "failed", "succeeded"].includes((await routineRun())?.status), { timeout: 20_000 }).toBe(true);
+    const deniedTurn = evidence().at(-1);
+    expect(deniedTurn.threadId).toBe(waiting.threadId);
+    expect(deniedTurn.evidence[0].event.ok).toBe(false);
+    expect(deniedTurn.evidence[0].event.output).toContain("Permission denied or expired; the tool was not executed.");
     expect(posts()).toHaveLength(1);
     await request("PATCH", `/api/routines/${routine.id}`, { prompt: "ROUTINE_TRIGGER_FIXTURE: Confirmation must not turn an automatic trigger into interactive." });
     const { run: automatic } = await request("POST", `/api/routines/${routine.id}/run`, {}, 201);

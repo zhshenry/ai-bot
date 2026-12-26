@@ -16,21 +16,45 @@ function selectedFile(directory:string) {
   return entries[0];
 }
 
+// DSH appends independent batches. Node 24.16 and 24.22 handle partial frames
+// differently, so decode only whole frames (RFC 8878 §3.1).
+function zstdFrameBytes(data:Buffer) {
+  if(data.length<4){
+    if(data.equals(Buffer.from("28b52ffd","hex").subarray(0,data.length))) return 0;
+    throw new Error("Invalid DSH compressed frame.");
+  }
+  const magic=data.readUInt32LE(0);
+  if(magic>=0x184d2a50 && magic<=0x184d2a5f) return data.length<8 ? 0 : 8+data.readUInt32LE(4);
+  if(magic!==0xfd2fb528) throw new Error("Invalid DSH compressed frame.");
+  if(data.length<5) return 0;
+  const flags=data[4], single=!!(flags&32);
+  if(flags&8) throw new Error("Invalid DSH frame descriptor.");
+  const dictionaryBytes=[0,1,2,4][flags&3];
+  const sizeBytes=[single ? 1 : 0,2,4,8][flags>>>6];
+  let pos=5+(single ? 0 : 1)+dictionaryBytes+sizeBytes;
+  while(pos+3<=data.length){
+    const block=data.readUIntLE(pos,3), type=(block>>>1)&3, size=block>>>3;
+    if(type===3 || size>128*1024) throw new Error("Invalid DSH compressed block.");
+    pos+=3+(type===1 ? 1 : size);
+    if(block&1) return pos+(flags&4 ? 4 : 0);
+  }
+  return 0;
+}
+
 function lines(file:string,budget:{bytes:number}) {
   let data=readFileSync(file);
   const chunks:Buffer[]=[];
   let decoded=0;
   if(file.endsWith(".zstd")){
-    // DSH appends a new Zstd frame per batch. Node 24 decodes only the first frame.
     while(data.length){
       const room=fileLimit-decoded;
       if(room<=0 || chunks.length>100001) throw new Error("DSH decompression budget exceeded.");
-      const result=zstdDecompressSync(data,{info:true,maxOutputLength:room}) as unknown as {buffer:Buffer;engine:{bytesWritten:number}};
-      const used=result.engine.bytesWritten;
-      if(!used || used>data.length) throw new Error("Invalid DSH compressed frame.");
-      chunks.push(result.buffer);
-      decoded+=result.buffer.length;
-      data=data.subarray(used);
+      const size=zstdFrameBytes(data);
+      if(!size || size>data.length) break;
+      const chunk=zstdDecompressSync(data.subarray(0,size),{maxOutputLength:room});
+      chunks.push(chunk);
+      decoded+=chunk.length;
+      data=data.subarray(size);
     }
     data=Buffer.concat(chunks);
   }

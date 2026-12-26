@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
-import { delimiter, join, relative } from "node:path";
+import { delimiter, dirname, join, relative } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -18,6 +18,8 @@ import {
 import { resolveCli } from "./procs.ts";
 import { cliVersionProbe } from "./cli-version-probe.ts";
 import { removeTempDir } from "./testing/cleanup.ts";
+import { shortFixturePath } from "./testing/short-fixture-path.ts";
+import { distrustHomePrograms } from "./bot-box/program-trust.ts";
 
 const posixIt = it.skipIf(process.platform === "win32");
 
@@ -661,14 +663,14 @@ winOnly("resolveCli (Windows)", () => {
     await removeTempDir(dir);
   });
 
-  function damagedClaude(hoisted = false) {
-    const root = join(dir, "node_modules", "@anthropic-ai", "claude-code");
+  function damagedClaude(hoisted = false, base = dir) {
+    const root = join(base, "node_modules", "@anthropic-ai", "claude-code");
     const entry = join(root, "bin", "claude.exe");
     const name = "@anthropic-ai/claude-code-win32-" + process.arch;
-    const platform = join(hoisted ? dir : root, "node_modules", name);
+    const platform = join(hoisted ? base : root, "node_modules", name);
     mkdirSync(join(root, "bin"), { recursive: true });
     mkdirSync(platform, { recursive: true });
-    const shim = join(dir, "claude.cmd");
+    const shim = join(base, "claude.cmd");
     writeFileSync(shim, EXE_SHIM.replace("pkg", "@anthropic-ai\\claude-code").replace("ombfake.exe", "claude.exe"));
     writeFileSync(join(root, "package.json"), JSON.stringify({ name: "@anthropic-ai/claude-code", version: "2.1.220",
       bin: { claude: "bin/claude.exe" }, optionalDependencies: { [name]: "2.1.220" } }));
@@ -688,6 +690,35 @@ winOnly("resolveCli (Windows)", () => {
     expect(existsSync(entry)).toBe(false);
     writeFileSync(entry, "repaired");
     expect(resolveCli(shim, args)).toEqual({ command: entry, args });
+  });
+
+  it.each([false, true])("accepts a Windows short npm path for Claude without trusting its expanded home (hoisted %s)", hoisted => {
+    const { exe } = damagedClaude(hoisted);
+    const alias = shortFixturePath(dir);
+    const shim = join(alias, "claude.cmd"), command = join(alias, relative(dir, exe));
+    const args = ["--version", "a b & c | %PATH%"];
+    expect(resolveCli("claude", args, { PATH: alias })).toEqual({ command, args });
+    expect(resolveCli(shim, args)).toEqual({ command, args });
+    distrustHomePrograms(realpathSync.native(dir));
+    try { expect(resolveCli(shim, args).command).toBe(shim); }
+    finally { distrustHomePrograms(null); }
+  });
+
+  it("rejects a junction to a different Claude platform directory even under a short npm path", () => {
+    const { exe } = damagedClaude();
+    const platform = dirname(exe), other = join(dir, "other");
+    renameSync(platform, other);
+    symlinkSync(other, platform, "junction");
+    const shim = join(shortFixturePath(dir), "claude.cmd");
+    expect(resolveCli(shim, []).command).toBe(shim);
+  });
+
+  it("does not accept a junction named like a DOS short name for the Claude npm prefix", () => {
+    const other = join(dir, "other-installation"), link = join(dir, "NPM~1");
+    damagedClaude(false, other);
+    symlinkSync(other, link, "junction");
+    const shim = join(link, "claude.cmd");
+    expect(resolveCli(shim, []).command).toBe(shim);
   });
 
   it("rejects a stale native dependency, backup and desktop copy without leaking a spawn error", async () => {

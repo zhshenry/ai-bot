@@ -3,7 +3,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { DatabaseSync } from "node:sqlite";
-import { zstdCompressSync } from "node:zlib";
+import { constants, zstdCompressSync } from "node:zlib";
 import { EventEmitter } from "node:events";
 import { readDshLog } from "../../dsh-session-transcript.ts";
 import { readHermesHistory } from "../../hermes-conversations.ts";
@@ -73,6 +73,30 @@ test("DSH prefers supported current generation, concatenates zstd frames and exc
   const result=await readDshLog(dir,"sess");
   expect(result?.thread.title).toBe("Title");
   expect(result?.turns.map(turn=>turn.messages[0]?.text)).toEqual(["answer","user"]);
+});
+
+test("DSH commits complete zstd batches only, even when an unfinished checksum follows a whole row",async()=>{
+  const dir=root(), file=join(dir,"session.v4.jsonl.zstd");
+  const header=zstdCompressSync(Buffer.from(JSON.stringify({id:"sess",cwd:dir})+"\n"));
+  const title=zstdCompressSync(Buffer.from('{"type":"session/title","title":"Updated"}\n'),{params:{[constants.ZSTD_c_checksumFlag]:1}});
+  for(const size of [1,5,8,11,title.length-1,title.length]){
+    writeFileSync(file,Buffer.concat([header,title.subarray(0,size)]));
+    expect((await readDshLog(dir,"sess"))?.thread.title).toBe(size===title.length ? "Updated":"sess");
+  }
+  title[title.length-1]^=1;
+  for(const bad of [title,Buffer.from("bad"),Buffer.from("28b52ffd2000070000","hex")]){
+    writeFileSync(file,Buffer.concat([header,bad]));
+    await expect(readDshLog(dir,"sess")).rejects.toThrow();
+  }
+});
+
+test("DSH counts every complete zstd batch towards the decompressed query budget",async()=>{
+  const dir=root(), file=join(dir,"session.v4.jsonl.zstd");
+  const header=zstdCompressSync(Buffer.from(JSON.stringify({id:"sess",cwd:dir})+"\n"));
+  const large=zstdCompressSync(Buffer.from(" ".repeat(256*1024)+"\n"));
+  writeFileSync(file,Buffer.concat([header,large]));
+  await expect(readDshLog(dir,"sess",{bytes:64*1024*1024-1024})).rejects.toThrow("byte budget");
+  expect((await readDshLog(dir,"sess"))?.thread.id).toBe("sess");
 });
 
 test("Hermes reconstructs command context and guards decisions across modes",()=>{

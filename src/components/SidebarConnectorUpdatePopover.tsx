@@ -219,7 +219,7 @@ export function SidebarConnectorUpdatePopover({
               {refreshIcon}
             </button>
           </div>
-          <div role="status" className="rounded-[10px] bg-warning/10 px-2.5 py-2 text-[11.5px] leading-[17px] text-warning">
+          <div role="status" className="rounded-[10px] bg-warning/10 px-2.5 py-2 text-[12px] leading-[17px] text-warning">
             {t("sidebar.connectorUpdates.offlineNote")}
           </div>
           <div className="mt-1 flex items-center gap-1.5 border-t border-edge pt-2">
@@ -260,7 +260,7 @@ export function SidebarConnectorUpdatePopover({
               {refreshIcon}
             </button>
           </div>
-          <p className="px-1 pb-1 text-[11.5px] leading-[17px] text-ink-secondary">
+          <p className="px-1 pb-1 text-[12px] leading-[17px] text-ink-secondary">
             {snapshot.checking ? t("sidebar.connectorUpdates.checking") : t("sidebar.connectorUpdates.upToDateNote")}
           </p>
         </>
@@ -323,14 +323,14 @@ export function SidebarConnectorUpdatePopover({
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                     <span className="flex items-center justify-between gap-1.5">
-                      <span className="min-w-0 truncate text-[12.5px] font-semibold leading-[17px] text-ink">
+                      <span className="min-w-0 truncate text-[13px] font-semibold leading-[17px] text-ink">
                         {item.name}
                       </span>
                       <span dir="ltr" className="shrink-0 font-mono text-[11px] font-medium leading-4 text-accent-text tabular-nums">
                         {versionText}
                       </span>
                     </span>
-                    <span className="flex min-w-0 items-center gap-1 text-[11.5px] leading-4 text-ink-secondary">
+                    <span className="flex min-w-0 items-center gap-1 text-[12px] leading-4 text-ink-secondary">
                       {warnLabel && (
                         <span
                           data-connector-update-tag=""
@@ -352,7 +352,7 @@ export function SidebarConnectorUpdatePopover({
           </div>
 
           {remaining > 0 && (
-            <div data-connector-update-more="" className="px-2 pt-0.5 text-[11.5px] leading-4 text-ink-tertiary">
+            <div data-connector-update-more="" className="px-2 pt-0.5 text-[12px] leading-4 text-ink-tertiary">
               {t("sidebar.connectorUpdates.more", { count: remaining })}
             </div>
           )}

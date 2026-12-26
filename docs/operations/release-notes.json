@@ -452,7 +452,7 @@
     {
       "requirement": "REL027",
       "scope": "REL027：侧边栏应用按钮蓝环更新提示 + 悬浮快览卡片与单点/后台批量升级联动（方案 B）",
-      "receiptSha256": "bf67a8e1f551eb7dd64afa896de994291978b92468f4860ce84d29c8b4f8003c",
+      "receiptSha256": "51c08d67608df682450db3753e8e8585d6c86fa8a0a5ee06ee655cc35e5ea199",
       "files": [
         "src/lib/connector-updates.ts",
         "src/lib/connector-updates.test.ts",
@@ -638,7 +638,7 @@
     {
       "requirement": "REL025",
       "scope": "单元 7 deepseek 连接器 1.1.0 及本机驱动。DeepSeek 支持读取本地历史。配置对应 API 密钥后可按服务返回查看余额。",
-      "receiptSha256": "e40a5717790783d128647e0d29749b0a0176380f927f4bcb5bece8ef676a473b",
+      "receiptSha256": "df6e40eb1132da1086961177e943d72b2121a5ca4ff498eaccde01e88588b241",
       "files": [
         "connector-sources/apps/deepseek/connectors/cli/adapter.js",
         "connector-sources/apps/deepseek/connectors/cli/package.json",
@@ -801,7 +801,7 @@
     {
       "requirement": "REL025",
       "scope": "本机运行时安装及验证、账户额度、会话管理与共享适配",
-      "receiptSha256": "3e83255e42a605d3a6a3552c144551d357675bb9e11bfdf703e8a408d93acc32",
+      "receiptSha256": "7f22332934810c0997ea725dd2e80e954d4300d573b3fce6a27df32c66425825",
       "files": [
         "docs/operations/release.md",
         "electron/github-mcp-network.mjs",
@@ -1550,12 +1550,33 @@
           }
         ]
       }
+    },
+    {
+      "requirement": "REL007",
+      "scope": "仅复验员工助手拒绝后未发出请求，隔离手工触发与定时调度的测试数据",
+      "receiptSha256": "b8c7391926ca2f24e6f1a5f06135cbf4513bceab10e783ffee245bd2d35175f7",
+      "files": [
+        "server/native-office/weclaw-permissions.e2e.test.ts"
+      ],
+      "releaseNotes": {
+        "internalReason": "只修正 Windows 回归夹具的调度条件和预期，不改变用户的权限或定时任务。"
+      }
+    },
+    {
+      "requirement": "REL012",
+      "scope": "仅复验群聊和任务容量，隔离手动触发与定时调度的测试数据",
+      "receiptSha256": "b82ac167898135afe956912c5e6bb6dc6dad0d1f9d26d8e1277214de9db48aa0",
+      "files": [
+        "server/thread-capacity-api.test.ts"
+      ],
+      "releaseNotes": {
+        "internalReason": "只修正 Windows 回归夹具的调度条件和预期，不改变用户的权限或定时任务。"
+      }
     }
   ],
   "excludedRequirements": {
-    "REL012": "此前 0.3 候选仅补充例行任务文档，未包含并行开发中的新改动。",
     "REL016": "此前候选只更新上下文压缩验收记录，未新增用户侧变动。"
   },
-  "cumulativeSha256": "511790fbb6ee13d44d13765d8b4cf3a5a321368246ab492425aa1ed85bbe7cd1",
-  "reviewed": "d4763e4c997bb74b938b7650bd72063ab11f70eef64ec01b7fb078141deaa821"
+  "cumulativeSha256": "22484232ba376aebcc79c3bed235c276ba565a78c62704e13a3ba9c339c89988",
+  "reviewed": "cd7fa7280c6a2004e384fab83e3dd95fbde01a80e6e866a4a4f2b81d9e84442d"
 }

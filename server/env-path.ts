@@ -448,6 +448,18 @@ function parsePowerShellFileShim(shim: string, text: string, env?: NodeJS.Proces
   return null;
 }
 
+function trustedClaudeBinary(exe: string): boolean {
+  if (!serverMayRunFrom(exe)) return false;
+  const canonical = realpathSync.native(exe);
+  if (!serverMayRunFrom(canonical)) return false;
+  if (canonical.toLowerCase() === exe.toLowerCase()) return true;
+  // Windows native realpath expands DOS 8.3 names. Node's JS realpath follows junctions but preserves short names.
+  const given = exe.toLowerCase().split("\\"), expanded = canonical.toLowerCase().split("\\");
+  return given.length === expanded.length
+    && given.every((part, i) => part === expanded[i] || /^[^.]{1,6}~\d+(?:\.[^.]{1,3})?$/.test(part))
+    && realpathSync(exe).toLowerCase() === exe.toLowerCase();
+}
+
 // Claude Code 2.1.220 links bin/claude.exe to its optional platform dependency during npm install.
 function claudePlatformBinary(dir: string): string | undefined {
   const root = join(dir, "node_modules", "@anthropic-ai", "claude-code");
@@ -461,8 +473,7 @@ function claudePlatformBinary(dir: string): string | undefined {
     if (!folder) return;
     const platform = JSON.parse(readFileSync(join(folder, "package.json"), "utf8"));
     const exe = join(folder, "claude.exe");
-    if (platform.name === name && platform.version === pkg.version && isFile(exe)
-      && serverMayRunFrom(exe) && realpathSync.native(exe).toLowerCase() === exe.toLowerCase()) return exe;
+    if (platform.name === name && platform.version === pkg.version && isFile(exe) && trustedClaudeBinary(exe)) return exe;
   } catch { return; }
 }
 
