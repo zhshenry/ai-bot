@@ -8,9 +8,10 @@ import { enterpriseConnectorIds, isEnterpriseConnectorId, publicConnectorIds, ty
 import { installTmeetDependency, tmeetDependency } from "../native-office/tmeet-connection.ts";
 import { ConnectorFailure, connectorProblem } from "./problem.ts";
 import { readOpenX } from "./openx.ts";
-import { readAsset } from "./download.ts";
+import { CatalogWatermarkStore } from "./catalog-watermark.ts";
+import { readLegacyCatalogWithVersion } from "./download.ts";
 import { CatalogRefresh } from "./catalog-refresh.ts";
-import { maxCatalogBytes, type PublicSource } from "./format.ts";
+import { maxCatalogBytes, verifyCatalog, type PublicSource } from "./format.ts";
 import { activeConnector, switchConnector } from "./runtime.ts";
 import { connectorInUse } from "./activity.ts";
 import { previouslyManaged, PublicConnectorStore } from "./store.ts";
@@ -115,7 +116,7 @@ export class ConnectorHost {
       const retired = !item && this.options.source.keyId === builtInEnterprise.keyId &&
         previouslyManaged(join(this.options.dataDir, "connector-packages"), id);
       next = item?.config && item.enabled && !item.revoked
-        ? { config: item.config, instance: item.instance, tools: item.tools, adapter: item.adapter,
+        ? { config: item.config, instance: item.instance, tools: item.tools, adapter: item.adapter, version: item.version,
           ...((id === "welink" || id === "weclaw") && { stateFile: store.file, sha256: item.sha256 }) }
         : item || retired || store.removed() ? null : undefined;
     } catch {
@@ -128,11 +129,29 @@ export class ConnectorHost {
 
   async refresh(force = false) {
     const { source } = this.options;
+    const dir = connectorDirectory(this.options.dataDir, source.keyId);
+    const kind = source.kind ?? "public";
+    const watermarks = new CatalogWatermarkStore(dir, kind);
     return this.checks.run(source.mode === "openx", force, async signal => {
-      const snapshot = source.mode && await readOpenX(source, connectorDirectory(this.options.dataDir, source.keyId), signal);
-      const signed = snapshot?.legacy ?? JSON.parse((await readAsset(source, "connectors.json", maxCatalogBytes * 2, signal)).toString());
+      const snapshot = source.mode ? await readOpenX(source, dir, signal) : undefined;
+      let signed;
+      let publicVersion: 1 | 2 | undefined;
+      if (snapshot) {
+        signed = snapshot.legacy;
+      } else {
+        const fetched = await readLegacyCatalogWithVersion(source, maxCatalogBytes * 2, signal, watermarks.highestVersion());
+        signed = JSON.parse(fetched.bytes.toString());
+        publicVersion = fetched.catalogVersion;
+      }
+      const verifiedMeta = verifyCatalog(signed, source);
+      if (!snapshot && !watermarks.allowsRevokedSet(verifiedMeta.revoked)) {
+        throw new ConnectorFailure("catalogRollback", "Catalog revocation rollback");
+      }
       const writes = Array.from(this.stores, ([id, store]) => [id, store.stageCatalog(signed, snapshot)] as const);
       snapshot?.commit();
+      if (!snapshot && publicVersion !== undefined && publicVersion >= watermarks.highestVersion()) {
+        watermarks.record(publicVersion, verifiedMeta.revoked);
+      }
       for (const [id, save] of writes) {
         save();
         this.activate(id);

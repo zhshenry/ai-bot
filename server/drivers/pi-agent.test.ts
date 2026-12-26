@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createPiAgentRuntime, PiAgentDriver } from "./pi-agent.ts";
+import { desktopPermission } from "../desktop-apps/desktop-permission.ts";
 import { recordEvents } from "../testing/events.ts";
 import type { DriverCreateInput, ProviderInstance, RuntimeEvent, SendTurnInput } from "../contracts.ts";
 import type { PiAgentConfig, PiProtocol } from "./pi-agent.ts";
@@ -1069,6 +1070,33 @@ describe("in-process Pi Agent runtime", () => {
     expect(JSON.stringify(requests[1].messages)).toContain("The check did not run.");
   });
 
+  it.each(["ask", "auto", "full"] as const)("reviews delegated desktop reads with the initiating Bot policy: %s", async mode => {
+    const application = "workbuddy-desktop", threadId = "desktop-" + mode, decisions: boolean[] = [];
+    const cli: NativeCliApps = { list: () => [{ id: application, name: "WorkBuddy Desktop" }], run: async (_id, _task, _parent, _signal, open) => {
+      const result = await desktopPermission(open, { provider: "workbuddy", providerInstanceId: application, threadId: "child", requestId: "read",
+        eventId: "desktop-read", createdAt: new Date().toISOString() }, "Read", { file_path: "demo.md" }, { allowSession: true });
+      decisions.push(result.allow);
+      return { ok: true, text: "Read result." };
+    } };
+    answer = (_body, n) => n === 1 ? stream({ tool_calls: [{ index: 0, id: "delegate", type: "function",
+      function: { name: "run_cli", arguments: JSON.stringify({ application, task: "Read demo.md" }) } }] }, "tool_calls")
+      : mode === "auto" && n <= 3 ? stream({ content: '{"decision":"allow","reason":"Read demo.md authorized"}' }) : stream({ content: "done" });
+    const instance = fixture({ cliApps: cli }), events = recordEvents(instance.adapter);
+    await instance.adapter.sendTurn({ threadId, text: "Delegate to WorkBuddy and read demo.md", approvalMode: mode, ephemeral: true });
+    if (mode === "ask") {
+      for (const tool of ["run_cli", "Read"]) {
+        const opened = await events.until(event => event.type === "request.opened" && event.tool === tool) as Extract<RuntimeEvent, { type: "request.opened" }>;
+        if (tool === "Read") expect(opened).toMatchObject({ summary: "Read · demo.md", allowSession: true });
+        await instance.adapter.respondToRequest(threadId, opened.requestId!, { behavior: "allow" });
+      }
+    }
+    const done = await events.until(event => event.type === "turn.completed");
+    expect(done).toMatchObject({ ok: true });
+    expect(decisions).toEqual([true]);
+    expect(requests).toHaveLength(mode === "auto" ? 4 : 2);
+    events.stop();
+  });
+
   it("keeps delegated tool activity on the Pi turn with unique child IDs and redacted display fields", async () => {
     const cli: NativeCliApps = { list: () => [{ id: "claude", name: "Claude" }], run: async (_id, _task, _parent, _signal, _open, _settled, activity) => {
       for (const threadId of ["child-a", "child-b"]) {
@@ -1088,6 +1116,104 @@ describe("in-process Pi Agent runtime", () => {
     expect(JSON.stringify(actions)).not.toContain("fixture-secret-key");
     expect(actions[0]).toMatchObject({ type: "item.started", title: "Bash", input: expect.stringContaining("git push") });
     expect(actions[1]).toMatchObject({ type: "item.completed", itemType: "tool", ok: true });
+  });
+
+  it("forwards delegated streaming progress, bare questions with sourceApp/actionUrl, and keeps delegated permissions one-shot", async () => {
+    const decisions: Array<unknown> = [];
+    const cli: NativeCliApps = {
+      list: () => [{ id: "claude", name: "Claude Code CLI" }],
+      run: async (_id, _task, _parent, _signal, open, _settled, activity) => {
+        const base = { eventId: "native", provider: "claudeAgent", threadId: "child-1", createdAt: "" };
+        activity?.({ ...base, type: "item.started", itemType: "tool", itemId: "t1", title: "Bash" });
+        activity?.({ ...base, type: "item.updated", itemType: "tool", itemId: "t1", tokens: 64 });
+        activity?.({ ...base, type: "item.output", itemType: "tool", itemId: "t1", text: "running fixture-secret-key" });
+        activity?.({ ...base, type: "turn.progress", activity: "command", itemId: "t1", detail: "tail fixture-secret-key" });
+        activity?.({ ...base, type: "item.completed", itemType: "tool", itemId: "t1", ok: true });
+
+        decisions.push(await open({
+          ...base,
+          type: "request.opened",
+          requestId: "q-bare",
+          requestType: "question",
+          tool: "ask_user",
+          summary: "Confirm OAuth link fixture-secret-key",
+          actionUrl: "https://auth.example.com/verify",
+        }));
+        decisions.push(await open({
+          ...base,
+          type: "request.opened",
+          requestId: "p-session",
+          requestType: "permission",
+          tool: "Read",
+          summary: "Read README.md",
+          allowSession: true,
+        }));
+        decisions.push(await open({
+          ...base,
+          type: "request.opened",
+          requestId: "p-plan",
+          requestType: "permission",
+          tool: "ExitPlanMode",
+          summary: "Approve plan",
+          allowSession: true,
+        }));
+        return { ok: true, text: "Delegated complete" };
+      },
+    };
+    answer = (_body, n) => n === 1
+      ? stream({ tool_calls: [{ index: 0, id: "delegate", type: "function", function: { name: "run_cli", arguments: '{"application":"claude","task":"Run checks"}' } }] }, "tool_calls")
+      : stream({ content: "All done" });
+
+    const instance = fixture({ cliApps: cli });
+    const openedCards: Array<Extract<RuntimeEvent, { type: "request.opened" }>> = [];
+    const stop = instance.adapter.onEvent((event) => {
+      if (event.type !== "request.opened" || !event.requestId) return;
+      openedCards.push(event);
+      if (event.requestType === "question") {
+        void instance.adapter.respondToRequest(event.threadId, event.requestId, { behavior: "answer", message: "Verified" });
+      } else {
+        void instance.adapter.respondToRequest(event.threadId, event.requestId, { behavior: "allow", always: true });
+      }
+    });
+    try {
+      const { completed, events } = await run(instance, { threadId: "pi-main", approvalMode: "full", ephemeral: true });
+      expect(completed).toMatchObject({ ok: true });
+
+      const updated = events.find((e) => e.type === "item.updated" && e.itemId === "native-child-1-t1");
+      const output = events.find((e) => e.type === "item.output" && e.itemId === "native-child-1-t1");
+      const progress = events.find((e) => e.type === "turn.progress" && e.itemId === "native-child-1-t1");
+      expect(updated).toMatchObject({ itemType: "tool", tokens: 64 });
+      expect(output).toMatchObject({ itemType: "tool", text: "running [redacted]" });
+      expect(progress).toMatchObject({ activity: "command", detail: "tail [redacted]" });
+
+      expect(openedCards[0]).toMatchObject({
+        requestType: "question",
+        sourceApp: "Claude Code CLI",
+        actionUrl: "https://auth.example.com/verify",
+        questions: [{ question: "Confirm OAuth link [redacted]", options: [] }],
+      });
+      expect(openedCards[1]).toMatchObject({
+        requestType: "permission",
+        tool: "Read",
+        sourceApp: "Claude Code CLI",
+      });
+      expect(openedCards[1]!.allowSession).toBeUndefined();
+      expect(openedCards[2]).toMatchObject({
+        requestType: "permission",
+        tool: "ExitPlanMode",
+        requiresExplicitApproval: true,
+        sourceApp: "Claude Code CLI",
+      });
+      expect(openedCards[2]!.allowSession).toBeUndefined();
+
+      expect(decisions).toEqual([
+        { behavior: "answer", message: "Verified" },
+        { behavior: "allow" },
+        { behavior: "allow" },
+      ]);
+    } finally {
+      stop();
+    }
   });
 
   it.each([{ guestConfined: true }, { toolScope: { deny: ["native:run_cli"] } }])("does not expose CLI applications outside the turn's tool grants: %j", async (constraints) => {

@@ -5,6 +5,7 @@ import { isAbsolute, join } from "node:path";
 import { z } from "zod";
 import { allowsTool } from "../../shared/tool-scope.ts";
 import { writeFileAtomic } from "../atomic.ts";
+import { permitsCliSessionAction } from "../native-cli-control.ts";
 import { lockNativeConversation } from "../native-conversations.ts";
 import type { NativeCliApps } from "../native-cli-apps.ts";
 import type { SendTurnInput } from "../contracts.ts";
@@ -16,7 +17,7 @@ const schema = z.array(z.object({ bot: z.string(), revision: z.string(), id: z.s
 export function createWorkBuddyCoding(deps: { local: ReturnType<typeof createWorkBuddyLocal>; dataDir: string; bot(id: string): { id: string; mcpServers?: string[]; toolScope?: unknown } | null | undefined }): NativeCliApps {
   const file = join(deps.dataDir, "workbuddy-chats.json");
   const bindings = () => { try { return schema.parse(JSON.parse(readFileSync(file, "utf8"))); } catch (error) { if ((error as NodeJS.ErrnoException).code === "ENOENT") return []; throw error; } };
-  const check = (parent: SendTurnInput, write = false) => {
+  const check = (parent: Pick<SendTurnInput, "botId" | "guestConfined">, write = false) => {
     const bot = parent.botId ? deps.bot(parent.botId) : undefined;
     if (parent.guestConfined || !bot || !deps.local.allowed(bot, "DESKTOP_SESSION_READ") || write && !allowsTool(bot.toolScope, { kind: "native", name: "run_cli" })) throw new Error("This Bot cannot use WorkBuddy Desktop control.");
   };
@@ -34,6 +35,18 @@ export function createWorkBuddyCoding(deps: { local: ReturnType<typeof createWor
     return { ...access, assert, request: async <T = any>(...args: Parameters<typeof access.request>) => { assert(); const value = await access.request<T>(...args); assert(); return value; } };
   };
   return {
+    async openChat(application, botId, threadId, signal) {
+      if (application !== "workbuddy-desktop") return false;
+      const row = selected(threadId);
+      const allowed = () => {
+        check({ botId });
+        if (selected(threadId).cwd !== row.cwd || !permitsCliSessionAction(deps.bot(botId)?.toolScope, application, "status")) throw new Error("WorkBuddy chat or access changed.");
+      };
+      await deps.local.control.ensure(signal, allowed);
+      const access = deps.local.control.access(signal, allowed);
+      const result = await access.request("focus", { sessionId: row.id, project: row.cwd });
+      return result.focused === true;
+    },
     list: () => localConnectorAllows("workbuddy-desktop", "session") && (deps.local.control.state().connected || deps.local.status().onDemand) ? [{ id: "workbuddy-desktop", name: "WorkBuddy Desktop", canCreateConversation: true }] : [],
     async conversations(query, parent, signal) {
       if (query.application !== "workbuddy-desktop") throw new Error("Unknown WorkBuddy application.");
@@ -89,6 +102,26 @@ export function createWorkBuddyCoding(deps: { local: ReturnType<typeof createWor
     },
     async control(query, parent, signal, approve) {
       if (query.application !== "workbuddy-desktop") throw new Error("Unknown WorkBuddy control.");
+      if (query.action === "active_list") {
+        const allowed = () => {
+          check(parent);
+          const bot = deps.bot(parent.botId!);
+          if (!bot || !deps.local.allowed(bot, "DESKTOP_SESSION_LIST") || !permitsCliSessionAction(bot.toolScope, query.application, query.action)) throw new Error("This Bot cannot list WorkBuddy chats.");
+        };
+        allowed();
+        if (!deps.local.control.state().connected) return reply({ threads: [], partial: true, reason: "standby" });
+        const access = deps.local.control.access(signal, allowed), rows = deps.local.history();
+        const threads = [];
+        let partial = rows.length > 50;
+        for (const row of rows.slice(0, 50)) {
+          const live = await access.request("inspect", { sessionId: row.id, project: row.cwd }).catch(() => undefined);
+          access.assert(); signal.throwIfAborted();
+          if (!live || live.sessionId !== row.id || live.project !== row.cwd) { partial = true; continue; }
+          if (live.processing || live.pendingInput || live.activeTools || live.activeTeam) threads.push({ id: row.id, cwd: row.cwd,
+            title: row.custom_title || row.title, status: live.pendingInput ? "waiting-user" : "running" });
+        }
+        return reply({ threads, partial, untrusted: true });
+      }
       await deps.local.control.ensure(signal, () => check(parent, query.action !== "status"));
       const access = deps.local.control.access(signal, () => check(parent, query.action !== "status")), row = selected(query.threadId);
       const bound = query.action === "status" ? undefined : bindings().find(item => item.bot === parent.botId && item.revision === access.revision && item.id === row.id && item.project === row.cwd);

@@ -45,7 +45,7 @@ export function CheckinRecovery({ id, connected, busy }: {
   if (busy || !tasks.length && !failed && !done) return null;
   const same = tasks.filter(task => task.reason === "review" && task.review);
   const button = "ui-button ui-button-sm rounded-full";
-  return <div data-checkin-recovery={id} className="min-w-0 space-y-2 px-3 py-3 text-[13px] sm:ps-[46px]">
+  return <div data-checkin-recovery={id} className="connection-row-notice min-w-0 space-y-2">
     {done > 0 && <p role="status" className="text-ink-secondary">{t("checkinReview.done", { count: done })}</p>}
     {failed ? <div className="flex flex-wrap items-center justify-between gap-2">
       <span role="alert" className="text-warning">{t("checkinReview.error")}</span>

@@ -183,11 +183,11 @@ export function VaultSettings() {
       </div>
       {editing === login.id && !login.onePassword && (
         <div className="ms-6 rounded-lg bg-inset/60 p-3">
-          <LoginForm site={{ value: editSite, nameLimit: LOGIN_NAME_MAX, host: normalizeLoginHost(editSite), onChange: setEditSite }} initialName={login.name} username={false} replacing submitLabel={t("settings.logins.saveChange")} autoFocus
+          <LoginForm site={{ value: editSite, nameLimit: LOGIN_NAME_MAX, host: normalizeLoginHost(editSite), onChange: setEditSite }} initialName={login.name} initialReadOnly={login.readOnly} username={false} replacing submitLabel={t("settings.logins.saveChange")} autoFocus
             onCancel={() => setEditing(null)}
             onSubmit={async (fields) => {
               const host = normalizeLoginHost(editSite);
-              await changeLogin(login.id, { ...(host && login.hosts.includes(host) ? {} : { site: editSite }), name: fields.name, password: fields.password, totp: fields.totp, removeTotp, bots: editBots, ...(editExact === login.exactHost ? {} : { exactHost: editExact }) });
+              await changeLogin(login.id, { ...(host && login.hosts.includes(host) ? {} : { site: editSite }), name: fields.name, readOnly: fields.readOnly, password: fields.password, totp: fields.totp, removeTotp, bots: editBots, ...(editExact === login.exactHost ? {} : { exactHost: editExact }) });
               setEditing(null);
               await load();
             }}>

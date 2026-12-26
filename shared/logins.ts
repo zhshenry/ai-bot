@@ -32,6 +32,8 @@ export interface LoginPlace {
 /** One saved login as Settings shows it. There is no password field, and no
  * route ever returns one: a saved password is only ever replaced. */
 export interface LoginSummary extends LoginPlace {
+  /** Upper bound for application actions bound to this login. */
+  readOnly?: boolean;
   id: string;
   /** Optional display name in the vault. Never used to match a page. */
   name?: string;

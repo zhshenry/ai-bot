@@ -47,6 +47,7 @@ const diskLoginSchema = z.object({
   hosts: z.array(z.string().min(1)).min(1).max(LOGIN_HOSTS_MAX).optional(),
   exactHost: z.boolean().optional(),
   name: z.string().max(LOGIN_NAME_MAX).optional(),
+  readOnly: z.boolean().optional(),
   username: z.string().max(LOGIN_FIELD_MAX),
   password: z.string().min(1).max(LOGIN_FIELD_MAX),
   totp: totpSchema.optional(),
@@ -147,6 +148,7 @@ export interface SecretPatch {
 
 export interface NewLogin extends LoginPlace {
   name?: string;
+  readOnly?: boolean;
   username: string;
   password: string;
   totp?: TotpKey | null;
@@ -158,6 +160,7 @@ export interface LoginPatch {
   name?: string;
   /** A new host for the login: its site becomes that host's, and its sign-in hosts just that host. */
   site?: string;
+  readOnly?: boolean;
   username?: string;
   password?: string;
   totp?: TotpKey | null;
@@ -179,6 +182,7 @@ function toDisk(login: StoredLogin): DiskLogin {
 export function summarizeLogin(login: StoredLogin): LoginSummary {
   return {
     ...(login.name ? { name: login.name } : {}),
+    ...(login.readOnly ? { readOnly: true } : {}),
     id: login.id, site: login.site, hosts: [...login.hosts], exactHost: login.exactHost, username: login.username, hasTotp: Boolean(login.totp),
     source: login.source, bots: login.bots, createdAt: login.createdAt,
     ...(login.lastUsedAt === undefined ? {} : { lastUsedAt: login.lastUsedAt }),
@@ -344,7 +348,7 @@ export class VaultStore {
     const same = data.logins.find((login) => sameAccount(login, input));
     if (same) {
       const bots: LoginBots = same.bots === "all" || input.bots === "all" ? "all" : [...new Set([...same.bots, ...input.bots])];
-      const updated: StoredLogin = { ...same, username: input.username, password: input.password, bots, updatedAt: at,
+      const updated: StoredLogin = { ...same, ...(input.readOnly ? { readOnly: true } : {}), username: input.username, password: input.password, bots, updatedAt: at,
         ...(input.name ? { name: input.name } : {}),
         hosts: [...new Set([...same.hosts, ...input.hosts])].slice(0, LOGIN_HOSTS_MAX), exactHost: same.exactHost || input.exactHost,
         ...(input.totp ? { totp: input.totp } : {}) };
@@ -354,6 +358,7 @@ export class VaultStore {
     const login: StoredLogin = {
       id: randomUUID(), site: input.site, hosts: input.hosts.slice(0, LOGIN_HOSTS_MAX), exactHost: input.exactHost,
       ...(input.name ? { name: input.name } : {}),
+      ...(input.readOnly ? { readOnly: true } : {}),
       username: input.username, password: input.password,
       ...(input.totp ? { totp: input.totp } : {}),
       source: input.source, bots: input.bots, createdAt: at, updatedAt: at,
@@ -371,6 +376,7 @@ export class VaultStore {
     const next: StoredLogin = {
       ...current,
       ...(moved ? loginPlace(patch.site!, [], current.exactHost) : {}),
+      ...(patch.readOnly === undefined ? {} : { readOnly: patch.readOnly }),
       ...(patch.username === undefined ? {} : { username: patch.username }),
       ...(patch.password === undefined ? {} : { password: patch.password }),
       ...(patch.bots === undefined ? {} : { bots: patch.bots }),

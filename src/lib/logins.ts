@@ -7,6 +7,7 @@ import { api } from "@/state/store";
 export interface LoginFieldsInput {
   name?: string;
   username: string;
+  readOnly?: boolean;
   password: string;
   totp: string;
 }
@@ -18,14 +19,15 @@ export async function listLogins(): Promise<{ logins: LoginSummary[] }> {
 export async function addLogin(site: string, fields: LoginFieldsInput, bots: LoginBots, exactHost = true): Promise<LoginSummary> {
   return (await api<{ login: LoginSummary }>("/api/logins", {
     method: "POST",
-    body: JSON.stringify({ site, ...(fields.name ? { name: fields.name } : {}), username: fields.username, password: fields.password, ...(fields.totp.trim() ? { totp: fields.totp } : {}), bots, exactHost }),
+    body: JSON.stringify({ site, readOnly: fields.readOnly, ...(fields.name ? { name: fields.name } : {}), username: fields.username, password: fields.password, ...(fields.totp.trim() ? { totp: fields.totp } : {}), bots, exactHost }),
   })).login;
 }
 
-export async function changeLogin(id: string, change: { site?: string; name?: string; password?: string; totp?: string; removeTotp?: boolean; bots?: LoginBots; exactHost?: boolean }): Promise<LoginSummary> {
+export async function changeLogin(id: string, change: { readOnly?: boolean; site?: string; name?: string; password?: string; totp?: string; removeTotp?: boolean; bots?: LoginBots; exactHost?: boolean }): Promise<LoginSummary> {
   return (await api<{ login: LoginSummary }>(`/api/logins/${encodeURIComponent(id)}`, {
     method: "PATCH",
     body: JSON.stringify({
+      readOnly: change.readOnly,
       ...(change.site === undefined ? {} : { site: change.site }),
       ...(change.name === undefined ? {} : { name: change.name }),
       ...(change.password ? { password: change.password } : {}),

@@ -33,6 +33,7 @@ AI Bot 的当前产品文案、Bot 身份与兼容名称边界见[品牌文案�
 Windows Codex Desktop 与独立 CLI 的发现、来源选择及模拟委派见[Codex Desktop 验收](codex-desktop-20261129.md)。
 Windows Cursor、DSH 和 Claude Code 的桌面引擎发现、来源选择及模拟委派见[三家 Desktop 连接验收](native-desktop-20261129.md)。
 CLI 与桌面端内置引擎的独立连接、旧来源迁移和最新界面结果见 [REL006 验收](../requirements/shared/rel006-native-cli-and-desktop-connections/qa.md)；当前两组分开管理。
+应用详情「当前连接状态」的独立折叠、整行悬停、连接器入口、窄窗和英文版式见 [REL026 验收](../requirements/desktop/rel026-app-detail-connection-status/qa.md)，未发布。
 内置 Skills 的中文触发、当前产品说明、旧指南移除与 Pi USB 手机工具链路见[Skills 整理验收](builtin-skills-20261129.md)。
 国内图片、语音回复及实时通话供应商补齐见[2026-11-28 国内服务验收](domestic-services-20261128.md)。
 国内图片单图编辑与图生图补齐见[2026-11-28 图片编辑验收](native-image-edits-20261128.md)。

@@ -1,7 +1,8 @@
-import { Server } from "lucide-react";
-import { AppDisconnect, CapabilityLine, ConnectionHeader, ConnectionList, ConnectionRow, ConnectionTips } from "./DesktopConnections";
+import { Monitor } from "lucide-react";
+import { AppDisconnect, CapabilityLine, ConnectionBlock, ConnectionHeader, ConnectionList, ConnectionRow, ConnectionTips, ConnectionValue, HeroAction, RowAction, type WayAction } from "./DesktopConnections";
 import { useConnectorPackage } from "./ConnectorPackage";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { ProductSources } from "./ProductSources";
+import { useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import type { CodeAIStatus } from "../../shared/codeai";
 import { api } from "@/state/api";
 import { t } from "@/lib/i18n";
@@ -11,10 +12,12 @@ import { AppDetailSection } from "./AppDetailSection";
 
 const linked = (status: CodeAIStatus | null) => status?.connected === true || status?.standby === true && status.configured;
 
-export function CodeAICard({ icon, onOpen, onConnection, refreshKey = 0 }: { icon: ReactNode; onOpen?(): void; onConnection?(connected: boolean): void; refreshKey?: number }) {
+export function CodeAICard({ icon, onOpen, onConnection, refreshKey = 0, primary = false }: { icon: ReactNode; onOpen?(): void; onConnection?(connected: boolean): void; refreshKey?: number;
+} & WayAction) {
   useActiveLocale();
   const [status, setStatus] = useState<CodeAIStatus | null>(null);
   const connector = useConnectorPackage();
+  const multi = !!useContext(ProductSources);
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false), [failed, setFailed] = useState(false);
   const desktop = window.ogb?.platform === "win32" && !window.ogb.remoteClient?.active;
@@ -57,41 +60,49 @@ export function CodeAICard({ icon, onOpen, onConnection, refreshKey = 0 }: { ico
     finally { if (active.current === controller) { pending.current = false; if (!controller.signal.aborted) setBusy(false); } }
   }
   if (onOpen) return <AppCatalogRow attention={status?.configured && !linked(status)} id="codeai-desktop" name="CodeAI" icon={icon} connected={linked(status)} actionLabel={t("connectors.action.connect")} onOpen={onOpen} />;
-  const capabilities = status?.windowCapabilities;
   const label = busy ? (disconnect ? "codeai.disconnecting" : "codeai.connecting")
     : disconnect ? "connectors.disconnect" : failed || status?.configured || status?.problem ? "connectors.action.reconnect" : "connectors.action.connect";
   const detail = busy ? label : failed ? "codeai.error" : !status ? "desktopApps.checking"
     : !status.supported ? "nativeOffice.windowsOnly" : status.standby ? desktop ? "codeai.standby" : "codeai.standbyRemote"
     : status.problem ? `codeai.problem.${status.problem}` as const
     : status.connected ? "codeai.connected" : desktop ? "codeai.autoConnect" : "codeai.openApp";
+  const capabilities = status?.windowCapabilities;
   const linkedWindow = status?.windowLinked && capabilities;
   const full = linkedWindow && capabilities.open && capabilities.sync;
   const partial = linkedWindow && (capabilities.open || capabilities.sync);
+  const actionLabel = t(label);
+  const actionDisabled = busy || (status ? !status.supported : !failed);
+  const runAction = () => disconnect ? setConfirm(true) : connector.connect(change, status?.configured);
+  const block = <ConnectionBlock kind="codeai" id="codeai-desktop" icon={Monitor} title={t("hub.sourceDesktop")} sub="CodeAI Desktop" connector
+    tone={busy || !status && !failed ? "progress" : disconnect ? status?.standby ? "neutral" : "ready" : failed || status?.problem ? "attention" : "neutral"}
+    label={t(busy ? label : failed ? "desktopDetail.attention" : !status ? "common.checking" : status.standby ? "appDetails.standby" : disconnect ? "apps.connected" : "apps.detail.disconnected")}
+    actions={multi ? <RowAction primary={primary && !disconnect} quiet={disconnect} disabled={actionDisabled} aria-label={actionLabel}
+      data-app-connect={!disconnect || undefined} onClick={runAction}>{actionLabel}</RowAction> : undefined}>
+    <ConnectionValue label={t("appDetails.service")} data-codeai-service="">
+      <span role={!busy && (failed || status?.problem && !status.standby) ? "alert" : "status"} aria-live="polite">{t(detail)}</span>
+    </ConnectionValue>
+    {desktop && !busy && !failed && status?.connected && <ConnectionRow title={t("appDetails.window")}
+      tone={full ? "ready" : "neutral"} label={t(full ? "appDetails.available" : partial ? "appDetails.partial" : status.windowLinked && !capabilities ? "appDetails.unknown" : "appDetails.unavailable")}>
+      <p data-codeai-window className="connection-lead">
+        {!status.windowLinked ? t("codeai.serviceOnly") : !capabilities ? t("codeai.windowChecking") : capabilities.open
+          ? t(capabilities.sync ? "codeai.windowLinked" : "codeai.windowOpenOnly")
+          : t(capabilities.sync ? "codeai.windowSyncOnly" : "codeai.windowUnsupported")}
+      </p>
+    </ConnectionRow>}
+  </ConnectionBlock>;
+  if (multi) return <>{block}{confirm && disconnect && <AppDisconnect name="CodeAI" body={t("appDetails.codeaiDisconnect")} disabled={busy}
+    onCancel={() => setConfirm(false)} onConfirm={() => { setConfirm(false); void change(); }} />}</>;
   return <div data-app-tile="codeai-desktop" className="flex min-w-0 flex-col gap-5">
-    <ConnectionHeader icon={icon} name="CodeAI" disconnect={disconnect} disabled={busy || (status ? !status.supported : !failed)}
-      label={t(label)} onClick={() => disconnect ? setConfirm(true) : connector.connect(change, status?.configured)} />
+    <ConnectionHeader icon={icon} name="CodeAI" action={<HeroAction quiet={disconnect} disabled={actionDisabled} aria-label={actionLabel}
+      data-app-connect={!disconnect || undefined} onClick={runAction}>{actionLabel}</HeroAction>} />
     <AppDetailSection kind="capabilities"><CapabilityLine title={t("appDetails.sessions")} line={t("codeai.description")} /></AppDetailSection>
-    <AppDetailSection kind="status">
-      <ConnectionList connector>
-        <ConnectionRow icon={Server} title={t("appDetails.service")} expanded={!disconnect || status?.standby}
-          tone={busy || !status && !failed ? "progress" : disconnect ? status?.standby ? "neutral" : "ready" : failed || status?.problem ? "attention" : "neutral"}
-          label={t(busy ? label : failed ? "desktopDetail.attention" : !status ? "common.checking" : status.standby ? "appDetails.standby" : disconnect ? "apps.connected" : "apps.detail.disconnected")}>
-          <div role={!busy && (failed || status?.problem && !status.standby) ? "alert" : "status"} aria-live="polite" className="text-[13px] leading-5 text-ink-secondary">
-            {t(detail)}
-          </div>
-        </ConnectionRow>
-        {desktop && !busy && !failed && status?.connected && <ConnectionRow title={t("appDetails.window")}
-          tone={full ? "ready" : "neutral"} label={t(full ? "appDetails.available" : partial ? "appDetails.partial" : status.windowLinked && !capabilities ? "appDetails.unknown" : "appDetails.unavailable")}>
-          <p data-codeai-window>
-            {!status.windowLinked ? t("codeai.serviceOnly") : !capabilities ? t("codeai.windowChecking") : capabilities.open
-              ? t(capabilities.sync ? "codeai.windowLinked" : "codeai.windowOpenOnly")
-              : t(capabilities.sync ? "codeai.windowSyncOnly" : "codeai.windowUnsupported")}
-          </p>
-        </ConnectionRow>}
-      </ConnectionList>
-    </AppDetailSection>
-    <AppDetailSection kind="tips"><ConnectionTips items={[t("codeai.usage"), t("codeai.limit"), t("codeai.offlineHistory"), t("codeai.creation")]} /></AppDetailSection>
+    <AppDetailSection kind="status"><ConnectionList>{block}</ConnectionList></AppDetailSection>
+    <AppDetailSection kind="tips"><ConnectionTips items={codeAiTips()} /></AppDetailSection>
     {confirm && disconnect && <AppDisconnect name="CodeAI" body={t("appDetails.codeaiDisconnect")} disabled={busy}
       onCancel={() => setConfirm(false)} onConfirm={() => { setConfirm(false); void change(); }} />}
   </div>;
+}
+
+export function codeAiTips() {
+  return [t("codeai.usage"), t("codeai.limit"), t("codeai.offlineHistory"), t("codeai.creation")];
 }

@@ -126,7 +126,10 @@ async function traeRenderer(input: { operation: string; args: Record<string, any
     if (!job?.turnId) return { phase: "unverified", text: "" };
     const replies = list.items.filter((message: any) => message.role === "assistant" && message.reply_to_message_id === job.turnId);
     const finished = replies.find((message: any) => message.chat_end_time && ["finished", "completed", "failed", "canceled"].includes(message.status));
-    return { phase: finished ? ["finished", "completed"].includes(finished.status) ? "completed" : finished.status : "running", text: replies.map((message: any) => typeof message.content === "string" ? message.content : JSON.stringify(message.content ?? "")).join("\n").slice(-24000), turnId: job.turnId, nativeApproval: raw.status === "waiting" };
+    const stream = stores.streamStore.contextBySessionId.get(args.sessionId);
+    const progress = !finished && stream?.userMessageId === job.turnId ? stream.toolName ?? stream.text : undefined;
+    return { phase: finished ? ["finished", "completed"].includes(finished.status) ? "completed" : finished.status : "running", text: replies.map((message: any) => typeof message.content === "string" ? message.content : JSON.stringify(message.content ?? "")).join("\n").slice(-24000), turnId: job.turnId, nativeApproval: !finished && raw.status === "waiting",
+      ...(typeof progress === "string" ? { progress: progress.slice(-2000) } : {}) };
   }
   throw new Error("Unsupported TRAE operation.");
 }

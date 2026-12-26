@@ -1,0 +1,12 @@
+{
+  "id": "workbuddy-code",
+  "name": "WorkBuddy Code",
+  "category": "developer-tools",
+  "description": "使用 WorkBuddy Code 命令行工具处理编程任务",
+  "connectors": [
+    {
+      "id": "workbuddy-code",
+      "type": "cli"
+    }
+  ]
+}

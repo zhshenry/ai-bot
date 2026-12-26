@@ -16,7 +16,14 @@ import { continueCodeAIChat } from "./codeai-chat.ts";
 const bindingSchema = z.object({ bot: z.string(), revision: z.string(), id: z.string(), project: z.string() }).strict();
 type Chat = { sessionId: string; projectPath: string; title: string; model?: string | null; updatedAt?: string | null };
 export type OpenCodeAIChat = (botId: string, id: string, project: string | undefined, signal: AbortSignal) => Promise<boolean>;
-export function createCodeAICoding(deps: { connection: CodeAIConnection; dataDir: string; bot(id: string): { id: string; mcpServers?: string[]; toolScope?: unknown } | null | undefined }): NativeCliApps & { openChat: OpenCodeAIChat } {
+export function createCodeAICoding(deps: { connection: CodeAIConnection; dataDir: string; bot(id: string): { id: string; mcpServers?: string[]; toolScope?: unknown } | null | undefined }): Omit<NativeCliApps, "openChat"> & { openChat: OpenCodeAIChat } {
+  const active = new Map<symbol, { bot: string; revision: string; id: string; cwd: string; status: "running" }>();
+  async function runTracked(parent: SendTurnInput, revision: string, input: Parameters<typeof continueCodeAIChat>[0]) {
+    const key = Symbol();
+    try {
+      return await continueCodeAIChat({ ...input, started: id => active.set(key, { bot: parent.botId!, revision, id, cwd: input.projectPath, status: "running" }) });
+    } finally { active.delete(key); }
+  }
   const file = join(deps.dataDir, "codeai-chats.json");
   const bindings = () => {
     try { return z.array(bindingSchema).parse(JSON.parse(readFileSync(file, "utf8"))); }
@@ -57,6 +64,15 @@ export function createCodeAICoding(deps: { connection: CodeAIConnection; dataDir
     },
     list: () => localConnectorAllows("codeai-desktop", "session") && deps.connection.revision() ? [{ id: "codeai-desktop", name: "CodeAI Desktop" }] : [],
     async control(query, parent, signal, approve) {
+      if (query.application === "codeai-desktop" && query.action === "active_list") {
+        allowed(parent, "DESKTOP_SESSION_LIST");
+        if (!permitsCliSessionAction(deps.bot(parent.botId!)?.toolScope, query.application, query.action)) throw new Error("CodeAI list permission revoked.");
+        signal.throwIfAborted();
+        const revision = deps.connection.revision();
+        const threads = [...active.values()].filter(row => row.bot === parent.botId && row.revision === revision)
+          .map(({ id, cwd, status }) => ({ id, cwd, status }));
+        return { ok: true, text: JSON.stringify({ threads, scope: "Only tasks started by this Bot. Other Desktop activity is unknown." }) };
+      }
       if (query.application !== "codeai-desktop" || query.action !== "rename") throw new Error("Unsupported CodeAI action.");
       const check = () => {
         allowed(parent, "DESKTOP_SESSION_READ", true);
@@ -135,7 +151,7 @@ export function createCodeAICoding(deps: { connection: CodeAIConnection; dataDir
         if (!statSync(project).isDirectory()) throw new Error("The selected CodeAI project is not a directory.");
         const check = () => allowed(parent, "DESKTOP_SESSION_READ", true);
         const access = await deps.connection.access(signal, check, true);
-        const result = await continueCodeAIChat({ origin: access.origin, projectPath: project, task, selection: await prepare(access), signal: access.signal, assert: access.assert, beforeSend: access.verify, answer, settled, activity });
+        const result = await runTracked(parent, access.revision, { origin: access.origin, projectPath: project, task, selection: await prepare(access), signal: access.signal, assert: access.assert, beforeSend: access.verify, answer, settled, activity });
         access.assert();
         if (!result.sessionId) return result;
         const sessionId = result.sessionId;
@@ -168,7 +184,7 @@ export function createCodeAICoding(deps: { connection: CodeAIConnection; dataDir
         const chat = selected(await listed(signal, check), bound.id);
         if (chat.projectPath !== bound.project) throw new Error("The original CodeAI project changed. Bind it again.");
         const validate = access.assert;
-        const result = await continueCodeAIChat({ origin: access.origin, sessionId: bound.id, projectPath: bound.project, task, selection: await prepare(access), signal: access.signal, assert: validate, beforeSend: async () => { await access.verify(); validate(); }, answer, settled, activity });
+        const result = await runTracked(parent, access.revision, { origin: access.origin, sessionId: bound.id, projectPath: bound.project, task, selection: await prepare(access), signal: access.signal, assert: validate, beforeSend: async () => { await access.verify(); validate(); }, answer, settled, activity });
         try {
           validate();
           if (result.execution === "failed" || result.execution === "stopped") {

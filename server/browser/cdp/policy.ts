@@ -89,6 +89,8 @@ const PAGE = new Set([
   "Emulation.setDeviceMetricsOverride",
   "Emulation.clearDeviceMetricsOverride",
   "Network.enable",
+  "Network.setCacheDisabled",
+  "Network.setBypassServiceWorker",
   "Network.disable",
   "Network.getCookies",
   "Network.deleteCookies",
@@ -114,6 +116,9 @@ const PAGE = new Set([
 const PAGE_DOMAINS = [/^Input\./, /^WebAuthn\./];
 
 const WORKER = new Set([
+  "Fetch.enable",
+  "Fetch.failRequest",
+  "Fetch.continueRequest",
   "Emulation.setUserAgentOverride",
   "Network.setUserAgentOverride",
   "Runtime.runIfWaitingForDebugger",
@@ -139,6 +144,8 @@ function allowed(kind: SessionKind, method: string): boolean {
 /** Why `method` may not be sent on a session of this kind, or null when it may. */
 export function methodRefusal(kind: SessionKind, method: string, params: Readonly<Record<string, unknown>>, flags: SendFlags = {}): string | null {
   if (NEVER.some((pattern) => pattern.test(method))) return `${method} is never sent: it lets pages detect the automation.`;
+  if (method === "Network.setBypassServiceWorker" && params.bypass !== true ||
+    method === "Network.setCacheDisabled" && params.cacheDisabled !== true) return "Only disabling cached access is supported.";
   if (!allowed(kind, method)) return `${method} is not on the driver's allowlist for ${kind} sessions.`;
   if (method === "Runtime.evaluate" && params.contextId === undefined && !flags.pageWorld) {
     return "Runtime.evaluate without a contextId runs in the page's own world; only an explicit page-world evaluation may do that.";

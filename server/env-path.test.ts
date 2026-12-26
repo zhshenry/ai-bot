@@ -16,6 +16,7 @@ import {
   userHome,
 } from "./env-path.ts";
 import { resolveCli } from "./procs.ts";
+import { cliVersionProbe } from "./cli-version-probe.ts";
 import { removeTempDir } from "./testing/cleanup.ts";
 
 const posixIt = it.skipIf(process.platform === "win32");
@@ -658,6 +659,61 @@ winOnly("resolveCli (Windows)", () => {
     // These tests spawn the shims out of this directory; a just-exited one can
     // still be holding it for a beat after the call returns.
     await removeTempDir(dir);
+  });
+
+  function damagedClaude(hoisted = false) {
+    const root = join(dir, "node_modules", "@anthropic-ai", "claude-code");
+    const entry = join(root, "bin", "claude.exe");
+    const name = "@anthropic-ai/claude-code-win32-" + process.arch;
+    const platform = join(hoisted ? dir : root, "node_modules", name);
+    mkdirSync(join(root, "bin"), { recursive: true });
+    mkdirSync(platform, { recursive: true });
+    const shim = join(dir, "claude.cmd");
+    writeFileSync(shim, EXE_SHIM.replace("pkg", "@anthropic-ai\\claude-code").replace("ombfake.exe", "claude.exe"));
+    writeFileSync(join(root, "package.json"), JSON.stringify({ name: "@anthropic-ai/claude-code", version: "2.1.220",
+      bin: { claude: "bin/claude.exe" }, optionalDependencies: { [name]: "2.1.220" } }));
+    writeFileSync(entry + ".old.123", "previous");
+    const manifest = join(platform, "package.json");
+    writeFileSync(manifest, JSON.stringify({ name, version: "2.1.220" }));
+    const exe = join(platform, "claude.exe");
+    writeFileSync(exe, "fixture");
+    return { shim, entry, exe, manifest, name };
+  }
+
+  it.each([false, true])("uses Claude's matching native npm dependency only while its bin is missing (hoisted %s)", hoisted => {
+    const { shim, entry, exe } = damagedClaude(hoisted);
+    const args = ["--version", "a b & c | %PATH%"];
+    expect(resolveCli("claude", args, { PATH: dir })).toEqual({ command: exe, args });
+    expect(resolveCli(shim, args)).toEqual({ command: exe, args });
+    expect(existsSync(entry)).toBe(false);
+    writeFileSync(entry, "repaired");
+    expect(resolveCli(shim, args)).toEqual({ command: entry, args });
+  });
+
+  it("rejects a stale native dependency, backup and desktop copy without leaking a spawn error", async () => {
+    const { shim, manifest, name } = damagedClaude();
+    writeFileSync(manifest, JSON.stringify({ name, version: "2.1.219" }));
+    const desktop = join(dir, "Claude", "claude-code", "2.1.220");
+    mkdirSync(desktop, { recursive: true });
+    writeFileSync(join(desktop, "claude.exe"), "desktop");
+    const env = { PATH: [dir, desktop].join(delimiter) };
+    expect(resolveCli("claude", [], env).command.toLowerCase()).toBe(shim.toLowerCase());
+    await expect(cliVersionProbe("claude")(env)).resolves.toEqual({ reason: expect.stringContaining("launcher") });
+  });
+
+  it.each(["claude", "codex", "traecli", "qodercn", "codebuddy"])("skips a dead %s shim on PATH but respects explicit paths", name => {
+    const shim = join(dir, name + ".cmd");
+    writeFileSync(shim, EXE_SHIM);
+    const other = join(dir, "other installation");
+    mkdirSync(other);
+    const exe = join(other, name + ".exe");
+    writeFileSync(exe, "fixture");
+    const PATH = [dir, other].join(delimiter);
+    expect(findCliCandidates(name, PATH)[0].toLowerCase()).toBe(exe.toLowerCase());
+    expect(resolveCli(name, [], { PATH }).command.toLowerCase()).toBe(exe.toLowerCase());
+    expect(resolveCli(shim, [], { PATH }).command).toBe(shim);
+    writeFileSync(shim, "@echo off\r\ncustom-launcher %*\r\n");
+    expect(resolveCli(name, [], { PATH }).command.toLowerCase()).toBe(shim.toLowerCase());
   });
 
   it("parses an npm .cmd shim down to the .exe it wraps", () => {

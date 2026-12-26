@@ -48,6 +48,11 @@ export function assertSafeCliArgv(
   platform: NodeJS.Platform = process.platform,
 ): void {
   if (platform !== "win32") return;
+  if (/\.(cmd|bat)$/i.test(resolved.command)) {
+    throw Object.assign(new Error("The CLI launcher is incomplete or unsupported. Repair the installation or choose the executable."), {
+      code: "ERR_CLI_LAUNCHER",
+    });
+  }
   if (estimatedWindowsCommandLineChars(resolved) <= WINDOWS_SAFE_COMMAND_LINE_CHARS) return;
   const error = new Error(
     "agent CLI launch arguments exceed Windows' safe command-line limit; pass large prompts through stdin or a file",
@@ -545,6 +550,10 @@ export function cliVersionReader(cli: string): (err: Error | null, stdout: strin
     if (version) return { version: (last = version) };
     const failure = err as (NodeJS.ErrnoException & { killed?: boolean }) | null;
     const timedOut = failure?.killed === true && typeof failure.code !== "string";
+    if (failure?.code === "ERR_CLI_LAUNCHER") {
+      last = null;
+      return { reason: failure.message };
+    }
     if (failure?.code === "ENOENT") {
       last = null;
       return { reason: `\`${cli}\` CLI not found` };
@@ -564,6 +573,7 @@ export function cliVersionReader(cli: string): (err: Error | null, stdout: strin
 type SpawnFailure = { message: string; setup: boolean; text?: ReturnType<typeof noticeFailure>["text"] };
 
 export function describeSpawnFailure(err: NodeJS.ErrnoException, cli: string, cwd?: string): SpawnFailure {
+  if (err.code === "ERR_CLI_LAUNCHER") return { message: err.message, setup: true };
   const shortage = shortageCode(err);
   if (shortage) return { ...noticeFailure("chat.notice.outOfProcesses", { code: shortage }), setup: false };
   if (err.code === "ENOENT") {

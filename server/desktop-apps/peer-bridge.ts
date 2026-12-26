@@ -25,7 +25,10 @@ function launch(source: PeerSource) {
 export async function connectPeerBridge(source: PeerSource, signal: AbortSignal, start: PeerLaunch = launch): Promise<{ bridge: PeerBridge; identity: PeerIdentity }> {
   signal.throwIfAborted();
   if (!/^\d+\.\d+\.\d+(?:-[\w.-]+)?$/.test(source.version)) throw new PeerBridgeError("version");
-  if (source.id === "officeace-desktop" && source.version !== "1.11.0") throw new PeerBridgeError("version");
+  if (source.id === "officeace-desktop") {
+    const [major, minor] = source.version.split(".").map(Number);
+    if (source.version.includes("-") || major < 1 || major === 1 && minor < 11) throw new PeerBridgeError("version");
+  }
   const { child, pageUrl } = start(source), input = child.stdio[3] as Writable, output = child.stdio[4] as Readable;
   if (!input || !output) throw new Error("The app's private desktop pipe is unavailable.");
   const cdp = new CdpConnection(pipeTransport(input, output), { defaultTimeoutMs: 15000 });
@@ -72,7 +75,12 @@ export async function connectPeerBridge(source: PeerSource, signal: AbortSignal,
     await assert(signal);
     assertCurrent(); signal.throwIfAborted();
     let value: T;
-    if (source.id === "qoder-cn-desktop" && (operation === "checkin-status" || operation === "checkin-claim")) {
+    if (operation === "focus") {
+      await evaluate("inspect", args);
+      await assert(signal); assertCurrent();
+      await page!.send("Page.bringToFront", {});
+      value = { focused: true } as T;
+    } else if (source.id === "qoder-cn-desktop" && (operation === "checkin-status" || operation === "checkin-claim")) {
       await evaluate("probe", {});
       value = await queryQoderCampaign(cdp, page!, key, operation === "checkin-claim" ? args.campaignId : undefined, signal, () => evaluate("campaign", {})) as T;
       await evaluate("probe", {});

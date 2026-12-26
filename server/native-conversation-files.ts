@@ -4,7 +4,7 @@ import type { NativeConversation, NativeConversationQuery, NativeHistory } from 
 
 const MAX_FILE = 32 * 1024 * 1024;
 const messageText = (content: unknown): string => typeof content === "string" ? content
-  : Array.isArray(content) ? content.filter(part => part?.type === "text" && typeof part.text === "string").map(part => part.text).join("\n") : "";
+  : Array.isArray(content) ? content.filter(part => ["text","input_text","output_text"].includes(part?.type) && typeof part.text === "string").map(part => part.text).join("\n") : "";
 
 function inside(root: string, file: string): string {
   const path = realpathSync(file), rel = relative(realpathSync(root), path);
@@ -50,7 +50,23 @@ function records(root: string, file: string, metadataOnly: boolean): any[] {
   });
 }
 
-function describe(kind: "claudeAgent" | "piAgent", file: string, rows: any[]): NativeConversation {
+type FileDriver = "claudeAgent" | "piAgent" | "qoderCnAgent" | "workbuddyCodeAgent";
+function transcript(kind:FileDriver,root:string,file:string,metadataOnly:boolean):any[] {
+  const raw = records(root,file,metadataOnly);
+  if (kind === "claudeAgent" || kind === "piAgent") return raw;
+  const rows=raw.filter(row=>row && row.providerData?.skipRun !== true && row.message?.providerData?.skipRun !== true && !row.isMeta);
+  for (const row of rows) {
+    if (row.type === "workspace-directories" && Array.isArray(row.directories)) row.cwd = row.directories[0];
+    if (row.type === "message" && ["user","assistant"].includes(row.message?.role)) row.type=row.message.role;
+    if (row.type==="user" || row.type==="assistant") row.message ??= {content:row.content};
+  }
+  const title=rows.filter(row=>row.type==="summary" && row.summary).at(-1)?.summary
+    ?? rows.filter(row=>row.type==="ai-title").at(-1)?.title;
+  if(typeof title === "string" && title.trim()) rows.push({type:"custom-title",customTitle:title});
+  return rows;
+}
+
+function describe(kind: FileDriver, file: string, rows: any[]): NativeConversation {
   const header = rows.find(row => row.type === "session");
   const cwd = kind === "piAgent" ? header?.cwd : rows.find(row => typeof row.cwd === "string")?.cwd;
   const id = kind === "piAgent" ? realpathSync(file) : basename(file, ".jsonl");
@@ -61,7 +77,8 @@ function describe(kind: "claudeAgent" | "piAgent", file: string, rows: any[]): N
   for (const row of rows) {
     if (kind === "piAgent" && row.type === "model_change" && typeof row.provider === "string" && typeof row.modelId === "string") {
       modelProvider = row.provider; model = `${row.provider}/${row.modelId}`;
-    } else if (kind === "claudeAgent" && row.type === "assistant" && typeof row.message?.model === "string" && row.message.model !== "<synthetic>") model = row.message.model;
+    } else if (kind !== "piAgent" && row.type==="runtime-config" && typeof row.model==="string") model = row.model;
+    else if (kind !== "piAgent" && row.type === "assistant" && typeof row.message?.model === "string" && row.message.model !== "<synthetic>") model = row.message.model;
   }
   const first = rows.find(row => row.type === "user" && messageText(row.message?.content) || row.type === "message" && row.message?.role === "user");
   const title = rows.filter(row => row.type === "custom-title" || row.type === "session_info").at(-1);
@@ -75,14 +92,14 @@ function pageOffset(cursor: string | undefined): number {
   return Number(cursor);
 }
 
-export function readNativeFiles(kind: "claudeAgent" | "piAgent", home: string, query: NativeConversationQuery, signal: AbortSignal): NativeHistory {
+export function readNativeFiles(kind: FileDriver, home: string, query: NativeConversationQuery, signal: AbortSignal): NativeHistory {
   signal.throwIfAborted();
-  const root = join(home, kind === "claudeAgent" ? "projects" : "sessions"), limit = Math.max(1, Math.min(50, Math.trunc(query.limit || 20)));
+  const root = join(home, kind === "piAgent" ? "sessions" : "projects"), limit = Math.max(1, Math.min(50, Math.trunc(query.limit || 20)));
   const offset = pageOffset(query.cursor);
   if (query.action === "list") {
     const paths = files(root), threads = paths.slice(offset, offset + limit).map(file => {
       signal.throwIfAborted();
-      const thread = describe(kind, file, records(root, file, true));
+      const thread = describe(kind, file, transcript(kind, root, file, true));
       return kind === "piAgent" ? { ...thread, model: undefined, modelProvider: undefined } : thread;
     });
     return { threads, nextCursor: offset + limit < paths.length ? String(offset + limit) : null };
@@ -90,7 +107,7 @@ export function readNativeFiles(kind: "claudeAgent" | "piAgent", home: string, q
   if (!query.threadId) throw new Error("Choose the exact conversation ID from the list.");
   const file = kind === "piAgent" ? query.threadId : files(root).find(path => basename(path, ".jsonl") === query.threadId);
   if (!file || !isAbsolute(file) || lstatSync(file).isSymbolicLink()) throw new Error("The native conversation was not found in this connection.");
-  const rows = records(root, file, false);
+  const rows = transcript(kind, root, file, false);
   let selected = rows;
   if (kind === "piAgent") {
     const entries = new Map(rows.filter(row => typeof row.id === "string" && row.type !== "session").map(row => [row.id, row]));

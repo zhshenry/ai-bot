@@ -7,7 +7,7 @@ import { grokCliSources, preferredGrokCli } from "./grok-cli-app";
 const products = NATIVE_APPS.filter(app => app.source === "cli" && app.instanceId !== "cursor").map(cli => {
   const pair = NATIVE_PRODUCT_PAIRS.find(item => item.cli === cli.instanceId);
   const desktop = NATIVE_APPS.find(app => app.instanceId === pair?.desktop);
-  return { external: DESKTOP_APPS.find(app => app.id === pair?.desktop), id: cli.instanceId, name: pair?.name ?? cli.name, definitions: desktop ? [cli, desktop] : [cli] };
+  return { external: DESKTOP_APPS.find(app => app.id === pair?.desktop), id: cli.instanceId, name: pair?.name ?? (cli.instanceId === "workbuddy-code" ? "WorkBuddy Code" : cli.name), definitions: desktop ? [cli, desktop] : [cli] };
 });
 
 export function nativeProducts(instances: readonly InstanceInfo[]) {

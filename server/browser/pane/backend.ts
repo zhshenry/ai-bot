@@ -1,4 +1,5 @@
 // A profile's browser as panes in the desktop app: real pages the person uses directly, driven by the same CDP driver.
+import { profileFetchPolicy } from "../cdp/fetch-coordinator.ts";
 import { randomBytes } from "node:crypto";
 import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -74,7 +75,9 @@ export class PaneBackend implements Backend {
     this.#mark(request.key);
     let browser: CdpBrowser;
     try {
-      browser = await CdpBrowser.connect(opened.endpoint, { identity: null, headless: false, permissions: false, downloadDir: request.downloadDir, viewport: null, platform: this.#platform, maxPages: PANE_TABS_PER_BROWSER, handleAuth: true });
+      const fetchPolicy = profileFetchPolicy(request.key);
+      opened.endpoint.guardChildSessions = !!fetchPolicy;
+      browser = await CdpBrowser.connect(opened.endpoint, { identity: null, headless: false, permissions: false, downloadDir: request.downloadDir, viewport: null, platform: this.#platform, maxPages: PANE_TABS_PER_BROWSER, handleAuth: true, fetchPolicy });
       if (browser.pages().length === 0 && browser.settingUp().length === 0) await browser.newPage();
     } catch (error) {
       this.#link.close(request.key);

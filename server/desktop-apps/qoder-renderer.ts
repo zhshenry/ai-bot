@@ -109,7 +109,8 @@ async function qoderRenderer(input: { operation: string; args: Record<string, an
     const history = await call("chatSessions.readHistory", { session: job.session, limit: 20, includeTurnPreviews: true });
     const messages = (history.messages ?? []).filter((message: any) => message.turnId === job.turnId && message.role === "assistant");
     const text = messages.map((message: any) => message.text ?? "").join("\n").slice(-24000);
-    return { phase: ["queued", "starting", "running", "waiting-user"].includes(status.turnStatus) ? "running" : status.turnStatus === "completed" ? "completed" : status.turnStatus, text, turnId: job.turnId, nativeApproval: (control.pendingInteractions?.length ?? 0) > 0 };
+    return { phase: ["queued", "starting", "running", "waiting-user"].includes(status.turnStatus) ? "running" : status.turnStatus === "completed" ? "completed" : status.turnStatus, text, turnId: job.turnId,
+      nativeApproval: status.turnStatus === "waiting-user" || status.turnStatus === "running" && (control.pendingInteractions?.length ?? 0) > 0 };
   }
   throw new Error("Unsupported Qoder operation.");
 }

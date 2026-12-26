@@ -171,6 +171,10 @@ export type RuntimeEvent = RuntimeEventBase &
          * permission rules, ACP agents through `allow_always` or the
          * driver's per-session memory. Unset when answers are one-shot. */
         allowSession?: boolean;
+        /** Delegated application display name when relayed through `run_cli`. */
+        sourceApp?: string;
+        /** Validated https:// URL when an elicitation asks the person to open a link. */
+        actionUrl?: string;
       }
     | {
         type: "request.resolved";

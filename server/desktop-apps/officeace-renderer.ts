@@ -3,7 +3,9 @@ async function officeAceRenderer(input: { operation: string; args: Record<string
   const root = globalThis as any, { args, operation } = input;
   function fail(reason = "protocol"): never { throw new Error("AIBOT_PEER_" + reason); }
   if (operation === "probe" && (root.location.href === "about:blank" || root.document?.readyState === "loading")) throw new Error("Window loading");
-  if (input.version !== "1.11.0" || root.desktopBridge?.platform !== "win32" || typeof root.desktopBridge.invoke !== "function") fail();
+  const [major, minor] = input.version.split(".").map(Number);
+  if (!/^\d+\.\d+\.\d+$/.test(input.version) || major < 1 || major === 1 && minor < 11
+      || root.desktopBridge?.platform !== "win32" || typeof root.desktopBridge.invoke !== "function") fail();
   const origin = root.location.origin;
   if (input.officeOrigin !== origin || !/^https?:\/\/127\.0\.0\.1:\d+$/.test(origin)) fail();
   const call = async (path: string, method = "GET", body?: unknown, expectedStatus?: number) => {
@@ -22,7 +24,14 @@ async function officeAceRenderer(input: { operation: string; args: Record<string
   const account = identity.userId;
   if (identity.islogin !== true || identity.needsReauth || typeof account !== "string" || !account.trim() || account.length > 256) fail("login");
   if (input.account && account !== input.account) fail("account");
-  if (operation === "probe") return { account, version: input.version };
+  if (operation === "probe") {
+    if (!input.account) {
+      if (!Array.isArray((await call("threads")).threads)) fail();
+      const cloud = await call("cloud-chat/status").catch(() => undefined);
+      if (typeof cloud?.available === "boolean") return { account, version: input.version, cloudAvailable: cloud.available };
+    }
+    return { account, version: input.version };
+  }
   const id = (x: unknown) => typeof x === "string" && /^[\w-]{1,100}$/.test(x) && !x.startsWith("cloud-");
   const cloud = (row: any) => row.executionLocation === "cloud" && row.cloudRuntime === "officeace"
     && id(row.cloudChatId) && row.id === "cloud-" + row.cloudChatId;
@@ -199,7 +208,10 @@ async function officeAceRenderer(input: { operation: string; args: Record<string
     if (receipt.status === "queued") return { status: "queued", entryId: receipt.entryId };
     if (receipt.status !== "processing" || !id(receipt.userMessageId)) fail();
     if (!id(receipt.invocationId)) return { status: "accepted", messageId: receipt.userMessageId };
-    return { accepted: true, turnId: receipt.invocationId, messageId: receipt.userMessageId };
+    const turn = await invocation(receipt.invocationId);
+    if (turn.userMessageId !== receipt.userMessageId) fail("changed");
+    const agentId = Array.isArray(turn.targetAgents) && turn.targetAgents.length === 1 && id(turn.targetAgents[0]) ? turn.targetAgents[0] : undefined;
+    return { accepted: true, turnId: receipt.invocationId, messageId: receipt.userMessageId, agentId };
   }
   if (operation === "inspect" || operation === "poll") {
     if (operation === "inspect" && !args.includeProgress) return row;
@@ -212,13 +224,21 @@ async function officeAceRenderer(input: { operation: string; args: Record<string
     const turn = await invocation(turnId);
     if (operation === "poll" && turn.userMessageId !== args.messageId) fail("changed");
     const phase = turn.status === "succeeded" ? "completed" : turn.status === "canceled" ? "interrupted"
-      : ["failed", "running"].includes(turn.status) ? turn.status : "unverified";
+      : turn.status === "wait_user" ? "waiting-user" : ["failed", "running"].includes(turn.status) ? turn.status : "unverified";
     if (operation === "inspect") return { ...row, lastTurn: { turnId, status: phase } };
+    if (phase === "waiting-user") return { phase: "running", turnId, nativeApproval: true };
+    if (phase === "running" && Array.isArray(turn.targetAgents) && turn.targetAgents.length === 1 && id(turn.targetAgents[0])) {
+      const agentId = turn.targetAgents[0], progress = await call(path + "/task-progress").catch(() => null);
+      const task = progress?.taskProgress?.[agentId];
+      if (progress?.threadId === row.id && task?.threadId === row.id && task.agentId === agentId && task.lastInvocationId === turnId) {
+        return { phase, turnId, nativeApproval: task.status === "wait_user", progress: String(task.stage ?? task.status ?? "").slice(0, 256) };
+      }
+    }
     if (phase !== "completed") return { phase, turnId };
     const page = await history();
     const replies = page.messages.filter((m: any) => m.type === "assistant" && m.extra?.stream?.invocationId === turnId && typeof m.content === "string");
     const content = replies.map((m: any) => m.content).join("\n");
-    return { phase, text: content.slice(0, 10000), turnId, truncated: content.length > 10000 || page.hasMore || !replies.length };
+    return { phase, text: content.slice(0, 32000), turnId, truncated: content.length > 32000 || page.hasMore || !replies.length };
   }
   return fail();
 }

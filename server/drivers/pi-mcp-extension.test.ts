@@ -274,7 +274,7 @@ describe("Pi MCP extension registration", () => {
   const scopedApi = (initial: string[]) => {
     let active = initial;
     const tools: RegisteredTool[] = [];
-    const handlers = new Map<string, (event?: any) => any>();
+    const handlers = new Map<string, (event?: any,context?:unknown) => any>();
     return { tools, handlers, current: () => active, restore: (names: string[]) => { active = names; }, api: {
       registerTool(tool: RegisteredTool) { tools.push(tool); },
       on(event: string, handler: (event?: any) => any) { handlers.set(event, handler); },
@@ -287,6 +287,23 @@ describe("Pi MCP extension registration", () => {
     writeFileSync(process.env.AI_BOT_MCP_CONFIG, JSON.stringify({ toolScope, ...other }));
     return dir;
   };
+
+  it.each(["ask","auto","full"])("native %s forwards guarded tools to the host approval broker", async approvalMode=>{
+    scopeConfig(undefined,{guardNative:true,approvalMode});
+    const f=scopedApi(["read","ls","write","edit","bash","powershell"]);
+    await extension(f.api);
+    const confirm=vi.fn().mockResolvedValue(false);
+    const handle=f.handlers.get("tool_call")!;
+    for(const toolName of ["read","ls"]) expect(handle({toolName,input:{}},{ui:{confirm}})).toBeUndefined();
+    for(const toolName of ["bash","powershell","write","edit"]){
+      const input={command:"echo checked",path:"/fixture/file.txt"};
+      expect(await handle({toolName,input},{ui:{confirm}})).toMatchObject({block:true});
+      confirm.mockResolvedValueOnce(true);
+      expect(await handle({toolName,input},{ui:{confirm}})).toBeUndefined();
+      expect(await handle({toolName,input:{}})).toMatchObject({block:true});
+    }
+    expect(confirm).toHaveBeenCalledTimes(8);
+  });
 
   it.each([undefined, { allow: ["native:bash", "native:powershell"] }])(
     "rejects shell timeouts mistaken for milliseconds with scope %j",

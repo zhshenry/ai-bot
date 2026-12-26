@@ -52,7 +52,12 @@ function fixture(keyId = "fixture") {
     expect(new Headers(init.headers).has("cookie")).toBe(false);
     if (url.href.includes("by_project_id")) return Response.json({ code: 401 });
     const bytes = downloads.get(url.href);
-    if (bytes === undefined) throw Error("Unexpected request");
+    if (bytes === undefined) {
+      if (url.href.endsWith("/applications-v4.json") || url.href.endsWith("/connectors-v4.json")) {
+        return new Response("Not Found", { status: 404 });
+      }
+      throw Error("Unexpected request");
+    }
     if (Buffer.isBuffer(bytes) && response) return response(bytes);
     return new Response(new Uint8Array(Buffer.from(bytes)));
   });
@@ -138,7 +143,7 @@ it.each(["enterprise-prod-v1", "enterprise-v1", "other"])("rejects %s even with 
   f.publish(5);
   const source = { ...f.source, keyId: builtInEnterprise.keyId };
   await expect(readOpenX(source, f.dir, signal)).rejects.toMatchObject({ problem: "signature" });
-  expect(f.calls).toHaveLength(3);
+  expect(f.calls).toHaveLength(5);
 });
 
 it("rejects an unrelated signing key claiming the current production identity", async () => {
@@ -178,7 +183,7 @@ it("boots without a file, rejects stale first contact, and keeps the verified in
   source.company = async () => false;
   f.publish(3);
   await readOpenX(source, f.dir, signal);
-  expect(f.calls).toHaveLength(3);
+  expect(f.calls).toHaveLength(5);
   f.publish(2);
   await expect(readOpenX(source, f.dir, signal)).rejects.toThrow(/rollback/);
   f.publish(3);
@@ -216,7 +221,7 @@ it.each(["native", "dynamic"])("queues one manual %s refresh behind a failed aut
   const retry = Promise.all([host.refresh(true), host.refresh(true)]);
   release();
   await Promise.all([first, retry]);
-  expect(calls).toBe(6);
+  expect(calls).toBe(8);
   if (host instanceof ConnectorHost) expect((await host.status("codehub")).offline).toBe(false);
   else expect(host.list()[0].sources[0].available).toBe("1.0.0");
 });
@@ -331,7 +336,7 @@ it.each(["mixed", "expired", "revoked"])("rejects %s catalogs before download", 
   const f = fixture();
   f.publish(1, change);
   await expect(f.store.refresh(signal)).rejects.toThrow();
-  expect(f.calls).toHaveLength(3);
+  expect(f.calls).toHaveLength(5);
 });
 
 it.each(["redirect", "short", "extra", "hash", "signature"])("keeps prior version on %s without fallback", async change => {

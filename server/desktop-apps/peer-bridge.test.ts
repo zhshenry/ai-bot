@@ -96,10 +96,10 @@ test.each([
   expect(entry.child?.exitCode).toBeNull();
 }, 60000);
 
-test("OfficeAce accepts only its supported build and keeps the logged-in window open on disconnect", async () => {
-  const source = { id: "officeace-desktop", version: "1.11.0", executable: "fixture" } as const;
+test.each(["1.11.0", "1.12.0"])("OfficeAce probes %s and keeps the logged-in window open on disconnect", async version => {
+  const source = { id: "officeace-desktop", version, executable: "fixture" } as const;
   const signal = AbortSignal.timeout(30000);
-  await expect(connectPeerBridge({ ...source, version: "1.12.0" }, signal, () => { throw new Error("unexpected launch"); })).rejects.toMatchObject({ problem: "version" });
+  await expect(connectPeerBridge({ ...source, version: "1.10.9" }, signal, () => { throw new Error("unexpected launch"); })).rejects.toMatchObject({ problem: "version" });
   const directory = mkdtempSync(join(tmpdir(), "aibot-peer-pipe-"));
   const entry: typeof owned[number] = { directory }; owned.push(entry);
   const main = join(directory, "main.cjs"), preload = join(directory, "preload.cjs");
@@ -124,7 +124,7 @@ test("OfficeAce accepts only its supported build and keeps the logged-in window 
     entry.child = child; return { child, pageUrl: "dynamic" };
   });
   try {
-    expect(identity).toEqual({ account: "fixture", version: "1.11.0" });
+    expect(identity).toEqual({ account: "fixture", version });
     expect(await bridge.request("list", {}, signal)).toMatchObject({ threads: [{ id: "t1", title: "My chat" }] });
     bridge.disconnect();
     await expect(bridge.request("list", {}, signal)).rejects.toThrow("offline");

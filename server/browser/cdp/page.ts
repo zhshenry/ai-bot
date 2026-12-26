@@ -106,7 +106,10 @@ export class CdpPage implements ActionContext, WaitContext {
     this.lifecycle = new Lifecycle(session, info.targetId);
     this.navigations = new Navigations(session, this.frames, this.lifecycle);
     this.dialogs.watch(session);
-    if (host.setup.handleAuth) this.auth.watch(session);
+    const policy = host.setup.fetchPolicy;
+    if (host.setup.handleAuth || policy) this.auth.watch(session, policy
+      ? (req, type, child, frame) => policy(req, type, child || (type !== "Document" && frame !== this.frames.mainFrameId), frame)
+      : undefined);
     this.fileChoosers.watch(session);
     this.health.watch(session);
     this.frames.onChange((change) => {
@@ -171,6 +174,7 @@ export class CdpPage implements ActionContext, WaitContext {
     const child = typeof params.sessionId === "string" ? this.session.connection.session(params.sessionId) : undefined;
     if (!info || !child) return;
     if (info.type === "iframe") {
+      if (this.#host.setup.fetchPolicy) this.auth.watch(child, this.#host.setup.fetchPolicy, true);
       this.frames.watch(child, info.targetId);
       this.health.watch(child);
       this.fileChoosers.watch(child);
@@ -182,7 +186,8 @@ export class CdpPage implements ActionContext, WaitContext {
       });
       void setUpDocumentSession(child, this.#host.setup, { isPage: false }).catch(() => {});
     } else if (sessionKindOf(info.type) === "worker") {
-      setUpWorkerSession(child, this.#host.setup.identity);
+      child.on("Target.attachedToTarget", nested => this.#child(nested));
+      setUpWorkerSession(child, this.#host.setup.identity, this.#host.setup.fetchPolicy);
     } else {
       releaseSession(child);
     }

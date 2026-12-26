@@ -47,7 +47,8 @@ export async function connectWorkBuddyBridge(source: WorkBuddyHistorySource, acc
   const input = child.stdio[3] as Writable, output = child.stdio[4] as Readable;
   if (!input || !output) throw new Error("WorkBuddy private debug pipe is unavailable.");
   const connection = new CdpConnection(pipeTransport(input, output), { defaultTimeoutMs: 8000 });
-  let exited = false, active = false, page: CdpSession | undefined, jobArgs: Record<string, unknown> | undefined;
+  let exited = false, active = false, page: CdpSession | undefined;
+  const jobs = new Map<unknown, Record<string, unknown>>();
   const key = `__aibot_workbuddy_${randomBytes(16).toString("hex")}`;
   const unref = () => { child.unref(); for (const stream of child.stdio) if (stream && "unref" in stream && typeof stream.unref === "function") stream.unref(); };
   child.once("exit", () => { exited = true; active = false; connection.close(); });
@@ -64,8 +65,8 @@ export async function connectWorkBuddyBridge(source: WorkBuddyHistorySource, acc
     callSignal.throwIfAborted();
     if (!active && !remaining) throw new Error("WorkBuddy control disconnected.");
     if (operation === "start") {
-      if (jobArgs) throw new Error("WorkBuddy already has a tracked task. Wait for it to finish before dispatching another.");
-      jobArgs = { sessionId: args.sessionId, project: args.project, jobId: args.jobId };
+      if (jobs.has(args.sessionId)) throw new Error("WorkBuddy already has a tracked task. Wait for it to finish before dispatching another.");
+      jobs.set(args.sessionId, { sessionId: args.sessionId, project: args.project, jobId: args.jobId });
     }
     const value = await page.send<{ result: { value?: T }; exceptionDetails?: { exception?: { description?: string } } }>("Runtime.evaluate", {
       expression: `(${WORKBUDDY_RENDERER})(${JSON.stringify({ operation, args, account, key })})`, awaitPromise: true, returnByValue: true,
@@ -76,7 +77,13 @@ export async function connectWorkBuddyBridge(source: WorkBuddyHistorySource, acc
       if (reason) throw new WorkBuddyBridgeError(reason as WorkBuddyBridgeError["problem"]);
       throw new Error("WorkBuddy native operation failed. Read its current state before retrying.");
     }
-    if (operation === "release") jobArgs = undefined;
+    if (operation === "focus") {
+      const current = value.result.value as { sessionId?: string; project?: string } | undefined;
+      if (!current || current.sessionId !== args.sessionId || current.project !== args.project) throw new Error("WorkBuddy chat changed.");
+      await page.send("Page.bringToFront", {});
+      return { focused: true } as T;
+    }
+    if (operation === "release" && jobs.get(args.sessionId)?.jobId === args.jobId) jobs.delete(args.sessionId);
     return value.result.value as T;
   };
   let pageTarget: string | undefined;
@@ -105,7 +112,7 @@ export async function connectWorkBuddyBridge(source: WorkBuddyHistorySource, acc
       await delay(100, undefined, { signal });
     }
     await request("probe", {}, signal, remaining);
-    if (jobArgs) await request("release", jobArgs, signal, remaining);
+    for (const jobArgs of jobs.values()) await request("release", jobArgs, signal, remaining);
     signal.throwIfAborted();
   };
   const bridge: WorkBuddyBridge = {

@@ -51,12 +51,14 @@ const calls = (method: string) => fixture.api.mock.calls.filter(([, init]) => (i
 
 const added = () => calls("POST").filter(([path]) => path === "/api/mcp/servers").map(([, body]) => body);
 
-it.each(HOSTED_MCP_APPS)("keeps $label connection details and extra tips collapsed and cancels disconnect without writing", async (app) => {
+it.each(HOSTED_MCP_APPS)("keeps $label connection details in its open block and extra tips collapsed, and cancels disconnect without writing", async (app) => {
   servers = [listing(app, { enabled: true, auth: "signed-in", headerKeys: app.oauth ? [] : ["Authorization"] })];
   shown = id => id === app.id;
   await mount(undefined, true);
   const row = card(app).querySelector<HTMLDetailsElement>('[data-app-detail-section="status"] details')!;
-  expect(row.open).toBe(false);
+  expect(row.matches("[data-connection-block]")).toBe(true);
+  expect(row.open).toBe(true);
+  expect(card(app).querySelectorAll('[data-app-detail-section="status"] details')).toHaveLength(1);
   expect(row.querySelector("summary")?.textContent).toContain(t("apps.connected"));
   expect(row.textContent).toContain(app.url);
   const tips = card(app).querySelector('[data-app-detail-section="tips"]')!;
@@ -591,11 +593,12 @@ describe("the person's own MCP servers in the Connected view", () => {
 
   beforeEach(() => { own = { shown: () => true, manage: vi.fn() }; });
 
-  it("keeps the custom server URL inside the disclosure and sign-in visible", async () => {
+  it("keeps the custom server URL inside its open block and sign-in visible", async () => {
     servers = [remote("docs", { auth: "needs-sign-in" })];
     await mount(undefined, true);
     const row = tile("docs")!.querySelector("details")!;
-    expect(row.open).toBe(false);
+    expect(row.matches("[data-connection-block]")).toBe(true);
+    expect(row.open).toBe(true);
     expect(row.textContent).toContain(servers[0].url);
     expect(row.querySelector("summary")?.textContent).toContain("Needs sign-in");
     expect(tile("docs")!.querySelector("[data-app-action]")?.textContent).toBe("Sign in");

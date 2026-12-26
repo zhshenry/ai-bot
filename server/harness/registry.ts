@@ -11,7 +11,7 @@ import { engineStatusFile, snapshotFrom } from "./engine-status-file.ts";
 import { withUnaskedStops } from "./unasked-stop.ts";
 import { withTurnScope } from "../crash-guard.ts";
 import { createNativeCliInstance, usesNativeCli } from "../native-cli-provider.ts";
-import { createNativeCliApps } from "../native-cli-apps.ts";
+import { createNativeCliApps, nativeWarmOptions } from "../native-cli-apps.ts";
 import { nativeApp } from "../../shared/native-cli.ts";
 import { nativeAppPrograms } from "../native-apps.ts";
 import { PI_AGENT_DRIVER } from "../../shared/pi-agent.ts";
@@ -236,7 +236,7 @@ export class ProviderRegistry {
         enabled: entry.enabled ?? true,
         config,
         ...(nativeConfig ? { nativeConfig: true as const } : {}),
-        ...(entry.driver === PI_AGENT_DRIVER ? { cliApps: createNativeCliApps(this.configuredApps, (kind) => this.driversByKind.get(kind), this.desktopApps) } : {}),
+        ...(entry.driver === PI_AGENT_DRIVER ? { cliApps: createNativeCliApps(this.configuredApps, (kind) => this.driversByKind.get(kind), this.desktopApps, nativeWarmOptions) } : {}),
       };
       const provider = nativeConfig ? await createNativeCliInstance(input, driver, (kind) => this.driversByKind.get(kind)) : await driver.create(input);
       if (this.driversByKind.has(PI_AGENT_DRIVER) && entry.driver !== PI_AGENT_DRIVER) {

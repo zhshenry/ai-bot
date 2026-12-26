@@ -219,6 +219,9 @@ it("runs a discovered read only after one owner answer, refusing expired, replac
   expect(fetch.mock.calls.map(([, init]) => JSON.parse(String(init?.body)).method))
     .toEqual(["initialize", "notifications/initialized", "tools/list", "tools/call"]);
   await route({ action: "disable", key, digest });
+  expect((await current(key)).connected).toBe(false);
   await route({ action: "enable", key, digest });
+  expect((await current(key)).connected).toBe(true);
+  await route({ action: "disconnect", key, digest });
   expect((await current(key)).connected).toBe(false);
 });

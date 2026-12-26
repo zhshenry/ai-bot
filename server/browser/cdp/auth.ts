@@ -1,3 +1,4 @@
+import { fetchCoordinator, type FetchPolicy } from "./fetch-coordinator.ts";
 import type { CdpSession, Params } from "./connection.ts";
 import { DriverError } from "./errors.ts";
 
@@ -29,7 +30,7 @@ export class AuthChallenges {
     return this.#pending?.challenge ?? null;
   }
 
-  watch(session: CdpSession): () => void {
+  watch(session: CdpSession, policy?: FetchPolicy, child = false): () => void {
     const clear = () => {
       if (this.#pending?.session !== session) return;
       clearTimeout(this.#pending.timer);
@@ -37,9 +38,7 @@ export class AuthChallenges {
       this.#emit(null);
     };
     const offs = [
-      session.on("Fetch.requestPaused", (params: Params) => {
-        void session.send("Fetch.continueRequest", { requestId: params.requestId }).catch(() => {});
-      }),
+      fetchCoordinator(session, policy, child),
       session.on("Fetch.authRequired", (params: Params) => this.#required(session, params)),
       session.onDetach(clear),
     ];

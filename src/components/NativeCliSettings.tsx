@@ -8,6 +8,7 @@ import { t } from "@/lib/i18n";
 import { nativeCliName } from "@/lib/native-cli-name";
 import { CLI_DEFAULT_MODEL, DESKTOP_NATIVE_KINDS, cursorDesktopNode, nativeApp, nativeCli, nativeCliInstallationSource } from "../../shared/native-cli";
 import { SettingsFoldRow, SETTINGS_INPUT } from "./SettingsPrimitives";
+import { ConnectionRow, ConnectionValue, ROW_BUTTON } from "./DesktopConnections";
 import { Select } from "./Select";
 
 function nativeCandidates(instance: InstanceInfo): string[] {
@@ -41,8 +42,7 @@ export function nativeCliStatus(instance: InstanceInfo): string {
   return DESKTOP_NATIVE_KINDS.includes(instance.driverKind) && program ? `${sourceLabel(instance.driverKind, program)} · ${status}` : status;
 }
 
-export function NativeCliSetup({ instance, className, onHost = false }: { instance: InstanceInfo; className?: string; onHost?: boolean }) {
-  const modelsId = useId(), referencesId = useId(), configId = useId(), pathId = useId();
+export function useNativeCliSetup(instance: InstanceInfo, onHost = false) {
   const { refreshInstances, refreshModels } = useStoreActions();
   const [path, setPath] = useState(instance.cli ?? "");
   const [editing, setEditing] = useState(false);
@@ -71,10 +71,23 @@ export function NativeCliSetup({ instance, className, onHost = false }: { instan
     await api(`/api/instances/${encodeURIComponent(instance.instanceId)}`, { method: "PATCH", body: JSON.stringify({ cli: value }) });
     await refreshInstances();setEditing(false);setMessage(t("nativeCli.pathSaved"));
   };
+  const rescan = () => refreshInstances({ reportErrors: true });
   const terminal = async () => {
     const opened = !onHost && window.ogb?.openInstallTerminal ? await window.ogb.openInstallTerminal(command) : false;
     if (!opened) await copyText(command);
     setMessage(t(opened ? "nativeCli.terminalOpened" : "nativeCli.commandCopied"));
+  };
+  const readModels = async () => {
+    setReadingModels(true);
+    try {
+      await refreshModels(instance.instanceId);setMessage(t("nativeCli.modelsRead"));
+    } finally { setReadingModels(false); }
+  };
+  const openFolder = async () => {
+    const folder = instance.nativeConfig?.directory;
+    if (!folder) return;
+    const result = await window.ogb!.openFolder!(folder);
+    if (result !== "opened") throw new Error(t("nativeCli.openFailed"));
   };
   const directory = instance.nativeConfig?.directory;
   const canOpen = !onHost && instance.nativeConfig?.directoryExists && Boolean(window.ogb?.openFolder);
@@ -82,6 +95,19 @@ export function NativeCliSetup({ instance, className, onHost = false }: { instan
   const configuredModel = instance.nativeConfig?.resolvedDefaultModel ?? instance.nativeConfig?.defaultModel;
   const models = instance.models.options.filter((model) => model.id !== CLI_DEFAULT_MODEL);
   const references = instance.models.referenceOptions ?? [];
+  return {
+    definition, desktop, name, app, candidates, selectedProgram, path, setPath, editing, setEditing, busy, readingModels,
+    showReferences, setShowReferences, error, message, directory, canOpen, detected, configuredModel, models, references,
+    act, savePath, rescan, terminal, readModels, openFolder, setError,
+  };
+}
+
+export function NativeCliSetup({ instance, className, onHost = false }: { instance: InstanceInfo; className?: string; onHost?: boolean }) {
+  const modelsId = useId(), referencesId = useId(), configId = useId(), pathId = useId();
+  const setup = useNativeCliSetup(instance, onHost);
+  const { definition, desktop, name, app, candidates, selectedProgram, path, setPath, editing, setEditing, busy, readingModels, error, message,
+    directory, canOpen, detected, configuredModel, models, references, act, savePath, terminal, readModels, setError, openFolder } = setup;
+  const showReferences = setup.showReferences, setShowReferences = setup.setShowReferences;
   return <div data-native-cli-setup={instance.driverKind} className={cn("flex min-w-0 flex-col gap-3 px-4 pb-4 pt-1", className)}>
     <section aria-labelledby={modelsId} className="flex min-w-0 flex-col gap-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -89,12 +115,8 @@ export function NativeCliSetup({ instance, className, onHost = false }: { instan
           <h4 id={modelsId} className="text-[13px] font-medium leading-[18px] text-ink">{t("nativeCli.models")}</h4>
           {detected && <span data-native-model-count className="text-[12px] text-ink-secondary">{t("nativeCli.modelCount", { count: String(models.length) })}</span>}
         </div>
-        <button type="button" disabled={busy || !detected} aria-busy={readingModels || undefined} className="ui-button ui-button-sm" onClick={() => void act(async () => {
-          setReadingModels(true);
-          try {
-            await refreshModels(instance.instanceId);setMessage(t("nativeCli.modelsRead"));
-          } finally { setReadingModels(false); }
-        })}>{readingModels && <Loader2 size={12} aria-hidden="true" className="animate-spin" />}{t("nativeCli.readModels")}</button>
+        <button type="button" disabled={busy || !detected} aria-busy={readingModels || undefined} className="ui-button ui-button-sm" onClick={() => void act(readModels)}>
+          {readingModels && <Loader2 size={12} aria-hidden="true" className="animate-spin" />}{t("nativeCli.readModels")}</button>
       </div>
       <p className="break-all text-[12px] leading-4 text-ink-secondary">{t("model.followCli")}{configuredModel ? ` → ${configuredModel}` : ""}</p>
       {detected && models.length > 0 ? <ul data-native-models className="grid max-h-40 min-w-0 grid-cols-1 gap-x-4 overflow-y-auto [scrollbar-gutter:stable] @min-[480px]/rows:grid-cols-2">
@@ -131,10 +153,7 @@ export function NativeCliSetup({ instance, className, onHost = false }: { instan
           <h4 id={configId} className="text-[13px] font-medium leading-[18px] text-ink">{t("nativeCli.configFolder")}</h4>
           <p className="truncate font-mono text-[12px] leading-4 text-ink-secondary" title={directory}>{directory || t("nativeCli.notConfigured")}</p>
         </div>
-        <button type="button" disabled={busy || !canOpen} className="ui-button ui-button-sm shrink-0" onClick={() => void act(async () => {
-          const result = await window.ogb!.openFolder!(directory!);
-          if (result !== "opened") throw new Error(t("nativeCli.openFailed"));
-        })}>{t("nativeCli.openConfig")}</button>
+        <button type="button" disabled={busy || !canOpen} className="ui-button ui-button-sm shrink-0" onClick={() => void act(openFolder)}>{t("nativeCli.openConfig")}</button>
       </div>
       {!detected && instance.nativeConfig?.directoryExists && <p className="text-[12px] leading-4 text-ink-secondary">{t("nativeCli.folderWithoutCli")}</p>}
       <div className="flex flex-wrap items-center gap-2">
@@ -166,3 +185,84 @@ export function NativeCliSetup({ instance, className, onHost = false }: { instan
   </div>;
 }
 
+const MODEL_LIST = "grid max-h-40 min-w-0 grid-cols-1 gap-x-4 overflow-y-auto [scrollbar-gutter:stable] @min-[480px]/rows:grid-cols-2";
+const ROW_FORM_BUTTON = "ui-button ui-button-xs shrink-0";
+
+export function NativeCliRows({ instance, onHost = false }: { instance: InstanceInfo; onHost?: boolean }) {
+  const pathId = useId();
+  const setup = useNativeCliSetup(instance, onHost);
+  const { definition, desktop, name, app, candidates, selectedProgram, path, setPath, editing, setEditing, busy, readingModels, error, message,
+    directory, canOpen, detected, configuredModel, models, references, act, savePath, rescan, terminal, readModels } = setup;
+  const found = !!instance.snapshot.version;
+  const version = instance.snapshot.version?.match(/\d+\.\d+(?:\.\d+)?(?:[-+][\w.-]+)?/)?.[0];
+  const program = desktop ? selectedProgram : instance.cli || instance.cliDefault;
+  const pathLabel = t(app?.source === "desktop" ? "nativeCli.programPathLabel" : "nativeCli.pathLabel", { name: app?.source === "desktop" ? nativeCliName(app.name) : name });
+  const editPath = () => { setPath(instance.cli ?? ""); setEditing(!editing); };
+  return <div data-native-cli-setup={instance.driverKind} className="min-w-0">
+    <ConnectionValue label={t("nativeCli.state")} tone={detected ? undefined : "attention"}
+      sub={found ? instance.snapshot.notEngineCli ? undefined : version ? `v${version}` : undefined
+        : instance.nativeConfig?.directoryExists ? t("nativeCli.folderExists") : t("nativeCli.notConfigured")}
+      actions={<>
+        {!detected && <button type="button" className={ROW_BUTTON} disabled={busy} aria-expanded={editing} aria-controls={pathId} onClick={editPath}>{t("nativeCli.setPath")}</button>}
+        <button type="button" className={ROW_BUTTON} disabled={busy} onClick={() => void act(rescan)}>{t("nativeCli.rescan")}</button>
+      </>}>
+      {t(found ? "nativeCli.detectedState" : nativeApp(instance.instanceId)?.source === "desktop" ? "nativeCli.desktopNotFound" : "nativeCli.notFound")}
+    </ConnectionValue>
+    <ConnectionValue label={t(desktop ? "nativeCli.program" : "nativeCli.path")} mono={!!program} data={desktop ? { "data-native-runtime": definition.driverKind } : undefined}
+      sub={program ? sourceLabel(definition.driverKind, program) : t("nativeCli.notConfigured")}
+      actions={detected && <button type="button" className={ROW_BUTTON} disabled={busy} aria-expanded={editing} aria-controls={pathId} onClick={editPath}>{t(app?.source === "desktop" ? "nativeCli.setProgramPath" : "nativeCli.changePath")}</button>}>
+      {program ?? t("nativeCli.unset")}
+    </ConnectionValue>
+    <ConnectionValue label={t("nativeCli.signIn")} actions={<button type="button" className={ROW_BUTTON} disabled={busy || onHost || !detected} onClick={() => void act(terminal)}>{t("nativeCli.terminal")}</button>}>
+      {t("nativeCli.signInTerminal")}
+    </ConnectionValue>
+    <ConnectionValue label={t("nativeCli.model")} sub={detected ? undefined : t("nativeCli.modelsNeedCli")}
+      actions={<button type="button" className={ROW_BUTTON} disabled={busy || !detected} aria-busy={readingModels || undefined} onClick={() => void act(readModels)}>
+        {readingModels && <Loader2 size={12} aria-hidden="true" className="animate-spin" />}{t("nativeCli.readModels")}</button>}>
+      {t("model.followCli")}{configuredModel ? <> → {configuredModel}</> : null}
+      {detected && <span className="connection-sub"> · <span data-native-model-count>{t("nativeCli.modelCount", { count: String(models.length) })}</span></span>}
+    </ConnectionValue>
+    {detected && models.length === 0 && <p data-native-models-empty className="connection-value-body">{t("nativeCli.noModels")}</p>}
+    {detected && models.length > 0 && <ul data-native-models className={cn(MODEL_LIST, "connection-value-body")}>
+      {models.map((model) => <li key={model.id} data-native-model={model.id} className="flex min-w-0 items-center justify-between gap-2 py-1.5">
+        <div className="min-w-0" title={model.id}>
+          <p className="truncate text-[13px] leading-[18px] text-ink">{model.label}</p>
+          {model.label !== model.id && <p className="truncate font-mono text-[11px] leading-4 text-ink-secondary">{model.id}</p>}
+        </div>
+        {(model.id === configuredModel || model.orgBlocked || model.needsCliUpdate) && <span className="shrink-0 text-[11px] text-ink-secondary">{t(model.orgBlocked ? "nativeCli.modelBlocked" : model.needsCliUpdate ? "nativeCli.modelNeedsUpdate" : "nativeCli.defaultModel")}</span>}
+      </li>)}
+    </ul>}
+    {references.length > 0 && <ConnectionRow title={t("nativeCli.referenceModels")} caption={t("nativeCli.referenceHint")} tone="neutral" label={t("nativeCli.modelCount", { count: String(references.length) })}>
+      <ul data-native-model-references className={MODEL_LIST}>
+        {references.map((model) => <li key={model.id} data-native-model-reference={model.id} className="min-w-0 py-1.5" title={model.id}>
+          <p className="truncate text-[13px] leading-[18px]">{model.label}</p>
+          {model.label !== model.id && <p className="truncate font-mono text-[11px] leading-4 text-ink-secondary">{model.id}</p>}
+        </li>)}
+      </ul>
+    </ConnectionRow>}
+    <ConnectionValue label={t("nativeCli.configFolder")} mono={!!directory} sub={app?.source === "desktop" ? t("nativeCli.sourceAutoHint") : undefined}
+      actions={<button type="button" className={ROW_BUTTON} disabled={busy || !canOpen} onClick={() => void act(setup.openFolder)}>{t("nativeCli.openConfig")}</button>}>
+      {directory ?? t("nativeCli.notConfigured")}
+    </ConnectionValue>
+    {app?.source === "desktop" && (definition.driverKind === "cursorAgent" || definition.driverKind === "claudeAgent") && <p className="connection-value-body">{t("nativeCli.desktopCacheHint", { name })}</p>}
+    {!detected && instance.nativeConfig?.directoryExists && <p className="connection-value-body">{t("nativeCli.folderWithoutCli")}</p>}
+    {onHost && <p className="connection-value-body">{t("nativeCli.onHost")}</p>}
+    {editing && <form id={pathId} noValidate className="connection-value-body flex min-w-0 flex-col gap-2" onKeyDown={(event) => { if (event.key === "Escape") { event.preventDefault(); setEditing(false); } }}
+      onSubmit={(event) => { event.preventDefault(); if (path.trim()) void act(() => savePath(path.trim())); }}>
+      {desktop && candidates.length > 0 && <Select aria-label={t("nativeCli.detectedPrograms", { name })} popup="menu" value={candidates.includes(path) ? path : ""} disabled={busy} className="w-full max-w-[240px]"
+        onChange={(event) => { if (event.target.value) setPath(event.target.value); }}>
+        <option value="">{t("nativeCli.codexChoose")}</option>
+        {candidates.map((candidate) => <option key={candidate} value={candidate}>{sourceLabel(definition.driverKind, candidate)} · {candidate}</option>)}
+      </Select>}
+      <input aria-label={pathLabel} type="text" value={path} disabled={busy} onChange={(event) => setPath(event.target.value)}
+        placeholder={instance.cliDefault || definition.command} spellCheck={false} className={cn(SETTINGS_INPUT, "max-w-[240px] font-mono")} />
+      <div className="connection-value-actions">
+        <button type="button" disabled={busy} className={ROW_FORM_BUTTON} onClick={() => setEditing(false)}>{t("common.cancel")}</button>
+        <button type="button" disabled={busy} className={ROW_FORM_BUTTON} onClick={() => void act(() => savePath(""))}>{t("nativeCli.defaultPath")}</button>
+        <button type="submit" disabled={busy || !path.trim()} className={ROW_FORM_BUTTON + " ui-button-primary"}>{busy ? t("common.checking") : t("nativeCli.checkSave")}</button>
+      </div>
+    </form>}
+    {error && <p role="alert" className="connection-value-body text-danger">{error}</p>}
+    {message && <p role="status" className="connection-value-body">{message}</p>}
+  </div>;
+}

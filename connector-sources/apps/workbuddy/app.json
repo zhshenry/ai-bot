@@ -2,12 +2,8 @@
   "id": "workbuddy",
   "name": "WorkBuddy",
   "category": "developer-tools",
-  "description": "WorkBuddy 连接服务",
+  "description": "查看本机 WorkBuddy 会话、管理任务与每日签到",
   "connectors": [
-    {
-      "id": "workbuddy-code",
-      "type": "cli"
-    },
     {
       "id": "workbuddy-desktop",
       "type": "desktop"

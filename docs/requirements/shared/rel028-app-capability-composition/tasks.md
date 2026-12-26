@@ -1,0 +1,146 @@
+# REL028 · 应用通用能力组合与动态化架构实施清单
+
+2026-12-27 · **P1 已交接，P2 已通过终审，P3–P5 完成本地实现与隔离验收。P2–P5 各阶段正式交接结果以对应的 release:handoff 回执为准。未发布。** · 入口：[proposal.md](proposal.md) · 技术规格：[spec.md](spec.md) · P1 验收与交接：[evidence/p1-implementation-verification-20261225.md](evidence/p1-implementation-verification-20261225.md) · P2 验收记录：[evidence/p2-implementation-verification-20261226.md](evidence/p2-implementation-verification-20261226.md) · 高保真原型：[prototype/app-capability-composition/index.html](prototype/app-capability-composition/index.html)
+
+> 开工前须运行 `pnpm release:status --development` 确认 `dev` 可写；改动共享默认值、目录契约或夹具时同步更新 [scripts/release/preflight.mjs](../../../../scripts/release/preflight.mjs)；每个阶段独立完成隔离验证与 `pnpm release:handoff`（填妥 `releaseNotes.items` 与 `connectorImpact`）。修改 [docs/standards/connectors.md#L8](../../../standards/connectors.md#L8) 规范前须先说明影响并获得用户明确授权。**原型交互验证与正式运行时隔离验证分开记录，互不替代。**
+
+---
+
+## 解耦阶段总览
+
+```text
+P0-A 浏览器请求拦截验证 ────────────────────────────┐
+                                                   ↓
+P0-B 存量迁移验证 → P1 (能力/目录/授权迁移) → P2 (调度/Skill) → P3 (MCP/域名) → P4 (Web-A/B/C)
+                     │                        │
+                     └────────────────────────┴──────→ P5 (B+ 主体 UI 与 REL027 对齐)
+```
+
+| 阶段 | 范围 | 前置依赖 | 交付状态 |
+| --- | --- | --- | --- |
+| **P0-C** | 方案定稿与高保真原型状态联动修复（含 4 轮评审收口） | 无 | **已完成（仅文档与离线原型）** |
+| **P0-B** | 存量授权与定时任务迁移技术验证 | 无 | **已完成（隔离 Spike 通过，见 [P0-B 证据](evidence/p0b-migration-spike-20261225.md)）** |
+| **P0-A** | 开放式 Web 浏览器请求拦截与独立分区隔离技术验证 | 无 | **已完成（真实 Chrome Spike 通过并锁定 2 项 P4 约束，见 [P0-A 证据](evidence/p0a-browser-spike-20261225.md)）** |
+| **P1** | 能力声明与老应用兼容 + 三轴状态/可选账号上限 + 公网 6 / 内网 5 目录与续签 + B+ 快照授权与迁移 + 零代码未知应用夹具 | P0-B | **已通过终审并完成 `pnpm release:handoff` 交接（见 [P1 验收与交接](evidence/p1-implementation-verification-20261225.md)）** |
+| **P2** | 完整描述与权限分离 + 确定性调度 + 两步按需加载 + 五元键双层托管 Skill | P1 | **已通过终审（交接按最终快照分项记录，见 [P2 验收记录](evidence/p2-implementation-verification-20261226.md)）** |
+| **P3** | 动态 MCP 统一审批（收编 `managed-apps.ts` + `ApprovalBinding` 冻结）+ 保险库只读标签 + HTTP/HTTPS 域名防线 | P1 | 本地实现，见 [审批验证](evidence/p3-approval-and-origins.md) |
+| **P4** | 开放式 Web（默认关闭，复用现有浏览器按 `Web-A → Web-B → Web-C` 渐进开放 + 固定表单共存） | P0-A + P2 + P3 | [本地双浏览器验证](evidence/p4-web.md) |
+| **P5** | B+ 应用详情与多 Bot 授权（含新增能力确认弹窗）、Bot 技能页、`REL027` 组件更新对齐 | P1 + P2 | [本地界面与接口验证](evidence/p5-apps.md) |
+
+---
+
+## P0 · 方案闭环与解耦技术验证
+
+- [x] **P0-C 方案定稿与原型修复**：完成两轮评审全量对齐（[proposal.md](proposal.md)、[spec.md](spec.md)、[tasks.md](tasks.md)），修复高保真原型 [index.html](prototype/app-capability-composition/index.html) 全部状态与交互问题并通过本地脚本验证（注：此项为原型交互验证，不代替正式运行时隔离验收）。
+- [x] **P0-B 技术验证（存量授权与定时任务迁移，仅前置 P1）**：已用真实 `AppHost`（`enterprise-apps.json`）与真实 `WorkBuddyConnection` / `RoutineAppActions` / `checkinProblem` 完成隔离验证，证实 V3→V4 无损迁移、按能力差分升级、停用/启用不断联、账号锁定不漂移，并锁定 `ConnectionInstance.authorizationRevision` 约束（见 [evidence/p0b-migration-spike-20261225.md](evidence/p0b-migration-spike-20261225.md)）。
+- [x] **P0-A 技术验证（开放式 Web 网络请求拦截与浏览器独立分区隔离，仅前置 P4，不阻塞主体开发）**：已在真实 Google Chrome + 本地环回双站点夹具上完成 8 项实测，验证只读写阻断（0 命中）、GraphQL 区分、文件框接管、`REL019` 接管中止及同账号多 Bot 独立分区零串用，并实证捕获 `AuthChallenges` 竞态与跨站 OOPIF 子会话 2 项关键约束（见 [evidence/p0a-browser-spike-20261225.md](evidence/p0a-browser-spike-20261225.md)）。
+- [x] **规范授权申请**：2026-12-25 已获用户明确授权并更新 [docs/standards/connectors.md#L8](../../../standards/connectors.md#L8) 第 4 条（允许企业 5 份、公网最多 6 份签名目录，保留旧客户端兼容及现有安全约束）。
+
+---
+
+## P1 · 能力模型、多目录兼容与续签、B+ 授权与生命周期
+
+- [x] **能力声明 Schema 与校验**：已落地 [shared/app-capabilities.ts](../../../../shared/app-capabilities.ts)（`CapabilityDeclaration` 含 `tools / endpoints / actions / parameterScope / resourceScope`、`ConfirmationPolicy`、`runtimeDependencies`、连接器必填完整 `description` 与可选 `routingHint`，以及打包/加载期未归属工具拒曝与同应用同能力 `operation` 一致性校验）。
+- [x] **存量老应用渐进兼容**：已落地 [server/connector-packages/legacy-capabilities.ts](../../../../server/connector-packages/legacy-capabilities.ts)（宿主内建能力映射表骨架，含 WorkBuddy 签到/会话解耦，及缺省推导回退与严格旧版实际能力范围派生 `deriveLegacyDynamicCapabilities`）。
+- [x] **三轴状态、可选账号权限上限与能力级可用性**：已落地 `installState × enabled × connectionState`、`resolveAccountPermission()`（严格遵循「保险库只读限制 → 账号明确拒绝 → 账号明确允许或未知 → Bot 授权与审批」）、`evaluateCapabilityAvailability()` 与未知依赖 Fail-Closed。
+- [x] **公网 6 文件 / 内网 5 文件兼容、统一自动续签工具与单调防降级**：
+  - 已落地 [scripts/release/connector-apps.ts](../../../../scripts/release/connector-apps.ts) `stageAppsV4()`，统一制品输入生成公网最多 6 份（保留 `connectors-v2.json` 与 V1 `seq - 1` / V2 `seq` 兼容规则）与内网 5 份签名目录，全局共享 `revoked`；
+  - 已落地统一配置化自动续签工具 [scripts/release/connector-catalog-renew.ts](../../../../scripts/release/connector-catalog-renew.ts)（30 天 TTL / 满 20 天续签 / 7 天告警 / 不重打包 / 本地全量交叉验签 / 幂等重试，公网与内网独立私钥与配置）；
+  - 已放行 [server/connector-packages/download.ts](../../../../server/connector-packages/download.ts) 企业本地 `file:` 的 V4 白名单与公网 V2 禁退 V1；
+  - 已落地 [server/connector-packages/catalog-watermark.ts](../../../../server/connector-packages/catalog-watermark.ts)、[server/connector-packages/openx.ts](../../../../server/connector-packages/openx.ts) 与 [server/connector-packages/host.ts](../../../../server/connector-packages/host.ts) 按源独立持久化单调水位（含同序号 V3→V4 平滑升级与不完整 V4 拒降级）。
+- [x] **解禁 `legacy` + `dynamic` 混装 & 单连接器独立更新**：已放开 [server/connector-packages/app-catalog.ts](../../../../server/connector-packages/app-catalog.ts) V4 混装限制并保证单连接器独立更新不连带升级或影响同应用其他连接器。
+- [x] **多 Bot B+ 快照授权、按能力差分摘要与六态生命周期**：
+  - 已将 [server/connector-packages/app-host.ts](../../../../server/connector-packages/app-host.ts) 与 [server/connector-packages/app-host-state.ts](../../../../server/connector-packages/app-host-state.ts) 升级为 `ConnectionInstance + BotCapabilityGrant`（明确能力快照、单能力 `capabilityPolicyDigests`、`authorizationRevision` 与 `connectionEpoch`）；
+  - 已实现按单能力粒度权限差分、六态生命周期（停用/断开/卸载/升级/原位修复/重装）与卸载保护；
+  - 已实现严格依据旧版实际安装包能力范围的真实落盘 V3→V4 迁移、`.v3-backup` 异常中断自愈恢复、幂等重复迁移与重启复读；
+  - 已实现 `bot:<botId>:<connectorId>:<instanceShortId>` 同 Bot 同应用多账号浏览器独立分区，并保留存量 V3 Web `grant.profile` 兼容旧登录态（`legacyProfileMigrated: true`）；
+  - 已实现首次默认绑账号后锁定 `instanceId`、过期目标改绑中止及受限渠道只读硬上限。
+- [x] **P1 零主程序代码未知测试应用夹具 + 正式自动化回归测试与正式交接**：已建立贯穿 `P1`–`P5` 的 `acme-travel` 夹具（[unknown-app-fixture.ts](../../../../server/connector-packages/testing/unknown-app-fixture.ts)），将 `P0-B`、`P0-A` 及 2026-12-26 P1 五轮专项复审与独立验收（A/B/C/C2/D 及待确认 `botGrants` 查询）全部问题转为 10 份正式 Vitest 回归套件并接入 [preflight.mjs](../../../../scripts/release/preflight.mjs)，已通过独立终审并完成 P1 `pnpm release:handoff`（回执 `.aibot-scratch/verify-evidence/handoffs/rel028-p1-20261226-d/receipt.json`，见 [P1 验收与交接](evidence/p1-implementation-verification-20261225.md)）。
+
+---
+
+## P2 · 完整描述与权限分离、确定性调度与五元键双层 Skill
+
+- [x] **完整自然语言描述 + 已授权能力清单 + 两步按需加载**：已落地 [server/connector-packages/app-router.ts](../../../../server/connector-packages/app-router.ts)（`buildManagedAppsOverview` / `renderManagedAppsPromptOverview` / `loadCapabilityExecutionBundle`）、[managed-apps.ts](../../../../server/connector-packages/managed-apps.ts)、[agents-catalog.ts](../../../../server/drivers/agents-catalog.ts)、[system-prompt.ts](../../../../server/system-prompt.ts) 与 [index.ts](../../../../server/index.ts)：首轮保留完整应用与连接器自然语言描述 + 区分已授权与未授权能力清单及精确原因（零工具 Schema、零 `SKILL.md` 正文，单可用方式省略 `routingHint`，无安装应用 0 字节且遵守 `REL015` 字节上限），第二步按需仅加载选定连接器该能力已授权工具与生效可注入 Skill。
+- [x] **确定性调度引擎与失败切换红线**：已落地 `AppPriorityStore`（本地持久化、出厂为空、应用升级不覆盖）、五步选择顺序 `selectConnectorForCapability()`（显式指定拒偷换 → 原会话/任务锁定拒漂移 → `CapabilityAvailability` 过滤 → 本地 `priority` → `routingHint` 与更小权限/更低成本兜底，MCP 与 CLI 同成本级不硬编码优先）与失败切换红线 `planFailureFallback()`（仅同账号等价 `read` 允许切换并附来源说明，异账号要求确认，`write / outbound / transaction` 严禁自动重试或切换且超时/未知仅返回同账号只读核对候选）。
+- [x] **五元来源键双层托管 Skill 与打包校验**：已落地 [shared/app-skills.ts](../../../../shared/app-skills.ts)、[server/connector-packages/managed-skills.ts](../../../../server/connector-packages/managed-skills.ts)、[app-catalog.ts](../../../../server/connector-packages/app-catalog.ts) 与 [connector-apps.ts](../../../../scripts/release/connector-apps.ts)：严格按 `(botId, source, appId, connectorId | "_app", skillId)` 隔离启停、自定义副本、升版不覆盖与上游更新检测、一键切回、断连/缺能力防幻觉停注预警与卸载保护；用户侧仅在同名冲突时附带应用名消歧且不暴露五元键；方式附属 Skill 校验全部 `requiresCapabilities` 可用；纯 Skill v1 禁止跨应用依赖，打包校验拦截顶层 `_app` 误引用单一通道专属工具/命令。
+- [x] **P2 隔离单测与交接**：已完成 [p2-routing-two-step.test.ts](../../../../server/connector-packages/p2-routing-two-step.test.ts)、[p2-managed-skills.test.ts](../../../../server/connector-packages/p2-managed-skills.test.ts) 及全部专项复审回归 [p2-review-regressions.test.ts](../../../../server/connector-packages/p2-review-regressions.test.ts)、[p2-review-round2.test.ts](../../../../server/connector-packages/p2-review-round2.test.ts)、[p2-review-round3.test.ts](../../../../server/connector-packages/p2-review-round3.test.ts)、[p2-review-round4.test.ts](../../../../server/connector-packages/p2-review-round4.test.ts)（全部 6 份未改动独立复验脚本合计 54/54 通过、贯穿 `acme-travel` 零主程序代码夹具，保留全部 P1 回归且已接入 [preflight.mjs](../../../../scripts/release/preflight.mjs)，详见 [P2 验收记录](evidence/p2-implementation-verification-20261226.md)）。**独立终审通过。与后续阶段按同一份源码分别办理交接。**
+
+---
+
+## P3 · 动态 MCP 统一审批、`ApprovalBinding` 冻结与协议域名防线
+
+- [x] **协议与域名边界（方案 2 + 允许 HTTP）**：支持 `https://` 与 `http://`（`http://` 弹窗高亮提示明文协议；禁非 HTTP(S)、禁 URL 账密、禁未声明跨站重定向）；企业源在 [source.ts](../../../../server/connector-packages/source.ts) 预设根域后缀边界 + `AI_BOT_ENTERPRISE_APP_ORIGINS` 取交集收紧；公网源硬性防 SSRF 黑名单 + 可选 `AI_BOT_PUBLIC_APP_ORIGINS` 上限。
+- [x] **收编 `managed-apps.ts` 统一审批与 `ApprovalBinding` 冻结**：
+  - 淘汰 [server/connector-packages/managed-apps.ts#L144](../../../../server/connector-packages/managed-apps.ts#L144) 私有逐次确认，接入 [server/auto-approve.ts](../../../../server/auto-approve.ts)（`autoVerdict`）与统一聊天审批卡；
+  - 落实 `ConfirmationPolicy`（`inherit | required | always`，宿主可上调、连接器不可降级）及「审批不可突破授权上限」硬规则；
+  - 实现 12 字段 `ApprovalBinding` 冻结与确认前全量复核——连接器升级、切换账号或浏览器实例、参数摘要变化、撤销后重授均触发单向终态 `invalidated`（永不复活）并**立即解除聊天阻塞**；
+  - 接入保险库凭据绑定 `ConnectionInstance`（含通用 `readOnly?: boolean` 标签）与远端权限不足准确提示。
+- [x] **P3 隔离单测与交接**：覆盖审批 12 字段冻结与全部失效路径、解除聊天阻塞、企业域后缀/公网 SSRF/HTTP 提示、动态 MCP 统一审批。正式交接见最终分项回执。
+
+---
+
+## P4 · 渐进开放式 Web（默认关闭，仅依赖 P0-A + P2 + P3）
+
+- [x] 保留现有 [server/connector-packages/web.ts](../../../../server/connector-packages/web.ts) 固定表单模式零回归共存；复用现有内置浏览器，不在用户侧暴露任何模式选择按钮（统一称「网页版」）。
+- [x] **`Web-A`（只读查询与基础挂载）**：完成应用注册、浏览器登录态隔离、Skill 挂载、三类域（`business / sso / asset`）校验与物理阻断非白名单写请求的只读查询能力；硬保仅授权查询的 Bot 绝不可经普通审批临时获得提交权。
+- [x] **`Web-B`（多页与复杂表单）**：支持多页面导航、复杂表单填写与动态页面操作；无法可靠确定操作影响时暂停自动执行并交由用户接管（集成 `REL019`）。
+- [x] **`Web-C`（文件上传与业务提交）**：宿主接管文件选择框、网络层双层安全网 + 高频写端点映射友好确认卡、`ApprovalBinding` 全量冻结与防页面/表单漂移、第三方 `iframe` 写阻断、同源写串行锁与结果核验；补齐请求语义分类、站点白名单、正式 GraphQL 解析及 Electron `PaneBackend` 实窗拦截验证。
+- [x] **P4 隔离端到端验收与交接**：用本地环回模拟站点覆盖 `Web-A/B/C` 全部场景并交接。
+
+---
+
+## P5 · B+ 主体 UI 与 `REL027` 组件更新契约对齐
+
+- [x] **通用动态授权界面与 B+ 交互**：主程序根据连接器 `capabilities` 自动生成授权界面（零应用专属 UI 代码）；实现三轴状态展示、单连接器独立更新与显式应用级全部更新、B+ 快捷档快照（涉及新增或扩大权限时弹集中确认弹窗；切至「仅查询」/「未授权」不得无意清除待确认提示）、**全入口统一的新增能力二次确认弹窗**（按钮、业务能力勾选框、按连接方式勾选框均走精确五元目标确认，默认不直接授权，已有能力勾选与取消立即生效）、**按态失效恢复动作**（`重新登录 / 改绑默认账号 / 选择其他账号 / 重新连接` + 提交前目标有效性复核 + 单连接实例作用域）、浏览器独立分区标识展示、保险库只读最高优先级置灰「账号不支持」、业务能力半选态 `⊟` 与异账号拆行、`http://` 确认提示；通道卡片内不设附属 Skill 重复开关。
+- [x] **Bot 技能页集成**：对齐 `SkillsSection.tsx`，按五元来源键支持多 Bot 切换与严格隔离、断源/缺能力防幻觉预警、升版不覆盖与一键切回。
+- [x] **`REL027` 更新统计契约对齐**：升级 [src/lib/connector-updates.ts](../../../../src/lib/connector-updates.ts#L229-L251) 为「侧边栏按应用计数、详情按组件（连接器 + 应用级独立 Skill）计数、附属 Skill 不额外计数」，`reauthorize` 与 `addedCapabilities` 由宿主基于权限摘要差分返回。
+- [x] **中英文文案与隔离界面验收**：更新 `src/locales/{zh,en}.json` 与 `source-hashes.json` 通过 `i18n:check`，按 [docs/verification/README.md](../../../verification/README.md) 在隔离夹具下覆盖浅色/深色/宽窄窗实窗验收并归档证据至 `evidence/`。
+
+---
+
+## 强制验收门禁与第二轮专项验收清单
+
+以下勾选表示本地实现与隔离回归。P1、P2 证据见上方表格，后续见 [审批及来源](evidence/p3-approval-and-origins.md)、[浏览器](evidence/p4-web.md)和[界面](evidence/p5-apps.md)。正式交接按各自回执确认，完整 Windows、安装升级、内网联调和发布单独验收。
+
+### 第一性核心架构门禁（贯穿 P1–P5）
+- [x] **零主程序代码新增测试应用验收**：构造一个主程序此前完全不认识的标准测试应用（仅发布 `app.json` + `connector.json` + `SKILL.md`），在不向主程序新增任何应用枚举、专属授权 UI 组件、专属提示词分支或专属下载逻辑的前提下，端到端自动跑通应用展示、能力描述、账号/分区管理、多 Bot B+ 授权、模型调度、统一审批与版本更新全闭环。
+
+### 核心安全与迁移门禁
+- [x] **老用户无感升级**：V3 升 V4、兼容修复升级与原位修复安装后，存量有效长期授权与 WorkBuddy 签到类定时任务无需重连即可继续运行。
+- [x] **最小权限扩张**：快捷档仅作当次快照；升级新增连接方式、新增账号实例或新增能力均默认未授权；仅授权查询的 Bot 不得通过普通审批临时获得提交能力。
+- [x] **单账号首次默认后锁定**：已授权 Bot 锁定原账号实例，切换应用默认账号绝不静默改绑。
+- [x] **停用、断开、卸载与重装分离**：停用休眠保留授权，主动断开与主动卸载清除授权，卸载后重装绝不自动恢复原有授权，卸载绝不连带删外部 CLI/桌面端/业务文件/共用凭据/任务历史/私有 Skill。
+- [x] **未知依赖 Fail-Closed**：无法识别的能力依赖一律判不可用。
+- [x] **V4 防降级与撤销不可逆**：已见过 V4 禁静默回退 V3；V4 已撤销不可借 V3 恢复。
+- [x] **写操作幂等安全**：`write / outbound / transaction` 失败/超时严禁自动换方式重试；结果未知绝不二次提交。
+- [x] **Web 只读物理兜底（P4）**：仅授权 `read` 的开放式 Web 会话在网络层无法发出非白名单写请求。
+
+### 第二轮评审 16 项专项验收清单
+- [x] 公网 V1（`connectors.json`）、V2（`connectors-v2.json`）、V3、V4 兼容性验证（含升级、续签、撤销、过期与新旧客户端交叉测试）。
+- [x] 企业目录 V1、V3、V4 兼容性验证（含升级、续签、撤销、过期）。
+- [x] 所有仍在使用的签名目录（公网 6 份 / 内网 5 份）均覆盖自动续签及撤销。
+- [x] 连接器升级后原待决审批永久失效并立即解除聊天阻塞。
+- [x] 切换账号或切换独立/共享浏览器实例后原待决审批永久失效并立即解除聊天阻塞。
+- [x] 审批目标、金额、收件人、附件等操作参数变化后禁止使用旧审批执行。
+- [x] 已知只读账号（含保险库 `readOnly` 标记与可选权限声明 `"denied"`）无法获得写入权限（快捷档「完整使用」亦不可突破）；未知权限不阻塞配置且远端拒绝时准确提示权限不足。
+- [x] 新增能力必须先弹出查看确认框再授权（默认全不勾选，支持部分选择与暂不授权）。
+- [x] 同能力 ID 下新增工具、写端点或扩大参数/资源范围必须触发该能力重新评估权限，未变能力不受牵连。
+- [x] 卸载后重新安装不得自动恢复原有授权。
+- [x] 原位修复安装经校验通过后保留有效长期授权。
+- [x] 同名 Skill 在不同应用及连接方式之间按五元来源键严格隔离、互不影响。
+- [x] 单个连接器更新不得连带升级或影响同应用下其他连接器。
+- [x] 完整自然语言描述与当前 Bot 实际已授权工具范围正确区分（未授权能力给出授权引导而不谎称应用不支持）。
+- [x] `P0-A` Web 技术验证失败或延期不阻塞 `P1 / P2 / P3 / P5` 主体开发。
+- [x] 新增能力确认弹窗按 `(botId, appId, connectorId, instanceId, capabilityId)` 精确授权，绝不误恢复其他连接方式或其他账号已撤销的能力。
+- [x] 主动切换账号或失效改绑均弹出一次确认（展示原账号、新账号与拟保留能力），仅作用于目标单个连接实例，绝不影响同应用其他连接器及其待审批任务；同账号正常刷新凭据保留原有效授权。
+- [x] 保险库只读标签严格高于连接器上报权限（即使连接器返回 `allowed` 仍强制判为 `denied` 禁止写入）。
+- [x] 切换「完整使用」快捷档若涉及新增能力或权限扩大须弹出集中确认弹窗，取消不改任何权限；不涉及扩权则一步直接切换。
+- [x] 新增能力全入口统一确认：从「查看并授权新增能力」按钮、业务能力列表勾选框或按连接方式勾选框首次授予升级新增能力时均弹出精确五元绑定确认框（列出全部受影响连接方式），取消不变，已有能力勾选与取消立即生效；切换「仅查询」等快捷档不得无意清除新增能力的待确认提示。
+- [x] 失效账号按态恢复与提交前复核：默认账号本身失效时提供「重新登录」而非改绑自身；有其他有效默认账号提供「改绑默认账号」；有多个有效账号提供「选择其他账号」；全部失效提供「重新连接」；确认改绑期间目标账号又失效时立即终止并保留原配置。
+- [x] 浏览器独立分区真实隔离（`P0-A` 与 `P4`）：同一 `accountIdentity` 下不同 Bot 独立模式分别持有独立 `instanceId` 与 `browserProfileId`，Cookie/Storage/登录态严格隔离；仅显式选择共享模式时复用分区。
+- [x] 公网与企业目录双源独立防降级：公网源与企业源各自保存 `highestSeenCatalogVersion`，已接受 V2 的公网客户端在 V2 返回 404 时严禁回退 V1，公网升级 V4 不影响仍在 V3 的企业源。
+- [x] 统一自动续签工具在公网与企业独立配置下均可全量续签在用目录、本地交叉验签后发布并支持幂等重试。
+- [x] 原型交互验证与正式运行时隔离验证、企业内网联调、完整 Windows CI 及公开发布各自独立记录，不混为一谈。
+
+2026-12-27 · 与应用独立升级联测。后台检查只读清单，确认前按需预览变更。[联合验收与兼容范围](../rel025-native-agent-connection-parity/evidence/rc04.md)记录联测及外部待验项目。

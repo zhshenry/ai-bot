@@ -34,18 +34,24 @@ export function webStep(step: Step) {
     const button = one(web.submit);
     const name = text(button);
     const form = button?.form;
+    const picker = web.network?.write?.attachment;
+    const file = picker && one(picker.selector);
+    if (picker && (!(file instanceof HTMLInputElement) || file.type !== "file" || file.multiple ||
+      file.form !== form || file.files.length !== (action === "submit" ? 1 : 0))) return takeover;
     if (!(button instanceof HTMLButtonElement) || !name || name.length > 160 || button.type === "reset" ||
       button.matches(':disabled,[aria-disabled=true],[formaction],[formtarget]') ||
       form && (form.action !== web.url || form.target && form.target !== "_self")) return takeover;
     const controls = Object.entries(web.fields).map(([key,id]) => ({el:one(id),id,value:values[key]}));
     const safe = () => signedIn() && button === one(web.submit) && text(button) === name &&
       controls.every(({el,id}) => el && el === one(id) && el.form === form &&
-        (el instanceof HTMLTextAreaElement || el instanceof HTMLInputElement && ["text","search"].includes(el.type)) &&
+        (el instanceof HTMLTextAreaElement || el instanceof HTMLInputElement && ["text","search"].includes(el.type) ||
+          web.network && (el instanceof HTMLSelectElement && !el.multiple ||
+          el instanceof HTMLInputElement && ["date","number","email","tel"].includes(el.type))) &&
         !el.readOnly && !el.matches(':disabled,[aria-disabled=true]') &&
         !/pass(word|code)|secret|token|one-time|otp|cc-number|cc-csc|验证码|密码/i.test([el.id,el.name,el.autocomplete,el.placeholder,el.ariaLabel].join(" ")));
     const matches = () => safe() && controls.every(({el,value}) => el.value === value);
     if (!safe() || form && Array.from(form.elements).some(el =>
-      el !== button && !el.disabled && !controls.some(control => control.el === el))) return takeover;
+      el !== button && el !== file && !el.disabled && !controls.some(control => control.el === el))) return takeover;
     const key = Symbol.for("ai-bot.web-submission");
     if (globalThis[key]?.sent) return unknown;
     if (action === "fill") {
@@ -61,12 +67,12 @@ export function webStep(step: Step) {
     }
     if (!matches() || document.querySelectorAll(web.success).length > 1 || text(one(web.success))) return takeover;
     if (action === "review") {
-      globalThis[key] = {nonce,button,name,form,type:button.type,fields:controls.map(c => c.el)};
+      globalThis[key] = {nonce,button,name,form,file,type:button.type,fields:controls.map(c => c.el)};
       return {status:"ready",text:name};
     }
     const review = globalThis[key];
     if (action !== "submit" || review?.nonce !== nonce || review.name !== name || review.button !== button ||
-      review.form !== form || review.type !== button.type ||
+      review.form !== form || review.file !== file || review.type !== button.type ||
       !controls.every(({el},i) => el === review.fields[i])) return takeover;
     review.sent = true;
     button.click();

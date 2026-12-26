@@ -69,6 +69,7 @@ export interface AcpOneShotInput {
   box?: BoxSpawnOptions["box"];
   command: string;
   argv: string[];
+  cleanSession?(sessionId:string):void;
   env: Record<string, string | undefined>;
   cwd: string;
   prompt: string;
@@ -116,6 +117,7 @@ export function runAcpOneShot(input: AcpOneShotInput): Promise<string> {
       pending.clear();
       // Windows keeps the session folder locked until the process exits.
       await input.kill(child).catch(() => undefined);
+      if(sessionId) input.cleanSession?.(sessionId);
       if (!error && usage) {
         try {
           onUsage?.(usage);

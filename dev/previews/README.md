@@ -23,6 +23,8 @@ pnpm shots /dev/previews/question-cards-preview.html?state=question --url http:/
 | `storage-preview.html` | 存储状态 |
 | `workbuddy-control.tsx` | 隔离验证通过 `mountPreview` 挂载原 WorkBuddy 详情；请求只连接合成夹具 |
 | `desktop-peers.tsx` | Qoder CN／TRAE CN 原应用卡片与详情；通过隔离预览测试连接、取消及 Bot 权限 |
+| `local-ai-slots.html` | REL025 0B 本机 AI 应用顶栏订阅额度快览弹窗、目录预警点、4 类详情摘要卡与原生会话轻调度台；支持 `?lang=zh\|en&skin=daylight\|midnight`，纯隔离 mock 夹具 |
+| `sidebar-connector-updates.html` | REL027 侧边栏应用按钮蓝环角标、后台升级微标与悬浮快览卡片（展开/窄栏/主程序更新并存/Daylight·Midnight·ONOSAN）；支持 `?lang=zh\|en&skin=daylight\|midnight\|onosan-mist&mode=expanded\|rail&state=0\|3\|12\|updating\|offline&mainUpdate=0\|1` |
 
 这些是开发与回归素材，不代表当前产品开放全部同名入口。正式构建仍只使用项目根目录的 `index.html` 和 `rail.html`。
 

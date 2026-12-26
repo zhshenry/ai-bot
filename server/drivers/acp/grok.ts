@@ -12,6 +12,7 @@ import { decodeInjectId, hostApiKey, localHost, mergeLocalInject } from "../loca
 import { createAcpDriver, type AcpSupport } from "./core.ts";
 import { LiveSwitchRefused } from "./driver-hooks.ts";
 import { discoverAcpModels } from "./custom-model-catalog.ts";
+import { grokAuthMethod, grokElicit, grokPlan, grokNotification, grokEffortCatalog } from "./grok-native.ts";
 import { grokLoginCheck } from "./grok-sign-in.ts";
 import { closeEndsBackgroundWork } from "./background-work.ts";
 import { readGrokFollowUp } from "./grok-follow-up.ts";
@@ -501,9 +502,15 @@ export function grokPermissionRequest(params: Record<string, any>): Record<strin
 const support: AcpSupport = {
   driverKind: "grokAgent",
   questionRequests: {
+    "_x.ai/mcp/elicit": grokElicit,
+    "x.ai/mcp/elicit": grokElicit,
+    "_x.ai/exit_plan_mode": grokPlan,
+    "x.ai/exit_plan_mode": grokPlan,
     "_x.ai/ask_user_question": GROK_ASK_USER_QUESTION,
     "x.ai/ask_user_question": GROK_ASK_USER_QUESTION,
   },
+  vendorNotification: grokNotification,
+  observeSessionUpdate: grokNotification,
   askTool: "ask_user_question",
   displayName: "Grok Build",
   images: true,
@@ -511,7 +518,9 @@ const support: AcpSupport = {
   get models() { return currentEngineCatalog("grok"); },
   resolveModels: async (env, config, _instanceId, _fresh, _allowEnv, nativeConfig) => {
     if (!nativeConfig) return mergeLocalInject(readGrokModelCatalog(env), env);
-    const catalog = await discoverAcpModels(env, config.cli || "grok", ["--permission-mode", "default", "agent", "stdio"], { variants: false, initializeMeta: GROK_INITIALIZE_META });
+    let initialization: unknown;
+    const discovered = await discoverAcpModels(env, config.cli || "grok", ["--permission-mode", "default", "agent", "stdio"], { variants: false, initializeMeta: GROK_INITIALIZE_META, inspectInitialization: value => { initialization = value; } });
+    const catalog = grokEffortCatalog(discovered, initialization);
     const configured = readGrokModelCatalog(env).options.filter((option) => option.custom);
     return mergeLocalInject({ ...catalog, options: [...catalog.options, ...configured.filter((option) => !catalog.options.some((row) => row.id === option.id))] }, env);
   },
@@ -651,9 +660,9 @@ const support: AcpSupport = {
     }
   },
 
-  pickAuthMethod: (methods) => ["cached_token", "grok.com"].find((id) => methods.some((m) => m.id === id)) ?? null,
+  pickAuthMethod: grokAuthMethod,
   authFailure: "fail",
-  isAuthenticated: (env, config) => grokAuthenticated(config.cli, env),
+  isAuthenticated: (env, config) => env.XAI_API_KEY?.trim() ? Promise.resolve(true) : grokAuthenticated(config.cli, env),
 
   // `--append-system-prompt`/`--rules` do not reach the agent-stdio system prompt (1.0.0).
   buildPromptText: (turn) => (turn.system ? `${turn.system}\n\n${turn.text}` : turn.text),

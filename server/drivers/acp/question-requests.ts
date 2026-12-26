@@ -5,7 +5,7 @@ import { askQuestionSummary, MAX_QUESTIONS, questionChoices, type AskQuestion } 
 /** A vendor request that blocks the agent until a person answers structured questions. No approval level answers it. */
 export interface AcpQuestionRequest {
   /** null when the params carry no answerable question; `answered` returns null when the reply maps to no answer. */
-  parse(params: unknown): { questions: AskQuestion[]; answered(message: string): unknown } | null;
+  parse(params: unknown): { questions: AskQuestion[]; actionUrl?: string; answered(message: string): unknown } | null;
   /** The reply when nobody answered: the turn ended or it arrived between turns. */
   cancelled: unknown;
 }
@@ -59,6 +59,7 @@ export function openQuestionRequest(
     summary: askQuestionSummary(parsed.questions),
     questions: parsed.questions,
     ...(choices ? { choices } : {}),
+    ...(parsed.actionUrl ? { actionUrl: parsed.actionUrl } : {}),
     approvalScope: turn.controlsHost ? "local-computer" : undefined,
   });
 }

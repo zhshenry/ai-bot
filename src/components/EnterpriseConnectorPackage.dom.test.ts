@@ -48,7 +48,7 @@ async function open(id: EnterpriseConnectorId, enterpriseEnabled: boolean | unde
   });
   await act(async () => root.render(createElement(ConnectorPackage, { id, name: id,
     enabled: enterpriseEnabled === undefined ? undefined : !enterpriseEnabled, enterpriseEnabled, children })));
-  if (codehub) await click(button(site));
+  if (codehub) await click(button(t("codehub.manage")));
 }
 
 it.each(enterpriseConnectorIds)("waits for enterprise discovery before allowing %s to connect", async id => {
@@ -78,7 +78,8 @@ it("keeps CodeHub credentials and site selection out of the package request on f
 it.each(enterpriseConnectorIds)("confirms only %s before first connection, keeping CLI installation separate", async id => {
   await open(id, true);
   expect(host.querySelector("[data-package] button")).toBeNull();
-  expect(button(t("connectors.action.connect")).closest("[data-package-actions]")).toBeTruthy();
+  expect(host.querySelector("[data-connection-block] [data-package-actions] button[aria-haspopup=menu]")).toBeTruthy();
+  expect(button(t("connectors.action.connect")).closest("[data-connection-block]")).toBeNull();
   await click(button(t("connectors.action.connect")));
   expect(actions).toEqual(["prepare"]);
   const dialog = document.querySelector('[role="dialog"]')!;

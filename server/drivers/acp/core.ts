@@ -16,13 +16,13 @@ import { openStartupModelCatalog } from "../../startup-model-catalog.ts";
 import { nativeCli } from "../../../shared/native-cli.ts";
 import { nativeCliEnvironment } from "../../native-cli-environment.ts";
 import { readAcpConversations } from "./conversations.ts";
-import { acpModelCatalog } from "./model-catalog.ts";
+import { acpModelCatalog } from "./model-catalog.ts"; import { codebuddyCatalog } from "./codebuddy-dialect.ts";
 import { acpDiscoveryProblem } from "./custom-model-catalog.ts";
 import { decodeInjectId } from "../local-inject.ts";
 import { DeviceAuthController, deviceAuthInstanceSurface } from "../device-auth.ts";
 import { AcpBrowserAuth, acpBrowserAuthInstanceSurface } from "./browser-auth.ts";
 import { commitPromptSplitReceipt, deletePromptSplitReceipt, type PendingPromptSplitReceipt } from "../prompt-split.ts";
-import { liveSessionKey, sessionSystem, turnPrompt } from "./session-system.ts";
+import { hasHermesAcp, removeTemporaryHermesSession } from "./hermes-dialect.ts"; import { prepareNativeLaunch, resetNativeTurn } from "./native-launch.ts"; import { liveSessionKey, sessionSystem, turnPrompt } from "./session-system.ts";
 import { boxAudienceKey, describeSpawnFailure, execCli, killCliTree, sharedBoxScope, spawnCli } from "../../procs.ts"; import { stopEngineTree, stopEngineTrees } from "../../engine-stop.ts";
 import { applyOneShotEnv, oneShotTurnModel, runAcpOneShot } from "./background-text.ts";
 import { acpCapabilities } from "./capabilities.ts"; import { readAcpMediaLinks } from "./media-links.ts";
@@ -49,12 +49,13 @@ import { MAX_QUESTION_TEXT, parseAskQuestions, parseChoices, questionAnswersByQu
 import { appendNative } from "../native.ts";
 import { acpAnswersAlone, acpSessionOperationKey, acpShellRequest, permissionLaunchCwd } from "../permission-command.ts"; import { acpReadPaths } from "../../own-file-reads.ts";
 import { openQuestionRequest, questionRequestFor } from "./question-requests.ts";
+import { createAcpElicitationRequest } from "../elicitation.ts";
 import { commandSummary, toolDetailPreview } from "../../tool-summary.ts";
 import { acpToolEndEvents } from "./tool-items.ts";
 import { AcpHost } from "./host.ts"; import { LiveSwitchRefused, SignInRequests } from "./driver-hooks.ts";
 import { exitBeforeResult } from "./exit-report.ts"; import { readNodeVersion } from "./node-version.ts";
 import { decodeAcpConfig } from "./config-decode.ts";
-import { endTurn, receiveText, trackAssistantImage, trackAssistantWords, trackThoughtAfterTool, trackRunningTool, trackToolEndShown, type AcpAskFinish, type AcpSession, type AcpTurn } from "./turn-state.ts";
+import { backfillPermissionToolCall, endTurn, receiveText, rememberToolCall, trackAssistantImage, trackAssistantWords, trackThoughtAfterTool, trackRunningTool, trackToolEndShown, type AcpAskFinish, type AcpSession, type AcpTurn } from "./turn-state.ts";
 import { recoveryPromptFor } from "../../resume-recovery.ts";
 import { noticeFailure } from "../../chat-notices.ts";
 import { armIdleClose, engineIdleMs, sessionIdlePolicy, stopIdleClose } from "../session-idle.ts";
@@ -66,6 +67,7 @@ import { acpMcpServers } from "../turn-mcp.ts"; import { acpOwnMcpTransport, acp
 import { learnedToolCountLimit, mcpToolBudget, retryUnderToolLimit } from "../../tool-count-limit.ts"; import { instanceEnvNames } from "../../bot-box/env.ts";
 import { type AcpConfig, type AcpSupport, type AccountErrorCode } from "./driver-hooks.ts";
 export type { AcpConfig, AcpSupport, AccountErrorCode } from "./driver-hooks.ts";
+const ACP_ELICITATION_REQUEST = createAcpElicitationRequest();
 const ACCOUNT_ERROR_CODES: ReadonlySet<ProviderErrorCode> = new Set<AccountErrorCode>([
   "invalid_credentials", "inactive_subscription", "insufficient_funds", "quota_or_region_restriction",
 ]);
@@ -322,7 +324,8 @@ export function createAcpDriver(support: AcpSupport): ProviderDriver<AcpConfig> 
       const hosts = new Set<AcpHost>(), signIn = new SignInRequests(support, instanceId);
       // Between turns nothing is brokered; the agent must never block on an unanswered request.
       const refuse = (msg: any, send: (obj: unknown) => void) => {
-        const question = questionRequestFor(support.questionRequests, msg.method);
+        const question = questionRequestFor(support.questionRequests, msg.method)
+          ?? (support.elicitationForm === true && msg.method === "elicitation/create" ? ACP_ELICITATION_REQUEST : undefined);
         send(msg.method === "session/request_permission"
           ? { jsonrpc: "2.0", id: msg.id, result: { outcome: { outcome: "cancelled" } } }
           : question
@@ -334,11 +337,11 @@ export function createAcpDriver(support: AcpSupport): ProviderDriver<AcpConfig> 
         for (const host of hosts) if (host.key === hostKey && host.accepts(SHARED_SESSIONS_MAX, SHARED_SESSIONS_LIFETIME, threadId, cwd)) return host;
         return null;
       };
-      const hostFor = (threadId: string, launch: { command: string; ro?: readonly string[] }, argv: string[], env: Record<string, string | undefined>, cwd: string,
+      const hostFor = (threadId: string, launch: { command: string; ro?: readonly string[]; rw?: string[] }, argv: string[], env: Record<string, string | undefined>, cwd: string,
         hostKey: string | null): AcpHost => {
         const running = sharedHost(hostKey, threadId, cwd);
         if (running) return running;
-        const child = spawnCli(launch.command, argv, { cwd, env, stdio: ["pipe", "pipe", "pipe"], box: { allowEnv: instanceEnvNames(input.environment, env), botThreads: hostKey !== null, ro: launch.ro } }, "bot");
+        const child = spawnCli(launch.command, argv, { cwd, env, stdio: ["pipe", "pipe", "pipe"], box: { allowEnv: instanceEnvNames(input.environment, env), botThreads: hostKey !== null, ro: launch.ro, rw: launch.rw } }, "bot");
         const host = new AcpHost(child, hostKey, { source: SOURCE, logMessage: nativeLogMessage, unrouted: refuse, promptCompletion: support.promptCompletion });
         hosts.add(host); signIn.watch(host); if (support.stderrFailure) watchStderrFailure(host, support.stderrFailure);
         child.once("close", () => hosts.delete(host));
@@ -348,7 +351,7 @@ export function createAcpDriver(support: AcpSupport): ProviderDriver<AcpConfig> 
 
       const openSession = (
         threadId: string,
-        launch: { command: string; args?: string[]; ro?: readonly string[] },
+        launch: { command: string; args?: string[]; ro?: readonly string[]; rw?: string[] },
         argv: string[],
         env: Record<string, string | undefined>,
         cwd: string,
@@ -366,7 +369,8 @@ export function createAcpDriver(support: AcpSupport): ProviderDriver<AcpConfig> 
             void answerClientFileRequest(msg, { send, cwd, enabled: support.clientFileSystem === true, readRoots: () => support.clientReadRoots?.(current.turn) });
             return;
           }
-          const question = questionRequestFor(support.questionRequests, msg.method);
+          const question = questionRequestFor(support.questionRequests, msg.method)
+            ?? (support.elicitationForm === true && msg.method === "elicitation/create" ? ACP_ELICITATION_REQUEST : undefined);
           if (question) return openQuestionRequest(msg, question, current, send, emit, () => base(threadId, current.turnId));
           if (msg.method !== "session/request_permission") {
           // An unanswered server request blocks the agent.
@@ -388,9 +392,10 @@ export function createAcpDriver(support: AcpSupport): ProviderDriver<AcpConfig> 
               message: `${support.displayName} offered no "${want}" permission option — cancelling the request instead of guessing`,
             });
 
-          const toolCall = params.toolCall ?? {};
-          const isQuestion = String(toolCall.toolCallId ?? "").startsWith("interaction_");
-          if ((support.allowsAlone?.(instanceId, current.turn, toolCall) || (current.turnConfig.fullAuto && current.turn.approvalMode === undefined)) && !isQuestion && acpAnswersAlone(toolCall.rawInput)) {
+          const toolCall = backfillPermissionToolCall(current, params.toolCall ?? {});
+          const isQuestion = String(toolCall.toolCallId ?? "").startsWith("interaction_")
+            || support.isDecisionRequest?.(toolCall, params) === true;
+          if ((support.allowsAlone?.(instanceId, current.turn, toolCall, input.nativeConfig) || (current.turnConfig.fullAuto && current.turn.approvalMode === undefined)) && !isQuestion && acpAnswersAlone(toolCall.rawInput)) {
             const allow = optionFor("allow");
             if (!allow) missing("allow");
             return send({ jsonrpc: "2.0", id: msg.id, result: allow ? { outcome: { outcome: "selected", optionId: allow } } : cancelled });
@@ -493,10 +498,10 @@ export function createAcpDriver(support: AcpSupport): ProviderDriver<AcpConfig> 
 
         const filterUpdate = support.updateFilter?.();
         const handleNotification = (msg: any) => {
-          // Vendor side-channels (grok's `_x.ai/*`) are only teed to the native log.
-          if (msg.method !== "session/update") return;
-          const p = msg.params ?? {};
-          if (p._meta?.isReplay === true) return;
+          const isUpdate = msg.method === "session/update", p = msg.params ?? {};
+          if (isUpdate && p._meta?.isReplay === true) return;
+          support[isUpdate ? "observeSessionUpdate" : "vendorNotification"]?.(msg, { session, current: session.current, emit, base: (turnId) => base(threadId, turnId) });
+          if (!isUpdate) return;
           session.commands = advertisedCommands(p.update) ?? session.commands;
           const updatedModeId = currentModeUpdateId(p.update); if (updatedModeId && (!p.sessionId || p.sessionId === session.sessionId)) { session.modeVersion += 1; session.sessionConfigResult = withSessionMode(session.sessionConfigResult, updatedModeId); return; }
           const current = session.current;
@@ -556,6 +561,7 @@ export function createAcpDriver(support: AcpSupport): ProviderDriver<AcpConfig> 
             }
             case "tool_call": {
               current.flushAssistantText();
+              rememberToolCall(current, u);
               trackRunningTool(current, u, "pending");
               // ACP can send a tool_call already marked completed or failed (e.g. on a denied permission) with no
               // tool_call_update after it.
@@ -574,6 +580,7 @@ export function createAcpDriver(support: AcpSupport): ProviderDriver<AcpConfig> 
               break;
             }
             case "tool_call_update": {
+              rememberToolCall(current, u);
               trackRunningTool(current, u);
               if (finished) toolEnded((typeof u.toolCallId === "string" && u.toolCallId) ? u.toolCallId : current.unkeyedToolIds.shift());
               break;
@@ -723,7 +730,7 @@ export function createAcpDriver(support: AcpSupport): ProviderDriver<AcpConfig> 
         }
 
         requireRunning();
-        const spawnArgs = support.spawnArgs(turnConfig, cliTurn);
+        const spawnArgs = support.spawnArgs(turnConfig, cliTurn), native = prepareNativeLaunch(DRIVER_KIND, cliTurn, launch.command,launch.env ?? env);
         const spawnEnv = launch.env ?? env;
       // The child env is part of the spawn contract, hashed so secrets never sit in the key.
         const envFingerprint = createHash("sha256").update(JSON.stringify(spawnEnv)).digest("hex").slice(0, 16);
@@ -731,7 +738,7 @@ export function createAcpDriver(support: AcpSupport): ProviderDriver<AcpConfig> 
           ? createHash("sha256").update(support.toolScopeCacheKey({ config: turnConfig, env, cwd })).digest("hex") : null;
         const processContract = [launch.command, launch.args ?? [], support.spawnContractArgs?.(turnConfig, cliTurn) ?? spawnArgs,
           support.sessionScopedApproval ? null : turnConfig.fullAuto === true, envFingerprint,
-          support.spawnFingerprint?.(spawnEnv, turnConfig) ?? null, launch.ro ?? [], boxAudienceKey(cwd)];
+          support.spawnFingerprint?.(spawnEnv, turnConfig) ?? null, native.fingerprint, launch.ro ?? [], boxAudienceKey(cwd)];
         const contractKey = JSON.stringify([...processContract, cwd, turn.toolScope ?? null, inheritedScopeFingerprint]);
         const launchModel = support.sessionModelEnv && cliTurn.model && /^[\w.:/-]{1,200}$/u.test(cliTurn.model)
           && catalog.accountModels?.has(cliTurn.model) && !standIn ? cliTurn.model : undefined;
@@ -742,7 +749,7 @@ export function createAcpDriver(support: AcpSupport): ProviderDriver<AcpConfig> 
         // The folder and the tool selection ride session/new, so threads differing only there can share a process (in the bot box, only one bot's); never two audiences of a Team Cloud, whose engine homes differ.
         const hostKey = support.shareProcess && inheritedScopeFingerprint === null ? JSON.stringify([...processContract, launchModel ?? null, engineHomes.scope(), sharedBoxScope(cwd)]) : null;
         const launchSession = () => {
-          const opened = openSession(threadId, launch, [...(launch.args ?? []), ...spawnArgs], launchEnv, cwd, contractKey, hostKey);
+          const opened = native.start((args,rw) => openSession(threadId, {...launch,rw}, [...(launch.args ?? []), ...spawnArgs,...args], launchEnv, cwd, contractKey, hostKey));
           opened.launchModel = launchModel; opened.effort = cliTurn.effort;
           launchedThisTurn = true; if (opened.host.opened === 1) clock.spawned(Date.now());
           return opened;
@@ -750,13 +757,13 @@ export function createAcpDriver(support: AcpSupport): ProviderDriver<AcpConfig> 
         const sessionKey = JSON.stringify([mcpServers, turn.toolScope ?? null, inheritedScopeFingerprint]);
 
         if (turn.sessionReset) {
-          closeSession(threadId, "reset");
+          if (!input.nativeConfig || !turn.ephemeral || !(await resetNativeTurn(sessions.get(threadId),contractKey,liveSessionKey(sessionKey,native.system)))) closeSession(threadId, "reset");
           sessionAllows.delete(threadId);
         }
         const pooled = sessions.get(threadId);
         let session: AcpSession;
         if (pooled && !pooled.dead && !pooled.closing && pooled.contractKey === contractKey && !stderrFailureOf(pooled.host)
-            && (!support.restartOnMcpChange || pooled.sessionKey === liveSessionKey(sessionKey, sessionSystem(support, pooled.initResult, instanceId, turn)))) {
+            && (!support.restartOnMcpChange || pooled.sessionKey === liveSessionKey(sessionKey, native.system ?? sessionSystem(support, pooled.initResult, instanceId, turn)))) {
           stopIdleClose(`${instanceId}\0${threadId}`, pooled.idleTimer); // busy again: no longer idle
           pooled.idleTimer = null;
           session = pooled;
@@ -828,6 +835,7 @@ export function createAcpDriver(support: AcpSupport): ProviderDriver<AcpConfig> 
           acknowledge,
           asks,
           runningTools: new Set(),
+          toolCalls: new Map(),
           unkeyedToolIds: [],
           endedToolIds: new Set(),
           interruptTimer: null,
@@ -886,6 +894,7 @@ export function createAcpDriver(support: AcpSupport): ProviderDriver<AcpConfig> 
                         writeTextFile: support.clientFileSystem === true,
                       },
                       terminal: false,
+                      ...(support.elicitationForm ? { elicitation: { form: {} } } : {}),
                       ...(support.clientCapabilitiesMeta ? { _meta: support.clientCapabilitiesMeta } : {}),
                     },
                   },
@@ -920,7 +929,7 @@ export function createAcpDriver(support: AcpSupport): ProviderDriver<AcpConfig> 
             };
             let runtimeAcceptsImages = await handshake();
             let init = session.initResult;
-            const heldSystem = () => sessionSystem(support, init, instanceId, turn);
+            const heldSystem = () => native.system ?? sessionSystem(support, init, instanceId, turn);
 
             await backgroundEnds.get(threadId); const cursor = turn.sessionReset ? null : support.backgroundWork ? support.backgroundWork.resumeCursor(turn.resumeCursor, session.sessionId, session) : typeof turn.resumeCursor === "string" ? turn.resumeCursor : null;
             let promptTurn = turn;
@@ -986,7 +995,7 @@ export function createAcpDriver(support: AcpSupport): ProviderDriver<AcpConfig> 
                 rebuiltFromReplay = recovery.replayed;
               }
               await request("session/new", { cwd, mcpServers: support.mcpServersFromLaunch ? [] : acpSessionMcpServers(mcpServers, ownMcp, init), ...selectionParams, ...support.sessionSetupParams?.(init, heldSystem()) }, support.sessionSetupTimeoutMs ?? NEW_SESSION_TIMEOUT, (result) => {
-                session.sessionId = typeof result?.sessionId === "string" ? result.sessionId : null;
+                session.sessionId = typeof result?.sessionId === "string" ? result.sessionId : null; if (DRIVER_KIND==="hermesAgent" && turn.ephemeral && session.sessionId) {const id=session.sessionId; session.child.once("close",()=>removeTemporaryHermesSession(turnConfig.cli,spawnEnv,id));}
                 session.sessionKey = liveSessionKey(sessionKey, heldSystem());
                 receiveModelVariants(result, true);
               });
@@ -1014,8 +1023,8 @@ export function createAcpDriver(support: AcpSupport): ProviderDriver<AcpConfig> 
                 current.turn = cliTurn;
               }
               if (support.selectModel) {
-                selectedModel = modelControls.modelOf(session.sessionConfigResult);
-                // Committed before the setter runs: a failed switch still reports the session and respawns a stale process.
+                if (DRIVER_KIND==="workbuddyCodeAgent") catalog.models=codebuddyCatalog(support.models,session.sessionConfigResult);
+                selectedModel = modelControls.modelOf(session.sessionConfigResult); // Committed before the setter runs: a failed switch still reports the session and respawns a stale process.
                 const pick = pickSessionModel(support, {
                   configId: support.selectModel.configId, session, requested: turn, turn: cliTurn, variant, reportedModel,
                   catalog: catalog.models, launchedThisTurn,
@@ -1039,7 +1048,7 @@ export function createAcpDriver(support: AcpSupport): ProviderDriver<AcpConfig> 
                     if (method === "session/set_config_option" && Array.isArray(result?.configOptions)) session.sessionConfigResult = { ...session.sessionConfigResult, configOptions: result.configOptions };
                     return result;
                   },
-                  sessionId, instanceId,
+                  sessionId, instanceId, agentVersion: session.initResult?.agentInfo?.version, nativeConfig: input.nativeConfig,
                   env: spawnEnv,
                   config: turnConfig,
                   turn: cliTurn,
@@ -1059,7 +1068,7 @@ export function createAcpDriver(support: AcpSupport): ProviderDriver<AcpConfig> 
               }
               const option = variant === undefined ? null : requestedVariantOption();
               if (option && variant !== undefined && !session.appliedConfig.holds(option.configId, variant, option.currentValue)) {
-                await request("session/set_config_option", { sessionId, configId: option.configId, value: variant }, SESSION_CONFIG_TIMEOUT, receiveModelVariants)
+                await request("session/set_config_option", { sessionId, configId: option.configId, value: DRIVER_KIND==="deepseekAgent" && variant==="default" && option.configId==="reasoning_effort" ? "" : variant }, SESSION_CONFIG_TIMEOUT, receiveModelVariants)
                   .catch((error) => { session.appliedConfig.clear(); throw error; });
                 if (requestedVariantOption().currentValue !== variant) throw (session.appliedConfig.clear(), new Error(`${support.displayName} did not apply variant ${variant}`));
                 session.appliedConfig.accepted(option.configId, variant);
@@ -1219,7 +1228,7 @@ export function createAcpDriver(support: AcpSupport): ProviderDriver<AcpConfig> 
         const env = childEnv();
         if (support.snapshot) return support.snapshot(env, config, instanceId);
         const probe = await new Promise<{ version?: string; reason?: string; other?: true }>((resolve) => {
-          execCli(config.cli, ["--version"], { timeout: 8000, env }, (err, stdout, stderr) => {
+          execCli(config.cli, DRIVER_KIND==="hermesAgent" ? ["acp","--version"] : ["--version"], { timeout: 8000, env }, (err, stdout, stderr) => {
             if (err) {
               const failure = err as NodeJS.ErrnoException & { killed?: boolean };
               const reason = failure.code === "ENOENT"
@@ -1237,7 +1246,7 @@ export function createAcpDriver(support: AcpSupport): ProviderDriver<AcpConfig> 
             resolve(!version ? { reason: `\`${config.cli}\` returned no version. Check the configured executable with --version, then try again.` } : support.cliVersion && !support.cliVersion.test(version) ? { reason: notThisCli(config.cli, support.displayName), other: true } : { version });
           });
         });
-        if (!probe.version) return { state: "unavailable", reason: probe.reason, ...(probe.other ? { notEngineCli: true } : {}) };
+        if (!probe.version) return { state: "unavailable", reason: probe.reason, ...(probe.other ? { notEngineCli: true } : {}) }; if (DRIVER_KIND==="hermesAgent" && !hasHermesAcp(probe.version)) return {state:"unavailable",reason:"Hermes ACP requires 0.23.0 or newer. Run hermes update."};
         const authenticated = await support.isAuthenticated(env, config, instanceId, instanceEnvNames(input.environment, env)); return { state: "available", version: probe.version, authenticated, ...apiKeyAccount(env, support.credentialEnv, authenticated) };
       };
 
@@ -1257,8 +1266,8 @@ export function createAcpDriver(support: AcpSupport): ProviderDriver<AcpConfig> 
           const launch: { command: string; args?: string[]; env?: Record<string, string | undefined>; ro?: readonly string[] } = support.resolveCommand ? await support.resolveCommand(env, turnConfig, instanceId) : { command: turnConfig.cli };
           const spawnEnv = launch.env ?? env;
           return await runAcpOneShot({
-            displayName: support.displayName,
-            spawn: (...args) => { const child = spawnCli(...args); support.processStarted?.(child, instanceId); return child; }, kill: killCliTree, box: { allowEnv: instanceEnvNames(input.environment, spawnEnv), ro: launch.ro },
+            displayName: support.displayName, cleanSession: DRIVER_KIND === "hermesAgent" ? id=>removeTemporaryHermesSession(turnConfig.cli,spawnEnv,id) : undefined,
+            spawn: (cli,argv,opts) => prepareNativeLaunch(DRIVER_KIND,{ephemeral:true,approvalMode:"ask"},cli).start((args,rw) => { const child = spawnCli(cli,[...argv,...args],{...opts,box:{...opts.box as object,rw}}); support.processStarted?.(child, instanceId); return {child}; }).child, kill: killCliTree, box: { allowEnv: instanceEnvNames(input.environment, spawnEnv), ro: launch.ro },
             command: launch.command,
             argv: [...(launch.args ?? []), ...support.spawnArgs(turnConfig, turn)],
             env: spawnEnv,

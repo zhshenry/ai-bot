@@ -27,7 +27,7 @@ const instance = (overrides: Partial<InstanceInfo> = {}): InstanceInfo => ({
 const cli = () => host.querySelector<HTMLElement>('[data-native-cli]')!;
 const button = (text: string) => [...cli().querySelectorAll("button")].find((node) => node.textContent === text)!;
 const draw = async (onHost = false) => { await act(async () => root.render(createElement(NativeCliAppCard, { definition: NATIVE_APPS.find((entry) => entry.instanceId === fx.instances[0].instanceId)!, instance: fx.instances[0], onHost }))); };
-const expand = async () => { await act(async () => cli().querySelector<HTMLButtonElement>("[data-cli-details]")!.click()); };
+const expand = async () => {};
 
 beforeEach(async () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
@@ -48,7 +48,6 @@ it("distinguishes an existing config directory from a missing executable", async
   await draw();
   expect(cli().textContent).toContain(t("nativeCli.notFound"));
   expect(cli().textContent).toContain(t("nativeCli.folderExists"));
-  expect(button(t("nativeCli.openConfig"))).toBeUndefined();
   await expand();
   expect(button(t("nativeCli.openConfig")).disabled).toBe(false);
   expect(button(t("nativeCli.readModels")).disabled).toBe(true);
@@ -70,6 +69,8 @@ it("does not connect on detection, and explicitly saves connection and disconnec
   fx.instances = [instance({ cliConnected: true })];await draw();
   expect(cli().querySelector("[data-cli-connect]")?.textContent).toBe(t("connectors.disconnect"));
   await act(async () => cli().querySelector<HTMLButtonElement>("[data-cli-connect]")!.click());
+  expect(fx.api).toHaveBeenCalledTimes(1);
+  await act(async () => document.querySelectorAll<HTMLButtonElement>('[role="alertdialog"] button')[1]!.click());
   expect(fx.api).toHaveBeenLastCalledWith("/api/instances/claude", { method: "PATCH", body: JSON.stringify({ cliConnected: false }) });
 });
 
@@ -99,9 +100,8 @@ it("prevents duplicate connection submissions while pending", async () => {
 
 it("shows real model names, ids and the CLI default without counting Follow CLI as a model", async () => {
   await draw();await expand();
-  const disclosure = cli().querySelector<HTMLButtonElement>("[data-cli-details]")!;
-  expect(disclosure.getAttribute("aria-expanded")).toBe("true");
-  expect(document.getElementById(disclosure.getAttribute("aria-controls")!)).not.toBeNull();
+  expect(cli().querySelector<HTMLDetailsElement>("[data-connection-block]")?.open).toBe(true);
+  expect(cli().querySelector("[data-native-cli-setup]")).not.toBeNull();
   expect(cli().querySelectorAll("[data-native-model]")).toHaveLength(2);
   expect(cli().querySelector("[data-native-model-count]")?.textContent).toBe("2 models");
   const model = cli().querySelector('[data-native-model="company/model"]')!;
@@ -127,7 +127,7 @@ it("keeps the model list visible while refreshing, then displays the refreshed c
   await draw();
   expect(cli().querySelectorAll("[data-native-model]")).toHaveLength(1);
   expect(cli().querySelector('[data-native-model="fresh/model"]')).not.toBeNull();
-  expect(cli().querySelector('[role="status"]')?.textContent).toBe(t("nativeCli.modelsRead"));
+  expect(cli().querySelector('[data-native-cli-setup] > [role="status"]')?.textContent).toBe(t("nativeCli.modelsRead"));
 });
 
 it("keeps the previous models and allows retry after a refresh error", async () => {
@@ -137,7 +137,7 @@ it("keeps the previous models and allows retry after a refresh error", async () 
   expect(cli().querySelector('[role="alert"]')?.textContent).toBe("Model catalog unavailable");
   expect(cli().querySelectorAll("[data-native-model]")).toHaveLength(2);
   expect(button(t("nativeCli.readModels")).disabled).toBe(false);
-  expect(cli().querySelector('[role="status"]')).toBeNull();
+  expect(cli().querySelector('[data-native-cli-setup] > [role="status"]')).toBeNull();
   await act(async () => button(t("nativeCli.readModels")).click());
   expect(fx.api).toHaveBeenCalledTimes(2);
 });
@@ -168,10 +168,10 @@ it("does not open local folders or terminals for a remote host", async () => {
 it("keeps path editing on demand and can cancel it without changing configuration", async () => {
   await draw();await expand();
   expect(cli().querySelector("form")).toBeNull();
-  await act(async () => button(t("nativeCli.setPath")).click());
+  await act(async () => button(t("nativeCli.changePath")).click());
   const field = cli().querySelector("input")!;
-  expect(field.id).toBe(cli().querySelector("label")?.htmlFor);
-  expect(button(t("nativeCli.setPath")).getAttribute("aria-expanded")).toBe("true");
+  expect(field.getAttribute("aria-label")).toBe(t("nativeCli.pathLabel", { name: "Claude" }));
+  expect(button(t("nativeCli.changePath")).getAttribute("aria-expanded")).toBe("true");
   await act(async () => button(t("common.cancel")).click());
   expect(cli().querySelector("form")).toBeNull();
   expect(fx.api).not.toHaveBeenCalled();
@@ -191,23 +191,22 @@ it("keeps unverified references collapsed, read-only and separate from configure
   configured.models.referenceOptions = Array.from({ length: 10 }, (_, n) => ({ id: `reference-${n}`, label: `Reference ${n}` }));
   fx.instances = [configured];
   await draw();await expand();
-  expect(cli().querySelector("h4")?.textContent).toBe("已配置模型");
   expect(cli().querySelector("[data-native-model-count]")?.textContent).toBe("2 个");
   expect(cli().textContent).toContain("跟随 CLI → company/model");
-  const disclosure = cli().querySelector<HTMLButtonElement>('[data-settings-fold] button')!;
+  const references = cli().querySelector<HTMLDetailsElement>("[data-connection-row]:has([data-native-model-references]) > details")!;
+  const disclosure = references.querySelector("summary")!;
   expect(disclosure.textContent).toContain("参考目录");
   expect(disclosure.textContent).toContain("10 个");
   expect(disclosure.textContent).toContain("尚未验证当前连接是否支持");
-  expect(disclosure.getAttribute("aria-expanded")).toBe("false");
-  expect(cli().querySelector("[data-native-model-references]")).toBeNull();
-  await act(async () => disclosure.click());
-  expect(disclosure.getAttribute("aria-expanded")).toBe("true");
+  expect(references.open).toBe(false);
+  await act(async () => { references.open = true; });
+  expect(references.open).toBe(true);
   expect(cli().querySelectorAll("[data-native-model-reference]")).toHaveLength(10);
   expect(cli().querySelectorAll("[data-native-model]")).toHaveLength(2);
   expect(cli().querySelector("[data-native-model-references] button")).toBeNull();
   expect(cli().querySelector("[data-native-model-count]")?.textContent).toBe("2 个");
-  await act(async () => disclosure.click());
-  expect(cli().querySelector("[data-native-model-references]")).toBeNull();
+  await act(async () => { references.open = false; });
+  expect(references.open).toBe(false);
   expect(fx.readModels).not.toHaveBeenCalled();
   expect(fx.api).not.toHaveBeenCalled();
 });
@@ -224,7 +223,7 @@ it.each(["codex", "codex-desktop"])("shows native hook trust for %s without sile
   fx.api.mockResolvedValueOnce({ state: "absent" }).mockResolvedValueOnce({ state: "needsTrust" })
     .mockResolvedValueOnce({ state: "enabled" }).mockResolvedValueOnce({ state: "absent" });
   await draw();
-  expect(fx.api).not.toHaveBeenCalled();
+  expect(fx.api.mock.calls.some(([, init]) => init?.method)).toBe(false);
   await expand();
   expect(fx.api).toHaveBeenCalledWith(route, expect.objectContaining({ signal: expect.anything() }));
   expect(cli().textContent).toContain(t("nativeCli.activity.privacy"));
@@ -242,7 +241,7 @@ it("keeps Desktop programs out of the independent Codex CLI connection", async (
   fx.instances = [codex()]; await draw();
   expect(host.querySelectorAll('[data-native-cli="codex"]')).toHaveLength(1);
   expect(cli().textContent).toContain(t("nativeCli.codexCli")); await expand();
-  await act(async () => button(t("nativeCli.setPath")).click());
+  await act(async () => button(t("nativeCli.changePath")).click());
   const options = [...cli().querySelectorAll("select option")].map((option) => option.textContent);
   expect(options).toContain(`${t("nativeCli.codexCli")} · ${STANDALONE_CODEX}`);
   expect(options).not.toContain(`${t("nativeCli.codexDesktop")} · ${DESKTOP_CODEX}`);

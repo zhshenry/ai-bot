@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, expect, test } from "vitest";
 import { dshPersistenceConfig, readDshConversations } from "./dsh-conversations.ts";
@@ -27,7 +27,7 @@ test("DSH resolves only the composed native JSONL source without evaluating prof
   ]) expect(() => dshPersistenceConfig(config, f.home)).toThrow(/DSH/);
 });
 
-test("DSH worker uses only vendor read handles, returns renamed title/original model and preserves the source bytes", async () => {
+test("DSH worker reads local logs without loading vendor modules, returns renamed title/original model and preserves the source bytes", async () => {
   const f = fixture(), before = readFileSync(f.file);
   expect(await query(f, "list")).toMatchObject({ capabilities: { read: true, resume: true }, threads: [{ id: "dsh-original", title: "Renamed DSH chat", model: "original-provider/original-model" }] });
   expect(await query(f, "inspect")).toMatchObject({ thread: { id: "dsh-original", model: "original-provider/original-model", status: "notLoaded" } });
@@ -59,13 +59,15 @@ test("DSH refuses paths outside its configured store and cannot manufacture an o
   const f = fixture();
   f.state.threads[0]!.events.shift(); f.save();
   expect((await query(f, "inspect"))?.thread?.model).toBeUndefined();
-  f.state.outside = join(f.home, "outside.json"); writeFileSync(f.state.outside, "{}"); f.save();
+  const outside = join(f.home, "outside");
+  const { renameSync }=await import("node:fs");
+  renameSync(join(f.home,"sessions","project","dsh-original"),outside);
+  symlinkSync(outside,join(f.home,"sessions","project","dsh-original"),"junction");
   await expect(query(f, "read")).rejects.toThrow(/unsupported/);
 });
 
-test("DSH unqualified persistence versions preserve ACP list fallback and refuse inspection/body reading", async () => {
-  const f = fixture(), packageFile = join(f.persistence, "package.json"), config = JSON.parse(readFileSync(packageFile, "utf8"));
-  config.version = "0.2.2"; writeFileSync(packageFile, JSON.stringify(config));
+test("DSH unknown log generations preserve ACP list fallback and refuse inspection/body reading", async () => {
+  const f=fixture(); f.state.threads[0].header.version=5; f.save();
   expect(await query(f, "list")).toBeUndefined();
   await expect(query(f, "read")).rejects.toThrow(/unsupported/);
   await expect(query(f, "inspect")).rejects.toThrow(/unsupported/);

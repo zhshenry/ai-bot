@@ -33,6 +33,7 @@ export interface AcpDiscoveryOptions {
   /** Sent as `clientCapabilities._meta` in initialize, as a turn session sends it, so both see the same model list. */
   clientCapabilitiesMeta?: Record<string, unknown>;
   initializeMeta?: Record<string, unknown>;
+  inspectInitialization?: (result: unknown) => void;
   /** The picker label for an advertised model, given session/new's result verbatim. */
   label?(model: { id: string; label: string }, sessionNew: unknown): string;
   /** Close stdin and give the agent this many milliseconds to exit on its own, so it can release what it holds,
@@ -226,6 +227,7 @@ export async function discoverAcpModels(
         ...(discovery.clientCapabilitiesMeta ? { _meta: discovery.clientCapabilitiesMeta } : {}),
       },
     });
+    discovery.inspectInitialization?.(initialized);
     const initial = await request("session/new", { cwd, mcpServers: [] });
     const rawSessionId = record(initial)?.sessionId;
     if (typeof rawSessionId !== "string" || !rawSessionId) throw new Error("ACP model discovery did not return a session.");

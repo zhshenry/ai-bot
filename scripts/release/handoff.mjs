@@ -12,8 +12,53 @@ import { checkWeight, withCapacity, withQueue } from "./handoff-queue.mjs";
 import { checkRuleScope, matchingChecks, reuseCheck, validationInputs, verifyCoverage } from "./handoff-reuse.mjs";
 import { withSnapshot } from "./handoff-snapshot.mjs";
 import { sharedChanges, splitShared } from "./handoff-shared.mjs";
+import { z } from "zod";
 
 const commonTests = new Set(Object.values(CONTRACTS).flatMap(group => group.files));
+
+const detail = z.string().trim().min(1);
+const connectorImpact = z.strictObject({
+  targets: detail, distribution: z.enum(["none", "catalog", "package"]), host: z.boolean(),
+  permissions: detail, upgrade: detail, verification: detail,
+});
+
+function applicationFile(file) {
+  if (/\.(?:node-)?test\.[cm]?[jt]sx?$/.test(file)) return false;
+  return /^connector-sources\/apps\/.+\.(?:json|js)$/.test(file) ||
+    /^(?:server\/(?:routes\/)?|shared\/)(?:connector|app-checkin|codehub|desktop-apps|email|github|im-channels|native-office|native-cli|workbuddy|welink|weclaw|routine-app-actions)[./-]/.test(file) ||
+    /^scripts\/release\/connector-.*\.ts$/.test(file) ||
+    /^src\/components\/(?:PluginsPanel|ProductSources|AppCatalog|AppDetail|AppGrant|AppNotices|DynamicApps|BatchUpgrade|LegacyConnections|Connector|HostedConnector|NativeCli|NativeOffice|Desktop(?:App|Peer|Connection)|WorkBuddy|CodeAI|CodeHub|EmailCard|WeLink|Feishu|ImChannel|McpApp|McpServersPanel|CheckinRecovery).*\.tsx?$/.test(file);
+}
+
+async function checkPackageChanges(root, base, files, distribution) {
+  const dirs = new Set(files.filter(file => /^connector-sources\/apps\/[^/]+\/connectors\/[^/]+\/(?:package\.json|adapter\.js)$/.test(file)).map(dirname));
+  for (const dir of dirs) {
+    const folder = dir.replaceAll("\\", "/");
+    const [, , product, , type] = folder.split("/");
+    const pkg = folder + "/package.json", script = folder + "/adapter.js";
+    const path = inside(root, pkg);
+    if (!existsSync(path) && !existsSync(inside(root, script))) continue;
+    const app = readJson(inside(root, "connector-sources/apps/" + product + "/app.json"));
+    const source = readJson(path);
+    const manifest = source.files?.["manifest.json"] ?? source;
+    if (app.id !== product || !app.connectors.some(link => link.id === manifest.id && link.type === type) ||
+        (source.files ? manifest.source !== "public" : manifest.type !== type)) throw Error("Check public connector registration: " + folder);
+    const tracked = (await git(root, ["ls-tree", "--name-only", base, "--", pkg, script])).split("\n");
+    if (tracked.includes(pkg)) {
+      const old = JSON.parse(await git(root, ["show", base + ":" + pkg]));
+      const previous = old.files?.["manifest.json"] ?? old;
+      const content = ({files, minHost: _minHost, changes: _changes, ...config}) => JSON.stringify(files ?? config);
+      const code = text => text.trim().replaceAll("\r\n", "\n").replace(/^export default /, "");
+      const before = tracked.includes(script) ? code(await git(root, ["show", base + ":" + script])) : undefined;
+      const after = existsSync(inside(root, script)) ? code(readFileSync(inside(root, script), "utf8")) : undefined;
+      if (before === after && content(old) === content(source)) continue;
+      const {compareVersions} = await import("../../server/connector-packages/format.ts");
+      if (previous.id === manifest.id && compareVersions(manifest.version, previous.version) <= 0)
+        throw Error("Increase connector version: " + manifest.id);
+    }
+    if (distribution !== "package") throw Error("Expected connectorImpact.distribution = package for " + manifest.id);
+  }
+}
 
 function requiredChecks(files, selection) {
   return preflightSteps(files.map(item => item.file), selection.base, selection.platform,
@@ -46,6 +91,9 @@ async function prepareHandoff({ root, input, output, run = command, discover = d
   const notes = releaseNotes.safeParse(input.releaseNotes);
   if (!notes.success) throw new Error("Provide releaseNotes with classified items or an internalReason. " + notes.error.message);
   for (const file of input.files) inside(root, file);
+  const impact = input.connectorImpact !== undefined || input.files.some(applicationFile)
+    ? connectorImpact.safeParse(input.connectorImpact) : undefined;
+  if (impact && !impact.success) throw Error("Provide connectorImpact as described in docs/standards/connectors.md. " + impact.error.message);
   for (const argv of input.checks) if (!Array.isArray(argv) || !["node", "pnpm"].includes(argv[0]) || argv.length < 2 || argv.some(arg => typeof arg !== "string")) throw new Error("Checks must be node/pnpm argument arrays, never shell text.");
   if (existsSync(output)) throw new Error("Preserve the existing handoff; write a new receipt.");
   mkdirSync(dirname(output), {recursive: true});
@@ -56,11 +104,13 @@ async function prepareHandoff({ root, input, output, run = command, discover = d
   }
   const files = await snapshot(root, input.files);
   const report = { schema: deferred ? 3 : 2, requirement: input.requirement, scope: input.scope, releaseNotes: notes.data, head: await git(root, ["rev-parse", "HEAD"]),
+    ...(impact && {connectorImpact: impact.data}),
     files, remaining: input.remaining ?? [], blockers: input.blockers ?? [], startedAt: new Date().toISOString(), status: "running", checks: [] };
   writeFileSync(output, "", {flag: "wx"});
   writeJson(output, report);
   try {
     const base = await git(root, ["rev-parse", "--verify", `${input.base ?? report.head}^{commit}`]);
+    if (impact) await checkPackageChanges(root, base, input.files, impact.data.distribution);
     if (input.files.includes("scripts/release/preflight.mjs")) {
       verifyCandidateTests({has: file => existsSync(inside(root, file))});
     }
@@ -181,6 +231,7 @@ export function verifiedHandoff(root, receipt) {
       !Array.isArray(report.selection?.relatedTests)) throw new Error(`Handoff required checks are missing: ${receipt}`);
   for (const file of report.selection.relatedTests) inside(root, file);
   releaseNotes.parse(report.releaseNotes);
+  if (report.connectorImpact !== undefined) connectorImpact.parse(report.connectorImpact);
   for (const check of report.checks) verifyCoverage(receipt, check);
   const required = requiredChecks(report.files, report.selection);
   if (!Array.isArray(report.requiredChecks) || !required.every(check =>
@@ -213,6 +264,7 @@ export async function inspectHandoffs({ root, candidate, base, receipts }) {
       covered.add(file);
     }
     handoffs.push({requirement: report.requirement, scope: report.scope, remaining: report.remaining,
+      ...(report.connectorImpact && {connectorImpact: report.connectorImpact}),
       receiptSha256: hash(readFileSync(receipt)), needsWindows: report.schema === 3});
   }
   const changed = (await git(root, ["diff", "--name-only", "--no-renames", "-z", base, candidate])).split("\0").filter(Boolean);

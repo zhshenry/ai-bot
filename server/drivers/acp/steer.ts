@@ -119,8 +119,8 @@ export function acpRequestSteering(running: () => boolean, send: (text: string) 
     const guidance = text.trim();
     if (!guidance || !running()) return "refused";
     try {
-      const answer = await send(guidance) as { outcome?: unknown } | null;
-      return answer?.outcome === "promptRequired" ? "refused" : "steered";
+      const answer = await send(guidance) as { outcome?: unknown;steered?:boolean;reason?:string } | null;
+      return answer?.outcome === "promptRequired" || answer?.steered===false || answer?.reason==="idle" ? "refused" : "steered";
     } catch (error) {
       return typeof (error as { code?: unknown } | null)?.code === "number" ? "refused" : "indeterminate";
     }

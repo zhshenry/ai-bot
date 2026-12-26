@@ -13,6 +13,7 @@ export interface DesktopPeerStatus {
   connected: boolean;
   state: "disconnected" | "connecting" | "ready" | "unavailable";
   account?: string;
+  cloudAvailable?: boolean;
   version?: string;
   requestId?: string;
   problem?: "version" | "protocol" | "account" | "offline" | "changed" | "login" | "restart";

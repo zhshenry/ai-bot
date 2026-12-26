@@ -26,14 +26,16 @@ interface Gate {
   row?: ReactNode;
   update?: ReactNode;
   menu?: ReactNode;
+  stateNote?: string;
 }
 const ConnectorContext = createContext<Gate>({ connect: action => action(), installed: false, checking: false });
 export const useConnectorPackage = () => useContext(ConnectorContext);
 
-export function ConnectorActions({ children }: { children?: ReactNode }) {
+export function ConnectorActions({ children, plain = false }: { children?: ReactNode; plain?: boolean }) {
   const { menu, update } = useConnectorPackage();
+  if (plain) return <>{update}{children}{menu}</>;
   if (!menu) return <>{children}</>;
-  return <div data-package-actions="" className="ms-auto flex max-w-full flex-wrap items-center justify-end gap-1.5 sm:gap-2 max-sm:[&_[data-app-action]]:px-2! max-sm:[&_[data-app-action]]:text-[12px]!">
+  return <div data-package-actions="" className="ms-auto flex max-w-full flex-wrap items-center justify-end gap-1.5 sm:gap-2">
     {update}{children}{menu}
   </div>;
 }
@@ -330,10 +332,15 @@ export function ConnectorPackage({ id, name, enabled: supported, enterpriseEnabl
   const label = !status ? checkError ?? "common.checking"
     : installed?.revoked ? "package.revoked" : installed && !installed.enabled ? "package.disabled"
     : status.removed ? "package.removed" : installed ? "package.installed" : legacy ? "package.legacy" : "package.notInstalled";
+  const note = !visible ? undefined : (installed?.enabled && !installed.revoked
+    ? t("package.versionNote", { version: installed.version })
+    : t("package.stateNote", { state: t(installed?.revoked ? "package.revokedShort" : installed && !installed.enabled ? "package.disabled"
+      : legacy ? "package.legacy" : "package.notInstalled") })) + (version ? ` → v${version}` : "");
   const gate: Gate = {
     status,
     installed: usable,
     checking,
+    stateNote: note,
     connect: (action, existing) => {
       if (checking || management.current || active.current) return;
       if (enabled === false || status?.configured === false || usable && !status?.missingDependency

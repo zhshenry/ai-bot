@@ -16,7 +16,7 @@ function configOptions(result: unknown): Record<string, unknown>[] {
   return Array.isArray(options) ? options.flatMap((entry) => { const value = record(entry); return value ? [value] : []; }) : [];
 }
 
-function selectValues(value: unknown): SelectValue[] {
+function selectValues(value: unknown, emptyDefault=false): SelectValue[] {
   const values: SelectValue[] = [];
   const seen = new Set<string>();
   const collect = (entries: unknown, provider?: string, depth = 0) => {
@@ -24,7 +24,7 @@ function selectValues(value: unknown): SelectValue[] {
     for (const raw of entries) {
       const entry = record(raw);
       if (!entry) continue;
-      const id = nonempty(entry.value);
+      const id = emptyDefault && entry.value==="" ? "default" : nonempty(entry.value);
       if (id && !seen.has(id)) {
         seen.add(id);
         const source = nonempty(entry.provider) ?? provider;
@@ -43,10 +43,10 @@ export function acpVariantOption(result: unknown): { configId: string; options: 
     && (entry.id === "effort" || entry.id === "reasoning_effort" || entry.id === "thought_level" || entry.id === "thinking"
       || entry.category === "thought_level" || entry.category === "thinking"));
   if (!option) return;
-  const currentValue = nonempty(option.currentValue);
+  const currentValue = option.id==="reasoning_effort" && option.currentValue==="" ? "default" : nonempty(option.currentValue);
   return {
     configId: option.id as string,
-    options: selectValues(option.options).map(({ id, label }) => ({ id, label })),
+    options: selectValues(option.options,option.id==="reasoning_effort").map(({ id, label }) => ({ id, label })),
     ...(currentValue ? { currentValue } : {}),
   };
 }

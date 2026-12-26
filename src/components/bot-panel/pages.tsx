@@ -10,6 +10,7 @@ import { ApiError, type AppState, type Bot } from "@/state/store";
 import { ActivityPanel as ExecutionRecords } from "../lazy-screens";
 import { RoutineEditor } from "../RoutinesPage";
 import { useBotEditor } from "../bot-settings/BotEditorContext";
+import { AppSkills } from "../bot-settings/AppSkills";
 import { OrgSkillsCard } from "../bot-settings/OrgSkillsCard";
 import { isRetiredWorkflowSource } from "../../../shared/retired-workflow";
 import { SkillReviewDialog, skillSwitchOn, useManagedSkills, type ManagedSkill } from "../bot-settings/SkillsSection";
@@ -185,6 +186,7 @@ export function SkillsPage({ bot }: PageContext) {
           ))}
         </Card>
       )}
+      <AppSkills key={bot.id} botId={bot.id}/>
       <OrgSkillsCard bot={bot} onAdded={() => void skills.refresh()} />
       {skills.reviewing && (
         <SkillReviewDialog

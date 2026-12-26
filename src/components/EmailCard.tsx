@@ -1,5 +1,5 @@
-import { AppDisconnect, CapabilityLine, ConnectionList, ConnectionRow, ConnectionTips } from "./DesktopConnections";
-import { ConnectorActions, ConnectorStatus, useConnectorPackage } from "./ConnectorPackage";
+import { AppDisconnect, CapabilityLine, ConnectionBlock, ConnectionHeader, ConnectionList, ConnectionRow, ConnectionTips, HeroAction } from "./DesktopConnections";
+import { useConnectorPackage } from "./ConnectorPackage";
 import { useCallback, useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { Check, Loader2, Mail, MoreHorizontal, Plus } from "lucide-react";
 
@@ -143,63 +143,89 @@ export function EmailCard({ refreshKey = 0, onConnection, onOpen, page = false }
   const description = connected ? accounts.map((account) => account.address).join(", ") : t("email.description");
   if (onOpen) return <AppCatalogRow attention={accounts.some(account => !!(account.problem || account.sendingProblem))} id="email" name={t("email.title")} icon={<EmailIcon />} connected={connected} onOpen={onOpen} data-email-state={status?.state ?? "loading"} />;
 
+  const menu = connected && (
+    <SidebarPopoverMenu
+      placement="below"
+      ariaLabel={t("email.menu")}
+      triggerClassName="shrink-0"
+      items={[
+        { key: "email-add", label: t("email.addAnother"), onSelect: addAccount },
+        ...accounts.map((account) => ({ key: `email-remove-${account.address}`, label: t("email.disconnect", { address: account.address }), onSelect: () => page ? setRemove(account) : void disconnect(account.address) })),
+      ]}
+      renderTrigger={() => <span className="inline-flex size-7 items-center justify-center rounded-full bg-control/80 text-ink hover:bg-raised-hover">{page ? <Mail size={15} aria-hidden="true" /> : <MoreHorizontal size={15} aria-hidden="true" />}</span>}
+    />
+  );
+  const hero = status === null ? (
+    loadFailed
+      ? <HeroAction quiet onClick={() => void load()}>{t("connectors.action.retry")}</HeroAction>
+      : <HeroAction quiet disabled aria-label={t("common.checking")}><Loader2 size={14} className="animate-spin" /></HeroAction>
+  ) : (
+    <div className="flex shrink-0 items-center gap-1.5">
+      {(!connected || open) && <HeroAction quiet={open} connect={!open || undefined} aria-expanded={open} onClick={() => open ? setOpen(false) : addAccount()}>{open ? t("common.cancel") : t("connectors.action.connect")}</HeroAction>}
+      {menu}
+    </div>
+  );
+  const issue = accounts.some((account) => !!(account.problem || account.sendingProblem));
+  const disconnectDialog = remove && <AppDisconnect name={remove.address} body={t("appDetails.emailDisconnect")} disabled={!accounts.some(a => a.address === remove.address && a.connectedAt === remove.connectedAt)}
+    onCancel={() => setRemove(undefined)} onConfirm={() => { setRemove(undefined); void disconnect(remove.address); }} />;
+  if (page) return (
+    <div data-app-tile="email" data-email-state={status?.state ?? "loading"} className="flex min-w-0 flex-col gap-5">
+      <ConnectionHeader name={t("email.title")} icon={<EmailIcon large />} action={hero} />
+      <AppDetailSection kind="capabilities"><CapabilityLine title={t("appDetails.mail")} line={t("email.description")} /></AppDetailSection>
+      <AppDetailSection kind="status"><ConnectionList>
+        <ConnectionBlock kind="email" icon={Mail} title={t("email.accounts")} connector
+          tone={connected ? issue ? "attention" : "ready" : "neutral"}
+          label={t(connected ? issue ? "desktopDetail.attention" : "apps.connected" : status === null ? "common.checking" : "apps.detail.disconnected")}>
+          {accounts.map((account) => {
+            const problem = account.problem ? account.sendingProblem ? "appDetails.mailBoth" : "appDetails.incoming" : account.sendingProblem ? "appDetails.outgoing" : null;
+            return <ConnectionRow key={`${account.address}:${account.connectedAt}`} title={account.address}
+              label={t(problem ?? "appDetails.mailReady")} tone={problem ? "attention" : "ready"} expanded={!!problem}>
+              <EmailMailbox compact account={account} onChanged={load} onDisconnect={() => setRemove(account)} />
+            </ConnectionRow>;
+          })}
+          {!connected && !open && <p role="status" className="connection-value-body">{status === null ? t("common.checking") : t("apps.detail.disconnected")}</p>}
+          {done && <p role="status" className="connection-value-body">{done}</p>}
+          {open && <div className="connection-value-body"><EmailConnectForm submit={connect} /></div>}
+          {error && <p role="alert" className="connection-value-body text-danger">{error}</p>}
+        </ConnectionBlock>
+      </ConnectionList></AppDetailSection>
+      <AppDetailSection kind="tips"><ConnectionTips items={[t("email.help")]} /></AppDetailSection>
+      {disconnectDialog}
+    </div>
+  );
   return (
-    <div data-app-tile="email" data-email-state={status?.state ?? "loading"} className={page ? "flex min-w-0 flex-col gap-5" : "flex min-w-0 flex-col rounded-xl px-2 py-2 transition-colors hover:bg-raised/40"}>
-      <div className={page ? "flex flex-wrap items-center gap-2 sm:gap-4" : "flex items-center gap-3"}>
-        <EmailIcon large={page} />
-        <div className={page ? "min-w-0 flex-auto" : "min-w-0 flex-1"}>
+    <div data-app-tile="email" data-email-state={status?.state ?? "loading"} className="flex min-w-0 flex-col rounded-xl px-2 py-2 transition-colors hover:bg-raised/40">
+      <div className="flex items-center gap-3">
+        <EmailIcon />
+        <div className="min-w-0 flex-1">
           <div className="flex min-w-0 items-center gap-1.5">
-            <span className={page ? "text-[20px] font-semibold leading-7 text-ink" : "truncate text-[14px] font-semibold leading-5 text-ink"}>{t("email.title")}</span>
-            {!page && connected && <Check size={13} strokeWidth={2.5} className="shrink-0 text-success" aria-label={t("apps.connected")} />}
+            <span className="truncate text-[14px] font-semibold leading-5 text-ink">{t("email.title")}</span>
+            {connected && <Check size={13} strokeWidth={2.5} className="shrink-0 text-success" aria-label={t("apps.connected")} />}
           </div>
-          {!page && <p className="truncate text-[13px] leading-[18px] text-ink-secondary" title={description}>{description}</p>}
+          <p className="truncate text-[13px] leading-[18px] text-ink-secondary" title={description}>{description}</p>
         </div>
-        <ConnectorActions>{status === null ? (
-          loadFailed
-            ? <button type="button" data-app-action={page || undefined} onClick={() => void load()} className={EMAIL_PILL}>{t("connectors.action.retry")}</button>
-            : <button type="button" data-app-action={page || undefined} disabled className={EMAIL_PILL} aria-label={t("common.checking")}><Loader2 size={14} className="animate-spin" /></button>
-        ) : (
-          <div className="flex shrink-0 items-center gap-1.5">
-            {(!connected || open) && <button type="button" data-app-action={page || undefined} data-app-connect={page && !open || undefined} onClick={() => open ? setOpen(false) : addAccount()} className={EMAIL_PILL} aria-expanded={open}>{open ? t("common.cancel") : t("connectors.action.connect")}</button>}
-            {connected && (
-              <SidebarPopoverMenu
-                placement="below"
-                ariaLabel={t("email.menu")}
-                triggerClassName="shrink-0"
-                items={[
-                  { key: "email-add", label: t("email.addAnother"), onSelect: addAccount },
-                  ...accounts.map((account) => ({ key: `email-remove-${account.address}`, label: t("email.disconnect", { address: account.address }), onSelect: () => page ? setRemove(account) : void disconnect(account.address) })),
-                ]}
-                renderTrigger={() => <span className="inline-flex size-7 items-center justify-center rounded-full bg-control/80 text-ink hover:bg-raised-hover">{page ? <Mail size={15} aria-hidden="true" /> : <MoreHorizontal size={15} aria-hidden="true" />}</span>}
-              />
-            )}
-          </div>
-        )}</ConnectorActions>
+        <div className="flex shrink-0 items-center gap-1.5">
+          {status === null ? (loadFailed
+            ? <button type="button" onClick={() => void load()} className={EMAIL_PILL}>{t("connectors.action.retry")}</button>
+            : <button type="button" disabled className={EMAIL_PILL} aria-label={t("common.checking")}><Loader2 size={14} className="animate-spin" /></button>)
+            : <>
+              {(!connected || open) && <button type="button" onClick={() => open ? setOpen(false) : addAccount()} className={EMAIL_PILL} aria-expanded={open}>{open ? t("common.cancel") : t("connectors.action.connect")}</button>}
+              {menu}
+            </>}
+        </div>
       </div>
-      {page && <AppDetailSection kind="capabilities"><CapabilityLine title={t("appDetails.mail")} line={t("email.description")} /></AppDetailSection>}
-      <AppDetailSection kind="status" page={page}>
-        {page && !connected && <><p>{status === null ? t("common.checking") : t("apps.detail.disconnected")}</p><ConnectorStatus standalone /></>}
-      <div className={page ? "flex min-w-0 flex-col gap-3" : "flex flex-col gap-3 ps-[52px]"}>
+      <div className="flex flex-col gap-3 ps-[52px]">
+        {accounts.map((account) => <EmailMailbox key={`${account.address}:${account.connectedAt}`} compact account={account} onChanged={load} />)}
         {done && <p role="status" className="mt-1.5 text-[12px] text-ink-secondary">{done}</p>}
-        {page && connected ? <ConnectionList connector>{accounts.map(account => {
-          const issue = account.problem ? account.sendingProblem ? "appDetails.mailBoth" : "appDetails.incoming" : account.sendingProblem ? "appDetails.outgoing" : null;
-          return <ConnectionRow key={`${account.address}:${account.connectedAt}`} title={account.address} icon={Mail} stacked
-            label={t(issue ?? "appDetails.mailReady")} tone={issue ? "attention" : "ready"} expanded={!!issue}>
-            <EmailMailbox compact account={account} onChanged={load} onDisconnect={() => setRemove(account)} />
-          </ConnectionRow>;
-        })}</ConnectionList> : accounts.map((account) => <EmailMailbox key={`${account.address}:${account.connectedAt}`} compact account={account} onChanged={load} />)}
         {error && <p role="alert" className="text-[12px] text-danger">{error}</p>}
-        {open && <EmailConnectForm submit={connect} footer={!page && <p className="text-[12px] leading-relaxed text-ink-secondary">{t("email.help")}</p>} />}
+        {open && <EmailConnectForm submit={connect} footer={<p className="text-[12px] leading-relaxed text-ink-secondary">{t("email.help")}</p>} />}
         {connected && !open && (
           <button type="button" onClick={addAccount} className="inline-flex items-center gap-1 self-start text-[12px] text-ink-secondary hover:text-ink">
             <Plus size={12} aria-hidden="true" />{t("email.addAnotherAddress")}
           </button>
         )}
       </div>
-      </AppDetailSection>
-      {page && <AppDetailSection kind="tips"><ConnectionTips items={[t("email.help")]} /></AppDetailSection>}
-      {remove && <AppDisconnect name={remove.address} body={t("appDetails.emailDisconnect")} disabled={!accounts.some(a => a.address === remove.address && a.connectedAt === remove.connectedAt)}
-        onCancel={() => setRemove(undefined)} onConfirm={() => { setRemove(undefined); void disconnect(remove.address); }} />}
+      {disconnectDialog}
     </div>
   );
 }

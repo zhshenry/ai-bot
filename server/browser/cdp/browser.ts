@@ -34,6 +34,7 @@ export interface BrowserOptions {
   screen?: { width: number; height: number } | null;
   /** Tabs hold HTTP authentication challenges for an answer instead of failing them. */
   handleAuth?: boolean;
+  fetchPolicy?: TargetSetup["fetchPolicy"];
   /** The person's own browser: only tabs this driver opens are attached to; theirs are left alone. */
   ownTabsOnly?: boolean;
   timeoutMs?: number;
@@ -67,7 +68,7 @@ export class CdpBrowser implements PageHost {
     this.#options = options;
     const identity = options.identity ? identityOverride(options.identity, options.acceptLanguage) : null;
     const headless = options.headless ?? true;
-    this.setup = { identity, focusEmulation: headless, interceptFileChooser: headless, handleAuth: options.handleAuth === true, noPasskeys: headless };
+    this.setup = { identity, focusEmulation: headless, interceptFileChooser: headless || !!options.fetchPolicy, fetchPolicy: options.fetchPolicy, handleAuth: options.handleAuth === true, noPasskeys: headless };
     this.#viewport = options.viewport === undefined ? (headless ? VIEWPORT : null) : options.viewport;
     this.downloads = options.downloadDir
       ? new Downloads(connection.root, options.downloadDir, { ownerOf: (frameId) => this.#ownerOf(frameId), ...(options.downloadLimits ? { limits: options.downloadLimits } : {}) })
@@ -78,7 +79,9 @@ export class CdpBrowser implements PageHost {
   static async connect(transport: CdpTransport, options: BrowserOptions = {}): Promise<CdpBrowser> {
     const connection = new CdpConnection(transport, { defaultTimeoutMs: options.timeoutMs ?? 30_000, firstId: 1 });
     const browser = new CdpBrowser(connection, options);
-    await browser.#start();
+    const detach = options.fetchPolicy?.detach;
+    if (detach) connection.onClose(detach);
+    try { await browser.#start(); } catch (error) { detach?.(); throw error; }
     return browser;
   }
 
@@ -121,7 +124,7 @@ export class CdpBrowser implements PageHost {
       return;
     }
     if (info.type !== "page") {
-      if (sessionKindOf(info.type) === "worker") setUpWorkerSession(session, this.setup.identity);
+      if (sessionKindOf(info.type) === "worker") setUpWorkerSession(session, this.setup.identity, this.setup.fetchPolicy);
       else releaseSession(session);
       return;
     }

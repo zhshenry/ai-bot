@@ -2,7 +2,7 @@
   "name": "ai-bot",
   "productName": "AI Bot",
   "private": true,
-  "version": "0.3.0-rc.6",
+  "version": "0.4.0-rc.1",
   "aiBotUpstream": {
     "repository": "https://github.com/milind-soni/OpenMausBot",
     "commit": "134cc5f8c4ab79a8c7be71d834ab6765ae8286dd",
@@ -99,6 +99,7 @@
     "test:island-ui": "node --experimental-strip-types scripts/verify-island-feedback.mjs"
   },
   "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "0.3.358",
     "@clack/prompts": "1.7.0",
     "@codemirror/lang-sql": "6.10.0",
     "@codemirror/language": "6.13.1",

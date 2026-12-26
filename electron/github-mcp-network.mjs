@@ -104,6 +104,12 @@ export async function startGithubMcpNetwork(network, githubFallback) {
           && (!encoding || /^identity$/i.test(encoding))) {
         for (const key of ["etag", "content-range", "content-length"]) if (reply.headers.has(key)) output[key] = reply.headers.get(key);
       }
+      if (req.method === "GET" && url.origin === "https://github.com"
+          && /^\/(openai\/codex|earendil-works\/pi)\/releases\/download\//.test(url.pathname)
+          && [301, 302, 303, 307, 308].includes(reply.status)) {
+        const next = URL.parse(reply.headers.get("location"));
+        if (next?.origin === "https://release-assets.githubusercontent.com" && !next.username && !next.password && !next.hash) output.location = next.href;
+      }
       res.writeHead(reply.status, output);
       if (!reply.ok || !reply.body) {
         res.end();

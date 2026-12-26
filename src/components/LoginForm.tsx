@@ -15,6 +15,7 @@ const LABEL = "flex flex-col gap-1 text-[12px] font-medium text-ink-secondary";
 export function LoginForm({
   site,
   initialName = "",
+  initialReadOnly = false,
   username = true,
   replacing = false,
   submitLabel,
@@ -25,6 +26,7 @@ export function LoginForm({
 }: {
   site?: { value: string; nameLimit: number; host: string | null; onChange: (value: string) => void };
   initialName?: string;
+  initialReadOnly?: boolean;
   username?: boolean;
   replacing?: boolean;
   submitLabel: string;
@@ -35,6 +37,7 @@ export function LoginForm({
 }) {
   const id = useId();
   const [name, setName] = useState(initialName);
+  const [readOnly, setReadOnly] = useState(initialReadOnly);
   const [user, setUser] = useState("");
   const [password, setPassword] = useState("");
   const [totp, setTotp] = useState("");
@@ -48,7 +51,7 @@ export function LoginForm({
     setPending(true);
     setError(null);
     try {
-      await onSubmit({ ...(site && name.trim() !== initialName ? { name: name.trim() } : {}), username: user.trim(), password, totp: totp.trim() });
+      await onSubmit({ ...(site && readOnly !== initialReadOnly ? { readOnly } : {}), ...(site && name.trim() !== initialName ? { name: name.trim() } : {}), username: user.trim(), password, totp: totp.trim() });
       setPassword("");
       setTotp("");
     } catch (cause) {
@@ -96,6 +99,10 @@ export function LoginForm({
           onChange={(event) => setTotp(event.target.value)} disabled={pending} className={FIELD} aria-describedby={`${id}-totp`} />
         <span id={`${id}-totp`} className="text-[12px] font-normal leading-snug text-ink-tertiary">{t("logins.totpHint")}</span>
       </label>
+      {site && <label className="flex items-center gap-2 text-[13px]">
+        <input type="checkbox" checked={readOnly} onChange={event => setReadOnly(event.target.checked)} disabled={pending} />
+        {t("managed.vaultRead")}
+      </label>}
       {children}
       <p className="flex items-start gap-1 text-[12px] leading-snug text-ink-tertiary">
         <LockKeyhole size={11} aria-hidden="true" className="mt-[3px] shrink-0" /> {t("logins.private")}

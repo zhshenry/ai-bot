@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
-import { parseAskQuestions, questionAnswersById } from "../../shared/ask-question.ts";
+import { desktopPermission } from "./desktop-permission.ts";
 import { redactSecretsInText } from "../../shared/redact.ts";
 import type { NativeCliApps } from "../native-cli-apps.ts";
 import type { WorkBuddyControl } from "./workbuddy-control.ts";
@@ -11,6 +11,7 @@ export async function continueWorkBuddyChat(input: {
   answer: Run[4]; settled: Run[5]; activity: Run[6];
 }) {
   const jobId = randomUUID(), fields = { sessionId: input.sessionId, project: input.project, jobId };
+  const running = new Set<string>();
   const pending = new Set<string>(), answered = new Set<string>();
   const base = () => ({ eventId: randomUUID(), provider: "workbuddy", providerInstanceId: "workbuddy-desktop", threadId: jobId, createdAt: new Date().toISOString() });
   let dispatched = false, text = "", inputFailed = false;
@@ -28,21 +29,33 @@ export async function continueWorkBuddyChat(input: {
       if (inputFailed) throw new Error("WorkBuddy input response was not confirmed.");
       if (state.overflow) throw new Error("WorkBuddy input requests exceeded the supported budget.");
       text = redactSecretsInText(state.text ?? "");
+      for (const update of state.updates ?? []) {
+        if (!update.id) continue;
+        const item = { ...base(), itemId: update.id, itemType: "tool" as const };
+        if (!running.has(update.id)) {
+          input.activity?.({ ...item, type: "item.started", title: redactSecretsInText(update.title || "WorkBuddy") });
+          running.add(update.id);
+        }
+        if (update.type === "tool_call_update") input.activity?.({ ...item, type: "item.updated" });
+        if (["completed", "failed", "cancelled"].includes(update.status)) {
+          input.activity?.({ ...item, type: "item.completed", ok: update.status === "completed" });
+          running.delete(update.id);
+        }
+      }
       for (const request of state.pending ?? []) {
         if (answered.has(request.requestId) || pending.has(request.requestId)) continue;
         pending.add(request.requestId); answered.add(request.requestId);
         const toolCall = request.request?.toolCall, raw = toolCall?.rawInput ?? request.request;
-        const questions = request.type === "questionRequest" ? parseAskQuestions(raw) : null;
-        if (request.type === "questionRequest" && !questions) throw new Error("Answer this input in WorkBuddy itself.");
-        const tool = typeof raw?.name === "string" ? raw.name : request.type === "questionRequest" ? "WorkBuddy question" : "WorkBuddy tool";
-        void input.answer({ ...base(), type: "request.opened", requestId: request.requestId, tool, requestType: questions ? "question" : "permission",
-          summary: redactSecretsInText(JSON.stringify(raw ?? {})).slice(0, 32000), requiresExplicitApproval: !questions, ...(questions ? { questions } : {}) }).then(async decision => {
+        const question = request.type === "questionRequest";
+        const tool = typeof raw?.name === "string" ? raw.name : typeof toolCall?.title === "string" ? toolCall.title : question ? "WorkBuddy question" : "WorkBuddy tool";
+        const allowSession = request.request?.options?.some((option: { kind?: string }) => option.kind === "allow_always");
+        void desktopPermission(input.answer, { ...base(), requestId: request.requestId }, tool, raw ?? {}, { question, allowSession }).then(async result => {
           if (!pending.has(request.requestId)) return;
           input.access.assert();
-          const answers = questions && decision.behavior === "answer" && decision.message ? questionAnswersById(decision.message, questions.map(question => ({ id: question.question, question }))) : undefined;
-          const allow = questions ? !!answers && Object.keys(answers).length === questions.length : decision.behavior === "allow";
-          await input.access.request("answer", { ...fields, requestId: request.requestId, allow, ...(answers && allow ? { answer: answers } : {}) });
-          settle(request.requestId, allow ? decision.behavior : "deny");
+          const allow = result.allow && (!result.question || question || !result.answers);
+          await input.access.request("answer", { ...fields, requestId: request.requestId, allow,
+            ...(result.always ? { always: true } : {}), ...(result.answers && allow ? { answer: result.answers } : {}) });
+          settle(request.requestId, allow ? question ? "answer" : "allow" : "deny");
         }).catch(() => { inputFailed = true; settle(request.requestId, "deny"); });
       }
       const nativePending = new Set((state.pending ?? []).map((request: any) => request.requestId));

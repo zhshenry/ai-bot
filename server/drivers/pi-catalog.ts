@@ -5,6 +5,8 @@ interface PiModelEntry {
   id: string;
   name?: string;
   contextWindow?: number;
+  reasoning?: boolean;
+  thinkingLevelMap?: Record<string,unknown>;
 }
 
 interface PiModelsResponse {
@@ -22,8 +24,11 @@ export function piCatalogFromFrame(frame: unknown, fallbackDefault: string): Mod
     if (!m?.provider || !m?.id) continue;
     const id = `${m.provider}/${m.id}`;
     const contextWindow = m.contextWindow;
+    const efforts = ["none","low","medium","high","xhigh","max"] as const;
+    const effortLevels = m.reasoning === false ? [] : m.thinkingLevelMap ?
+      efforts.filter(level=>m.thinkingLevelMap?.[level === "none" ? "off" : level] != null) : undefined;
     options.push({
-      id, label: m.name ?? m.id, custom: true, source: "cli", provider: m.provider,
+      id, label: m.name ?? m.id, ...(effortLevels ? {effortLevels} : {}), custom: true, source: "cli", provider: m.provider,
       ...(typeof contextWindow === "number" && Number.isFinite(contextWindow) && contextWindow > 0 ? { contextWindow } : {}),
     });
   }

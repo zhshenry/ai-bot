@@ -32,23 +32,77 @@ export function connectorTransport(target: string): typeof fetch {
   };
 }
 
+export class MissingCatalog extends Error {
+  readonly path: string;
+  constructor(path: string) {
+    super(`Catalog not found: ${path}`);
+    this.path = path;
+  }
+}
+
+const OPTIONAL_CATALOG_FILES = new Set([
+  "connectors-v2.json",
+  "applications.json",
+  "connectors-v3.json",
+  "applications-v4.json",
+  "connectors-v4.json",
+]);
+
+export interface ReadAssetOptions {
+  /** Monotonic public catalog version floor: when >= 2, missing connectors-v2.json must never downgrade to V1. */
+  minimumPublicVersion?: number;
+}
+
+export async function readLegacyCatalogWithVersion(
+  source: PublicSource,
+  limit: number,
+  signal: AbortSignal,
+  minimumPublicVersion = 0,
+): Promise<{ bytes: Buffer; catalogVersion: 1 | 2 }> {
+  if (source.kind !== "enterprise" && source.base === publicConnectorSource.base) {
+    try {
+      const bytes = await readPublicAsset(source.base, "connectors-v2.json", limit, signal);
+      return { bytes, catalogVersion: 2 };
+    } catch (error) {
+      if (!(error instanceof MissingCatalog)) throw error;
+      if (minimumPublicVersion >= 2) {
+        throw new ConnectorFailure("catalogRollback", "Public V2 catalog missing after V2 was accepted");
+      }
+    }
+  }
+  const bytes = await readAsset(source, "connectors.json", limit, signal, undefined, { minimumPublicVersion });
+  return { bytes, catalogVersion: 1 };
+}
+
 export async function readAsset(source: PublicSource, path: string, limit: number, signal: AbortSignal,
-  progress?: (bytes: number) => void): Promise<Buffer> {
+  progress?: (bytes: number) => void, options?: ReadAssetOptions): Promise<Buffer> {
   if (source.kind !== "enterprise") {
     if (path === "connectors.json" && source.base === publicConnectorSource.base) {
       try {
         return await readPublicAsset(source.base, "connectors-v2.json", limit, signal, progress);
       } catch (error) {
         if (!(error instanceof MissingCatalog)) throw error;
+        if ((options?.minimumPublicVersion ?? 0) >= 2) {
+          throw new ConnectorFailure("catalogRollback", "Public V2 catalog missing after V2 was accepted");
+        }
       }
     }
     return readPublicAsset(source.base, path, limit, signal, progress);
   }
   if (source.base.startsWith("file:")) {
     const root = await realpath(fileURLToPath(source.base));
-    if (!/^(?:(?:connectors|applications|connectors-v3)\.json|([a-z][a-z0-9-]{0,63})\/\1-\d+\.\d+\.\d+\.aibot)$/.test(path)) throw new Error("Invalid enterprise asset");
+    if (!/^(?:(?:connectors|applications|connectors-v3|applications-v4|connectors-v4)\.json|([a-z][a-z0-9-]{0,63})\/\1-\d+\.\d+\.\d+\.aibot)$/.test(path))
+      throw new Error("Invalid enterprise asset");
     const file = resolve(root, path);
-    const stat = await lstat(file);
+    let stat;
+    try {
+      stat = await lstat(file);
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException)?.code === "ENOENT" && OPTIONAL_CATALOG_FILES.has(path)) {
+        throw new MissingCatalog(path);
+      }
+      throw error;
+    }
     if (!stat.isFile() || stat.size > limit || await realpath(file) !== file) throw new Error("Invalid enterprise file");
     const bytes = await readFile(file, { signal });
     if (bytes.length > limit) throw new Error("Enterprise asset too large");
@@ -69,8 +123,6 @@ export async function readPackageAsset(source: PublicSource, path: string, url: 
   const target = releaseUrl(url);
   return download(target, path, bytes, AbortSignal.any([signal, AbortSignal.timeout(30000)]), progress, enterpriseFetch, true);
 }
-
-class MissingCatalog extends Error {}
 
 export async function readPublicAsset(base: string, path: string, limit: number, signal: AbortSignal,
   progress?: (bytes: number) => void, transport?: typeof fetch): Promise<Buffer> {
@@ -96,9 +148,9 @@ async function download(url: URL, path: string, limit: number, signal: AbortSign
     if (response.status !== 200 || response.redirected || (exact && response.headers.has("content-length")
       && Number(response.headers.get("content-length")) !== limit) || !response.body || Number(response.headers.get("content-length")) > limit) {
       await response.body?.cancel();
+      if (response.status === 404 && OPTIONAL_CATALOG_FILES.has(path)) throw new MissingCatalog(path);
       if (transport === enterpriseFetch && url.origin === "https://openx.huawei.com" && response.status !== 200)
         throw new ConnectorFailure("openxHttp", "OpenX HTTP " + response.status);
-      if (response.status === 404 && path === "connectors-v2.json") throw new MissingCatalog();
       throw new Error("Invalid connector download");
     }
     const chunks: Buffer[] = [];

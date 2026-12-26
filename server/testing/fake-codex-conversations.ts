@@ -15,6 +15,7 @@ if (process.argv.includes("proxy")) {
 }
 const file = process.env.FAKE_CODEX_CONVERSATIONS!;
 const send = (message: unknown) => process.stdout.write(`${JSON.stringify({ jsonrpc: "2.0", ...message as object })}\n`);
+let transient: any;
 let threadId = "", turnId = "";
 const notify = (method: string, params: object) => send({ method, params: { threadId, turnId, ...params } });
 const page = (data: any[], params: any) => {
@@ -26,7 +27,7 @@ for await (const line of createInterface({ input: process.stdin })) {
   const { id, method, params = {} } = JSON.parse(line);
   if (id === undefined) continue;
   if (process.env.FAKE_CODEX_CALL_LOG) appendFileSync(process.env.FAKE_CODEX_CALL_LOG, `${JSON.stringify({ pid: process.pid, method, params, home: process.env.CODEX_HOME })}\n`);
-  const stored = JSON.parse(readFileSync(file, "utf8"));
+  const stored = transient ?? JSON.parse(readFileSync(file, "utf8"));
   const thread = stored.threads.find((thread: any) => thread.id === params.threadId);
   const reply = (result: unknown) => send({ id, result });
   const missing = () => send({ id, error: { code: -32600, message: "no rollout found for thread id" } });
@@ -36,7 +37,36 @@ for await (const line of createInterface({ input: process.stdin })) {
     case "model/list": reply(page(stored.models ?? [{ id: "native-model", model: "native-model", displayName: "Native model", isDefault: true, supportedReasoningEfforts: [] }], params)); break;
     case "account/read": reply({ account: stored.account ?? null, requiresOpenaiAuth: false }); break;
     case "thread/list": reply(page(stored.threads, params)); break;
+    case "thread/fork":
+      if (!thread) missing();
+      else {
+        const copy = { ...thread, id: thread.id + "-fork" };
+        stored.threads.push(copy);
+        writeFileSync(file, JSON.stringify(stored));
+        reply({ thread: copy });
+      }
+      break;
+    case "thread/compact/start": {
+      if (!thread || threadId !== thread.id) { missing(); break; }
+      reply({});
+      turnId = crypto.randomUUID();
+      notify("turn/started", { turn: { id: turnId, status: "inProgress" } });
+      notify("item/completed", { threadId: "wrong", item: { type: "contextCompaction" } });
+      notify("item/completed", { turnId: "wrong", item: { type: "contextCompaction" } });
+      notify("turn/completed", { turn: { id: "wrong", status: "completed" } });
+      if (stored.compact === "hang") break;
+      await new Promise(resolve => setTimeout(resolve, 80));
+      if (stored.compact !== "missing") notify("item/completed", { item: { type: "contextCompaction" } });
+      notify("turn/completed", { turn: { id: turnId, status: stored.compact === "failed" ? "failed" : "completed" } });
+      break;
+    }
     case "thread/name/set":
+      if (stored.emptyRollout) {
+        stored.emptyRollout--;
+        writeFileSync(file, JSON.stringify(stored));
+        send({ id, error: { code: -32600, message: "rollout file is empty" } });
+        break;
+      }
       if (!thread) { missing(); break; }
       if (!stored.ignoreRename) { thread.name = params.name; writeFileSync(file, JSON.stringify(stored)); }
       reply({}); break;
@@ -64,7 +94,8 @@ for await (const line of createInterface({ input: process.stdin })) {
       const created = { id: crypto.randomUUID(), cwd: params.cwd, model: params.model, modelProvider: params.modelProvider, status: { type: "idle" } };
       stored.threads.push(created);
       stored.turns[created.id] = [];
-      writeFileSync(file, JSON.stringify(stored));
+      if (params.ephemeral) transient = stored;
+      else writeFileSync(file, JSON.stringify(stored));
       reply({ thread: created, model: created.model, modelProvider: created.modelProvider, sandbox: { type: "dangerFullAccess" } });
       break;
     }
@@ -92,7 +123,7 @@ for await (const line of createInterface({ input: process.stdin })) {
       const prior = stored.turns[threadId].flatMap((turn: any) => turn.items).filter((item: any) => item.type === "userMessage").flatMap((item: any) => item.content.map((part: any) => part.text)).join("|");
       const answer = `context:${prior};task:${text};instructions:${stored.instructions}`;
       stored.turns[threadId].push({ id: turnId, status: "completed", items: [{ id: "user", type: "userMessage", content: [{ type: "text", text }] }, { id: "answer", type: "agentMessage", text: answer }] });
-      writeFileSync(file, JSON.stringify(stored));
+      if (!transient) writeFileSync(file, JSON.stringify(stored));
       notify("item/completed", { item: { id: "answer", type: "agentMessage", text: answer } });
       notify("turn/completed", { turn: { id: turnId, status: "completed" } });
       break;

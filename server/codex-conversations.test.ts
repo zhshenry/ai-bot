@@ -22,6 +22,37 @@ const calls = (): any[] => {
 };
 const query = (action: "list" | "read" | "bind" | "unbind" | "bindings", threadId?: string, turn = parent) => apps().conversations!({ application: "codex", action, threadId }, turn, signal());
 
+it("checks the real source before fork and compaction and retries only empty rollouts", async () => {
+  const desk = apps();
+  expect(await desk.historyAction!("codex", "alpha", "fork", parent, signal())).toEqual({ status: "forked", threadId: "alpha-fork" });
+  expect(await desk.historyAction!("codex", "beta", "compact", parent, signal())).toEqual({ status: "compacted", threadId: "beta" });
+  save({ ...state(), emptyRollout: 2 });
+  const renamed = await desk.control!({ application: "codex", action: "rename", threadId: "alpha", title: "renamed" }, parent, signal(), async () => true);
+  expect(renamed.ok, renamed.text).toBe(true);
+  expect(calls().filter(call => call.method === "thread/name/set")).toHaveLength(3);
+  save({ ...state(), reportedHome: scratch });
+  await expect(desk.historyAction!("codex", "alpha", "fork", parent, signal())).rejects.toThrow("profile");
+  expect(calls().filter(call => call.method === "thread/fork")).toHaveLength(1);
+});
+
+it.each(["failed", "missing"])("refuses to report successful compaction after a %s receipt", async compact => {
+  save({ ...state(), compact });
+  await expect(apps().historyAction!("codex", "alpha", "compact", parent, signal())).rejects.toThrow(/compaction/i);
+  expect(calls().filter(call => call.method === "thread/compact/start")).toHaveLength(1);
+});
+
+it("releases the Codex session lock after an incomplete compaction is cancelled", async () => {
+  save({ ...state(), compact: "hang" });
+  const controller = new AbortController();
+  const action = apps().historyAction!("codex", "alpha", "compact", parent, controller.signal);
+  const result = expect(action).rejects.toThrow(/cancel/i);
+  await expect.poll(() => calls().some(call => call.method === "thread/compact/start"), { timeout: 8000 }).toBe(true);
+  controller.abort();
+  await result;
+  save({ ...state(), compact: "ok" });
+  expect(await apps().historyAction!("codex", "alpha", "compact", parent, signal())).toEqual({ status: "compacted", threadId: "alpha" });
+});
+
 it("does not manufacture notLoaded when native runtime status is missing", () => {
   expect(codexConversation({ id: "missing-status", cwd: "C:/fixture", modelProvider: "fixture" }).status).toBe("unknown");
 });
@@ -317,6 +348,26 @@ describe("Codex native conversation management", () => {
     expect(JSON.parse(result.text).createdConversation).toMatchObject({ history: "unverified", desktopSync: "unverified" });
     expect(calls().filter(c => c.method === "thread/start")).toHaveLength(1);
     expect(calls().filter(c => c.method === "turn/start")).toHaveLength(1);
+  });
+
+  it("keeps native auth and instructions for creation and delegates without adding temporary history", async () => {
+    save({ ...state(), allowCreate: true, models });
+    writeFileSync(join(environment.CODEX_HOME, "auth.json"), JSON.stringify({ OPENAI_API_KEY: "fixture" }));
+    writeFileSync(join(environment.CODEX_HOME, "AGENTS.md"), "temporary test instructions");
+    const persistent = await select({ create: true, projectPath: scratch });
+    expect(persistent.ok, persistent.text).toBe(true);
+    expect(JSON.parse(persistent.text).createdConversation.history).toBe("verified");
+    const before = state().threads.length;
+    const result = await apps().run("codex", "one-off", parent, signal(), async () => ({ behavior: "allow" }));
+    expect(result.ok, result.text).toBe(true);
+    const starts = calls().filter(c => c.method === "thread/start");
+    expect(starts.map(c => c.params.ephemeral)).toEqual([false, true]);
+    for (const start of starts) {
+      expect(start.home).toBe(environment.CODEX_HOME);
+      expect(start.params.threadSource).toBe("user");
+      expect(start.params).not.toHaveProperty("approvalsReviewer");
+    }
+    expect(state().threads.length).toBe(before);
   });
 
   it("lists selectable native IDs and creates a persistent conversation with the requested options", async () => {

@@ -11,8 +11,8 @@ export function nativeAppVersion(driver: string, cli: string, banner: string): s
   const app = NATIVE_APPS.find(item => item.driverKind === driver && item.source === source);
   const id = app?.instanceId === "cursor" ? "grok" : app?.instanceId;
   if (!id || !isPublicConnectorId(id) || !hasAdapter(id) || !localConnectorAllows(id, "discover")) return banner;
-  const tokens = banner.slice(0, 512).match(/\b(?:claude|code|codex|cli|grok|build|cursor|agent|dsh|deepseek|hermes|pi|traecli|trae|qodercn|qoder|cn|codebuddy|workbuddy|version|v?\d+\.\d+\.\d+(?:-[\w.-]+)?(?:\+[\w.-]+)?)\b/gi) ?? [];
-  const version = runAdapter(id, "cliVersion", { tokens });
+  const tokens = banner.slice(0, 512).match(/\b(?:claude|code|codex|cli|grok|build|cursor|agent|dsh|deepseek|hermes|pi|traecli|trae|qoderclicn|qodercn|qoder|cn|cbc|codebuddy|workbuddy|version|v?\d+\.\d+\.\d+(?:-[\w.-]+)?(?:\+[\w.-]+)?)\b/gi) ?? [];
+  const version = runAdapter(id, "cliVersion", { tokens: tokens.map(token => /^qoderclicn$/i.test(token) ? "qodercn" : token) });
   if (version === null) return banner;
   if (typeof version !== "string" || !/^\d+\.\d+\.\d+(?:-[\w.-]+)?(?:\+[\w.-]+)?$/.test(version)
     || !tokens.some(value => value.replace(/^v/i, "") === version)) throw new Error("Invalid CLI version mapping");

@@ -3,12 +3,25 @@ import { createHash } from "node:crypto";
 import { homedir } from "node:os";
 import { isAbsolute, join, resolve } from "node:path";
 import { parse as parseYaml } from "yaml";
+import { hermesDirectory, nativeCredentials } from "./native-cli-account.ts";
 import { parseToml } from "./toml-lite.ts";
 import type { NativeCliConfigInfo, NativeCliKind } from "../shared/native-cli.ts";
 import { CLAUDE_MODEL_ID, claudeModelExtras } from "./drivers/claude-model-extras.ts";
 
 const object = (value: unknown): Record<string, unknown> => value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
 const text = (value: unknown): string | undefined => typeof value === "string" && value.trim() && value.length < 512 && !/[\r\n\0]/.test(value) ? value.trim() : undefined;
+
+function dshRoute(patches:unknown) {
+  if (!Array.isArray(patches)) return;
+  for(const id of ["acp","agent-default-model"]){
+    const row=patches.findLast(p=>p?.id===id || p?.name==="@deepseek-ai/dsh-"+id);
+    if(!row || row.disabled===true) continue;
+    const route=row.config?.route ?? row.config;
+    const model=route?.model;
+    const pair=Array.isArray(model)?model:[route?.provider,model];
+    if(pair.length===2 && pair.every(part=>text(part) && /^[\w.:/-]+$/.test(part))) return pair.join("/");
+  }
+}
 
 function folder(value: string | undefined, home: string, fallback: string): string {
   const path = value?.trim();
@@ -24,9 +37,9 @@ export function nativeCliConfig(kind: NativeCliKind, env: NodeJS.ProcessEnv): Na
     cursorAgent: folder(env.CURSOR_CONFIG_DIR, home, ".cursor"),
     piAgent: folder(env.PI_CODING_AGENT_DIR, home, ".pi/agent"),
     deepseekAgent: folder(env.DSH_HOME, home, ".dsh"),
-    hermesAgent: folder(env.HERMES_HOME, home, ".hermes"),
+    hermesAgent: kind === "hermesAgent" ? hermesDirectory(env) : "",
     traeAgent: folder(env.TRAECLI_HOME, home, ".trae"),
-    qoderCnAgent: folder(env.QODERCN_CONFIG_DIR, home, ".qoder-cn"),
+    qoderCnAgent: folder(env.QODERCN_CONFIG_DIR, env.QODERCN_CLI_HOME || home, ".qoder-cn"),
     workbuddyCodeAgent: folder(env.CODEBUDDY_CONFIG_DIR, home, ".codebuddy"),
   };
   const directory = dirs[kind];
@@ -35,12 +48,17 @@ export function nativeCliConfig(kind: NativeCliKind, env: NodeJS.ProcessEnv): Na
   for (const [key, value] of Object.entries(env).sort(([a], [b]) => a.localeCompare(b))) {
     if (/MODEL|PROVIDER|BASE_URL|CONFIG_DIR|_HOME$/.test(key)) scope.update(`${key}=${value}\n`);
   }
-  const read = (file: string, format: "json" | "toml" | "yaml" | "env" = "json") => {
+  const read = (file: string, format: "json" | "toml" | "yaml" | "env" | "cordis" = "json") => {
     try {
       const path = isAbsolute(file) ? file : join(directory, file);
       const contents = readFileSync(path, "utf8");
       const stat = statSync(path);
       scope.update(`${path}:${stat.mtimeMs}:${stat.size}\n`);
+      if(format==="cordis"){
+        const model=dshRoute(parseYaml(contents,{customTags:[{tag:"tag:yaml.org,2002:js",resolve:()=>null}]}));
+        if(model) found=true;
+        return object({model});
+      }
       if (format === "env") {
         const present = /^[ \t]*(?:export[ \t]+)?[A-Z][A-Z0-9_]*(?:KEY|TOKEN|URL|MODEL|PROVIDER)[A-Z0-9_]*[ \t]*=[ \t]*[^\s#]/m.test(contents);
         found ||= present;
@@ -127,12 +145,27 @@ export function nativeCliConfig(kind: NativeCliKind, env: NodeJS.ProcessEnv): Na
       break;
     }
     case "deepseekAgent": {
+      const routes=["profiles/acp/cordis.patch.yml","cordis.patch.yml","profiles/desktop/cordis.patch.yml"].map(file=>read(file,"cordis"));
       const config = read("config.yaml", "yaml");read(".credentials.yaml", "yaml");read(".env", "env");
       const profile = read("profiles/acp/config.yaml", "yaml");
-      const configured = profile.model ?? config.model ?? config.default_model;
+      const configured = routes.find(route=>route.model)?.model ?? profile.model ?? config.model ?? config.default_model;
       defaultModel = Array.isArray(configured) && configured.length === 2 && configured.every((part) => text(part))
         ? configured.join("/") : text(configured);
       hasEnv("DEEPSEEK_API_KEY");
+      break;
+    }
+    case "traeAgent": {
+      const profile = env.TRAECLI_PROFILE?.trim();
+      const config = { ...read("traecli.toml", "toml"), ...(profile && /^[\w-]+$/.test(profile) ? read(profile + ".traecli.toml", "toml") : {}) };
+      defaultModel = text(config.model);
+      found ||= nativeCredentials(kind, env);
+      break;
+    }
+    case "qoderCnAgent":
+    case "workbuddyCodeAgent": {
+      const settings = read("settings.json");
+      defaultModel = text(settings.model) ?? text(settings.unlistedChatModel);
+      found ||= nativeCredentials(kind, env);
       break;
     }
     case "hermesAgent": {
@@ -149,8 +182,7 @@ export function nativeCliConfig(kind: NativeCliKind, env: NodeJS.ProcessEnv): Na
   try {
     directoryExists = statSync(directory).isDirectory();
     if (!found && directoryExists && readdirSync(directory).length > 0) {
-      if (kind === "traeAgent" || kind === "qoderCnAgent" || kind === "workbuddyCodeAgent") found = true;
-      else unreadable = true;
+      unreadable = true;
     }
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== "ENOENT") unreadable = true;

@@ -8,8 +8,15 @@ import { REFUSED_NEXT_STEP } from "../reply-habits.ts";
 import { isRideTransaction } from "../ride-mcp.ts";
 
 /** `grant`: what "Always allow this session" would keep allowed; absent when the card can only allow once. */
-type NativePermission = Pick<Extract<RuntimeEvent, { type: "request.opened" }>, "command" | "commandLine" | "reads" | "approvalScope" | "requiresExplicitApproval" | "reviewReason">;
+type NativePermission = Pick<
+  Extract<RuntimeEvent, { type: "request.opened" }>,
+  "command" | "commandLine" | "reads" | "approvalScope" | "requiresExplicitApproval" | "reviewReason" | "allowSession" | "sourceApp" | "actionUrl"
+>;
 interface Ask extends NativePermission { id: string; tool: string; summary: string; grant?: string }
+export interface ChatToolApprovalDecision {
+  allowed: boolean;
+  always?: boolean;
+}
 type Source = Extract<RuntimeEvent, { type: "request.resolved" }>["source"];
 
 interface Card {
@@ -40,6 +47,52 @@ export function createChatToolApproval(options: {
   let closed = false;
   /** Whether a kept "Always allow this session" answers this ask with no card. */
   const covered = (grant?: string): boolean => grant !== undefined && options.granted?.has(grant) === true;
+  const askDetailed = (
+    tool: string,
+    summary: string,
+    grant?: string,
+    id: string = newId(),
+    explicit = false,
+    native: NativePermission = {},
+  ): Promise<ChatToolApprovalDecision> => {
+    if (closed || options.signal.aborted || pending.has(id)) return Promise.resolve({ allowed: false });
+    const requiresExplicitApproval = native.requiresExplicitApproval || explicit || isRideTransaction(tool) || isNativeOfficeWrite(tool);
+    if (requiresExplicitApproval) grant = undefined;
+    if (covered(grant)) return Promise.resolve({ allowed: true });
+    const allowSession = !requiresExplicitApproval && native.allowSession === true ? true : undefined;
+    const ask: Ask = {
+      ...native,
+      allowSession,
+      id,
+      tool,
+      summary,
+      ...(grant !== undefined && options.granted ? { grant } : {}),
+      ...(requiresExplicitApproval ? { requiresExplicitApproval: true } : {}),
+    };
+    return new Promise((resolve) => {
+      let timer: ReturnType<typeof setTimeout>;
+      const card: Card = {
+        kind: "permission",
+        ask,
+        finish(source, decision) {
+          if (!pending.delete(ask.id)) return;
+          clearTimeout(timer);
+          options.signal.removeEventListener("abort", abort);
+          const allowed = decision?.allowed === true;
+          const always = allowed && decision?.always === true;
+          if (always && ask.grant !== undefined) options.granted?.add(ask.grant);
+          options.resolved(ask, allowed, source);
+          resolve(always ? { allowed: true, always: true } : { allowed });
+        },
+      };
+      const abort = () => card.finish("system");
+      timer = setTimeout(() => card.finish("timeout"), options.timeoutMs ?? 15 * 60_000);
+      timer.unref?.();
+      pending.set(ask.id, card);
+      options.signal.addEventListener("abort", abort, { once: true });
+      options.open(ask);
+    });
+  };
   return {
     covered,
     /** The floor's block, already logged, for a call this gate would answer itself (Full access or a kept session
@@ -48,38 +101,25 @@ export function createChatToolApproval(options: {
       if (!call.shown.ask || call.shown.alwaysConfirm || !(call.full || covered(call.shown.grant))) return null;
       return floorBlockForToolCall({ threadId: call.threadId, botId: call.botId, tool: call.shown.title, summary: call.summary, input: call.shown.input });
     },
+    askDetailed,
     ask(tool: string, summary: string, grant?: string, id: string = newId(), explicit = false, native: NativePermission = {}): Promise<boolean> {
-      if (closed || options.signal.aborted || pending.has(id)) return Promise.resolve(false);
-      const requiresExplicitApproval = native.requiresExplicitApproval || explicit || isRideTransaction(tool) || isNativeOfficeWrite(tool);
-      if (requiresExplicitApproval) grant = undefined;
-      if (covered(grant)) return Promise.resolve(true);
-      const ask: Ask = { ...native, id, tool, summary, ...(grant !== undefined && options.granted ? { grant } : {}), ...(requiresExplicitApproval ? { requiresExplicitApproval: true } : {}) };
-      return new Promise((resolve) => {
-        let timer: ReturnType<typeof setTimeout>;
-        const card: Card = {
-          kind: "permission",
-          ask,
-          finish(source, decision) {
-            if (!pending.delete(ask.id)) return;
-            clearTimeout(timer);
-            options.signal.removeEventListener("abort", abort);
-            const allowed = decision?.allowed === true;
-            if (allowed && decision?.always && ask.grant !== undefined) options.granted?.add(ask.grant);
-            options.resolved(ask, allowed, source);
-            resolve(allowed);
-          },
-        };
-        const abort = () => card.finish("system");
-        timer = setTimeout(() => card.finish("timeout"), options.timeoutMs ?? 15 * 60_000);
-        timer.unref?.();
-        pending.set(ask.id, card);
-        options.signal.addEventListener("abort", abort, { once: true });
-        options.open(ask);
-      });
+      return askDetailed(tool, summary, grant, id, explicit, native).then((decision) => decision.allowed);
     },
-    question(tool: string, summary: string, questions: AskQuestion[], id: string = newId()): Promise<string | null> {
+    question(
+      tool: string,
+      summary: string,
+      questions: AskQuestion[],
+      id: string = newId(),
+      meta?: { sourceApp?: string; actionUrl?: string },
+    ): Promise<string | null> {
       if (closed || options.signal.aborted || pending.has(id)) return Promise.resolve(null);
-      const ask = { id, tool, summary };
+      const ask: Ask = {
+        id,
+        tool,
+        summary,
+        ...(meta?.sourceApp ? { sourceApp: meta.sourceApp } : {}),
+        ...(meta?.actionUrl ? { actionUrl: meta.actionUrl } : {}),
+      };
       return new Promise((resolve) => {
         const card: Card = {
           kind: "question",

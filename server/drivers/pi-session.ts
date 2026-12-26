@@ -17,7 +17,8 @@ export function piSessionDir(turn: Pick<SendTurnInput, "threadId" | "botId">, in
   return join(DATA_DIR, "pi-sessions", audience ?? "local", key);
 }
 
-export function piTurnArgs(dir: string): string[] {
+export function piTurnArgs(dir: string, ephemeral=false): string[] {
+  if (ephemeral) return ["--mode", "rpc", "--no-session"];
   mkdirSync(dir, { recursive: true, mode: 0o700 });
   return ["--mode", "rpc", "--session-dir", dir];
 }

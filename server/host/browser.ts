@@ -506,6 +506,19 @@ export function createBrowserHost(deps: BrowserHostDeps) {
       },
     };
   }
+  /** Opens a dedicated Chrome partition for a managed web app instance (isolated per Bot+account or shared). */
+  function managedAppBrowser(botId: string, profile: string | undefined, profileKeyOverride: string, audience: Audience = "team") {
+    if (!onChrome(profile)) return null;
+    if (!/^(bot|shared):[A-Za-z0-9._:@-]{1,200}$/.test(profileKeyOverride)) return null;
+    if (profileKeyOverride.startsWith("bot:") && profileKeyOverride !== `bot:${botId}` && !profileKeyOverride.startsWith(`bot:${botId}:`)) {
+      return null;
+    }
+    const suffix = noted(audience);
+    const key = suffix ? `${profileKeyOverride}${suffix}` : profileKeyOverride;
+    const spec = chromeEngine.spec(key, key);
+    usedBrowserSessions.set(key, spec);
+    return { profile: key, session: key, spec };
+  }
   async function browserIntegration(botId: string, profile: string | undefined, turn?: { threadId: string; generation: string }, audience = browserAudience(turn?.threadId)) {
     const profileTarget = profile && profile !== "guest" ? browserProfilePartitionTarget(cfg, profile) : null;
     const partitionId = profile === "guest" ? "guest" : (profileTarget?.partitionId ?? "");
@@ -764,7 +777,7 @@ export function createBrowserHost(deps: BrowserHostDeps) {
 
   return {
     browserRuntime, browserLive, browserRoom, usedBrowserSessions, browserSweep, temporaryBrowserSessions, browserIdleMs: idleMs,
-    currentBrowserSession, forgetTemporaryBrowser, myChromeAvailable, lentChromeSummary, usesMyChrome, browserSessionSpec, browserIntegration,
+    currentBrowserSession, forgetTemporaryBrowser, myChromeAvailable, lentChromeSummary, usesMyChrome, browserSessionSpec, browserIntegration, managedAppBrowser,
     browserReady, currentBrowserSpec, loginInput, browserSystemPrompt, signedInSitesRefusal, closeBrowser, browserEngineSwitched,
     eraseDeletedBrowser, engineSummary, engineBrowsers, browserAudience, browserSessionsOf, signedInSitesTarget, uploadPaths,
     eraseAudienceBrowsers, browserOwners, closeCapBrowsers,

@@ -18,10 +18,11 @@ import type { PeerSession } from "./peer-protocol.ts";
 
 const schema = z.array(z.object({ app: z.string(), bot: z.string(), revision: z.string(), id: z.string(), project: z.string() }).strict());
 export function createPeerCoding(deps: { host: ReturnType<typeof createPeerHost>; dataDir: string; bot(id: string): { id: string; mcpServers?: string[]; toolScope?: unknown } | null | undefined }): NativeCliApps {
+  const active = new Map<string, { app: string; revision: string; bot: string; id: string; cwd: string; status: string }>();
   const file = join(deps.dataDir, "desktop-peer-chats.json");
   const bindings = () => { try { return schema.parse(JSON.parse(readFileSync(file, "utf8"))); } catch (error) { if ((error as NodeJS.ErrnoException).code === "ENOENT") return []; throw error; } };
   const save = (rows: z.infer<typeof schema>) => { mkdirSync(deps.dataDir, { recursive: true }); writeFileAtomic(file, JSON.stringify(rows)); };
-  const open = async (id: string, parent: SendTurnInput, signal: AbortSignal, write = false, action?: string, listing = false) => {
+  const open = async (id: string, parent: Pick<SendTurnInput, "botId" | "guestConfined">, signal: AbortSignal, write = false, action?: string, listing = false) => {
     if (!isDesktopPeer(id)) throw new Error("Unknown desktop app.");
     const check = () => {
       const bot = parent.botId ? deps.bot(parent.botId) : undefined;
@@ -31,9 +32,17 @@ export function createPeerCoding(deps: { host: ReturnType<typeof createPeerHost>
     return deps.host.connections[id].access(signal, check);
   };
   const reply = (value: unknown, ok = true) => ({ ok, text: redactSecretsInText(JSON.stringify(value)) });
-  const thread = (row: PeerSession) => ({ id: row.id, title: row.title, cwd: row.project, model: row.model, status: row.status, updatedAt: row.updatedAt, ephemeral: false, ...(row.cloud ? { cloud: true } : {}) });
+  const thread = (row: PeerSession) => ({ id: row.id, title: row.title, cwd: row.project, model: row.model, status: row.status, updatedAt: row.updatedAt, ephemeral: false, ...(row.cloud ? { cloud: true, cloudState: row.cloudState } : {}) });
   const seal = (value: unknown) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
   return {
+    async openChat(application, botId, threadId, signal) {
+      if (!isDesktopPeer(application)) return false;
+      const access = await open(application, { botId }, signal, false, "status");
+      const row = await access.request<PeerSession>("inspect", { sessionId: threadId });
+      if (row.id !== threadId || row.account !== access.account) throw new Error("Desktop chat changed.");
+      const result = await access.request("focus", { sessionId: threadId, project: row.project });
+      return result.focused === true;
+    },
     list: () => Object.values(deps.host.connections).filter(value => { if (!localConnectorAllows(value.id, "session")) return false; const state = value.status(); return state.connected || state.onDemand; }).map(value => ({ id: value.id, name: desktopPeerName(value.id), canCreateConversation: true })),
     async conversations(query, parent, signal) {
       const access = await open(query.application, parent, signal, false, undefined, query.action === "list"), mine = () => bindings().filter(row => row.app === query.application && row.bot === parent.botId && row.revision === access.revision);
@@ -48,7 +57,7 @@ export function createPeerCoding(deps: { host: ReturnType<typeof createPeerHost>
       }
       return reply({ thread: thread(row), history: await access.request("read", { sessionId: row.id, limit: Math.min(query.limit ?? 20, 20), cursor: query.cursor }), untrusted: true });
     },
-    async run(id, task, parent, signal, _answer, _settled, _activity, conversation) {
+    async run(id, task, parent, signal, _answer, _settled, activity, conversation) {
       if (!conversation || !task.trim() || task.length > 100000) throw new Error("Select and bind a native chat, or create one in a native project.");
       const access = await open(id, parent, signal, true), jobId = randomUUID();
       let selected: { sessionId: string; project: string; workspace?: unknown; newSession?: boolean }, created = false;
@@ -62,7 +71,11 @@ export function createPeerCoding(deps: { host: ReturnType<typeof createPeerHost>
         selected = { sessionId: bound.id, project: bound.project };
       }
       const unlock = lockNativeConversation(`${id}:${access.identity}`, selected.sessionId);
-      let dispatched = false;
+      let dispatched = false, started = false, waiting = false, last = "";
+      let officeTarget: { turnId: string; agentId: string } | undefined;
+      const event = () => ({ eventId: randomUUID(), provider: id, providerInstanceId: id, threadId: jobId, createdAt: new Date().toISOString() });
+      const item = () => ({ ...event(), itemType: "tool" as const, itemId: jobId });
+      let completed = false;
       try {
         access.assert(); signal.throwIfAborted(); dispatched = true;
         const receipt = await access.request<any>("start", { ...selected, jobId, message: task });
@@ -71,7 +84,11 @@ export function createPeerCoding(deps: { host: ReturnType<typeof createPeerHost>
           return reply({ sessionId: selected.sessionId, ...receipt, instruction: "Not completed. Check the original conversation later. Do not resend." });
         }
         if (!receipt.accepted || !receipt.turnId) throw new Error("No exact native message receipt.");
+        if (id === "officeace-desktop" && typeof receipt.agentId === "string" && receipt.agentId) officeTarget = { turnId: receipt.turnId, agentId: receipt.agentId };
         const row = await access.request<PeerSession>("inspect", selected);
+        if (row.id !== selected.sessionId || row.project !== selected.project) throw new Error("Desktop session changed.");
+        const live = { app: id, revision: access.revision, bot: parent.botId!, id: row.id, cwd: row.project, status: "running" };
+        active.set(jobId, live);
         access.assert();
         if (created) save([...bindings(), { app: id, bot: parent.botId!, revision: access.revision, id: row.id, project: row.project }]);
         const deadline = Date.now() + 30 * 60000;
@@ -79,19 +96,63 @@ export function createPeerCoding(deps: { host: ReturnType<typeof createPeerHost>
           if (Date.now() >= deadline) throw new Error("Native task deadline reached.");
           if (!bindings().some(item => item.app === id && item.bot === parent.botId && item.revision === access.revision && item.id === selected.sessionId && item.project === selected.project)) throw new Error("Native chat was unbound.");
           const value = await access.request<any>("poll", { ...selected, jobId, ...(id === "officeace-desktop" ? { turnId: receipt.turnId, messageId: receipt.messageId } : {}) });
-          if (value.nativeApproval || value.phase !== "running") return reply({ sessionId: selected.sessionId, turnId: receipt.turnId, status: value.nativeApproval ? "waiting-user" : value.phase, response: value.text, ...(id === "officeace-desktop" && value.truncated ? { truncated: true, instruction: "Read the original chat for any missing output." } : {}),
+          if (value.turnId !== undefined && value.turnId !== receipt.turnId) throw new Error("Desktop task changed.");
+          if (value.nativeApproval && !waiting) activity?.({ ...event(), type: "runtime.notice",
+            message: "请在 " + id + " 原窗口确认权限或回答问题，完成后将继续跟踪此会话。" });
+          waiting = value.nativeApproval === true;
+          live.status = waiting ? "waiting-user" : "running";
+          const detail = redactSecretsInText(String(value.progress || value.text || "")).slice(-2000);
+          if (detail && detail !== last) {
+            if (!started) activity?.({ ...item(), type: "item.started", title: id });
+            started = true; last = detail;
+            activity?.({ ...item(), type: "item.updated" });
+            activity?.({ ...item(), type: "item.output", text: detail, whole: true });
+          }
+          completed = value.phase === "completed";
+          if (!waiting && value.phase !== "running") return reply({ sessionId: selected.sessionId, turnId: receipt.turnId, status: value.phase, response: value.text, ...(id === "officeace-desktop" && value.truncated ? { truncated: true, instruction: "Read the original chat for any missing output." } : {}),
             ...(created ? { createdConversation: { id: selected.sessionId, projectPath: selected.project, persisted: true, scope: "native-desktop" } } : {}),
-            ...(value.nativeApproval ? { instruction: "Confirm the native permission request in the original app. Do not resend this message. Read the same chat afterwards." } : {}) }, value.phase === "completed");
+          }, completed);
           await delay(id === "officeace-desktop" ? 2500 : 500, undefined, { signal });
         }
       } catch {
+        if (signal.aborted && dispatched && officeTarget) try {
+          const cancelSignal = AbortSignal.timeout(8000);
+          const live = await access.request<PeerSession>("inspect", { ...selected, includeProgress: true }, cancelSignal);
+          if (live.id === selected.sessionId && live.project === selected.project && live.status === "running"
+              && live.turnId === officeTarget.turnId && live.agentId === officeTarget.agentId) {
+            const result = await access.request("cancel", { ...selected, ...officeTarget }, cancelSignal);
+            if (result.requested === true && result.stopped === true) return reply({ sessionId: selected.sessionId, turnId: live.turnId, status: "stopped" }, false);
+          }
+        } catch {}
         if (signal.aborted && dispatched && id !== "officeace-desktop") await access.request("cancel", { ...selected, jobId }, AbortSignal.timeout(8000)).catch(() => {});
         return reply({ sessionId: selected.sessionId, status: dispatched ? "unverified" : "not-sent", instruction: "Read the original chat before any new request. No message or create was replayed." }, false);
-      } finally { unlock(); await access.request("release", { jobId }, AbortSignal.timeout(2000)).catch(() => {}); }
+      } finally {
+        active.delete(jobId); unlock();
+        if (started) activity?.({ ...item(), type: "item.completed", ok: completed });
+        await access.request("release", { jobId }, AbortSignal.timeout(2000)).catch(() => {});
+      }
     },
     async control(query, parent, signal, approve) {
       const use = peerControlQuery(query);
       if (!use) throw new Error("Unknown native control.");
+      if (use.action === "active_list") {
+        const access = await open(use.application, parent, signal, false, use.action, true);
+        const rows = new Map<string, { id: string; status: string }>();
+        for (const live of active.values()) if (live.bot === parent.botId && live.app === use.application && live.revision === access.revision) {
+          rows.set(live.id, { id: live.id, status: live.status });
+        }
+        let cursor: string | undefined;
+        for (let page = 0; page < 5; page++) {
+          const result: { threads: PeerSession[]; nextCursor?: string } = await access.request("list", { limit: 20, cursor });
+          for (const row of result.threads) {
+            const status = row.cloudState ?? row.status;
+            if (["running", "executing", "waiting", "wait_user", "waiting-user", "pending", "queued", "starting"].includes(status)) rows.set(row.id, { ...thread(row), status });
+          }
+          if (!result.nextCursor || result.nextCursor === cursor) { cursor = result.nextCursor; break; }
+          cursor = result.nextCursor;
+        }
+        return reply({ threads: [...rows.values()], partial: !!cursor || use.application === "officeace-desktop", untrusted: true });
+      }
       const access = await open(use.application, parent, signal, use.action !== "status", use.action);
       if (use.action === "cloud_create") {
         if (!await approve({ application: "OfficeAce", action: use.action, account: access.account, title: use.title, scope: "cloud" })) throw new Error("Permission denied.");

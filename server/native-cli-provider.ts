@@ -1,5 +1,7 @@
 import { CLI_DEFAULT_MODEL, GROK_BUILD_CLI_VERSION, isNativeConnection, nativeApp, nativeCli } from "../shared/native-cli.ts";
 import type { AnyProviderDriver, DriverCreateInput, ModelCatalog, ProviderAdapter, ProviderInstance, ProviderSnapshot, SendTurnInput, TextGenerationOptions } from "./contracts.ts";
+import { ClaudeDriver } from "./drivers/claude.ts";
+import { withClaudeSdk } from "./drivers/claude-native-sdk.ts";
 import { cliVersionProbe } from "./cli-version-probe.ts";
 import { nativeCliConfig } from "./native-cli-config.ts";
 import { nativeCliEnvironment } from "./native-cli-environment.ts";
@@ -27,7 +29,7 @@ export async function createNativeCliInstance(input: DriverCreateInput<{ cli: st
     }
   }
   const created = await selected.create({ ...input, config: selected.decodeConfig(input.config) });
-  const instance = withNativeCli(created, input, selected);
+  const instance = withNativeCli(input.nativeConfig && selected === ClaudeDriver ? withClaudeSdk(created, input.config.cli, input.environment) : created, input, selected);
   return selected === driver ? instance : new Proxy(instance, {
     get(target, key) { return key === "driverKind" ? driver.driverKind : Reflect.get(target, key, target); },
   });

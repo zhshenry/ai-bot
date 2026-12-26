@@ -109,7 +109,8 @@ test.each([
   fixture.api.mockResolvedValue({ ...empty, configured: true, connected: true, windowLinked: true, windowCapabilities });
   await act(async () => root.render(createElement(DesktopAppCard, { id: "codeai-desktop" })));
   expect(host.textContent).toContain(t("codeai.connected"));
-  expect(host.querySelectorAll("details:not([open])")).toHaveLength(2);
+  expect(host.querySelectorAll("details:not([open])")).toHaveLength(1);
+  expect(host.querySelector<HTMLDetailsElement>("[data-connection-block]")?.open).toBe(true);
   expect(host.querySelector("[data-codeai-window]")?.textContent).toBe(t(key));
   expect(host.querySelectorAll("[data-app-action]")).toHaveLength(1);
   expect(host.querySelector("button")?.textContent).toBe(t("connectors.disconnect"));

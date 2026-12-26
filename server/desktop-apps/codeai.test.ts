@@ -136,7 +136,7 @@ test("the desktop action connects to an independently running app without replac
   const f = await codingFixture(), revision = f.connection.revision();
   await f.query("bind");
   const running = vi.fn(async () => { throw new CodeAIError("running"); });
-  expect(await f.connection.connectDesktop(signal(), running)).toEqual({ supported: true, configured: true, connected: true });
+  expect(await f.connection.connectDesktop(signal(), running)).toEqual({ supported: true, configured: true, connected: true, agentSdkVersion: f.provider.state.sdk });
   expect(running).toHaveBeenCalledOnce();
   expect(f.connection.revision()).toBe(revision);
   expect(JSON.parse((await f.query("bindings")).text).threads).toHaveLength(1);
@@ -248,7 +248,7 @@ test("window capabilities follow renderer upgrades, probe errors and restarts in
   probe.mockRejectedValueOnce(new Error("navigation"));
   expect(await f.connection.status()).toMatchObject({ connected: true, windowLinked: true, windowCapabilities: undefined });
   alive = false;
-  expect(await f.connection.status()).toEqual({ supported: true, configured: true, connected: true });
+  expect(await f.connection.status()).toEqual({ supported: true, configured: true, connected: true, agentSdkVersion: f.provider.state.sdk });
   expect(f.connection.revision()).toBe(revision);
 });
 
@@ -742,4 +742,14 @@ test.each(["GET", "POST", "DELETE"])("a service caller cannot %s the local conne
   const f = await fixture(), route = codeAIRoutes(f.connection); let status = 0;
   await route({ method, path: "/api/codeai", auth: { kind: "loopback", trust: "service", scopes: ["client"] }, res: { setHeader() {} }, json: (_: unknown, code: number) => { status = code; } } as never);
   expect(status).toBe(403); expect(f.provider.calls).toEqual([]);
+});
+
+test("SDK-only upgrades preserve the original connection revision and saved chat", async () => {
+  const f = await codingFixture();
+  await f.query("bind");
+  const revision = f.connection.revision();
+  f.provider.state.sdk = "fixture-2";
+  expect(await f.connection.status()).toMatchObject({ connected: true, agentSdkVersion: "fixture-2" });
+  expect(f.connection.revision()).toBe(revision);
+  expect((await f.run(signal())).ok).toBe(true);
 });

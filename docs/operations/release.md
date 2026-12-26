@@ -167,7 +167,7 @@ CI 选中 release-verification 时，快速检查通过后，专项、构建和�
 
 交接报告、预检和发行记录保留阶段毫秒数。预检历次结果见报告同目录 `history/`，失败步骤和原因为排查入口。发行恢复时 `run.json` 的 `rework` 保存被替换的失败或中断阶段，`elapsedMs` 只计该命令流程开始后的实际跨度。并行任务时长不可相加。Windows 分片摘要按提交、运行编号、尝试次数、镜像和 Node 版本记录失败文件、用例名、时长及初步分类。结合已有重试记录和原日志复现，保留未定位的故障，禁止自动放宽时限或把重跑成功视为修复。
 
-开发完成后在根目录 dev 准备 JSON 检查单，用 `pnpm release:handoff --input <checklist.json>` 实际运行检查。默认在 scratch 全新目录保留 receipt.json 和日志；显式使用 `--report` 也应选择新目录，原报告与日志不覆盖。
+开发完成后在根目录 dev 准备 JSON 检查单，用 `pnpm release:handoff --input <checklist.json>` 实际运行检查。所有应用和连接器改动须填写 [connectorImpact](../standards/connectors.md#开发交接)。默认在 scratch 全新目录保留 receipt.json 和日志；显式使用 `--report` 也应选择新目录，原报告与日志不覆盖。
 
 ```json
 {

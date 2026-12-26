@@ -3,8 +3,8 @@
     "manifest.json": {
       "id": "qoder-cn",
       "source": "public",
-      "version": "1.0.0",
-      "minHost": "0.3.0",
+      "version": "1.1.0",
+      "minHost": "0.4.0",
       "api": 1,
       "platform": "win32-x64",
       "runtime": "local-app",
@@ -22,5 +22,5 @@
       "source": "cli"
     }
   },
-  "changes": "使用已登录的本机 CLI 委派任务，与桌面应用分别授权。"
+  "changes": "优先识别 qoderclicn，兼容 qodercn，补充模型与会话读取。"
 }

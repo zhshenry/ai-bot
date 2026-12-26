@@ -55,6 +55,7 @@ import { codexDeveloperInstructions, codexSandboxNote, syncCodexInstructions } f
 import { volatileContextNote, withContextNote } from "./prompt-split.ts";
 import type { ApprovalMode } from "../../shared/approval-mode.ts";
 import { CodexDeviceAuthController } from "./codex-device-auth.ts"; import { messageItem } from "../harness/text-items.ts";
+import { recordCodexLimits, registerCodexUsage } from "../plan-usage-runtime.ts";
 import { codexAccountEmail, codexHome } from "./codex-identity.ts";
 import { keepChatsOutOfCodexHistory, linkSharedCodexHome } from "./codex-shared-home.ts";
 import { mcpAppApprovalForm, mcpAppApprovalText, mcpElicitationDeclined, plainRecord } from "./codex-app-approval.ts";
@@ -62,8 +63,10 @@ import { archivedNativeCodexThread, CODEX_MISSING_CREDENTIALS, codexProviderMism
 import { codexTierOf } from "./codex-tier.ts"; import { codexLoginCheck, readCodexLogin, storedCodexLogin } from "./codex-login.ts";
 import { keyRejected, noteKeyAccepted, noteKeyRejected } from "../key-rejections.ts";
 import { classifyResumeFailure, mayReplay, rebuiltSessionNotice, recoveryPromptFor } from "../resume-recovery.ts";
-import { extractMcpImages } from "../mcp-tool-images.ts"; import { codexImageInputs, withoutInlineImages } from "./codex-images.ts";
+import { extractMcpImages } from "../mcp-tool-images.ts"; import { codexNativeLogMessage, codexNativeIncomingLogMessage } from "./codex-native-log.ts";
+import { codexImageInputs } from "./codex-images.ts";
 import { parseProtocolAskQuestions, questionChoices } from "../../shared/ask-question.ts";
+import { createAcpElicitationRequest } from "./elicitation.ts";
 import { codexQuestionReply, openAsyncQuestion, type CodexAsk } from "./codex-questions.ts";
 import { codexReleaseUpdate, codexUpdateCommand } from "./codex-update.ts";
 export { codexUpdateCommand };
@@ -130,50 +133,7 @@ function extendShellExclusions(policy: Record<string, unknown>, patterns: readon
   ]) };
 }
 
-/** Native instructions and image bytes stay out of diagnostics; the provider still gets the unmodified request. */
-function codexNativeLogMessage(message: unknown): unknown {
-  if (!message || typeof message !== "object" || Array.isArray(message)) return message;
-  const record = message as Record<string, unknown>;
-  const params = record.params;
-  if (!params || typeof params !== "object" || Array.isArray(params)) return message;
-  if (record.method === "thread/start" || record.method === "thread/resume") {
-    return { ...record, params: { ...params, developerInstructions: "[developer instructions omitted]" } };
-  }
-  if (record.method === "thread/inject_items") {
-    return { ...record, params: { ...params, items: "[developer instruction update omitted]" } };
-  }
-  return record.method === "turn/start" ? withoutInlineImages(message) : message;
-}
-
-/** A response arriving after its request timed out is still sanitized, never a secret-bearing orphan. */
-export function codexNativeIncomingLogMessage(
-  message: any,
-  sensitiveResponseIds: ReadonlySet<number>,
-): unknown {
-  if (message?.id !== undefined && sensitiveResponseIds.has(message.id)) {
-    return {
-      jsonrpc: message.jsonrpc,
-      id: message.id,
-      ...(message.error !== undefined
-        ? { error: "[config/read error omitted]" }
-        : { result: "[effective config omitted]" }),
-    };
-  }
-  if (message?.method === "item/completed" && message.params?.item?.type === "imageGeneration") {
-    return {
-      ...message,
-      params: {
-        ...message.params,
-        item: {
-          ...message.params.item,
-          result: `[generated image omitted · ${String(message.params.item.result ?? "").length} base64 chars]`,
-          savedPath: undefined,
-        },
-      },
-    };
-  }
-  return withoutInlineImages(message);
-}
+export { codexNativeIncomingLogMessage };
 
 export const CodexDriver: ProviderDriver<CodexConfig> = {
   driverKind: DRIVER_KIND,
@@ -412,7 +372,7 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
       };
       const launchAttempt = async (attempt: number): Promise<void> => {
         const env = childEnv();
-        const launchedLogin = chatgptTurn ? storedCodexLogin(env) : null; if (ownLogin && !turn.codexExistingThread) keepChatsOutOfCodexHistory(env, instanceId);
+        const launchedLogin = chatgptTurn ? storedCodexLogin(env) : null; if (ownLogin && !input.nativeConfig && !turn.codexExistingThread) keepChatsOutOfCodexHistory(env, instanceId);
         if (authBridge) Object.assign(env, authBridge.env); else if (planToken) env.AI_BOT_CHATGPT_TOKEN = planToken;
         const appServerArgs = ["app-server", ...(plan ? chatgptPlanCodexArgs(!!authBridge) : config.endpoint ? endpointCodexArgs(config.endpoint) : config.managed ? managedCodexArgs(config.managed) : codexSelectedProviderArgs(env, turn.codexExistingThread ? `${turn.codexExistingThread.modelProvider}::` : turn.model)), ...codexToolSurfaceArgs(),
           // Native shell snapshots can restore variables the shell policy removed.
@@ -643,9 +603,10 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
         return stopped;
       };
 
+      let unregisterUsage: (() => void) | undefined;
       const settle = async (ok: boolean, stopReason: string | null) => {
         if (state.settled) return;
-        state.settled = true; authBridge?.close();
+        state.settled = true; unregisterUsage?.(); authBridge?.close();
         for (const finish of Array.from(asks.values())) finish("deny", "AI Bot: the turn ended", "system");
         for (const p of rpcPending.values()) p.reject(new Error("turn settled"));
         rpcPending.clear();
@@ -676,7 +637,7 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
         const delayMs = quiet ? 0 : computeBackoff(attempt);
         if (quiet) announced = true;
         else emit({ ...base(threadId, turnId), type: "turn.retrying", attempt: ++attempt, delayMs, reason });
-        abandoned = true;
+        abandoned = true; unregisterUsage?.();
         releaseSlot();
         const exited = child.exitCode !== null || child.signalCode !== null;
         if (!exited && !(await terminate()) && !(await waitForExit(child, RELAUNCH_EXIT_WAIT_MS))) {
@@ -717,7 +678,8 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
           params?._meta?.codex_approval_kind === "mcp_tool_call";
         const mcpAppApproval = isMcpElicitation ? mcpAppApprovalForm(params) : null;
         const isMcpPermission = isLegacyMcpPermission || mcpAppApproval !== null;
-        const isQuestion = method === "item/tool/requestUserInput";
+        const elicitation = input.nativeConfig && isMcpElicitation && !isMcpPermission ? createAcpElicitationRequest().parse(params) : null;
+        const isQuestion = method === "item/tool/requestUserInput" || !!elicitation;
         const isAdditionalPermission = method === "item/permissions/requestApproval";
         const isPermission = legacy || isMcpPermission || isAdditionalPermission ||
           method === "item/commandExecution/requestApproval" ||
@@ -736,7 +698,7 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
           }
           return;
         }
-        const protocolQuestions = isQuestion ? parseProtocolAskQuestions(params.questions) : null;
+        const protocolQuestions = elicitation ? elicitation.questions.map((question, i) => ({ id: String(i), question })) : isQuestion ? parseProtocolAskQuestions(params.questions) : null;
         if (isQuestion && !protocolQuestions) {
           send({
             jsonrpc: "2.0",
@@ -773,14 +735,17 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
             : isQuestion
               ? "ask_user"
               : "shell";
-        const permissionResult = (allow: boolean) =>
+        const allowSession = !!input.nativeConfig && !controlsHost && !legacy && isPermission && !isMcpPermission && !isAdditionalPermission
+          && params.additionalPermissions == null && params.networkApprovalContext == null
+          && Array.isArray(params.availableDecisions) && params.availableDecisions.includes("acceptForSession");
+        const permissionResult = (allow: boolean, persistent = false) =>
           isMcpPermission
             ? allow
               ? (mcpAppApproval?.allowResult ?? { action: "accept", content: {} })
               : { action: "decline" }
             : isAdditionalPermission
               ? { permissions: allow ? grantedPermissions(params.permissions) : {}, scope: "turn" }
-              : { decision: allow ? (legacy ? "approved" : "accept") : legacy ? "denied" : "decline" };
+              : { decision: allow ? (legacy ? "approved" : persistent && allowSession ? "acceptForSession" : "accept") : legacy ? "denied" : "decline" };
         const shell = method === "execCommandApproval" || method === "item/commandExecution/requestApproval" ? params.command : undefined;
         if (autoAcceptPermissions && isPermission && answersAlone(shell)) {
           return send({
@@ -807,16 +772,16 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
                 : tool;
         const choices =
           isQuestion && protocolQuestions ? questionChoices(protocolQuestions.map(({ question }) => question)) : undefined;
-        const finish = (behavior: "allow" | "deny" | "answer", message?: string, source: "user" | "timeout" | "system" = "user") => {
+        const finish = (behavior: "allow" | "deny" | "answer", message?: string, source: "user" | "timeout" | "system" = "user", always = false) => {
           if (!asks.delete(requestId)) return;
           clearTimeout(timer);
           if (isQuestion) {
-            send({ jsonrpc: "2.0", id: msg.id, result: codexQuestionReply(behavior, message, source, protocolQuestions ?? []) });
+            send({ jsonrpc: "2.0", id: msg.id, result: elicitation ? (behavior === "answer" && source === "user" && message ? elicitation.answered(message) : null) ?? { action: "cancel" } : codexQuestionReply(behavior, message, source, protocolQuestions ?? []) });
           } else {
             send({
               jsonrpc: "2.0",
               id: msg.id,
-              result: permissionResult(behavior === "allow"),
+              result: permissionResult(behavior === "allow", source === "user" && always),
             });
           }
           emit({ ...base(threadId, turnId), type: "request.resolved", requestId, behavior, source });
@@ -830,11 +795,12 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
           requestId,
           requestType: isQuestion ? "question" : "permission",
           tool,
-          summary, ...mcpAppApprovalText(mcpAppApproval),
+          summary, ...mcpAppApprovalText(mcpAppApproval), ...(allowSession ? { allowSession } : {}),
           ...shellRequest(shell, params.cwd ?? (
             !params.threadId || params.threadId === codexThreadId ? commandCwd : undefined
           )),
           choices,
+          ...(elicitation?.actionUrl ? { actionUrl: elicitation.actionUrl } : {}),
           ...(protocolQuestions ? { questions: protocolQuestions.map((pair) => pair.question) } : {}),
           approvalScope: controlsHost ? "local-computer" : undefined,
           requiresExplicitApproval: isAdditionalPermission || (
@@ -891,6 +857,7 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
       };
       const handleNotification = (msg: any) => {
         const p = msg.params ?? {};
+        if (input.nativeConfig && msg.method === "account/rateLimits/updated" && p.rateLimits) recordCodexLimits(codexHome(env), p);
         // MCP servers start with the thread, before it has an id; this process serves this turn alone.
         if (msg.method === "mcpServer/startupStatus/updated") {
           mcpStartup?.record(p); mcpFailed ||= p.status === "failed" || p.status === "cancelled";
@@ -972,7 +939,7 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
                     ? (runs ?? item.tool ?? item.name ?? "mcp")
                     : item.type === "webSearch"
                       ? "web_search"
-                      : null;
+                      : item.type === "collabAgentToolCall" ? `agent · ${item.tool ?? "collaboration"}` : null;
             if (title) {
               emit({
                 ...base(threadId, turnId),
@@ -1011,14 +978,14 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
                   alt: typeof item.revisedPrompt === "string" ? item.revisedPrompt : undefined,
                 });
               }
-            } else if (["commandExecution", "fileChange", "mcpToolCall", "webSearch"].includes(item.type)) {
+            } else if (["commandExecution", "fileChange", "mcpToolCall", "webSearch", "collabAgentToolCall"].includes(item.type)) {
               emit({
                 ...base(threadId, turnId),
                 type: "item.completed",
                 itemType: "tool",
                 itemId: item.id,
                 ok: item.status !== "failed" && item.status !== "declined",
-                output: toolDetailPreview(item.type === "commandExecution" ? { output: item.aggregatedOutput, exitCode: item.exitCode } : item.type === "mcpToolCall" ? item.error ?? item.result : item.type === "fileChange" ? item.changes : item.action),
+                output: toolDetailPreview(item.type === "commandExecution" ? { output: item.aggregatedOutput, exitCode: item.exitCode } : item.type === "mcpToolCall" ? item.error ?? item.result : item.type === "fileChange" ? item.changes : item.type === "collabAgentToolCall" ? item.agentsStates : item.action),
               });
               if (item.type === "mcpToolCall") {
                 for (const img of extractMcpImages(item.result)) {
@@ -1163,6 +1130,7 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
           capabilities: { experimentalApi: true },
         });
         if (!reused) send({ jsonrpc: "2.0", method: "initialized", params: {} });
+        if (input.nativeConfig) unregisterUsage = registerCodexUsage(codexHome(env), () => request("account/rateLimits/read", {}, 3500));
         if (turn.codexExistingThread) {
           const existing = codexConversation((await request("thread/read", { threadId: turn.resumeCursor, includeTurns: false }))?.thread);
           assertCodexConversationIdle(existing, turn.onCodexDispatch);
@@ -1230,6 +1198,10 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
         const promptSplit = stableInstructions !== null;
         // Omitting these on a resumed thread would keep the previous named mode.
         let approvalParams: CodexApprovalParams = approvalMode === "custom" ? customApprovalParams(effectiveConfig) : namedApprovalParams(approvalMode);
+        if (input.nativeConfig && approvalMode === "full") {
+          delete approvalParams.thread.approvalsReviewer;
+          delete approvalParams.turn.approvalsReviewer;
+        }
         const instructionsFor = (params: CodexApprovalParams) => codexDeveloperInstructions(effectiveConfig, stableInstructions ?? turn.system ?? "", turn.guestConfined ? "" : codexSandboxNote(params));
         // Validate effectiveConfig upfront so invalid native rules fail before thread creation/reuse.
         if (!turn.codexExistingThread) instructionsFor(approvalParams);
@@ -1303,6 +1275,7 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
               ...(selection.modelProvider ? { modelProvider: selection.modelProvider } : {}),
               ...approvalParams.thread,
               ...(turn.guestConfined ? { environments: [] } : {}),
+              ...(input.nativeConfig ? { threadSource: "user" } : {}),
               ephemeral: turn.ephemeral === true,
             });
           let started;
@@ -1559,7 +1532,7 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
         const turn = active.get(threadId);
         const finish = turn?.asks.get(requestId);
         if (!finish) return "unavailable";
-        return (await finish(decision.behavior, decision.message, "user"))
+        return (await finish(decision.behavior, decision.message, "user", decision.always))
           ?? (decision.behavior === "allow" ? "allowed-once" : decision.behavior === "answer" ? "answered" : "rejected");
       },
       hasSession: (threadId) => active.has(threadId),

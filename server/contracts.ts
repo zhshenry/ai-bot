@@ -454,6 +454,8 @@ export interface ProviderSnapshot {
 export interface EngineInstall {
   /** Added by the registry: commands run on this server, not its web client. */
   platform?: "win32" | "linux";
+  /** Terminal-only guidance. Do not infer a server-side npm installer from these commands. */
+  manualOnly?: true;
   /** One-liner per platform; omit a platform with no such command and the UI falls back to docsUrl. */
   command?: Partial<Record< "win32" | "linux", string>>;
   /** Docs or download page. The only route for GUI-installed engines. */

@@ -39,6 +39,10 @@ export interface QuestionRequestCardData {
   /** "tool" (or absent): a real tool call; "output": a block parsed from
    * model-authored output. Only drives the agent-composed badge. */
   origin?: "tool" | "output";
+  /** Delegated application display name when a local AI app raised the question. */
+  sourceApp?: string;
+  /** Validated https:// URL for URL-mode elicitation confirmation cards. */
+  actionUrl?: string;
 }
 
 /** Excludes the other durable proposal card kinds that share requestId. */

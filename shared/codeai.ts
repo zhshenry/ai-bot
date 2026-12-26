@@ -3,6 +3,8 @@ export const CODEAI_SERVER = "codeai";
 export interface CodeAIWindowCapabilities { open: boolean; sync: boolean }
 /** Public state of a local Desktop connection; no vendor credentials or chat content. */
 export interface CodeAIStatus {
+  version?: string;
+  agentSdkVersion?: string;
   supported: boolean;
   configured: boolean;
   connected: boolean;

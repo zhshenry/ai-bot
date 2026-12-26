@@ -20,8 +20,10 @@ it("shows the connected mailbox without a Bot list or permission writes", async 
     expect(host.textContent).toContain(address);
     expect(host.querySelector("[data-app-bot-access]")).toBeNull();
     expect(api).toHaveBeenCalledExactlyOnceWith("/api/email");
-    const rows = host.querySelectorAll("details");
+    const rows = host.querySelectorAll<HTMLDetailsElement>("[data-connection-row] > details");
+    expect(rows).toHaveLength(2);
     expect(rows[0].open).toBe(false);
+    expect(host.querySelector<HTMLDetailsElement>("[data-connection-block]")?.open).toBe(true);
     expect(host.querySelector('[data-email-mailbox="other@example.test"]')?.closest("details")?.open).toBe(true);
     rows[0].open = true;
     const remove = rows[0].querySelector<HTMLButtonElement>("[data-email-disconnect]")!;

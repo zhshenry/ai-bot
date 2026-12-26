@@ -1,0 +1,2811 @@
+<!doctype html>
+<html lang="zh-CN" data-skin="daylight">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AI Bot · 本机 AI 应用高保真原型（对齐新版应用/连接器 UI · REL025）</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    /* ── Exact tokens sampled from src/styles.css (Daylight & Midnight) ── */
+    :root, [data-skin="daylight"] {
+      --color-app: #fcfcfc;
+      --color-panel: #f5f5f5;
+      --color-raised: #e4e4e4;
+      --color-raised-hover: #d8d8d8;
+      --color-card: #efefef;
+      --color-inset: #e9e9e9;
+      --color-control: #e3e3e3;
+      --color-hairline: #1c1c1c3d;
+      --color-edge: #1c1c1c1f;
+      --color-ink: #1c1c1c;
+      --color-ink-secondary: #1c1c1cad;
+      --color-ink-tertiary: #1c1c1ca6;
+      --color-accent: #126fd4;
+      --color-accent-border: #1680f3;
+      --color-accent-text: #0b69cc;
+      --color-accent-ink: #ffffff;
+      --color-composer: #ffffff;
+      --color-menu: #ffffff;
+      --color-success: #007a44;
+      --color-warning: #9c5b00;
+      --color-danger: #cd2834;
+      --canvas-bg: #e7e7e8;
+      --dialog-bg: rgba(252, 252, 252, 0.96);
+      --shadow-dialog: 0 18px 46px -14px rgba(16, 17, 22, 0.16), 0 3px 10px -2px rgba(0, 0, 0, 0.08);
+      --shadow-popover: 0 12px 32px -6px rgba(16, 17, 22, 0.16), 0 2px 6px rgba(0, 0, 0, 0.06);
+      --guide-rail: rgba(28, 28, 28, 0.16);
+      --pill-neutral-bg: rgba(28, 28, 28, 0.06);
+      --row-hover: rgba(28, 28, 28, 0.05);
+      --font-sans: "Segoe UI", "Microsoft YaHei UI", "PingFang SC", system-ui, -apple-system, sans-serif;
+      --font-mono: "Cascadia Mono", Consolas, ui-monospace, SFMono-Regular, monospace;
+    }
+
+    [data-skin="midnight"] {
+      --color-app: #121212;
+      --color-panel: #0e0e0e;
+      --color-raised: #202020;
+      --color-raised-hover: #2c2c2c;
+      --color-card: #1f1f1f;
+      --color-inset: #1b1b1b;
+      --color-control: #282828;
+      --color-hairline: #383838;
+      --color-edge: rgba(245, 245, 245, 0.06);
+      --color-ink: #f5f5f5;
+      --color-ink-secondary: rgba(245, 245, 245, 0.66);
+      --color-ink-tertiary: rgba(245, 245, 245, 0.56);
+      --color-accent: #1084fe;
+      --color-accent-border: #459ffe;
+      --color-accent-text: #7fc0ff;
+      --color-accent-ink: #ffffff;
+      --color-composer: #1f1f1f;
+      --color-menu: #1f1f1f;
+      --color-success: #38d591;
+      --color-warning: #ff9800;
+      --color-danger: #ff5667;
+      --canvas-bg: #080809;
+      --dialog-bg: rgba(22, 22, 23, 0.96);
+      --shadow-dialog: 0 22px 54px -12px rgba(0, 0, 0, 0.65), 0 2px 10px rgba(0, 0, 0, 0.35);
+      --shadow-popover: 0 16px 38px -6px rgba(0, 0, 0, 0.65), 0 2px 8px rgba(0, 0, 0, 0.4);
+      --guide-rail: rgba(245, 245, 245, 0.16);
+      --pill-neutral-bg: rgba(245, 245, 245, 0.08);
+      --row-hover: rgba(245, 245, 245, 0.05);
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: var(--canvas-bg);
+      color: var(--color-ink);
+      font: 13px/20px var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 0;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, opacity 120ms ease;
+    }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible {
+      outline: 2px solid var(--color-accent-border);
+      outline-offset: 1px;
+    }
+    svg { flex: none; display: block; }
+    h1, h2, h3, h4, p { margin: 0; }
+    .mono { font-family: var(--font-mono); font-size: 12px; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .clip { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* ── Review toolbar (outside the simulated app dialog) ── */
+    .stage {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 14px 16px 32px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .review-bar {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+      padding: 8px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--color-hairline);
+      background: var(--color-menu);
+      font-size: 12px;
+      color: var(--color-ink-secondary);
+    }
+    .review-bar strong { color: var(--color-ink); font-weight: 600; }
+    .review-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .seg {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 2px;
+      padding: 2px;
+      border-radius: 9999px;
+      border: 1px solid var(--color-hairline);
+      background: var(--color-panel);
+    }
+    .seg button {
+      height: 24px;
+      padding: 0 10px;
+      border-radius: 9999px;
+      font-size: 12px;
+      color: var(--color-ink-secondary);
+    }
+    .seg button:hover { color: var(--color-ink); }
+    .seg button.on { background: var(--color-ink); color: var(--color-app); font-weight: 500; }
+
+    .scene-strip {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+    }
+    .scene-strip .lbl { color: var(--color-ink-secondary); margin-right: 2px; }
+    .scene-btn {
+      height: 26px;
+      padding: 0 10px;
+      border-radius: 9999px;
+      border: 1px solid var(--color-hairline);
+      background: var(--color-menu);
+      color: var(--color-ink-secondary);
+      font-size: 12px;
+    }
+    .scene-btn:hover { background: var(--color-raised); color: var(--color-ink); }
+    .scene-btn.on { background: var(--color-ink); color: var(--color-app); border-color: transparent; font-weight: 500; }
+
+    /* ── Simulated Apps Dialog (matching .glass-surface.apps-surface max-w-[780px]) ── */
+    .dialog-shell {
+      position: relative;
+      width: 100%;
+      max-width: 780px;
+      height: min(760px, calc(100dvh - 140px));
+      min-height: 600px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-radius: 16px;
+      border: 1px solid var(--color-hairline);
+      background: var(--dialog-bg);
+      box-shadow: var(--shadow-dialog);
+      transition: max-width 180ms ease;
+    }
+    .dialog-shell.narrow { max-width: 410px; }
+
+    /* ── Header (list & detail) ── */
+    .apps-header {
+      flex: none;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 20px 28px 14px;
+    }
+    .dialog-shell.narrow .apps-header { padding: 16px 18px 12px; }
+    .apps-header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .apps-title { font-size: 20px; font-weight: 600; line-height: 28px; letter-spacing: -0.01em; color: var(--color-ink); }
+    .counts-group {
+      margin-left: auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+    }
+    .dialog-shell.narrow .counts-group { order: 3; width: 100%; margin-left: 0; justify-content: flex-start; }
+    .count-btn {
+      height: 32px;
+      padding: 0 8px;
+      border-radius: 9999px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--color-ink-secondary);
+      gap: 5px;
+    }
+    .count-btn:hover { background: var(--row-hover); }
+    .count-btn.active { background: var(--color-raised); color: var(--color-ink); }
+    .count-btn.tone-warn { color: var(--color-warning); }
+    .count-btn.tone-accent { color: var(--color-accent-text); }
+    .icon-circle {
+      width: 32px;
+      height: 32px;
+      border-radius: 9999px;
+      color: var(--color-ink-secondary);
+    }
+    .icon-circle:hover { background: var(--color-raised); color: var(--color-ink); }
+
+    .search-row { display: flex; align-items: center; gap: 8px; }
+    .search-box {
+      flex: 1;
+      min-width: 0;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 12px;
+      border-radius: 9999px;
+      border: 1px solid var(--color-hairline);
+      background: var(--color-composer);
+    }
+    .search-box input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      font-size: 14px;
+      color: var(--color-ink);
+      outline: none;
+    }
+    .search-box input::placeholder { color: var(--color-ink-tertiary); }
+    .mcp-btn {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 9999px;
+      border: 1px solid var(--color-hairline);
+      background: var(--color-composer);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--color-ink);
+    }
+    .mcp-btn:hover { background: var(--color-raised); }
+
+    .cat-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .cat-pill {
+      height: 28px;
+      padding: 0 12px;
+      border-radius: 9999px;
+      font-size: 13px;
+      font-weight: 500;
+      background: color-mix(in srgb, var(--color-control) 72%, transparent);
+      color: var(--color-ink);
+    }
+    .cat-pill:hover { background: var(--color-raised-hover); }
+    .cat-pill.on { background: var(--color-ink); color: var(--color-app); }
+
+    .detail-topbar {
+      flex: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 28px 12px;
+    }
+    .dialog-shell.narrow .detail-topbar { padding: 14px 18px 10px; }
+
+    /* ── Scroll body ── */
+    .scroll-body {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      scrollbar-gutter: stable;
+      padding: 4px 28px 28px;
+    }
+    .dialog-shell.narrow .scroll-body { padding: 4px 18px 24px; }
+
+    /* ── Catalog grid (AppCatalogRow: compact 2-col on wide, 1-col on narrow) ── */
+    .section-head {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--color-ink-secondary);
+      margin: 4px 0 8px;
+    }
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid color-mix(in srgb, var(--color-hairline) 60%, transparent);
+    }
+    .dialog-shell.narrow .catalog-grid { grid-template-columns: 1fr; }
+    .catalog-row {
+      min-height: 64px;
+      width: 100%;
+      padding: 10px 8px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+    }
+    .catalog-row:hover { background: color-mix(in srgb, var(--color-raised) 60%, transparent); }
+    .app-icon-sm {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: color-mix(in srgb, var(--color-control) 70%, transparent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      flex: none;
+    }
+    .app-icon-lg {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: color-mix(in srgb, var(--color-control) 70%, transparent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 20px;
+      flex: none;
+    }
+    .row-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .row-name-line { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .row-name { font-size: 14px; font-weight: 600; line-height: 20px; color: var(--color-ink); }
+    .row-hint { font-size: 12px; line-height: 18px; color: var(--color-ink-secondary); }
+    .quota-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      flex: none;
+    }
+    .quota-dot.warn { background: var(--color-warning); }
+    .quota-dot.danger { background: var(--color-danger); }
+    .row-status {
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 13px;
+      color: var(--color-ink-secondary);
+    }
+    .row-status.warn { color: var(--color-warning); }
+    .row-connect-pill {
+      height: 28px;
+      min-width: 60px;
+      padding: 0 12px;
+      border-radius: 9999px;
+      background: color-mix(in srgb, var(--color-control) 80%, transparent);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--color-ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ── Detail Page (100% faithful to new AppDetailSection + ConnectionList + ConnectionBlock) ── */
+    .detail-stack { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+    .conn-header { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+    .conn-header-info { flex: 1; min-width: 0; }
+    .conn-header-info h3 { font-size: 20px; font-weight: 600; line-height: 28px; color: var(--color-ink); }
+    .dialog-shell.narrow .conn-header-info h3 { font-size: 17px; }
+    .conn-header-sub { font-size: 12px; line-height: 20px; color: var(--color-ink-secondary); }
+
+    /* 36px HeroAction for single-source apps (src/styles.css:1845) */
+    .hero-action {
+      min-width: 68px;
+      height: 36px;
+      padding: 4px 20px;
+      border-radius: 9999px;
+      border: 1px solid transparent;
+      background: var(--color-ink);
+      color: var(--color-app);
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .hero-action.quiet {
+      border-color: var(--color-hairline);
+      background: var(--color-menu);
+      color: var(--color-ink);
+    }
+    .hero-action.quiet:hover { background: var(--color-control); }
+
+    .detail-section { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+    .detail-section > h4 { font-size: 14px; font-weight: 600; line-height: 20px; color: var(--color-ink); }
+    .detail-section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .detail-section-head h4 { font-size: 14px; font-weight: 600; line-height: 20px; color: var(--color-ink); }
+    .cap-stack { display: grid; row-gap: 10px; }
+    .cap-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+    .cap-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      background: var(--pill-neutral-bg);
+      color: var(--color-ink);
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 18px;
+    }
+    .cap-desc { font-size: 13px; line-height: 20px; color: var(--color-ink-secondary); }
+
+    /* ── Exact [data-connection-card] grammar from src/styles.css:1879-2092 ── */
+    .connection-card {
+      --connection-inset: 62px;
+      --connection-label: 76px;
+      container: connection / inline-size;
+      overflow: hidden;
+      border: 1px solid var(--color-hairline);
+      border-radius: 12px;
+      background: var(--color-menu);
+    }
+    .connection-block { position: relative; }
+    .connection-block + .connection-block { border-top: 1px solid var(--color-hairline); }
+    .connection-block-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 56px;
+      padding: 8px 12px 8px 16px;
+      cursor: pointer;
+      list-style: none;
+      transition: background-color 120ms ease;
+    }
+    .connection-block-head::-webkit-details-marker { display: none; }
+    .connection-block-head:hover, .connection-row-head:hover { background: var(--row-hover); }
+    .connection-block-toggle { display: flex; flex: 1 1 auto; align-items: center; gap: 12px; min-width: 0; }
+    .connection-block-text { display: flex; flex-direction: column; min-width: 0; }
+    .connection-block-line { display: flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: wrap; }
+    .connection-block-title {
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 20px;
+      color: var(--color-ink);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .connection-block-sub {
+      font-size: 12px;
+      line-height: 18px;
+      color: var(--color-ink-secondary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .connection-block-actions { display: flex; align-items: center; gap: 6px; flex: none; }
+    .connection-chevron { display: inline-flex; flex: none; color: var(--color-ink-secondary); }
+    .connection-chevron > svg { transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1); }
+    details[open] > summary .connection-chevron > svg { transform: rotate(180deg); }
+
+    .connection-block-body {
+      --connection-body-pad: 8px;
+      position: relative;
+      min-width: 0;
+      padding-bottom: var(--connection-body-pad);
+    }
+    /* Signature 1px vertical guide rail at 25px (src/styles.css:1939) */
+    .connection-block[open] > .connection-block-body.with-rail::before {
+      content: "";
+      position: absolute;
+      inset-inline-start: 25px;
+      top: 0;
+      bottom: calc(var(--connection-body-pad) + 20px);
+      width: 1px;
+      background: var(--guide-rail);
+      pointer-events: none;
+    }
+
+    /* 22px ConnectionPill (DesktopConnections.tsx:34) */
+    .conn-pill {
+      display: inline-flex;
+      flex: none;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 10px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 18px;
+    }
+    .conn-pill.ready { background: color-mix(in srgb, var(--color-success) 12%, transparent); color: var(--color-success); }
+    .conn-pill.attention { background: color-mix(in srgb, var(--color-warning) 13%, transparent); color: var(--color-warning); }
+    .conn-pill.progress { background: color-mix(in srgb, var(--color-accent) 12%, transparent); color: var(--color-accent-text); }
+    .conn-pill.danger { background: color-mix(in srgb, var(--color-danger) 15%, transparent); color: var(--color-danger); }
+    .conn-pill.neutral { background: var(--pill-neutral-bg); color: var(--color-ink); }
+
+    /* 22px .ui-button-xs (DESIGN.md new inline compact button rule!) */
+    .ui-button-xs {
+      min-height: 22px;
+      padding: 1px 10px;
+      border-radius: 9999px;
+      border: 1px solid var(--color-hairline);
+      background: var(--color-menu);
+      color: var(--color-ink);
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 18px;
+      gap: 4px;
+    }
+    .ui-button-xs:hover:not(:disabled) { background: var(--color-control); }
+    .ui-button-xs.primary {
+      border-color: transparent;
+      background: var(--color-ink);
+      color: var(--color-app);
+    }
+    .ui-button-xs.primary:hover:not(:disabled) { opacity: 0.9; }
+    .ui-button-xs.accent {
+      border-color: transparent;
+      background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+      color: var(--color-accent-text);
+    }
+    .ui-button-xs.accent:hover:not(:disabled) { background: color-mix(in srgb, var(--color-accent) 18%, transparent); }
+    .ui-button-xs.danger-text { color: var(--color-danger); }
+
+    .more-icon-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      color: var(--color-ink-secondary);
+    }
+    .more-icon-btn:hover { background: var(--color-control); color: var(--color-ink); }
+
+    /* ConnectionValue 3-column key-value row (src/styles.css:2003) */
+    .connection-value {
+      display: grid;
+      grid-template-columns: var(--connection-label) minmax(0, 1fr) auto;
+      column-gap: 12px;
+      align-items: center;
+      min-height: 40px;
+      padding: 2px 12px 2px var(--connection-inset);
+    }
+    .connection-value-label { font-size: 13px; line-height: 18px; color: var(--color-ink-secondary); }
+    .connection-value-text { min-width: 0; font-size: 13px; line-height: 18px; color: var(--color-ink); overflow-wrap: anywhere; }
+    .connection-value-text.warn { color: var(--color-warning); font-weight: 500; }
+    .connection-sub { color: var(--color-ink-secondary); font-weight: 400; }
+    .connection-value-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+    .connection-value-body {
+      padding: 4px 16px 10px calc(var(--connection-inset) + var(--connection-label) + 12px);
+      font-size: 12px;
+      color: var(--color-ink-secondary);
+    }
+
+    /* ConnectionRow nested collapsible row (src/styles.css:1955) */
+    .connection-row-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+      padding: 0 12px 0 var(--connection-inset);
+      cursor: pointer;
+      list-style: none;
+    }
+    .connection-row-head::-webkit-details-marker { display: none; }
+    .connection-row-text { display: flex; flex: 1 1 auto; align-items: center; gap: 10px; min-width: 0; }
+    .connection-row-title { font-size: 13px; font-weight: 500; line-height: 18px; color: var(--color-ink); white-space: nowrap; }
+    .connection-row-caption {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 13px;
+      color: var(--color-ink-secondary);
+    }
+    .connection-row-body {
+      display: grid;
+      gap: 8px;
+      padding: 4px 16px 14px calc(var(--connection-inset) + 14px);
+      font-size: 13px;
+      line-height: 20px;
+      color: var(--color-ink-secondary);
+    }
+    .connection-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+
+    /* Inline model grid inside NativeCliRows */
+    .model-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px 16px;
+      list-style: none;
+      margin: 0;
+      padding: 4px 16px 10px calc(var(--connection-inset) + var(--connection-label) + 12px);
+    }
+    .model-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 3px 0; min-width: 0; }
+    .model-name { font-size: 13px; color: var(--color-ink); }
+    .model-tag { font-size: 11px; color: var(--color-ink-secondary); flex: none; }
+
+    /* ── Quota meters inside ConnectionCard ── */
+    .quota-meters {
+      display: grid;
+      gap: 10px;
+      padding: 6px 16px 10px var(--connection-inset);
+    }
+    .meter-row { display: flex; flex-direction: column; gap: 4px; }
+    .meter-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 13px; }
+    .meter-label { color: var(--color-ink); font-weight: 500; }
+    .meter-stat { color: var(--color-ink-secondary); font-size: 12px; }
+    .meter-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: var(--pill-neutral-bg);
+      overflow: hidden;
+    }
+    .meter-fill {
+      height: 100%;
+      border-radius: 9999px;
+      background: var(--color-success);
+      transition: width 220ms ease;
+    }
+    .meter-fill.warn { background: var(--color-warning); }
+    .meter-fill.danger { background: var(--color-danger); }
+    .quota-notice {
+      margin: 2px 16px 10px var(--connection-inset);
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--color-hairline);
+      background: var(--color-panel);
+      font-size: 12px;
+      line-height: 18px;
+      color: var(--color-ink-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .quota-notice strong { color: var(--color-ink); }
+
+    /* ── Native Sessions Light Scheduler inside ConnectionCard ── */
+    .sess-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 14px 8px var(--connection-inset);
+    }
+    .sess-filters { display: flex; flex-wrap: wrap; gap: 4px; }
+    .sess-search {
+      height: 26px;
+      width: 170px;
+      padding: 0 10px;
+      border-radius: 9999px;
+      border: 1px solid var(--color-hairline);
+      background: var(--color-panel);
+      font-size: 12px;
+      color: var(--color-ink);
+    }
+    .sess-list { display: flex; flex-direction: column; }
+    .sess-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 10px 14px 10px var(--connection-inset);
+      border-top: 1px solid var(--color-edge);
+    }
+    .sess-item:hover { background: var(--row-hover); }
+    .sess-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      width: 100%;
+    }
+    .sess-title {
+      flex: 0 1 auto;
+      min-width: 0;
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 20px;
+      color: var(--color-ink);
+    }
+    .sess-badge {
+      display: inline-flex;
+      align-items: center;
+      flex: none;
+      white-space: nowrap;
+      height: 20px;
+      padding: 0 8px;
+      border-radius: 9999px;
+      font-size: 11px;
+      line-height: 18px;
+      font-weight: 500;
+      background: var(--pill-neutral-bg);
+      color: var(--color-ink-secondary);
+    }
+    .sess-badge.live { background: color-mix(in srgb, var(--color-success) 13%, transparent); color: var(--color-success); }
+    .sess-badge.cloud { background: color-mix(in srgb, var(--color-accent) 13%, transparent); color: var(--color-accent-text); }
+    .sess-badge.wait { background: color-mix(in srgb, var(--color-warning) 14%, transparent); color: var(--color-warning); }
+    .sess-more-wrap { margin-left: auto; flex: none; position: relative; }
+    .sess-bottom {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 12px;
+      width: 100%;
+    }
+    .sess-sub {
+      flex: 1 1 220px;
+      min-width: 0;
+      font-size: 12px;
+      line-height: 18px;
+      color: var(--color-ink-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 2px 6px;
+    }
+    .sess-actions { display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .demo-state-bar {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 12px;
+      border: 1px dashed var(--color-hairline);
+      background: color-mix(in srgb, var(--color-menu) 70%, transparent);
+      font-size: 12px;
+      color: var(--color-ink-secondary);
+    }
+    .demo-state-bar[hidden] { display: none; }
+    .sess-foot-note {
+      padding: 8px 16px 6px var(--connection-inset);
+      border-top: 1px solid var(--color-edge);
+      font-size: 12px;
+      color: var(--color-ink-tertiary);
+    }
+
+    /* ── Tips list ── */
+    .tips-ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; color: var(--color-ink-secondary); font-size: 13px; }
+
+    /* ── Responsive container query (EXACT match with src/styles.css:2072) ── */
+    @container connection (max-width: 440px) {
+      .connection-card { --connection-inset: 44px; }
+      .connection-block-head {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        row-gap: 8px;
+        padding: 8px 12px 10px 14px;
+      }
+      .connection-block-toggle { grid-column: 1; grid-row: 1; }
+      .connection-block-head > .connection-chevron { grid-column: 2; grid-row: 1; justify-self: end; }
+      .connection-block-actions { grid-column: 1 / -1; grid-row: 2; justify-content: flex-end; }
+      .connection-value {
+        grid-template-columns: var(--connection-label) minmax(0, 1fr);
+        row-gap: 4px;
+        padding: 5px 12px 5px var(--connection-inset);
+      }
+      .connection-value-actions { grid-column: 2; justify-content: flex-start; }
+      .model-grid { grid-template-columns: 1fr; padding-left: var(--connection-inset); }
+      .connection-value-body { padding-left: var(--connection-inset); }
+      .sess-search { width: 100%; }
+    }
+
+    /* ── Popover: Topbar Quota Overview (refined menu-surface craft) ── */
+    .quota-popover {
+      position: absolute;
+      top: 56px;
+      right: 28px;
+      z-index: 40;
+      width: min(344px, calc(100% - 32px));
+      padding: 6px;
+      border-radius: 16px;
+      border: 1px solid var(--color-hairline);
+      background: var(--color-menu);
+      box-shadow: var(--shadow-popover);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .popover-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 8px 6px 10px;
+    }
+    .popover-head-left { display: flex; align-items: baseline; gap: 6px; }
+    .popover-head strong { font-size: 13px; font-weight: 600; color: var(--color-ink); }
+    .popover-updated { font-size: 11px; color: var(--color-ink-tertiary); }
+    .popover-refresh-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 9999px;
+      color: var(--color-ink-secondary);
+    }
+    .popover-refresh-btn:hover { background: var(--row-hover); color: var(--color-ink); }
+    .popover-group-label {
+      padding: 6px 10px 2px;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      color: var(--color-ink-tertiary);
+    }
+    .popover-sep {
+      height: 1px;
+      margin: 4px 10px;
+      background: var(--color-edge);
+    }
+    .popover-item {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 10px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: flex-start;
+      gap: 10px;
+      text-align: left;
+      white-space: normal;
+    }
+    .popover-item.compact { align-items: center; padding: 7px 10px; }
+    .popover-item:hover { background: var(--row-hover); }
+    .popover-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      flex: none;
+      margin-top: 1px;
+    }
+    .popover-item.compact .popover-icon { margin-top: 0; }
+    .popover-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 5px;
+    }
+    .popover-item.compact .popover-body { gap: 1px; }
+    .popover-top {
+      width: 100%;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .popover-name-wrap { display: flex; align-items: baseline; gap: 5px; min-width: 0; }
+    .popover-name { font-size: 13px; font-weight: 600; line-height: 18px; color: var(--color-ink); }
+    .popover-tier { font-size: 11.5px; line-height: 16px; color: var(--color-ink-tertiary); }
+    .popover-metric { font-size: 13px; font-weight: 600; line-height: 18px; color: var(--color-ink); flex: none; }
+    .popover-metric.warn { color: var(--color-warning); }
+    .popover-metric.danger { color: var(--color-danger); }
+    .popover-metric.ok { color: var(--color-success); }
+    .popover-track {
+      width: 100%;
+      height: 4px;
+      border-radius: 9999px;
+      background: var(--pill-neutral-bg);
+      overflow: hidden;
+    }
+    .popover-fill {
+      height: 100%;
+      border-radius: 9999px;
+      background: var(--color-ink);
+    }
+    .popover-fill.ok { background: var(--color-success); }
+    .popover-fill.warn { background: var(--color-warning); }
+    .popover-fill.danger { background: var(--color-danger); }
+    .popover-meta {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      line-height: 16px;
+      color: var(--color-ink-secondary);
+    }
+    .popover-kpi-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex: none;
+    }
+    .popover-arrow { color: var(--color-ink-tertiary); opacity: 0.55; transition: transform 120ms ease, opacity 120ms ease; }
+    .popover-item:hover .popover-arrow { opacity: 1; transform: translateX(2px); }
+    .popover-foot {
+      margin-top: 2px;
+      padding: 6px 10px 4px;
+      border-top: 1px solid var(--color-edge);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--color-ink-tertiary);
+    }
+
+    /* ── Inline Session Action Menu ── */
+    .mini-menu {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 4px);
+      z-index: 35;
+      min-width: 168px;
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--color-hairline);
+      background: var(--color-menu);
+      box-shadow: var(--shadow-popover);
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .mini-menu button {
+      width: 100%;
+      justify-content: flex-start;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      color: var(--color-ink);
+    }
+    .mini-menu button:hover { background: var(--row-hover); }
+    .mini-menu .sep { height: 1px; background: var(--color-edge); margin: 3px 4px; }
+
+    /* ── Modal Dialog (matching ui-modal max-w-[440px] rounded-2xl) ── */
+    .modal-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(0, 0, 0, 0.48);
+    }
+    .modal-box {
+      width: 100%;
+      max-width: 440px;
+      max-height: 90%;
+      display: flex;
+      flex-direction: column;
+      border-radius: 16px;
+      border: 1px solid var(--color-hairline);
+      background: var(--color-panel);
+      box-shadow: var(--shadow-dialog);
+      overflow: hidden;
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px 12px;
+      border-bottom: 1px solid var(--color-edge);
+    }
+    .modal-head h3 { font-size: 15px; font-weight: 600; color: var(--color-ink); }
+    .modal-body { padding: 14px 20px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 12px; font-weight: 500; color: var(--color-ink-secondary); }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--color-hairline);
+      background: var(--color-menu);
+      font-size: 13px;
+      color: var(--color-ink);
+    }
+    .field textarea { min-height: 76px; resize: vertical; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .modal-foot {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 12px 20px;
+      border-top: 1px solid var(--color-edge);
+    }
+    .ui-btn-md {
+      height: 32px;
+      padding: 0 14px;
+      border-radius: 9999px;
+      border: 1px solid var(--color-hairline);
+      background: var(--color-menu);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--color-ink);
+    }
+    .ui-btn-md:hover { background: var(--color-control); }
+    .ui-btn-md.primary { background: var(--color-ink); color: var(--color-app); border-color: transparent; }
+
+    /* ── Chat Inline Cards Preview (aligned with ApplicationTaskCard & AskCard) ── */
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spin { animation: spin 1s linear infinite; }
+    .chat-surface {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--color-app);
+    }
+    .chat-header {
+      flex: none;
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--color-edge);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .chat-stream {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 18px 22px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .msg-user {
+      flex: none;
+      align-self: flex-end;
+      max-width: 82%;
+      padding: 10px 15px;
+      border-radius: 18px;
+      background: var(--color-ink);
+      color: var(--color-app);
+      font-size: 14px;
+      line-height: 21px;
+    }
+    .chat-section-note {
+      flex: none;
+      font-size: 11.5px;
+      color: var(--color-ink-tertiary);
+      padding-inline-start: 2px;
+      margin-top: 2px;
+    }
+
+    /* Existing AI Bot Card Family 1: ApplicationTaskCard ("发起应用对话" 卡片) */
+    .app-task-card {
+      flex: none;
+      width: 100%;
+      max-width: 540px;
+      border-radius: 18px;
+      border: 1px solid color-mix(in srgb, var(--color-hairline) 70%, transparent);
+      background: var(--color-composer);
+      padding: 16px 20px;
+      color: var(--color-ink);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+    .dialog-shell.narrow .app-task-card { padding: 14px 16px; }
+    .app-task-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .app-task-heading {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .app-task-logo {
+      flex: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .app-task-title-wrap { flex: 1; min-width: 0; }
+    .app-task-title {
+      font-size: 16.5px;
+      font-weight: 600;
+      line-height: 23px;
+      color: var(--color-ink);
+    }
+    .app-task-sub {
+      font-size: 13px;
+      line-height: 18px;
+      color: var(--color-ink-secondary);
+    }
+    .app-task-status {
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .app-task-status.pending { color: var(--color-accent-text); }
+    .app-task-status.waiting { color: var(--color-warning); }
+    .app-task-status.completed { color: var(--color-success); }
+    .app-task-body {
+      margin: 12px 0;
+      font-size: 14px;
+      line-height: 22px;
+      color: var(--color-ink);
+      overflow-wrap: anywhere;
+    }
+    .app-task-body .prefix { font-weight: 500; }
+    .app-task-stream {
+      margin-top: 8px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: color-mix(in srgb, var(--color-ink) 4.5%, transparent);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 18px;
+      color: var(--color-ink-secondary);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .app-task-stream .live-line { color: var(--color-ink); }
+    .app-task-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid color-mix(in srgb, var(--color-hairline) 70%, transparent);
+    }
+    .app-task-btn-primary {
+      height: 36px;
+      padding: 0 16px;
+      border-radius: 9999px;
+      background: var(--color-ink);
+      color: var(--color-app);
+      font-size: 13px;
+      font-weight: 500;
+      gap: 4px;
+    }
+    .app-task-btn-primary:hover { opacity: 0.86; }
+    .app-task-btn-secondary {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 9999px;
+      border: 1px solid var(--color-hairline);
+      background: transparent;
+      color: var(--color-ink);
+      font-size: 13px;
+      font-weight: 500;
+      gap: 4px;
+    }
+    .app-task-btn-secondary:hover { background: var(--color-control); }
+    .app-task-time {
+      margin-inline-start: auto;
+      font-size: 12px;
+      color: var(--color-ink-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Existing AI Bot Card Family 2: AskCard / PendingApproval / QuestionCard */
+    .ask-card {
+      flex: none;
+      width: 100%;
+      max-width: 560px;
+      border-radius: 18px;
+      padding: 14px 16px 16px;
+      background: var(--color-composer);
+      box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--color-ink) 12%, transparent), 0 1px 2px rgba(0, 0, 0, 0.03);
+      color: var(--color-ink);
+    }
+    .ask-card.answer-surface {
+      border-radius: 26px;
+      padding: 16px;
+    }
+    .ask-kicker-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      line-height: 20px;
+      margin-bottom: 8px;
+    }
+    .ask-kicker-chip {
+      flex: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: color-mix(in srgb, var(--color-ink) 6%, transparent);
+      color: var(--color-ink-secondary);
+      box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--color-ink) 6%, transparent);
+    }
+    .ask-kicker-label {
+      flex: 1;
+      min-width: 0;
+      font-weight: 500;
+      color: var(--color-ink);
+    }
+    .ask-kicker-meta {
+      flex: none;
+      font-size: 12px;
+      color: var(--color-ink-tertiary);
+    }
+    .ask-expand-btn {
+      flex: none;
+      width: 28px;
+      height: 28px;
+      margin-inline-end: -6px;
+      border-radius: 9999px;
+      color: var(--color-ink-tertiary);
+    }
+    .ask-expand-btn:hover { background: color-mix(in srgb, var(--color-ink) 7%, transparent); color: var(--color-ink-secondary); }
+    .ask-expand-btn svg { transition: transform 140ms ease; }
+    .ask-expand-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
+    .ask-title {
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 22px;
+      color: var(--color-ink);
+      overflow-wrap: anywhere;
+    }
+    .ask-detail {
+      margin-top: 8px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: color-mix(in srgb, var(--color-ink) 4.5%, transparent);
+      color: var(--color-ink-secondary);
+      font-size: 13px;
+      line-height: 20px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .ask-detail.mono {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 18px;
+      color: var(--color-ink);
+    }
+    .ask-note {
+      margin-top: 6px;
+      font-size: 13px;
+      line-height: 18px;
+      color: var(--color-ink-secondary);
+    }
+    .ask-footer {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+    .ask-btn-primary {
+      min-height: 36px;
+      padding: 6px 16px;
+      border-radius: 9999px;
+      background: var(--color-ink);
+      color: var(--color-app);
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 20px;
+    }
+    .ask-btn-primary:hover { opacity: 0.88; }
+    .ask-btn-secondary {
+      min-height: 36px;
+      padding: 6px 16px;
+      border-radius: 9999px;
+      background: color-mix(in srgb, var(--color-ink) 7%, transparent);
+      color: var(--color-ink);
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 20px;
+    }
+    .ask-btn-secondary:hover { background: color-mix(in srgb, var(--color-ink) 11%, transparent); }
+    .ask-btn-quiet {
+      min-height: 36px;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      background: transparent;
+      color: var(--color-ink-secondary);
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 20px;
+    }
+    .ask-btn-quiet:hover { background: color-mix(in srgb, var(--color-ink) 6%, transparent); color: var(--color-ink); }
+
+    /* AnswerCard lettered choice rows (answer-card.css) */
+    .answer-choices {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .answer-choice {
+      display: flex;
+      align-items: flex-start;
+      justify-content: flex-start;
+      gap: 10px;
+      min-height: 40px;
+      width: calc(100% + 16px);
+      margin-inline-start: -8px;
+      padding: 8px;
+      border-radius: 16px;
+      background: transparent;
+      color: var(--color-ink);
+      text-align: start;
+      white-space: normal;
+      font-size: 14px;
+      line-height: 20px;
+    }
+    .answer-choice:hover { background: color-mix(in srgb, var(--color-ink) 5%, transparent); }
+    .answer-letter {
+      flex: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      border: 0.5px solid color-mix(in srgb, var(--color-ink) 12%, transparent);
+      background: color-mix(in srgb, var(--color-ink) 5%, transparent);
+      color: var(--color-ink-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .answer-letter.on {
+      border-color: transparent;
+      background: var(--color-accent);
+      color: var(--color-accent-ink);
+      font-weight: 600;
+    }
+    .answer-choice-text { flex: 1; min-width: 0; }
+    .answer-choice-desc {
+      display: block;
+      margin-top: 2px;
+      font-size: 12.5px;
+      line-height: 18px;
+      color: var(--color-ink-secondary);
+    }
+    .answer-other-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 40px;
+      width: calc(100% + 16px);
+      margin-inline-start: -8px;
+      padding: 6px 8px;
+      border-radius: 16px;
+    }
+    .answer-other-row:focus-within { background: color-mix(in srgb, var(--color-ink) 4%, transparent); }
+    .answer-other-input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      outline: none;
+      background: transparent;
+      font-size: 14px;
+      line-height: 22px;
+      color: var(--color-ink);
+    }
+    .answer-other-input::placeholder { color: var(--color-ink-tertiary); }
+
+    /* AskSettledLine (collapsed answered/approved line) */
+    .ask-settled-line {
+      flex: none;
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 2px;
+      font-size: 13px;
+      line-height: 18px;
+      color: var(--color-ink-tertiary);
+    }
+    .ask-settled-icon {
+      flex: none;
+      width: 16px;
+      height: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-success);
+    }
+    .ask-settled-icon.muted { color: var(--color-ink-tertiary); }
+    .ask-settled-text { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ask-settled-text strong { font-weight: 500; color: var(--color-ink-secondary); }
+    .chat-composer-bar {
+      flex: none;
+      padding: 10px 20px 14px;
+      border-top: 1px solid var(--color-edge);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--color-ink-secondary);
+    }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 90;
+      padding: 8px 16px;
+      border-radius: 9999px;
+      background: var(--color-ink);
+      color: var(--color-app);
+      font-size: 12.5px;
+      font-weight: 500;
+      box-shadow: var(--shadow-popover);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 160ms ease;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="review-bar">
+      <div><strong>REL025 高保真原型 v2</strong> · 对齐新版应用/连接器 UI（<code>ConnectionBlock</code> 竖向导轨 + 22px <code>.ui-button-xs</code> + 0A 聊天内联卡片）</div>
+      <div class="review-controls">
+        <div class="seg" role="group" aria-label="皮肤">
+          <button type="button" id="skin-daylight" class="on">Daylight 浅色</button>
+          <button type="button" id="skin-midnight">Midnight 深色</button>
+        </div>
+        <div class="seg" role="group" aria-label="窗口宽度">
+          <button type="button" id="w-wide" class="on">宽窗 780px</button>
+          <button type="button" id="w-narrow">窄窗 410px</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="scene-strip" id="scene-strip"></div>
+    <div class="demo-state-bar" id="demo-state-bar" hidden></div>
+
+    <div class="dialog-shell" id="dialog-shell"></div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const ICONS = {
+        back: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>',
+        close: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
+        refresh: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>',
+        search: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>',
+        check: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+        checkCircle: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>',
+        gauge: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>',
+        alert: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>',
+        up: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4"/><path d="M12 16V8"/></svg>',
+        chevron: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>',
+        chevronRight: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>',
+        monitor: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg>',
+        terminal: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="m8 9 3 3-3 3"/><path d="M13 15h3"/></svg>',
+        more: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>',
+        server: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="8" x="2" y="2" rx="2"/><rect width="20" height="8" x="2" y="14" rx="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/></svg>',
+        history: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>',
+        wallet: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>',
+        ext: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>',
+        shield: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>',
+        plus: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>',
+        download: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>',
+        loader: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="spin"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>',
+        pauseCircle: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="10" x2="10" y1="15" y2="9"/><line x1="14" x2="14" y1="15" y2="9"/></svg>',
+        extLg: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>',
+        chevRightLg: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>',
+        termSm: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>',
+        helpSm: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>',
+        planSm: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 13h4"/><path d="M10 17h4"/></svg>',
+        xSm: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>'
+      };
+
+      const BOTS = [
+        { id: "bot-main", name: "研发主助手", mode: "代我批准 (auto)" },
+        { id: "bot-review", name: "代码评审 Bot", mode: "请求批准 (ask)" },
+        { id: "bot-ops", name: "自动化巡检 Bot", mode: "自动执行 (full)" }
+      ];
+
+      const APPS = {
+        codex: {
+          id: "codex", name: "Codex", badge: "CX", color: "#10a37f",
+          caption: "命令行 · 桌面端", connected: true, quotaDot: "warn", update: true,
+          capabilities: [
+            { tag: "任务与会话", text: "新建原生会话 · 继续已有会话 · 改名 · 分叉 · 压缩 · 实时接管运行中终端会话" }
+          ],
+          ways: [
+            {
+              id: "codex-desktop", icon: "monitor", title: "桌面客户端", sub: "Codex Desktop · 连接器 v0.4.2",
+              pill: { label: "已连接", tone: "ready" }, action: { label: "断开连接", quiet: true },
+              rows: [
+                { k: "状态", v: "已检测到桌面内置引擎", sub: "v0.118.0 · WindowsApps 注册表快扫", acts: ["重新检测"] },
+                { k: "运行程序", v: "C:\\Program Files\\WindowsApps\\OpenAI.Codex_…\\codex.exe", mono: true, acts: ["更改程序"] },
+                { k: "登录", v: "ChatGPT Plus（共享 ~/.codex）", sub: "已保留用户插件与 AGENTS.md", acts: ["在终端打开"] },
+                { k: "配置目录", v: "C:\\Users\\henry\\.codex", mono: true, sub: "直连模式 · 临时委派传 ephemeral:true", acts: ["打开目录"] }
+              ],
+              subRows: [
+                { title: "运行中会话", caption: "codex app-server proxy", pill: { label: "已启用", tone: "ready" }, body: "支持实时读取、排队、插话与中止外部 Codex 终端会话，与同 CODEX_HOME 共享热连接池协同工作。", acts: ["刷新状态", "移除插件"] }
+              ]
+            },
+            {
+              id: "codex-cli", icon: "terminal", title: "命令行工具", sub: "Codex CLI · 连接器 v0.4.2 → v0.4.3",
+              pill: { label: "已连接", tone: "ready" }, updatePill: "更新", action: { label: "断开连接", quiet: true },
+              rows: [
+                { k: "状态", v: "已检测到 CLI", sub: "v0.118.0 · 同 CODEX_HOME 热连接池命中", acts: ["重新检测"] },
+                { k: "路径", v: "C:\\Users\\henry\\.codex\\bin\\codex.exe", mono: true, sub: "官方免 Node 原生包", acts: ["更改路径"] },
+                { k: "模型", v: "跟随 CLI 默认 → gpt-5.4", sub: "3 个可用模型", acts: ["读取模型"] }
+              ],
+              models: [
+                { label: "GPT-5.4", id: "gpt-5.4", tag: "默认" },
+                { label: "GPT-5.4-Mini", id: "gpt-5.4-mini", tag: "" },
+                { label: "o3-pro", id: "o3-pro", tag: "" }
+              ]
+            }
+          ],
+          quotaKind: "subscription",
+          quotaDemoStates: ["warn", "normal", "limit", "apikey", "expired", "cooldown"],
+          quotaState: "warn",
+          quota: {
+            plan: "ChatGPT Plus", channel: "RPC 实时推送 + HTTP 双通道", updated: "刚刚",
+            h5: { pct: 84, reset: "1 小时 42 分钟后重置" },
+            wk: { pct: 52, reset: "周日 08:00 重置" },
+            breakdown: [
+              { name: "gpt-5.4 主窗口", pct: 84, reset: "1h 42m" },
+              { name: "Code Review 专用窗口", pct: 18, reset: "周日 08:00" },
+              { name: "个人弹性额度 (Individual Limit)", pct: 12, reset: "本月剩余 $44.00" }
+            ],
+            loginCmd: "codex login"
+          },
+          sessions: [
+            { id: "0195f2c4-8a11", title: "修复 Windows 符号链接下 newConversation 误隔离", cwd: "c:\\Myself\\vibe_coding\\ai_bot", model: "gpt-5.4", updated: "2 分钟前", bot: "研发主助手", live: true, canFork: true, canCompact: true, canOpen: "在 Codex 中打开", resumeCmd: "codex resume 0195f2c4-8a11" },
+            { id: "0195e910-4b02", title: "补全 MCP Elicitation acceptForSession 单测", cwd: "c:\\Myself\\vibe_coding\\ai_bot", model: "gpt-5.4", updated: "昨天 21:15", bot: "代码评审 Bot", live: false, canFork: true, canCompact: true, canOpen: "在 Codex 中打开", resumeCmd: "codex resume 0195e910-4b02" },
+            { id: "0195d102-9f44", title: "整理 Windows 注册表发现路径回归用例", cwd: "c:\\Myself\\vibe_coding\\sandbox", model: "gpt-5.4-mini", updated: "3 天前", bot: null, live: false, canFork: true, canCompact: true, canOpen: "在 Codex 中打开", resumeCmd: "codex resume 0195d102-9f44" }
+          ],
+          tips: [
+            "新建持久化原生会话直接落盘至 ~/.codex，临时委派走原生 ephemeral:true 零历史污染。",
+            "历史落盘与 Codex Desktop 侧栏刷新相互独立；「在 Codex 中打开」通过本机 codex://threads/ 协议定位。"
+          ]
+        },
+
+        claude: {
+          id: "claude", name: "Claude Code", badge: "CC", color: "#d97757",
+          caption: "命令行 · 桌面端", connected: true, quotaDot: "", update: false,
+          capabilities: [
+            { tag: "任务与会话", text: "Agent SDK 原生控制 · 完整继承 ~/.claude · 后台任务与子智能体 · 改名与分叉" }
+          ],
+          ways: [
+            {
+              id: "claude-cli", icon: "terminal", title: "命令行工具", sub: "Claude Code CLI · 连接器 v0.5.0",
+              pill: { label: "需要处理", tone: "attention" }, action: { label: "连接", primary: true },
+              installDemo: true,
+              rows: [
+                { k: "状态", v: "未检测到本机 CLI（支持免 Node 托管安装）", warn: true, acts: ["安装官方版", "手动指定路径"] },
+                { k: "协议通道", v: "@anthropic-ai/claude-agent-sdk", sub: "已淘汰外挂 permission-proxy 子进程" },
+                { k: "配置目录", v: "C:\\Users\\henry\\.claude", mono: true, sub: "已发现 CLAUDE.md、3 个 MCP 与 5 个 skills", acts: ["打开目录"] }
+              ]
+            },
+            {
+              id: "claude-desktop", icon: "monitor", title: "桌面客户端", sub: "Claude Code Desktop · 连接器 v0.5.0",
+              pill: { label: "已连接", tone: "ready" }, action: { label: "断开连接", quiet: true },
+              rows: [
+                { k: "状态", v: "已检测到内置 CLI", sub: "v2.1.42 · 短时热进程复用已开启", acts: ["重新检测"] },
+                { k: "登录", v: "Claude Max（继承 settings.json 代理）", sub: "保留企业网关 / Bedrock / Vertex 兼容", acts: ["在终端打开"] },
+                { k: "模型", v: "跟随 CLI 默认 → claude-opus-4-6", sub: "3 个可用模型", acts: ["读取模型"] }
+              ],
+              models: [
+                { label: "Claude Opus 4.6", id: "claude-opus-4-6", tag: "默认" },
+                { label: "Claude Sonnet 4.6", id: "claude-sonnet-4-6", tag: "" },
+                { label: "Claude Haiku 4.5", id: "claude-haiku-4-5", tag: "" }
+              ]
+            }
+          ],
+          quotaKind: "subscription",
+          quotaDemoStates: ["normal", "warn", "limit", "expired"],
+          quotaState: "normal",
+          quota: {
+            plan: "Claude Max 20x", channel: "OAuth + 运行中 rate_limit_event", updated: "1 分钟前",
+            h5: { pct: 31, reset: "3 小时 15 分钟后重置" },
+            wk: { pct: 44, reset: "周一 09:00 重置" },
+            breakdown: [
+              { name: "Opus 每周上限", pct: 48, reset: "周一 09:00" },
+              { name: "Sonnet 每周上限", pct: 22, reset: "周一 09:00" }
+            ],
+            loginCmd: "claude /login"
+          },
+          sessions: [
+            { id: "c8a1f09b", title: "重构 Agent SDK 权限阶梯降级与 MCP Elicitation", cwd: "c:\\Myself\\vibe_coding\\ai_bot", model: "claude-opus-4-6", updated: "8 分钟前", bot: "研发主助手", live: true, bgTag: "2 后台任务", canFork: true, canCompact: false, resumeCmd: "claude --resume c8a1f09b" },
+            { id: "a3f72e11", title: "审计企业 Bedrock / Vertex 配置回归用例", cwd: "c:\\Myself\\vibe_coding\\ai_bot", model: "claude-sonnet-4-6", updated: "昨天 17:40", bot: null, live: false, canFork: true, canCompact: false, resumeCmd: "claude --resume a3f72e11" }
+          ],
+          tips: [
+            "本机已装官方 CLI 优先使用；缺失或版本过旧时可按 SHA-256 校验一键拉取官方原生副本。",
+            "临时委派自动附加 --no-session-persistence，不会向 ~/.claude/projects/ 写入垃圾记录。"
+          ]
+        },
+
+        dsh: {
+          id: "dsh", name: "DeepSeek Harness", badge: "DS", color: "#3b6df0",
+          caption: "命令行 · 桌面端", connected: true, quotaDot: "", update: false,
+          capabilities: [
+            { tag: "任务与会话", text: "DSH 0.3 自动审查 EXP · 纯本地流式历史解码 · 实时接管 Host 运行中会话" }
+          ],
+          ways: [
+            {
+              id: "dsh-desktop", icon: "monitor", title: "桌面客户端", sub: "DSH Desktop · 内置独立运行时",
+              pill: { label: "已连接", tone: "ready" }, action: { label: "断开连接", quiet: true },
+              rows: [
+                { k: "状态", v: "已检测到 DSH Desktop", sub: "v0.3.0-rc.4 · 已继承 Desktop 默认模型", acts: ["重新检测"] },
+                { k: "审批能力", v: "已启用 DSH 0.3 原生「自动审查 EXP」", sub: "auto 档自动挂载临时 --patch，旧版自动回退 AI 独立审核" },
+                { k: "模型", v: "跟随 Cordis patch → deepseek-flash", sub: "已自动迁移退役模型", acts: ["读取模型"] }
+              ]
+            },
+            {
+              id: "dsh-cli", icon: "terminal", title: "命令行工具", sub: "DSH CLI · npm 托管 (Node 24.22.3+)",
+              pill: { label: "未连接", tone: "neutral" }, action: { label: "连接", primary: true },
+              rows: [
+                { k: "状态", v: "本机未装独立 npm CLI", sub: "可优先使用上方 DSH Desktop，或一键 npm 安装 LATEST", acts: ["npm 安装 LATEST"] }
+              ]
+            }
+          ],
+          quotaKind: "balance",
+          balanceMode: "apikey",
+          balance: { cny: "¥ 142.80", granted: "¥ 18.50", toppedUp: "¥ 124.30", usd: "$ 0.00", source: "$DSH_HOME/.credentials.yaml · /user/balance" },
+          sessions: [
+            { id: "dsh-9041", title: "重构纯本地 JSONL/.zstd v0..v4 流式历史读取", cwd: "c:\\Myself\\vibe_coding\\ai_bot", model: "deepseek-flash", updated: "15 分钟前", bot: "研发主助手", live: false, canFork: false, canCompact: false, resumeCmd: "dsh --resume dsh-9041" }
+          ],
+          tips: [
+            "模型探测与临时委派通过临时 --patch 重定向持久化，不向 $DSH_HOME/sessions 写入空会话。",
+            "桌面端自带独立运行时；无 Node 24.22.3+ 环境时优先推荐安装 DSH Desktop。"
+          ]
+        },
+
+        "workbuddy-desktop": {
+          id: "workbuddy-desktop", name: "WorkBuddy", badge: "WB", color: "#0052d9",
+          caption: "桌面办公与签到（已与 WorkBuddy Code 拆分）", connected: true, quotaDot: "", update: false, singleSource: true,
+          capabilities: [
+            { tag: "会话管理", text: "读取本地历史 · 控制桌面会话 · 多会话并发 · 三档审批与统一提问卡" },
+            { tag: "每日签到", text: "免重启独立 HTTP 查询与领取每日积分（支持 Bot 定时例行）" }
+          ],
+          ways: [
+            {
+              id: "wb-desktop", icon: "monitor", title: "桌面客户端", sub: "WorkBuddy Desktop v5.12.2 · 连接器 v0.3.8",
+              pill: { label: "已连接", tone: "ready" },
+              subRows: [
+                { title: "每日签到", caption: "henry@tencent · 本期已领 +30 积分", pill: { label: "已连接", tone: "ready" }, expanded: true, body: "当前周期已领取，独立 HTTP 通道无需常驻桌面端。累计可用积分 420。", acts: ["刷新签到状态", "断开签到"] },
+                { title: "读取会话", caption: "本地 SQLite 只读（免重启）", pill: { label: "已连接", tone: "ready" }, body: "直接读取 ~/.workbuddy 本地历史，不启动桌面窗口。", acts: ["断开读取"] },
+                { title: "控制会话", caption: "按需启动 · 支持多会话并发 Map", pill: { label: "已授权", tone: "ready" }, body: "实时推送 tool_call 进度，审批卡按 Bot 三档（ask / auto / full）生效，支持在原窗口打开。", acts: ["立即连接窗口", "断开控制"] }
+              ]
+            }
+          ],
+          quotaKind: "checkin",
+          checkin: { status: "本期已签到", reward: "+30 积分", total: "420 积分", next: "明日 00:00 可领", routine: "研发主助手 · 每日 09:00" },
+          sessions: [
+            { id: "wb-t-312", title: "整理 Q4 架构评审周报与行动项清单", cwd: "c:\\Users\\henry\\Documents\\WorkBuddy", model: "WorkBuddy 默认", updated: "22 分钟前", bot: "自动化巡检 Bot", live: false, canOpen: "在 WorkBuddy 中打开" },
+            { id: "wb-t-298", title: "汇总本周会议纪要并生成邮件草稿", cwd: "c:\\Users\\henry\\Documents\\WorkBuddy", model: "WorkBuddy 默认", updated: "昨天 16:05", bot: null, live: false, canOpen: "在 WorkBuddy 中打开" }
+          ],
+          tips: [
+            "WorkBuddy（办公桌面端）与 WorkBuddy Code（编程 CLI）已按腾讯官方产品线拆分为两个独立入口，互不抢占路由。",
+            "本地只读历史与每日签到免重启即可用；仅首次接管已打开窗口时需要正常退出重启一次。"
+          ]
+        },
+
+        "workbuddy-code": {
+          id: "workbuddy-code", name: "WorkBuddy Code", badge: "WC", color: "#0b7f99",
+          caption: "编程命令行（原 CodeBuddy / cbc · 独立入口）", connected: true, quotaDot: "", update: false, singleSource: true,
+          capabilities: [
+            { tag: "任务与会话", text: "原生三档权限 · session/steer 插话 · ExitPlanMode 计划卡 · 本地 JSONL 0 冷启快读 · ACP 分叉" }
+          ],
+          ways: [
+            {
+              id: "wb-cli", icon: "terminal", title: "命令行工具", sub: "WorkBuddy Code CLI（原 CodeBuddy）· 连接器 v0.2.1",
+              pill: { label: "已连接", tone: "ready" },
+              rows: [
+                { k: "状态", v: "已检测到 CLI", sub: "v2.138.0 · 支持原生 auto / fullAccess / session/steer", acts: ["重新检测"] },
+                { k: "路径", v: "C:\\Users\\henry\\.local\\bin\\codebuddy.exe", mono: true, acts: ["更改路径"] },
+                { k: "配置目录", v: "C:\\Users\\henry\\.codebuddy", mono: true, sub: "未显式注入 CODEBUDDY_CONFIG_DIR，完整保留 ~/.codebuddy.json MCP", acts: ["打开目录"] },
+                { k: "模型", v: "5 稳定别名 + 真实会话动态吸收（零空会话探测）", acts: ["读取模型"] }
+              ]
+            }
+          ],
+          quotaKind: "runtime",
+          runtimeSummary: [
+            { k: "登录态", v: "已认证（腾讯个人账号）", sub: "搜索兼容 CodeBuddy / cbc，老配置 ID 无缝继承" },
+            { k: "协议特性", v: "Bash 非零退出码纠偏 · ExitPlanMode 计划卡 · ACP session/fork 已探测可用" }
+          ],
+          sessions: [
+            { id: "cb-77a9", title: "修复 Windows 路径下 MCP 工具名还原与退出码校验", cwd: "c:\\Myself\\vibe_coding\\ai_bot", model: "claude-sonnet-4-5", updated: "12 分钟前", bot: "研发主助手", live: false, canFork: true, canCompact: true, resumeCmd: "codebuddy --resume cb-77a9" }
+          ],
+          tips: [
+            "此入口专供编程 CLI；默认配置目录严禁注入 CODEBUDDY_CONFIG_DIR，以保住 ~/.codebuddy.json 里的全部用户 MCP。",
+            "历史列表直接只读本地 ~/.codebuddy/projects/**/*.jsonl，毫秒级返回，无需冷启动进程。"
+          ]
+        },
+
+        codeai: {
+          id: "codeai", name: "CodeAI", badge: "CA", color: "#6c4ce6",
+          caption: "桌面端 · 本机 HTTP/WS 原生连接", connected: true, quotaDot: "", update: false, singleSource: true,
+          capabilities: [
+            { tag: "会话管理", text: "查看与离线回看 · 新建与原 ID 续聊 · 选模与改名 · 三档审批 · 原窗口定位与侧栏同步" }
+          ],
+          ways: [
+            {
+              id: "codeai-desktop", icon: "monitor", title: "桌面客户端", sub: "CodeAI Desktop · 升级保绑已启用",
+              pill: { label: "已连接", tone: "ready" },
+              rows: [
+                { k: "CodeAI 服务", v: "已连接本机环回服务", sub: "客户端 v1.6.9 · 升级不再清空绑定与 7 天离线快照" },
+                { k: "引擎与模型", v: "引擎 codeai · 供应商 公司内网网关", sub: "默认模型 sonnet → claude-sonnet-4-6（零凭据透出）" }
+              ],
+              subRows: [
+                { title: "原窗口联动", caption: "打开会话与侧栏同步均可用", pill: { label: "可用", tone: "ready" }, body: "支持从任务卡或下方会话列表一键「在 CodeAI 中打开」，并自动补齐当前项目侧栏历史。" }
+              ]
+            }
+          ],
+          quotaKind: "runtime",
+          runtimeSummary: [
+            { k: "额度说明", v: "自配供应商宿主（无统一公开订阅窗口，不编造假额度条）" },
+            { k: "权限对齐", v: "已透传 Bot 三档权限（ask 人话摘要 / auto 独立审核 / full 安全底线）；AskUserQuestion 与 ExitPlanMode 全档位人工确认" }
+          ],
+          sessions: [
+            { id: "codeai-chat-882", title: "排查内网网关 SSE 分片重连逻辑", cwd: "C:\\Work\\gateway-core", model: "claude-sonnet-4-6", updated: "6 分钟前", bot: "研发主助手", live: true, canOpen: "在 CodeAI 中打开" },
+            { id: "codeai-chat-741", title: "生成接口压测报告与瓶颈定位", cwd: "C:\\Work\\gateway-core", model: "claude-opus-4-6", updated: "昨天 19:20", bot: null, live: false, canOpen: "在 CodeAI 中打开" }
+          ],
+          tips: [
+            "CodeAI 版本小升级仅刷新元数据，自动保留持久连接、7 天加密离线快照与所有 Bot 绑定。",
+            "不创建临时替代会话；新建和续聊均写入真实原生 ID。"
+          ]
+        },
+
+        officeace: {
+          id: "officeace", name: "果办 OfficeAce", badge: "OA", color: "#e67e22",
+          caption: "桌面端 · 本地与云端双栖会话", connected: true, quotaDot: "", update: false, singleSource: true,
+          capabilities: [
+            { tag: "会话管理", text: "本地会话与云端会话（新建/续聊/精准停止）· 待机按需唤醒 · 升级保绑" }
+          ],
+          ways: [
+            {
+              id: "officeace-desktop", icon: "monitor", title: "桌面客户端", sub: "OfficeAce Desktop · 连接器 v0.3.2",
+              pill: { label: "待机 · 按需启动", tone: "ready" },
+              rows: [
+                { k: "登录账号", v: "u_henry_0912", mono: true, sub: "已测客户端 v1.11.2（已解除 1.11.0 版本硬锁，接口契约兼容）" },
+                { k: "云端服务", v: "可用（/api/cloud-chat/status）", sub: "云端写操作保留逐次人工确认与 cloudTarget 防竞态" },
+                { k: "按需唤醒", v: "已开启（退出果办后保留绑定，发任务时自动拉起并复核原账号）" }
+              ]
+            }
+          ],
+          quotaKind: "runtime",
+          runtimeSummary: [
+            { k: "运行与停止", v: "聊天点停止已接通 turnId + agentId 精准真取消；poll 实时透出 task-progress 进展（正文上限 32,000 字）" },
+            { k: "安全保护", v: "保留 trash-impact 防误删拦截（避免误伤定时任务与 hub 绑定）" }
+          ],
+          sessions: [
+            { id: "cloud-oa-901", title: "【云端】跨部门季度 OKR 汇总与风险提醒", cwd: "cloud", model: "OfficeAce Cloud", updated: "正在运行", bot: "自动化巡检 Bot", live: true, cloud: true, cloudState: "running", canOpen: "在果办中打开" },
+            { id: "cloud-oa-887", title: "【云端】供应商合同条款比对（等待确认）", cwd: "cloud", model: "OfficeAce Cloud", updated: "4 分钟前", bot: "研发主助手", live: false, cloud: true, cloudState: "wait_user", canOpen: "在果办中打开" },
+            { id: "oa-local-442", title: "整理本地项目汇报 PPT 大纲", cwd: "C:\\Users\\henry\\Documents\\Q4", model: "OfficeAce Local", updated: "昨天 14:30", bot: "研发主助手", live: false, cloud: false, canOpen: "在果办中打开" }
+          ],
+          tips: [
+            "列表清晰标注「本地」与「云端」来源；云端会话的发送与停止每次均保留人工确认。",
+            "遇到 wait_user 等待态时推送带「在果办中打开」按钮的等待提示卡，不误报 unverified。"
+          ]
+        }
+      };
+
+      const EXTRA_CATALOG = [
+        { id: "grok", name: "Grok Build", badge: "GK", color: "#111827", caption: "命令行 · 桌面端（含 Cursor 2.0 兼容）", connected: true, quotaDot: "", statusText: "已连接", clickTo: "codex", toastNote: "Grok Build 与 Codex 共享同款双来源 + 订阅额度结构（已为你打开 Codex 示例）" },
+        { id: "trae-cn", name: "TRAE CN", badge: "TR", color: "#10b981", caption: "桌面端 · 命令行（acp serve）", connected: true, quotaDot: "", statusText: "已连接", clickTo: "workbuddy-desktop", toastNote: "TRAE CN Desktop 沿用签到积分卡 + waiting-user 等待卡续跟；CLI 使用 acp serve" },
+        { id: "qoder-cn", name: "Qoder CN", badge: "QD", color: "#7c3aed", caption: "桌面端 · 命令行（qoderclicn）", connected: true, quotaDot: "", statusText: "已连接", clickTo: "workbuddy-code", toastNote: "Qoder CN CLI 优先识别 qoderclicn 并启用本地 JSONL 0 冷启快读" },
+        { id: "pi", name: "Pi CLI", badge: "PI", color: "#2563eb", caption: "命令行（免 Node 独立包托管）", connected: true, quotaDot: "", statusText: "已连接", clickTo: "workbuddy-code", toastNote: "Pi CLI 复用单来源运行态摘要与原生会话轻调度台" },
+        { id: "hermes", name: "Hermes", badge: "HM", color: "#db2777", caption: "命令行（多 Profile + SQLite 快读）", connected: false, quotaDot: "", statusText: "", clickTo: "workbuddy-code", toastNote: "Hermes 在单来源详情中展示活跃 Profile、Provider 与 Gateway 外控状态" }
+      ];
+
+      const state = {
+        skin: "daylight",
+        narrow: false,
+        view: "catalog", // "catalog" | "detail" | "chat"
+        detailId: "codex",
+        quotaPopover: false,
+        catFilter: "local-ai",
+        catalogSearch: "",
+        sessFilter: "all",
+        sessSearch: "",
+        openMenuId: null,
+        createModal: false,
+        installingClaude: false,
+        claudeInstalled: false,
+        chatChoice: "保留 ~/.codex 直连并传 ephemeral:true",
+        chatFormAnswer: "",
+        chatFormState: "pending", // pending | submitted | skipped
+        chatPlanState: "pending", // pending | approved | rejected
+        chatApprovalState: "pending", // pending | once | session | denied
+        chatApprovalDetailOpen: false
+      };
+
+      let toastTimer;
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+      }
+
+      function esc(str) {
+        return String(str ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      }
+
+      function iconBox(app, large) {
+        const cls = large ? "app-icon-lg" : "app-icon-sm";
+        return `<span class="${cls}" style="color:${app.color};background:color-mix(in srgb, ${app.color} 12%, var(--color-control))">${esc(app.badge)}</span>`;
+      }
+
+      function pillHtml(pill) {
+        const chk = pill.tone === "ready" ? ICONS.check : "";
+        return `<span class="conn-pill ${pill.tone}">${chk}${esc(pill.label)}</span>`;
+      }
+
+      function renderSceneStrip() {
+        const scenes = [
+          { key: "catalog", label: "① 应用目录 + 顶栏额度快览" },
+          { key: "detail:codex", label: "② Codex（双来源 + 订阅额度）" },
+          { key: "detail:claude", label: "③ Claude（免 Node 托管安装）" },
+          { key: "detail:dsh", label: "④ DSH（账户余额卡）" },
+          { key: "detail:workbuddy-desktop", label: "⑤ WorkBuddy（拆分后办公端）" },
+          { key: "detail:workbuddy-code", label: "⑥ WorkBuddy Code（独立编程 CLI）" },
+          { key: "detail:codeai", label: "⑦ CodeAI（运行态摘要）" },
+          { key: "detail:officeace", label: "⑧ 果办（待机 + 本地/云端）" },
+          { key: "chat", label: "⑨ 聊天内联交互卡（0A 骨架）" }
+        ];
+        const activeKey = state.view === "detail" ? "detail:" + state.detailId : state.view;
+        document.getElementById("scene-strip").innerHTML =
+          `<span class="lbl">切换场景：</span>` +
+          scenes.map(s => `<button type="button" class="scene-btn ${activeKey === s.key ? "on" : ""}" data-scene="${s.key}">${esc(s.label)}</button>`).join("");
+
+        const demoBar = document.getElementById("demo-state-bar");
+        const app = state.view === "detail" ? APPS[state.detailId] : null;
+        if (app && app.quotaKind === "subscription") {
+          const stateLabels = { normal: "正常", warn: "预警 84%", limit: "已触顶", apikey: "API Key 按量", expired: "登录过期", cooldown: "429 冷却" };
+          demoBar.hidden = false;
+          demoBar.innerHTML = `<span><strong>原型状态切换</strong>（仅评审用，正式界面无此栏）· 模拟 ${esc(app.name)} 额度状态：</span>` +
+            app.quotaDemoStates.map(s => `<button type="button" class="ui-button-xs ${app.quotaState === s ? "primary" : ""}" data-quota-state="${s}">${stateLabels[s]}</button>`).join("");
+        } else if (app && app.quotaKind === "balance") {
+          const isKey = app.balanceMode === "apikey";
+          demoBar.hidden = false;
+          demoBar.innerHTML = `<span><strong>原型状态切换</strong>（仅评审用，正式界面无此栏）· 模拟 DSH 余额状态：</span>` +
+            `<button type="button" class="ui-button-xs ${isKey ? "primary" : ""}" data-dsh-bal="apikey">API Key 余额</button>` +
+            `<button type="button" class="ui-button-xs ${!isKey ? "primary" : ""}" data-dsh-bal="account">0.3 账号登录态</button>`;
+        } else if (state.view === "chat") {
+          demoBar.hidden = false;
+          demoBar.innerHTML = `<span><strong>原型状态切换</strong>（仅评审用，正式界面无此栏）· 卡片样式严格复用现有 <code>ApplicationTaskCard</code>（发起应用对话）与 <code>AskCard</code> / <code>QuestionCard</code>：</span>` +
+            `<button type="button" class="ui-button-xs" data-chat-act="reset-all">重置全部待处理卡片</button>`;
+        } else {
+          demoBar.hidden = true;
+          demoBar.innerHTML = "";
+        }
+      }
+
+      function renderQuotaPopover() {
+        if (!state.quotaPopover || state.view !== "catalog") return "";
+        const subs = [
+          { id: "codex", badge: "CX", color: "#10a37f", name: "Codex", tier: "Plus", pct: 84, win: "5h 窗口 · 1h 42m 后重置", wk: "周 52%", tone: "warn" },
+          { id: "claude", badge: "CC", color: "#d97757", name: "Claude Code", tier: "Max 20x", pct: 31, win: "5h 窗口 · 3h 15m 后重置", wk: "周 44%", tone: "ok" }
+        ];
+        const assets = [
+          { id: "dsh", badge: "DS", color: "#3b6df0", name: "DeepSeek Harness", sub: "预付费余额 · 含赠 ¥18.50", value: "¥142.80", tone: "" },
+          { id: "workbuddy-desktop", badge: "WB", color: "#0052d9", name: "WorkBuddy", sub: "今日已签到 · +30 积分", value: "420 积分", tone: "ok" }
+        ];
+        const miniMark = it => `<span class="popover-icon" style="color:${it.color};background:color-mix(in srgb, ${it.color} 13%, var(--color-control))">${esc(it.badge)}</span>`;
+        return `<div class="quota-popover" role="dialog" aria-label="订阅额度快览">
+          <div class="popover-head">
+            <div class="popover-head-left">
+              <strong>订阅额度</strong>
+              <span class="popover-updated">刚刚更新</span>
+            </div>
+            <button type="button" class="popover-refresh-btn" title="全部刷新" aria-label="全部刷新" data-act="refresh-all-quota">${ICONS.refresh}</button>
+          </div>
+          <div class="popover-group-label">订阅窗口</div>
+          ${subs.map(it => `<button type="button" class="popover-item" data-open-app="${it.id}">
+            ${miniMark(it)}
+            <div class="popover-body">
+              <div class="popover-top">
+                <span class="popover-name-wrap clip">
+                  <span class="popover-name clip">${esc(it.name)}</span>
+                  <span class="popover-tier">${esc(it.tier)}</span>
+                </span>
+                <span class="popover-kpi-right">
+                  <span class="popover-metric tabular ${it.tone === "warn" ? "warn" : ""}">${it.pct}%</span>
+                  <span class="popover-arrow">${ICONS.chevronRight}</span>
+                </span>
+              </div>
+              <div class="popover-track"><div class="popover-fill ${it.tone}" style="width:${it.pct}%"></div></div>
+              <div class="popover-meta">
+                <span class="clip">${esc(it.win)}</span>
+                <span class="tabular" style="flex:none">${esc(it.wk)}</span>
+              </div>
+            </div>
+          </button>`).join("")}
+          <div class="popover-sep"></div>
+          <div class="popover-group-label">余额与签到</div>
+          ${assets.map(it => `<button type="button" class="popover-item compact" data-open-app="${it.id}">
+            ${miniMark(it)}
+            <div class="popover-body">
+              <span class="popover-name clip">${esc(it.name)}</span>
+              <span class="popover-meta clip">${esc(it.sub)}</span>
+            </div>
+            <span class="popover-kpi-right">
+              <span class="popover-metric tabular ${it.tone}">${esc(it.value)}</span>
+              <span class="popover-arrow">${ICONS.chevronRight}</span>
+            </span>
+          </button>`).join("")}
+          <div class="popover-foot">
+            <span>点击任一项查看完整明细</span>
+            <span>仅统计已连接应用</span>
+          </div>
+        </div>`;
+      }
+
+      function renderCatalog() {
+        const mainApps = [
+          APPS.codex, APPS.claude, APPS.dsh,
+          APPS["workbuddy-desktop"], APPS["workbuddy-code"],
+          APPS.codeai, APPS.officeace
+        ];
+        const allRows = [
+          ...mainApps.map(a => ({ id: a.id, name: a.name, badge: a.badge, color: a.color, caption: a.caption, connected: a.connected, quotaDot: a.quotaDot, update: a.update, clickTo: a.id })),
+          ...EXTRA_CATALOG
+        ].filter(r => {
+          const q = state.catalogSearch.trim().toLowerCase();
+          if (!q) return true;
+          return (r.name + " " + r.caption + " " + (r.id === "workbuddy-code" ? "codebuddy cbc" : "")).toLowerCase().includes(q);
+        });
+
+        return `
+          <header class="apps-header">
+            <div class="apps-header-top">
+              <h2 class="apps-title">应用</h2>
+              <div class="counts-group">
+                <button type="button" class="count-btn" data-act="toast-connected">${ICONS.checkCircle}<span>已连接 10</span></button>
+                <button type="button" class="count-btn ${state.quotaPopover ? "active" : ""}" data-act="toggle-quota-pop" aria-expanded="${state.quotaPopover}">${ICONS.gauge}<span>订阅额度</span><span class="quota-dot warn" title="Codex 5 小时窗口已用 84%"></span></button>
+                <button type="button" class="count-btn tone-accent" data-act="toast-updates">${ICONS.up}<span>可更新 1</span></button>
+              </div>
+              <div style="display:flex;align-items:center;gap:4px">
+                <button type="button" class="icon-circle" title="刷新" data-act="refresh-catalog">${ICONS.refresh}</button>
+                <button type="button" class="icon-circle" title="关闭" data-act="toast-close">${ICONS.close}</button>
+              </div>
+            </div>
+            <div class="search-row">
+              <div class="search-box">
+                ${ICONS.search}
+                <input id="catalog-search-input" type="text" value="${esc(state.catalogSearch)}" placeholder="搜索应用、CLI 或别名（如 CodeBuddy、cbc、qoderclicn）…" />
+              </div>
+              <button type="button" class="mcp-btn" data-act="toast-mcp">${ICONS.server}<span>MCP</span></button>
+            </div>
+            <div class="cat-row">
+              ${[["all", "全部"], ["messaging", "消息渠道"], ["email", "邮箱"], ["local-ai", "本机 AI 应用"], ["dev", "开发工具"]].map(([id, label]) =>
+                `<button type="button" class="cat-pill ${state.catFilter === id ? "on" : ""}" data-cat="${id}">${label}</button>`
+              ).join("")}
+            </div>
+          </header>
+          <div class="scroll-body">
+            <div class="section-head">本机 AI 应用</div>
+            <div class="catalog-grid">
+              ${allRows.map(r => `
+                <button type="button" class="catalog-row" data-open-app="${r.clickTo}" data-toast-note="${esc(r.toastNote || "")}">
+                  ${iconBox(r, false)}
+                  <span class="row-meta">
+                    <span class="row-name-line">
+                      <span class="row-name clip">${esc(r.name)}</span>
+                      ${r.update ? `<span style="color:var(--color-accent-text)" title="有可用更新">${ICONS.up}</span>` : ""}
+                      ${r.quotaDot ? `<span class="quota-dot ${r.quotaDot}" title="订阅额度已达预警阈值"></span>` : ""}
+                    </span>
+                    <span class="row-hint clip">${esc(r.caption)}</span>
+                  </span>
+                  ${r.connected
+                    ? `<span class="row-status"><span style="color:var(--color-success)">${ICONS.check}</span>已连接</span>`
+                    : `<span class="row-connect-pill">连接</span>`}
+                </button>
+              `).join("")}
+            </div>
+          </div>
+          ${renderQuotaPopover()}
+        `;
+      }
+
+      function renderQuotaSection(app) {
+        if (app.quotaKind === "subscription") {
+          const st = app.quotaState || "normal";
+          const q = app.quota;
+          let pill = { label: "正常", tone: "ready" };
+          let bodyHtml = "";
+          if (st === "normal" || st === "warn" || st === "limit") {
+            const h5Pct = st === "limit" ? 100 : st === "warn" ? 84 : 31;
+            const wkPct = st === "limit" ? 91 : st === "warn" ? 52 : 44;
+            const fillCls = st === "limit" ? "danger" : st === "warn" ? "warn" : "";
+            pill = st === "limit" ? { label: "已触顶", tone: "danger" } : st === "warn" ? { label: "预警 " + h5Pct + "%", tone: "attention" } : { label: "正常", tone: "ready" };
+            bodyHtml = `
+              <div class="quota-meters">
+                <div class="meter-row">
+                  <div class="meter-top">
+                    <span class="meter-label">5 小时窗口</span>
+                    <span class="meter-stat tabular">已用 ${h5Pct}% · 剩余 ${100 - h5Pct}% · ${esc(q.h5.reset)}</span>
+                  </div>
+                  <div class="meter-track"><div class="meter-fill ${fillCls}" style="width:${h5Pct}%"></div></div>
+                </div>
+                <div class="meter-row">
+                  <div class="meter-top">
+                    <span class="meter-label">每周窗口</span>
+                    <span class="meter-stat tabular">已用 ${wkPct}% · 剩余 ${100 - wkPct}% · ${esc(q.wk.reset)}</span>
+                  </div>
+                  <div class="meter-track"><div class="meter-fill ${wkPct >= 80 ? "warn" : ""}" style="width:${wkPct}%"></div></div>
+                </div>
+              </div>
+              <details>
+                <summary class="connection-row-head">
+                  <span class="connection-row-text"><span class="connection-row-title">分模型与附加额度明细</span><span class="connection-row-caption">${q.breakdown.length} 项</span></span>
+                  <span class="connection-chevron">${ICONS.chevron}</span>
+                </summary>
+                <div class="connection-row-body">
+                  ${q.breakdown.map(b => `<div style="display:flex;justify-content:space-between;gap:12px"><span>${esc(b.name)}</span><span class="tabular">已用 ${b.pct}% · ${esc(b.reset)}</span></div>`).join("")}
+                </div>
+              </details>
+            `;
+          } else if (st === "apikey") {
+            pill = { label: "API Key 按量", tone: "neutral" };
+            bodyHtml = `<div class="quota-notice"><strong>当前使用 API Key 按量计费模式</strong><span>此模式没有 ChatGPT / Claude 订阅时间窗口，不误报登录失效；费用按供应商账单计费。</span></div>`;
+          } else if (st === "expired") {
+            pill = { label: "登录已过期", tone: "attention" };
+            bodyHtml = `<div class="quota-notice"><strong>订阅凭据已过期（已触发 3 次 401/403 熔断保护）</strong><span>请在终端重新登录以恢复额度刷新，不会在后台无限重试。</span><div class="connection-acts"><button type="button" class="ui-button-xs primary" data-act="copy-text" data-copy="${esc(q.loginCmd)}">复制 ${esc(q.loginCmd)}</button></div></div>`;
+          } else if (st === "cooldown") {
+            pill = { label: "429 冷却中", tone: "attention" };
+            bodyHtml = `<div class="quota-notice"><strong>上游接口限流（429 Retry-After）</strong><span>已保留上次成功快照（5h 已用 84%），将在 4 分 18 秒后允许再次刷新，并发请求已自动合并。</span></div>`;
+          }
+          return `
+            <section class="detail-section">
+              <h4>订阅额度：</h4>
+              <div class="connection-card">
+                <details class="connection-block" open>
+                  <summary class="connection-block-head">
+                    <span class="connection-block-toggle">
+                      <span style="color:var(--color-ink-secondary)">${ICONS.gauge}</span>
+                      <span class="connection-block-text">
+                        <span class="connection-block-line">
+                          <span class="connection-block-title">${esc(q.plan)}</span>
+                          ${pillHtml(pill)}
+                        </span>
+                        <span class="connection-block-sub">${esc(q.channel)} · 更新于 ${esc(q.updated)}</span>
+                      </span>
+                    </span>
+                    <span class="connection-block-actions" data-stop-summary>
+                      <button type="button" class="ui-button-xs" data-act="refresh-quota">${ICONS.refresh}刷新</button>
+                    </span>
+                    <span class="connection-chevron">${ICONS.chevron}</span>
+                  </summary>
+                  <div class="connection-block-body with-rail">${bodyHtml}</div>
+                </details>
+              </div>
+            </section>
+          `;
+        }
+
+        if (app.quotaKind === "balance") {
+          const isKey = app.balanceMode === "apikey";
+          return `
+            <section class="detail-section">
+              <h4>账户余额：</h4>
+              <div class="connection-card">
+                <details class="connection-block" open>
+                  <summary class="connection-block-head">
+                    <span class="connection-block-toggle">
+                      <span style="color:var(--color-ink-secondary)">${ICONS.wallet}</span>
+                      <span class="connection-block-text">
+                        <span class="connection-block-line">
+                          <span class="connection-block-title">DeepSeek 预付费余额</span>
+                          ${pillHtml(isKey ? { label: app.balance.cny, tone: "ready" } : { label: "账号登录模式", tone: "neutral" })}
+                        </span>
+                        <span class="connection-block-sub">${esc(isKey ? app.balance.source : "当前使用 DSH 0.3 账号登录，未配置独立 API Key")}</span>
+                      </span>
+                    </span>
+                    <span class="connection-block-actions" data-stop-summary>
+                      <button type="button" class="ui-button-xs" data-act="refresh-quota">${ICONS.refresh}刷新</button>
+                    </span>
+                    <span class="connection-chevron">${ICONS.chevron}</span>
+                  </summary>
+                  <div class="connection-block-body with-rail">
+                    ${isKey ? `
+                      <div class="connection-value"><span class="connection-value-label">人民币余额</span><span class="connection-value-text tabular"><strong>${esc(app.balance.cny)}</strong><span class="connection-sub"> · 充值 ${esc(app.balance.toppedUp)} + 赠送 ${esc(app.balance.granted)}</span></span></div>
+                      <div class="connection-value"><span class="connection-value-label">美元余额</span><span class="connection-value-text tabular">${esc(app.balance.usd)}</span></div>
+                    ` : `<div class="quota-notice"><strong>账号登录态正常（无余额接口 Key）</strong><span>不误报登录失效；若同时配置 DEEPSEEK_API_KEY 将自动展示预付费余额。</span></div>`}
+                  </div>
+                </details>
+              </div>
+            </section>
+          `;
+        }
+
+        if (app.quotaKind === "checkin") {
+          const c = app.checkin;
+          return `
+            <section class="detail-section">
+              <h4>签到与积分：</h4>
+              <div class="connection-card">
+                <details class="connection-block" open>
+                  <summary class="connection-block-head">
+                    <span class="connection-block-toggle">
+                      <span style="color:var(--color-ink-secondary)">${ICONS.wallet}</span>
+                      <span class="connection-block-text">
+                        <span class="connection-block-line">
+                          <span class="connection-block-title">${esc(c.status)} · ${esc(c.reward)}</span>
+                          ${pillHtml({ label: c.total, tone: "ready" })}
+                        </span>
+                        <span class="connection-block-sub">例行任务：${esc(c.routine)} · ${esc(c.next)}</span>
+                      </span>
+                    </span>
+                    <span class="connection-block-actions" data-stop-summary>
+                      <button type="button" class="ui-button-xs" data-act="refresh-quota">${ICONS.refresh}复查</button>
+                    </span>
+                    <span class="connection-chevron">${ICONS.chevron}</span>
+                  </summary>
+                  <div class="connection-block-body with-rail">
+                    <div class="connection-value"><span class="connection-value-label">通道边界</span><span class="connection-value-text">独立 HTTP 签到，不启动 WorkBuddy 桌面进程</span></div>
+                  </div>
+                </details>
+              </div>
+            </section>
+          `;
+        }
+
+        return `
+          <section class="detail-section">
+            <h4>运行态与凭据摘要：</h4>
+            <div class="connection-card">
+              <details class="connection-block" open>
+                <summary class="connection-block-head">
+                  <span class="connection-block-toggle">
+                    <span style="color:var(--color-ink-secondary)">${ICONS.shield}</span>
+                    <span class="connection-block-text">
+                      <span class="connection-block-line">
+                        <span class="connection-block-title">宿主与连接摘要</span>
+                        ${pillHtml({ label: "已核实", tone: "ready" })}
+                      </span>
+                      <span class="connection-block-sub">仅展示真实核验到的运行态与协议边界，不编造订阅额度条</span>
+                    </span>
+                  </span>
+                  <span class="connection-chevron">${ICONS.chevron}</span>
+                </summary>
+                <div class="connection-block-body with-rail">
+                  ${(app.runtimeSummary || []).map(r => `
+                    <div class="connection-value">
+                      <span class="connection-value-label">${esc(r.k)}</span>
+                      <span class="connection-value-text">${esc(r.v)}${r.sub ? `<span class="connection-sub"> · ${esc(r.sub)}</span>` : ""}</span>
+                    </div>
+                  `).join("")}
+                </div>
+              </details>
+            </div>
+          </section>
+        `;
+      }
+
+      function renderSessionsSection(app) {
+        const all = app.sessions || [];
+        const liveCount = all.filter(s => s.live).length;
+        const filtered = all.filter(s => {
+          if (state.sessFilter === "live" && !s.live) return false;
+          if (state.sessFilter === "bound" && !s.bot) return false;
+          const q = state.sessSearch.trim().toLowerCase();
+          if (q && !(s.title + " " + s.cwd + " " + s.id + " " + (s.bot || "")).toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        return `
+          <section class="detail-section">
+            <h4>原生会话：</h4>
+            <div class="connection-card">
+              <details class="connection-block" open>
+                <summary class="connection-block-head">
+                  <span class="connection-block-toggle">
+                    <span style="color:var(--color-ink-secondary)">${ICONS.history}</span>
+                    <span class="connection-block-text">
+                      <span class="connection-block-line">
+                        <span class="connection-block-title">本机原生会话调度</span>
+                        ${liveCount ? pillHtml({ label: liveCount + " 运行中", tone: "ready" }) : pillHtml({ label: all.length + " 条记录", tone: "neutral" })}
+                      </span>
+                      <span class="connection-block-sub">一键新建并绑定给已授权 Bot，继续对话自动跳回原 Bot 单主聊天</span>
+                    </span>
+                  </span>
+                  <span class="connection-block-actions" data-stop-summary>
+                    <button type="button" class="ui-button-xs primary" data-act="open-create">${ICONS.plus}新建会话</button>
+                  </span>
+                  <span class="connection-chevron">${ICONS.chevron}</span>
+                </summary>
+                <div class="connection-block-body with-rail">
+                  <div class="sess-toolbar">
+                    <div class="sess-filters">
+                      ${[["all", "全部 (" + all.length + ")"], ["live", "运行中 (" + liveCount + ")"], ["bound", "已绑定 Bot"]].map(([k, lbl]) =>
+                        `<button type="button" class="ui-button-xs ${state.sessFilter === k ? "primary" : ""}" data-sess-filter="${k}">${lbl}</button>`
+                      ).join("")}
+                    </div>
+                    <input class="sess-search" id="sess-search-input" type="text" value="${esc(state.sessSearch)}" placeholder="搜索标题 / 目录 / ID…" />
+                  </div>
+                  <div class="sess-list">
+                    ${filtered.length ? filtered.map(s => `
+                      <div class="sess-item">
+                        <div class="sess-top">
+                          <span class="sess-title clip" title="${esc(s.title)}">${esc(s.title)}</span>
+                          ${s.live ? `<span class="sess-badge live">运行中</span>` : ""}
+                          ${s.cloud === true ? `<span class="sess-badge cloud">云端</span>` : s.cloud === false ? `<span class="sess-badge">本地</span>` : ""}
+                          ${s.cloudState === "wait_user" ? `<span class="sess-badge wait">等待确认</span>` : ""}
+                          ${s.bgTag ? `<span class="sess-badge">${esc(s.bgTag)}</span>` : ""}
+                          <div class="sess-more-wrap">
+                            <button type="button" class="more-icon-btn" aria-label="更多会话操作" data-toggle-menu="${esc(s.id)}">${ICONS.more}</button>
+                            ${state.openMenuId === s.id ? `<div class="mini-menu" role="menu">
+                              <button type="button" data-sess-act="rename" data-sid="${esc(s.id)}">重命名会话…</button>
+                              ${s.canFork ? `<button type="button" data-sess-act="fork" data-sid="${esc(s.id)}">原生分叉（Fork）</button>` : ""}
+                              ${s.canCompact ? `<button type="button" data-sess-act="compact" data-sid="${esc(s.id)}">压缩上下文（Compact）</button>` : ""}
+                              ${s.resumeCmd ? `<button type="button" data-sess-act="copy" data-sid="${esc(s.id)}">复制终端恢复命令</button>` : ""}
+                              ${s.live ? `<div class="sep"></div><button type="button" style="color:var(--color-danger)" data-sess-act="stop" data-sid="${esc(s.id)}">停止运行中任务</button>` : ""}
+                            </div>` : ""}
+                          </div>
+                        </div>
+                        <div class="sess-bottom">
+                          <div class="sess-sub">
+                            <span class="mono clip" style="max-width:240px" title="${esc(s.cwd)}">${esc(s.cwd)}</span>
+                            <span>· ${esc(s.model)}</span>
+                            <span>· ${esc(s.updated)}</span>
+                            ${s.bot ? `<span>· 绑定：<strong>${esc(s.bot)}</strong></span>` : ""}
+                          </div>
+                          <div class="sess-actions">
+                            ${s.bot
+                              ? `<button type="button" class="ui-button-xs accent" data-act="continue-bot" data-sid="${esc(s.id)}">在 ${esc(s.bot)} 中继续</button>`
+                              : `<button type="button" class="ui-button-xs" data-act="bind-bot" data-sid="${esc(s.id)}">绑定给 Bot</button>`}
+                            ${s.canOpen ? `<button type="button" class="ui-button-xs" data-act="open-native" data-sid="${esc(s.id)}">${esc(s.canOpen)}${ICONS.ext}</button>` : ""}
+                          </div>
+                        </div>
+                      </div>
+                    `).join("") : `<div class="connection-value-body">没有匹配的原生会话。</div>`}
+                  </div>
+                  <div class="sess-foot-note">提示：原生会话的历史落盘与外部桌面端侧栏刷新相互独立，AI Bot 不会绕过所选 Bot 的工具授权与审批档位。</div>
+                </div>
+              </details>
+            </div>
+          </section>
+        `;
+      }
+
+      function renderDetail() {
+        const app = APPS[state.detailId];
+        const multi = !app.singleSource && app.ways.length > 1;
+        const connectedWays = app.ways.filter(w => w.pill.tone === "ready").length;
+        const subText = multi ? `${app.ways.length} 种连接方式 · 已连接 ${connectedWays} 种` : "";
+
+        return `
+          <header class="detail-topbar">
+            <button type="button" class="icon-circle" aria-label="返回应用列表" data-act="back-catalog">${ICONS.back}</button>
+            <button type="button" class="icon-circle" aria-label="关闭" data-act="toast-close">${ICONS.close}</button>
+          </header>
+          <div class="scroll-body">
+            <div class="detail-stack">
+              <div class="conn-header">
+                ${iconBox(app, true)}
+                <div class="conn-header-info">
+                  <h3>${esc(app.name)}</h3>
+                  ${subText ? `<p class="conn-header-sub">${esc(subText)}</p>` : ""}
+                </div>
+                ${!multi ? `<button type="button" class="hero-action quiet" data-act="toast-disconnect">断开连接</button>` : ""}
+              </div>
+
+              <section class="detail-section">
+                <h4>能做什么？</h4>
+                <div class="cap-stack">
+                  ${app.capabilities.map(c => `<p class="cap-line"><span class="cap-pill">${esc(c.tag)}</span><span class="cap-desc">${esc(c.text)}</span></p>`).join("")}
+                </div>
+              </section>
+
+              <section class="detail-section">
+                <h4>当前连接状态：</h4>
+                <div class="connection-card">
+                  ${app.ways.map((w, idx) => {
+                    const isClaudeInstall = w.installDemo && state.claudeInstalled;
+                    const pill = isClaudeInstall ? { label: "已连接", tone: "ready" } : w.pill;
+                    const rows = w.installDemo && state.claudeInstalled
+                      ? [
+                          { k: "状态", v: "已安装托管官方版（SHA-256 已校验）", sub: "v2.1.42 · 短时热复用", acts: ["重新检测"] },
+                          { k: "协议通道", v: "@anthropic-ai/claude-agent-sdk", sub: "无外挂 permission-proxy" },
+                          { k: "配置目录", v: "C:\\Users\\henry\\.claude", mono: true, sub: "完整继承 CLAUDE.md、MCP 与 skills", acts: ["打开目录"] }
+                        ]
+                      : (w.rows || []);
+                    return `
+                      <details class="connection-block" ${idx === 0 || !multi ? "open" : ""}>
+                        <summary class="connection-block-head">
+                          <span class="connection-block-toggle">
+                            <span style="color:var(--color-ink-secondary)">${ICONS[w.icon]}</span>
+                            <span class="connection-block-text">
+                              <span class="connection-block-line">
+                                <span class="connection-block-title">${esc(w.title)}</span>
+                                ${pillHtml(pill)}
+                              </span>
+                              <span class="connection-block-sub">${esc(w.sub)}</span>
+                            </span>
+                          </span>
+                          <span class="connection-block-actions" data-stop-summary>
+                            ${w.updatePill ? `<button type="button" class="ui-button-xs accent" data-act="toast-pkg-update">${ICONS.up}${esc(w.updatePill)}</button>` : ""}
+                            ${multi && w.action ? `<button type="button" class="ui-button-xs ${w.action.primary && !isClaudeInstall ? "primary" : ""}" data-act="way-toggle" data-way="${esc(w.id)}">${esc(isClaudeInstall ? "断开连接" : w.action.label)}</button>` : ""}
+                            <button type="button" class="more-icon-btn" title="连接器管理" data-act="toast-pkg-menu">${ICONS.more}</button>
+                          </span>
+                          <span class="connection-chevron">${ICONS.chevron}</span>
+                        </summary>
+                        <div class="connection-block-body with-rail">
+                          ${rows.map(r => `
+                            <div class="connection-value">
+                              <span class="connection-value-label">${esc(r.k)}</span>
+                              <span class="connection-value-text ${r.mono ? "mono" : ""} ${r.warn ? "warn" : ""}">${esc(r.v)}${r.sub ? `<span class="connection-sub"> · ${esc(r.sub)}</span>` : ""}</span>
+                              ${r.acts ? `<span class="connection-value-actions">${r.acts.map(a =>
+                                `<button type="button" class="ui-button-xs ${a.startsWith("安装") ? "primary" : ""}" data-row-act="${esc(a)}">${a.startsWith("安装") ? ICONS.download : ""}${esc(a === "安装官方版" && state.installingClaude ? "正在校验下载…" : a)}</button>`
+                              ).join("")}</span>` : ""}
+                            </div>
+                          `).join("")}
+                          ${w.models ? `<ul class="model-grid">${w.models.map(m => `<li class="model-item"><div class="clip"><div class="model-name clip">${esc(m.label)}</div><div class="mono clip" style="color:var(--color-ink-secondary)">${esc(m.id)}</div></div>${m.tag ? `<span class="model-tag">${esc(m.tag)}</span>` : ""}</li>`).join("")}</ul>` : ""}
+                          ${(w.subRows || []).map(sr => `
+                            <details ${sr.expanded ? "open" : ""}>
+                              <summary class="connection-row-head">
+                                <span class="connection-row-text">
+                                  <span class="connection-row-title">${esc(sr.title)}</span>
+                                  ${sr.caption ? `<span class="connection-row-caption">${esc(sr.caption)}</span>` : ""}
+                                </span>
+                                ${pillHtml(sr.pill)}
+                                <span class="connection-chevron">${ICONS.chevron}</span>
+                              </summary>
+                              <div class="connection-row-body">
+                                <p>${esc(sr.body)}</p>
+                                ${sr.acts ? `<div class="connection-acts">${sr.acts.map(a => `<button type="button" class="ui-button-xs" data-row-act="${esc(a)}">${esc(a)}</button>`).join("")}</div>` : ""}
+                              </div>
+                            </details>
+                          `).join("")}
+                        </div>
+                      </details>
+                    `;
+                  }).join("")}
+                </div>
+              </section>
+
+              ${renderQuotaSection(app)}
+              ${renderSessionsSection(app)}
+
+              <section class="detail-section">
+                <h4>使用 tips：</h4>
+                <ul class="tips-ul">
+                  ${app.tips.map(tip => `<li>${esc(tip)}</li>`).join("")}
+                </ul>
+              </section>
+            </div>
+          </div>
+          ${state.createModal ? renderCreateModal(app) : ""}
+        `;
+      }
+
+      function renderCreateModal(app) {
+        return `<div class="modal-scrim" data-act="close-create">
+          <div class="modal-box" role="dialog" aria-modal="true" aria-label="新建原生会话" data-stop-scrim>
+            <div class="modal-head">
+              <h3>新建 ${esc(app.name)} 原生会话</h3>
+              <button type="button" class="icon-circle" data-act="close-create">${ICONS.close}</button>
+            </div>
+            <form class="modal-body" id="create-session-form">
+              <div class="field">
+                <label>负责跟进的 Bot（沿用该 Bot 既有授权与 3 档审批设置）</label>
+                <select name="bot">
+                  ${BOTS.map(b => `<option value="${esc(b.name)}">${esc(b.name)} · ${esc(b.mode)}</option>`).join("")}
+                </select>
+              </div>
+              <div class="field">
+                <label>项目绝对目录</label>
+                <input name="cwd" class="mono" value="c:\\Myself\\vibe_coding\\ai_bot" required />
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label>原生模型</label>
+                  <select name="model">
+                    <option value="跟随应用默认">跟随应用默认</option>
+                    <option value="gpt-5.4">gpt-5.4</option>
+                    <option value="claude-opus-4-6">claude-opus-4-6</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>推理强度（按模型动态支持）</label>
+                  <select name="effort">
+                    <option value="default">默认</option>
+                    <option value="medium">medium</option>
+                    <option value="high">high</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field">
+                <label>首条任务指令</label>
+                <textarea name="task" required placeholder="输入要委托给本机 AI 应用执行的首条任务…">排查当前仓库中本地会话热复用连接池的边界情况并补充隔离单测。</textarea>
+              </div>
+              <div class="modal-foot" style="margin:0 -20px -14px">
+                <button type="button" class="ui-btn-md" data-act="close-create">取消</button>
+                <button type="submit" class="ui-btn-md primary">创建并绑定 Bot</button>
+              </div>
+            </form>
+          </div>
+        </div>`;
+      }
+
+      function renderChatPreview() {
+        const taskLogo = (badge, color) =>
+          `<span class="app-task-logo" style="color:${color};background:color-mix(in srgb, ${color} 14%, var(--color-control))">${esc(badge)}</span>`;
+
+        const approvalCardHtml = state.chatApprovalState === "pending"
+          ? `<div class="ask-card" role="region" aria-label="命令审批">
+              <div class="ask-kicker-row">
+                <span class="ask-kicker-chip">${ICONS.termSm}</span>
+                <span class="ask-kicker-label clip">CodeAI Desktop · 命令审批</span>
+                <span class="ask-kicker-meta">需人工确认</span>
+                <button type="button" class="ask-expand-btn" aria-expanded="${state.chatApprovalDetailOpen}" title="${state.chatApprovalDetailOpen ? "收起原始参数" : "查看原始参数"}" data-chat-act="toggle-approval-detail">${ICONS.chevron}</button>
+              </div>
+              <div class="ask-title">允许在 ai_bot 中运行单元测试命令？</div>
+              <div class="ask-detail mono">pnpm vitest run server/codex-conversations.test.ts</div>
+              <p class="ask-note">已将原始工具参数转为人话摘要 · Bash 命令始终经过安全底线校验</p>
+              ${state.chatApprovalDetailOpen ? `<div class="ask-detail mono" style="color:var(--color-ink-secondary)">{"tool":"Bash","cwd":"c:\\\\Myself\\\\vibe_coding\\\\ai_bot","command":"pnpm vitest run server/codex-conversations.test.ts"}</div>` : ""}
+              <div class="ask-footer">
+                <button type="button" class="ask-btn-quiet" data-chat-act="approve-session">本会话允许</button>
+                <button type="button" class="ask-btn-secondary" data-chat-act="approve-deny">拒绝</button>
+                <button type="button" class="ask-btn-primary" data-chat-act="approve-once">允许一次</button>
+              </div>
+            </div>`
+          : `<div class="ask-settled-line">
+              <span class="ask-settled-icon ${state.chatApprovalState === "denied" ? "muted" : ""}">${state.chatApprovalState === "denied" ? ICONS.xSm : ICONS.check}</span>
+              <span class="ask-settled-text">${state.chatApprovalState === "session" ? "<strong>已允许（本会话记住）</strong> · CodeAI Desktop 运行单元测试" : state.chatApprovalState === "once" ? "<strong>已允许一次</strong> · CodeAI Desktop 运行单元测试" : "<strong>已拒绝</strong> · CodeAI Desktop 运行单元测试"}</span>
+            </div>`;
+
+        const choices = [
+          {
+            label: "保留 ~/.codex 直连并传 ephemeral:true",
+            desc: "推荐：持久化会话自动落盘用户真实目录，临时任务零污染且继承 AGENTS.md 与插件"
+          },
+          {
+            label: "仅修复持久化新建，维持旧隔离逻辑",
+            desc: "临时委派仍重定向至 codex-own，可能导致部分用户插件不生效"
+          }
+        ];
+
+        const questionCardHtml = state.chatFormState === "pending"
+          ? `<div class="ask-card answer-surface" role="group" aria-label="提问">
+              <div class="ask-kicker-row">
+                <span class="ask-kicker-chip">${ICONS.helpSm}</span>
+                <span class="ask-kicker-label clip">TRAE CN CLI · 提问</span>
+                <span class="ask-kicker-meta">全档位不自动代答</span>
+              </div>
+              <div class="ask-title">检测到当前环境同时存在临时隔离目录与真实用户目录，你希望如何处理？</div>
+              <div class="answer-choices" role="radiogroup">
+                ${choices.map((opt, idx) => {
+                  const on = !state.chatFormAnswer.trim() && state.chatChoice === opt.label;
+                  return `<button type="button" class="answer-choice" role="radio" aria-checked="${on}" data-chat-choice="${esc(opt.label)}">
+                    <span class="answer-letter ${on ? "on" : ""}">${String.fromCharCode(65 + idx)}</span>
+                    <span class="answer-choice-text">
+                      <span>${esc(opt.label)}</span>
+                      <span class="answer-choice-desc">${esc(opt.desc)}</span>
+                    </span>
+                  </button>`;
+                }).join("")}
+                <div class="answer-other-row">
+                  <span class="answer-letter ${state.chatFormAnswer.trim() ? "on" : ""}">C</span>
+                  <input id="chat-form-extra" class="answer-other-input" type="text" value="${esc(state.chatFormAnswer)}" placeholder="其他补充说明或自定义回答…" />
+                </div>
+              </div>
+              <div class="ask-footer">
+                <button type="button" class="ask-btn-secondary" data-chat-act="skip-form">跳过</button>
+                <button type="button" class="ask-btn-primary" data-chat-act="submit-form">提交回答</button>
+              </div>
+            </div>`
+          : `<div class="ask-settled-line">
+              <span class="ask-settled-icon ${state.chatFormState === "skipped" ? "muted" : ""}">${state.chatFormState === "skipped" ? ICONS.xSm : ICONS.check}</span>
+              <span class="ask-settled-text">${state.chatFormState === "skipped" ? "已跳过 TRAE CN CLI 的提问" : `你选择了：<strong>${esc(state.chatFormAnswer.trim() || state.chatChoice)}</strong>`}</span>
+            </div>`;
+
+        const planCardHtml = state.chatPlanState === "pending"
+          ? `<div class="ask-card" role="group" aria-label="执行计划审批">
+              <div class="ask-kicker-row">
+                <span class="ask-kicker-chip">${ICONS.planSm}</span>
+                <span class="ask-kicker-label clip">WorkBuddy Code · 执行计划</span>
+                <span class="ask-kicker-meta">需人工批准</span>
+              </div>
+              <div class="ask-title">确认以下改造计划后开始修改文件？</div>
+              <div class="ask-detail">1. 拆出 server/drivers/acp/codebuddy.ts 并移除默认目录的 CODEBUDDY_CONFIG_DIR 注入；
+2. 接入 codebuddy-dialect.ts 纠偏 Bash 非零退出码；
+3. 新增 12 项隔离回归单测并运行 pnpm release:handoff。</div>
+              <div class="ask-footer">
+                <button type="button" class="ask-btn-secondary" data-chat-act="plan-reject">退回修改</button>
+                <button type="button" class="ask-btn-primary" data-chat-act="plan-approve">批准并执行</button>
+              </div>
+            </div>`
+          : `<div class="ask-settled-line">
+              <span class="ask-settled-icon ${state.chatPlanState === "rejected" ? "muted" : ""}">${state.chatPlanState === "rejected" ? ICONS.xSm : ICONS.check}</span>
+              <span class="ask-settled-text">${state.chatPlanState === "approved" ? "<strong>已批准计划</strong> · WorkBuddy Code 已按 3 个步骤开始执行" : "<strong>已退回修改</strong> · 等待 WorkBuddy Code 修订执行计划"}</span>
+            </div>`;
+
+        return `
+          <div class="chat-surface">
+            <header class="chat-header">
+              <div style="display:flex;align-items:center;gap:10px;min-width:0">
+                <button type="button" class="icon-circle" data-act="back-catalog" title="返回应用弹窗">${ICONS.back}</button>
+                <span style="font-size:15px;font-weight:600;color:var(--color-ink)" class="clip">研发主助手</span>
+              </div>
+              <span class="conn-pill neutral">${ICONS.shield}自动执行</span>
+            </header>
+            <div class="chat-stream">
+              <div class="msg-user">请用本机 AI 应用帮我修复配置隔离问题，需要审批、提问或确认计划时直接在这里问我。</div>
+
+              <article class="app-task-card" aria-label="发起应用对话：运行中">
+                <div class="app-task-head">
+                  <div class="app-task-heading">
+                    ${taskLogo("CA", "#5865f2")}
+                    <div class="app-task-title-wrap">
+                      <h3 class="app-task-title clip">修复 Windows 配置隔离并跑通回归单测</h3>
+                      <div class="app-task-sub clip">CodeAI Desktop · ai_bot</div>
+                    </div>
+                  </div>
+                  <span class="app-task-status pending">${ICONS.loader}进行中</span>
+                </div>
+                <div class="app-task-body">
+                  <span class="prefix">已发起应用对话 · </span>正在执行单测并实时回传工具进度
+                  <div class="app-task-stream">▸ item.updated · pnpm vitest run server/codex-conversations.test.ts
+✓ nativeConfig skips keepChatsOutOfCodexHistory (38ms)
+<span class="live-line">✓ ephemeral turn leaves ~/.codex/sessions clean (24ms)</span></div>
+                </div>
+                <div class="app-task-foot">
+                  <button type="button" class="app-task-btn-primary" data-act="view-app-session">查看会话${ICONS.chevRightLg}</button>
+                  <button type="button" class="app-task-btn-secondary" data-act="open-native">在 CodeAI 中打开${ICONS.extLg}</button>
+                  <time class="app-task-time">11:48</time>
+                </div>
+              </article>
+
+              ${approvalCardHtml}
+
+              ${questionCardHtml}
+
+              ${planCardHtml}
+
+              <article class="app-task-card" aria-label="发起应用对话：等待原应用处理">
+                <div class="app-task-head">
+                  <div class="app-task-heading">
+                    ${taskLogo("TR", "#00b578")}
+                    <div class="app-task-title-wrap">
+                      <h3 class="app-task-title clip">同步工作区改动并等待桌面端授权确认</h3>
+                      <div class="app-task-sub clip">TRAE CN Desktop · ai_bot</div>
+                    </div>
+                  </div>
+                  <span class="app-task-status waiting">${ICONS.pauseCircle}等待原应用处理</span>
+                </div>
+                <p class="app-task-body">TRAE CN 桌面窗口正在等待你确认文件写入授权。AI Bot 后台持续续跟，你在原窗口点击允许后会自动接回结果。</p>
+                <div class="app-task-foot">
+                  <button type="button" class="app-task-btn-primary" data-act="open-native-wait">在 TRAE CN 中打开${ICONS.extLg}</button>
+                  <button type="button" class="app-task-btn-secondary" data-act="view-app-session">查看会话${ICONS.chevRightLg}</button>
+                  <time class="app-task-time">11:49</time>
+                </div>
+              </article>
+            </div>
+            <div class="chat-composer-bar">
+              <span>审批档位沿用 Bot 既有 3 档：<strong>请求批准 (ask)</strong> · <strong>代我批准 (auto)</strong> · <strong>自动执行 (full)</strong></span>
+            </div>
+          </div>
+        `;
+      }
+
+      function render() {
+        document.documentElement.setAttribute("data-skin", state.skin);
+        const shell = document.getElementById("dialog-shell");
+        shell.classList.toggle("narrow", state.narrow);
+        document.getElementById("skin-daylight").classList.toggle("on", state.skin === "daylight");
+        document.getElementById("skin-midnight").classList.toggle("on", state.skin === "midnight");
+        document.getElementById("w-wide").classList.toggle("on", !state.narrow);
+        document.getElementById("w-narrow").classList.toggle("on", state.narrow);
+
+        renderSceneStrip();
+        if (state.view === "catalog") shell.innerHTML = renderCatalog();
+        else if (state.view === "detail") shell.innerHTML = renderDetail();
+        else shell.innerHTML = renderChatPreview();
+
+        const catInput = document.getElementById("catalog-search-input");
+        if (catInput) {
+          catInput.addEventListener("input", e => { state.catalogSearch = e.target.value; render(); document.getElementById("catalog-search-input")?.focus(); });
+        }
+        const sessInput = document.getElementById("sess-search-input");
+        if (sessInput) {
+          sessInput.addEventListener("input", e => { state.sessSearch = e.target.value; render(); const el = document.getElementById("sess-search-input"); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } });
+        }
+        const extraInput = document.getElementById("chat-form-extra");
+        if (extraInput) {
+          extraInput.addEventListener("input", e => {
+            const hadText = Boolean(state.chatFormAnswer.trim());
+            state.chatFormAnswer = e.target.value;
+            const hasText = Boolean(state.chatFormAnswer.trim());
+            if (hadText !== hasText) {
+              render();
+              const el = document.getElementById("chat-form-extra");
+              if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+            }
+          });
+        }
+        const form = document.getElementById("create-session-form");
+        if (form) {
+          form.addEventListener("submit", e => {
+            e.preventDefault();
+            const fd = new FormData(form);
+            const app = APPS[state.detailId];
+            const id = app.id + "-" + Math.random().toString(16).slice(2, 8);
+            const task = String(fd.get("task") || "").trim();
+            app.sessions.unshift({
+              id, title: task.slice(0, 36) || "新建原生会话",
+              cwd: String(fd.get("cwd") || ""), model: String(fd.get("model") || "默认"),
+              updated: "刚刚", bot: String(fd.get("bot") || BOTS[0].name), live: true,
+              canFork: app.id === "codex" || app.id === "claude" || app.id === "workbuddy-code",
+              canCompact: app.id === "codex" || app.id === "workbuddy-code",
+              canOpen: app.id === "codeai" ? "在 CodeAI 中打开" : app.id === "codex" ? "在 Codex 中打开" : undefined
+            });
+            state.createModal = false;
+            render();
+            showToast("已创建原生会话 " + id + " 并自动绑定给 " + fd.get("bot"));
+          });
+        }
+      }
+
+      document.addEventListener("click", e => {
+        const stopSummary = e.target.closest("[data-stop-summary]");
+        if (stopSummary) { e.preventDefault(); e.stopPropagation(); }
+
+        if (e.target.closest("[data-stop-scrim]")) {
+          if (e.target.closest("[data-act='close-create']")) { state.createModal = false; render(); }
+          // allow internal clicks inside modal
+        }
+
+        const sceneBtn = e.target.closest("[data-scene]");
+        if (sceneBtn) {
+          const val = sceneBtn.getAttribute("data-scene");
+          state.quotaPopover = false; state.openMenuId = null; state.createModal = false;
+          if (val === "catalog") state.view = "catalog";
+          else if (val === "chat") state.view = "chat";
+          else if (val.startsWith("detail:")) { state.view = "detail"; state.detailId = val.slice(7); state.sessFilter = "all"; state.sessSearch = ""; }
+          render();
+          return;
+        }
+
+        if (e.target.id === "skin-daylight") { state.skin = "daylight"; render(); return; }
+        if (e.target.id === "skin-midnight") { state.skin = "midnight"; render(); return; }
+        if (e.target.id === "w-wide") { state.narrow = false; render(); return; }
+        if (e.target.id === "w-narrow") { state.narrow = true; render(); return; }
+
+        const cat = e.target.closest("[data-cat]");
+        if (cat) { state.catFilter = cat.getAttribute("data-cat"); render(); return; }
+
+        const openApp = e.target.closest("[data-open-app]");
+        if (openApp) {
+          const id = openApp.getAttribute("data-open-app");
+          const note = openApp.getAttribute("data-toast-note");
+          state.view = "detail"; state.detailId = id; state.quotaPopover = false; state.sessFilter = "all"; state.sessSearch = ""; state.openMenuId = null;
+          render();
+          if (note) showToast(note);
+          return;
+        }
+
+        const qState = e.target.closest("[data-quota-state]");
+        if (qState) {
+          APPS[state.detailId].quotaState = qState.getAttribute("data-quota-state");
+          render();
+          return;
+        }
+
+        const dshBal = e.target.closest("[data-dsh-bal]");
+        if (dshBal) {
+          APPS.dsh.balanceMode = dshBal.getAttribute("data-dsh-bal");
+          render();
+          return;
+        }
+
+        const sessFilter = e.target.closest("[data-sess-filter]");
+        if (sessFilter) { state.sessFilter = sessFilter.getAttribute("data-sess-filter"); render(); return; }
+
+        const menuBtn = e.target.closest("[data-toggle-menu]");
+        if (menuBtn) {
+          const sid = menuBtn.getAttribute("data-toggle-menu");
+          state.openMenuId = state.openMenuId === sid ? null : sid;
+          render();
+          return;
+        }
+
+        const sessAct = e.target.closest("[data-sess-act]");
+        if (sessAct) {
+          const act = sessAct.getAttribute("data-sess-act");
+          const sid = sessAct.getAttribute("data-sid");
+          const app = APPS[state.detailId];
+          const item = app.sessions.find(x => x.id === sid);
+          state.openMenuId = null;
+          if (item) {
+            if (act === "fork") {
+              app.sessions.unshift({ ...item, id: item.id + "-fork", title: item.title + "（分叉副本）", updated: "刚刚", live: false });
+              showToast("已通过原生分叉创建新会话：" + item.id + "-fork");
+            } else if (act === "rename") {
+              item.title = item.title + "（已重命名）";
+              showToast("已重命名原生会话并回读确认");
+            } else if (act === "compact") {
+              showToast("已触发原生上下文压缩（Compact）");
+            } else if (act === "stop") {
+              item.live = false;
+              showToast("已发送单会话精准停止并等待终态回查");
+            } else if (act === "copy") {
+              showToast("已复制终端恢复命令：" + item.resumeCmd);
+            }
+          }
+          render();
+          return;
+        }
+
+        const rowAct = e.target.closest("[data-row-act]");
+        if (rowAct) {
+          const label = rowAct.getAttribute("data-row-act");
+          if (label === "安装官方版" && state.detailId === "claude" && !state.installingClaude) {
+            state.installingClaude = true; render();
+            showToast("正在从官方源下载并校验 SHA-256…");
+            setTimeout(() => { state.installingClaude = false; state.claudeInstalled = true; render(); showToast("官方原生副本校验安装完成，已自动连接"); }, 900);
+            return;
+          }
+          showToast("触发行内动作：" + label);
+          return;
+        }
+
+        const chatChoice = e.target.closest("[data-chat-choice]");
+        if (chatChoice) { state.chatChoice = chatChoice.getAttribute("data-chat-choice"); state.chatFormAnswer = ""; render(); return; }
+
+        const chatAct = e.target.closest("[data-chat-act]");
+        if (chatAct) {
+          const a = chatAct.getAttribute("data-chat-act");
+          if (a === "toggle-approval-detail") { state.chatApprovalDetailOpen = !state.chatApprovalDetailOpen; render(); return; }
+          if (a === "approve-once") { state.chatApprovalState = "once"; showToast("已回传 permission_response: allow"); }
+          if (a === "approve-session") { state.chatApprovalState = "session"; showToast("已回传 acceptForSession，本会话同类操作自动放行"); }
+          if (a === "approve-deny") { state.chatApprovalState = "denied"; showToast("已拒绝本次命令执行"); }
+          if (a === "submit-form") { state.chatFormState = "submitted"; showToast("已将选择结果穿透回传给底层 Agent"); }
+          if (a === "skip-form") { state.chatFormState = "skipped"; showToast("已跳过本次提问"); }
+          if (a === "plan-approve") { state.chatPlanState = "approved"; showToast("已批准 ExitPlanMode 计划，开始执行"); }
+          if (a === "plan-reject") { state.chatPlanState = "rejected"; showToast("已退回计划并保留人工修订意见"); }
+          if (a === "reset-all") {
+            state.chatApprovalState = "pending";
+            state.chatApprovalDetailOpen = false;
+            state.chatFormState = "pending";
+            state.chatFormAnswer = "";
+            state.chatPlanState = "pending";
+            showToast("已重置全部待处理卡片状态");
+          }
+          render();
+          return;
+        }
+
+        const actEl = e.target.closest("[data-act]");
+        if (actEl) {
+          const act = actEl.getAttribute("data-act");
+          if (act === "toggle-quota-pop") { state.quotaPopover = !state.quotaPopover; render(); return; }
+          if (act === "back-catalog") { state.view = "catalog"; state.openMenuId = null; render(); return; }
+          if (act === "open-create") { state.createModal = true; state.openMenuId = null; render(); return; }
+          if (act === "close-create") { state.createModal = false; render(); return; }
+          if (act === "refresh-quota" || act === "refresh-all-quota") { showToast("已发起并发合并刷新，最新额度/状态已同步"); return; }
+          if (act === "continue-bot") { state.view = "chat"; render(); showToast("已携带原生会话上下文跳回对应 Bot 单主聊天"); return; }
+          if (act === "bind-bot") {
+            const sid = actEl.getAttribute("data-sid");
+            const s = APPS[state.detailId].sessions.find(x => x.id === sid);
+            if (s) { s.bot = BOTS[0].name; render(); showToast("已将原生会话绑定给「" + s.bot + "」"); }
+            return;
+          }
+          if (act === "view-app-session") { showToast("已打开「发起应用对话」详情弹窗（支持轮次切换与完整输出）"); return; }
+          if (act === "open-native" || act === "open-native-wait") { showToast("已触发原应用窗口定位（不新发消息）"); return; }
+          if (act === "copy-text") { showToast("已复制登录命令：" + actEl.getAttribute("data-copy")); return; }
+          if (act === "way-toggle") { showToast("已触发明确单来源连接/断开确认弹窗"); return; }
+          showToast("交互演示：" + act);
+          return;
+        }
+
+        if (state.openMenuId || (state.quotaPopover && !e.target.closest(".quota-popover"))) { state.openMenuId = null; state.quotaPopover = false; render(); }
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

@@ -11,8 +11,9 @@ function fixture(states: unknown[]) {
   });
   const answer = vi.fn(async (_request: unknown): Promise<any> => ({ behavior: "allow" })), settled = vi.fn();
   const access = { request, assert, revision: "fixture", identity: "owned", account: "fixture-user", source: { profile: "owned", installation: "owned", authFile: "owned" } };
-  const run = () => continueWorkBuddyChat({ access, sessionId: "native-chat", project: "C:/owned/project", task: "Only analyse", signal: controller.signal, answer, settled, activity: undefined });
-  return { request, answer, settled, run, controller, revoke: () => { revoked = true; } };
+  const activity = vi.fn();
+  const run = () => continueWorkBuddyChat({ access, sessionId: "native-chat", project: "C:/owned/project", task: "Only analyse", signal: controller.signal, answer, settled, activity });
+  return { request, answer, settled, activity, run, controller, revoke: () => { revoked = true; } };
 }
 
 test("only an exact completed prompt with a known reason is reported successful", async () => {
@@ -46,4 +47,17 @@ test("revocation discards collected text and refuses subsequent writes", async (
   const result = JSON.parse((await f.run()).text);
   expect(result).toMatchObject({ status: "unverified", response: "" });
   expect(f.request.mock.calls.some(([operation]) => operation === "answer")).toBe(false);
+});
+
+test("tool activity and free input are relayed without serializing credentials or auto-answering", async () => {
+  const f = fixture([{ phase: "running", updates: [{ id: "tool", type: "tool_call", title: "Read file" }, { id: "tool", type: "tool_call_update", status: "completed" }],
+    pending: [{ requestId: "ask", type: "questionRequest", request: { question: "Which file?" } },
+      { requestId: "allow", type: "permissionRequest", request: { toolCall: { rawInput: { name: "Read", file_path: "demo.ts", apiKey: "hidden" } } } }] },
+    { phase: "completed", reason: "stop" }]);
+  f.answer.mockResolvedValueOnce({ behavior: "answer", message: "demo.ts" });
+  expect((await f.run()).ok).toBe(true);
+  expect(f.activity.mock.calls.map(([event]) => event.type)).toEqual(["item.started", "item.updated", "item.completed"]);
+  expect(f.answer.mock.calls[0][0]).toMatchObject({ requestType: "question", questions: [{ question: "Which file?", options: [] }] });
+  expect(f.answer.mock.calls[1][0]).toMatchObject({ requestType: "permission", summary: expect.stringContaining("demo.ts") });
+  expect((f.answer.mock.calls[1][0] as any).summary).not.toContain("hidden");
 });

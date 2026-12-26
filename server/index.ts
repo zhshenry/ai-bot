@@ -8,6 +8,9 @@ import { isRoutineReview } from "../shared/routine-request.ts";
 import { routineDecision } from "./routine-decision.ts";
 import { NATIVE_APPS } from "../shared/native-cli.ts";
 import { createNativeCliApps } from "./native-cli-apps.ts";
+import { ManagedRuntimes } from "./managed-runtime.ts";
+import { createLocalAiRuntimeRoutes } from "./routes/local-ai-runtime.ts";
+import { createLocalAiSessionRoutes } from "./routes/local-ai-sessions.ts";
 import { createCodingSessions } from "./coding-sessions.ts";
 import { legacyWorkspaceHistory, LEGACY_WORKSPACE_READ_ONLY } from "./legacy-workspace-history.ts";
 import { remoteWorkspaceRefusal, remoteWorkspaceRetirement, retiredWorkspacePath } from "../shared/retired-workspaces.ts";
@@ -659,7 +662,9 @@ function customDomainStatus() {
 }
 const registry = new ProviderRegistry(PROVIDER_DRIVERS, { statusFile: join(DATA_DIR, "providers", "engine-status.json"), configuredApps: () => providerConfigs(), desktopApps: () => localApps.coding });
 const supportsApprovalMode = createApprovalModeSupport(registry);
-registerEnginesBinDir(); const engineUpdates = engineUpdatesFor({ drivers: BUILT_IN_DRIVERS, turnRunning: () => store.bots.some((bot) => botHasActiveTurn(bot.id)) || store.groups.some(groupIsWorking) || Boolean(routines?.hasActiveRuns()), configuredClis: () => Object.values(providerConfigs()).flatMap((entry) => { const cli = (entry.config as { cli?: unknown } | undefined)?.cli; return typeof cli === "string" && cli ? [cli] : []; }), updated: () => { registry.forgetSnapshots(); broadcast({ kind: "config", ...configStatus() }); } });
+const localAiRuntimes = !CLOUD_HOME && !HOSTED_WORKSPACE ? new ManagedRuntimes() : undefined;
+registerEnginesBinDir(); await localAiRuntimes?.restore();
+const engineUpdates = engineUpdatesFor({ drivers: BUILT_IN_DRIVERS, managed: localAiRuntimes && { codex: localAiRuntimes.codexUpdater() }, turnRunning: () => store.bots.some((bot) => botHasActiveTurn(bot.id)) || store.groups.some(groupIsWorking) || Boolean(routines?.hasActiveRuns()), configuredClis: () => Object.values(providerConfigs()).flatMap((entry) => { const cli = (entry.config as { cli?: unknown } | undefined)?.cli; return typeof cli === "string" && cli ? [cli] : []; }), updated: () => { registry.forgetSnapshots(); broadcast({ kind: "config", ...configStatus() }); } });
 
 // Set only when a turn is admitted, never on queue or steer, so a second person's words cannot re-book the first person's turn.
 const threadMaps = createThreadMaps(); const turnTriggers = threadMaps.track(new Map<string, UsageTrigger>());
@@ -2164,7 +2169,7 @@ function cancelDirectTurnDispatch(botId: string, expectedThreadId?: string): Dir
 
 const {
   browserRuntime, browserLive, usedBrowserSessions, browserSweep, temporaryBrowserSessions,
-  currentBrowserSession, forgetTemporaryBrowser, myChromeAvailable, usesMyChrome, lentChromeSummary, browserSessionSpec, browserIntegration,
+  currentBrowserSession, forgetTemporaryBrowser, myChromeAvailable, usesMyChrome, lentChromeSummary, browserSessionSpec, browserIntegration, managedAppBrowser,
   browserReady, currentBrowserSpec, loginInput, browserSystemPrompt, closeBrowser, browserEngineSwitched, eraseDeletedBrowser, engineSummary, browserSessionsOf, signedInSitesTarget, uploadPaths, eraseAudienceBrowsers, browserOwners, closeCapBrowsers,
 } = createBrowserHost({ cfg, language: appLanguage, store: () => store, turnResources, activeInternalGenerationByThread, mintInternalCapability, DESKTOP_MANAGED, CLOUD_HOME, HOSTED_WORKSPACE, PORT, engineMemory, audienceOf: teamHost.browserAudience, ...(CLOUD_TEAM ? { browserBox: (fd: number, ro: readonly string[]) => botBox.browserBox(fd, ro) } : {}), lendRefusal: (turn) => cloudLendingRefusal({ botId: store.botByThread(turn.threadId)?.id ?? "", threadId: turn.threadId, generation: turn.generation }), device: () => deviceLinks.route(CLOUD_HOME_LENDER) ?? sharedComputers.internetAway(CLOUD_HOME_LENDER) ?? { unshared: true as const }, lentChrome: CLOUD_PERSONAL ? { route: () => deviceLinks.chromeRoute(CLOUD_HOME_LENDER), lender: () => sharedComputers.chromeLender(CLOUD_HOME_LENDER) } : undefined });
 
@@ -2701,6 +2706,7 @@ function previewSystemPrompt(bot: BotRecord) {
     { id: "email", label: "Email", text: caps?.emailMcp === true ? emailHost.prompt(bot) : "" }, { id: "meetings", label: "Meetings", text: meetingsUnavailablePrompt({ agentsTools: agentsMounted, cloudComputer: boat.boatConfigured(cfg) }) }, toolsOffPart(bot),
     
     { id: "mcp", label: "MCP servers", text: caps?.customMcp ? customMcpPrompt(Object.keys(engineMcpServers(bot)), mcpServersHost.off(bot)) : "" }, { id: "to-connect", label: "Connections to make", text: cloudConnections.prompt(bot) },
+    { id: "managed-apps", label: "Managed apps", text: managedApps.promptOverview(managedBot(bot)) },
     { id: "browser", label: "Browser", text: previewPlan.browser ? browserPromptFor(bot, agentsMounted) : "" },
     { id: "coordination", label: "Team", text: agentsMounted && coordination ? ` ${coordination}` : "" },
     { id: "credential", label: "Credentials", text: agentsMounted ? CREDENTIAL_PROMPT + botLogins.secretsPrompt(bot.id, TEAM_READER) : "" },
@@ -4514,6 +4520,7 @@ async function answerRequest(
   always?: boolean,
   rememberCommand?: boolean,
 ): Promise<RequestOutcome> {
+  if (requestId.startsWith("managed-app-")) return managedApps.approvals.answer(threadId, requestId, behavior === "allow");
   // Snapshot the card BEFORE delivering: delivery synchronously consumes the askMessageByRequest entry.
   const thread = store.messagesFor(threadId);
   const cardMessageId = askMessageByRequest.get(`${threadId}:${requestId}`);
@@ -8038,6 +8045,7 @@ async function beginTurn(
         { id: "plan", label: "Surface", text: surfacePrompt({ computer: mountedComputer, browser: Boolean(integrations.browser) }, { pinned: plan.pinned, note: plan.note + vpsUnavailableNote + vmUpdateNote + (computerSkipped && plan.computer !== "off" ? computerSkippedNote(redactSecretsInText(computerSkipped)) : "") + (computerSelectionTurns.get(threadId)?.handoff && !integrations.browser ? HANDOFF_BROWSER_NOTE : ""), canSelect: computerSelectionTurns.has(threadId) && !computerSelectionTurns.get(threadId)?.handoff, selectionRules: !selectionRulesStable, cloudHome: Boolean(CLOUD_HOME), botOpened: plan.botOpened, ownComputer: CLOUD_HOME && integrations.agents && lendingEnabled() ? sharedComputers.known(CLOUD_HOME_LENDER, typingSession) : undefined, lentToServer: lentToServer(integrations.agents, { botId: bot.id, threadId, generation: dispatchClaimId }), worksOnAuto: bot.computer === undefined, thisComputer: !CLOUD_HOME && bot.computer !== "off" && !inheritedTeamComputer(bot) && shouldMountLocalComputer({ requested: "local", providerSupportsLocal: instance.adapter.capabilities.localComputerMcp === true }) ? { bot: bot.name, botId: bot.id, platform: process.platform, desktopApp: DESKTOP_MANAGED || desktopComputer.granted() } : undefined }) }, { id: "computer-selection", label: "Choosing a computer", text: selectionRulesStable ? computerSelectionPrompt({ cloudHome: Boolean(CLOUD_HOME) }) : "" },
         { id: "cloud-home", label: "My Cloud", text: CLOUD_HOME ? cloudHomePrompt(Boolean(integrations.agents) && lendingEnabled(), syncedFolders(DATA_DIR), sharedComputers.known(CLOUD_HOME_LENDER, typingSession), CLOUD_PERSONAL) + firstHourHooks.prompt(bot.id, threadId) : "" }, 
         { id: "mcp", label: "MCP servers", text: customMcpPrompt(Object.keys(integrations.custom ?? {}), mcpServersHost.off(bot)) }, { id: "to-connect", label: "Connections to make", text: cloudConnections.prompt(liveBot ?? bot, lentMcp.lines(liveBot ?? bot, { botId: bot.id, threadId, generation: dispatchClaimId })) + teamConnections.prompt(threadId, dispatchClaimId, integrations) },
+        { id: "managed-apps", label: "Managed apps", text: !apiFenced && !confined ? managedApps.promptOverview(managedBot(liveBot ?? bot)) : "" },
         { id: "browser", label: "Browser", text: integrations.browser ? browserPromptFor(bot, Boolean(integrations.agents)) : "" },
         { id: "data", label: "Data", text: integrations.data ? dataPrompt(bot.id, threadId, providerText) : "" },
         { id: "email", label: "Email", text: instance.adapter.capabilities.emailMcp === true ? emailHost.prompt(liveBot ?? bot) : "" }, { id: "meetings", label: "Meetings", text: meetingsUnavailablePrompt({ agentsTools: Boolean(integrations.agents), cloudComputer: boat.boatConfigured(cfg) }) }, toolsOffPart(liveBot ?? bot),
@@ -11792,7 +11800,7 @@ function managedBot(bot: BotRecord) {
   return { id: bot.id, name: bot.name, profile: bot.browser === false || bot.computer === "off" || !builtInBrowserEnabled(cfg)
     || bot.browserProfile === "guest" || usesMyChrome(bot.browserProfile) ? "" : currentBrowserSession(bot.id, bot.browserProfile) };
 }
-const managedApps = new ManagedApps(DATA_DIR, serverVersion(), () => store.bots.map(managedBot));
+const managedApps = new ManagedApps(DATA_DIR, serverVersion(), () => store.bots.map(managedBot), { lookupLogin: id => logins.list().find(l => l.id === id) });
 ROUTES.push(managedApps.route, connectorRoutes({ dataDir: DATA_DIR, version: serverVersion(), channels: { feishu: feishuChannel, weixin: weixinChannel, qq: qqChannel }, logins: { feishu: feishuLogin, weixin: weixinLogin },
   bots: () => store.bots, routines: () => routines?.listRoutines() ?? [], servers: () => cfg.mcpServers }), createImChannelRoutes(feishuChannel, "feishu", feishuLogin), createImChannelRoutes(weixinChannel, "weixin", weixinLogin), createImChannelRoutes(qqChannel, "qq"));
 for (const channel of [feishuChannel, weixinChannel, qqChannel]) void channel.start();
@@ -12084,9 +12092,17 @@ const persistAnnouncedMcpServers = (next: Record<string, unknown>) => { persistM
   ...(CLOUD_TEAM ? { ownProfile: (auth: RequestAuth, profile: { name?: string; avatarUrl?: string; aboutMe?: string }) => auth.kind === "session" ? (teamHost.saveMemberProfile(auth.session, profile), true) : false, ownHints: (auth: RequestAuth, hints: string[]) => auth.kind === "session" ? (teamWelcome.save(personKey(auth.session), { hints }), true) : false } : {}),
   resyncOpenCodeProviderKeys, revokeEngineCapabilities, reloadProviders, broadcast, drainQueuedSends,
 }); ROUTES.unshift(retiredAppRoutes); ROUTES.push(configRoutes);
+const nativeDeskApps = createNativeCliApps(providerConfigs, kind => PROVIDER_DRIVERS.find(driver => driver.driverKind === kind), () => localApps.coding);
+if (localAiRuntimes) ROUTES.push(createLocalAiRuntimeRoutes(localAiRuntimes, () => { registry.forgetSnapshots(); broadcast({ kind: "config", ...configStatus() }); }));
+ROUTES.push(createLocalAiSessionRoutes({
+  apps: nativeDeskApps, scope: botId => toolScopeForTurn(botId),
+  bots: () => SELF_HOSTED ? store.bots.filter(bot => !bot.hidden && !bot.toolsOff).map(bot => ({
+    id: bot.id, name: bot.name, approvalMode: approvalModeForTurn(bot),
+  })) : [],
+}));
 const codingSessions = createCodingSessions({
   file: join(DATA_DIR, "providers", "coding-watches.json"),
-  apps: createNativeCliApps(providerConfigs, kind => PROVIDER_DRIVERS.find(driver => driver.driverKind === kind)),
+  apps: nativeDeskApps,
   configs: providerConfigs,
   parent(botId, threadId) {
     const bot = store.bot(botId), task = store.taskByThread(botId, threadId);
@@ -12690,15 +12706,21 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
         };
         try {
           const result = await managedApps.invoke(await readInternalBody(), {
-            bot, valid, signal: abort.signal,
-            notify: key => { store.appendMessage(threadId, { role: "bot", kind: "text",
-              text: "请在「应用」中打开对应的连接方式，核对并确认本次操作（2 分钟内有效） " + key }); },
+            bot, threadId, turnId: internalCapability.generation, valid, signal: abort.signal,
+            fileRoots: messageFileRootsForThread(botId, threadId),
+            approval: { mode: liveApprovalMode(internalSender, threadId, false), outbound: (store.projectBotForTask(botId, threadId) ?? internalSender).outbound,
+              open: (requestId, tool, summary) => bus.publish({ ...waitEventBase(threadId), type: "request.opened", requestId, requestType: "permission", tool: "managed_app." + tool, summary, requiresExplicitApproval: true }),
+              settle: (requestId, outcome) => { bus.publish({ ...waitEventBase(threadId), type: "request.resolved", requestId, behavior: outcome === "allowed" ? "allow" : "deny", source: outcome === "invalidated" ? "system" : outcome === "timeout" ? "timeout" : "user" });
+                if (outcome === "invalidated") store.appendMessage(threadId, { role: "bot", kind: "text", text: "应用、账号、权限或操作内容已变化，本次确认已失效，请重新发起操作。" }); } },
             takeover: () => { void handoffRequests.request(internalSender, threadId, { target: "browser", kind: "other", instruction: "请核对网页和登录账号后继续。" }); },
-            browser: async () => {
+            browser: async (requestedProfileKey?: string) => {
               if (!bot.profile || !valid()) throw Error("No browser");
-              const browser = await browserIntegration(botId, internalSender.browserProfile, undefined, teamHost.browserAudience(threadId));
+              const usePartition = Boolean(requestedProfileKey && requestedProfileKey !== bot.profile);
+              const browser = usePartition
+                ? managedAppBrowser(botId, internalSender.browserProfile, requestedProfileKey!, teamHost.browserAudience(threadId))
+                : await browserIntegration(botId, internalSender.browserProfile, undefined, teamHost.browserAudience(threadId));
               const target = browser && chromeTarget(browser.session, browser.spec);
-              if (!browser || !target || browser.session !== bot.profile || await browserSeats.take(internalCapability, browser.session, abort.signal))
+              if (!browser || !target || (!usePartition && browser.session !== bot.profile) || await browserSeats.take(internalCapability, browser.session, abort.signal))
                 throw Error("Browser unavailable");
               return { target, browser: { agentRpc: async (_, method, params, guard) => {
                 const check = () => {
@@ -15056,7 +15078,7 @@ const gracefulShutdown = createGracefulShutdown({
       webhookIngress?.server.close(); webhookIngress?.socketServer?.close();
       tunnelListener?.close(); 
     },
-    async () => { codingSessions.dispose(); await managedDesktop.close(); await registry.disposeAll(); },
+    async () => { codingSessions.dispose(); await nativeDeskApps.dispose?.(); await managedDesktop.close(); await registry.disposeAll(); },
     async () => { await dataEngine.closeAll().catch((error) => console.warn("data: close failed", error)); },
     async () => {
       const temporaries = [...temporaryBrowserSessions.keys()].map((botId) => forgetTemporaryBrowser(botId));
@@ -15110,6 +15132,7 @@ function harnessCardOutcome(threadId: string, requestId: string, behavior: "allo
     store.patchMessage(threadId, row.id, { card: { ...row.card, expired: true } });
     return Promise.resolve("rejected");
   }
+  if (requestId.startsWith("managed-app-")) return Promise.resolve(managedApps.approvals.answer(threadId, requestId, behavior === "allow"));
   const own = resolveYourComputerAsk(requestId, behavior) || computerAsks?.asks.answer(requestId, behavior);
   return Promise.resolve(own ? behavior === "allow" ? "allowed-once" : "rejected" : undefined);
 }

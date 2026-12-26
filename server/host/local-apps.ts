@@ -80,6 +80,11 @@ export function createLocalAppsHost(deps: {
   const peerCoding = createPeerCoding({ host: desktop, dataDir: deps.dataDir, bot: deps.bot });
   const desktopCoding = (id: string) => isDesktopPeer(id) ? peerCoding : id === "workbuddy-desktop" ? workbuddyCoding : codeaiCoding;
   const coding: NativeCliApps = {
+    async openChat(application, botId, threadId, signal) {
+      if (application === "codeai-desktop") return codeaiCoding.openChat(botId, threadId, undefined, signal);
+      if (application === "workbuddy-desktop") return workbuddyCoding.openChat!(application, botId, threadId, signal);
+      return peerCoding.openChat!(application, botId, threadId, signal);
+    },
     list: () => [...codeaiCoding.list(), ...workbuddyCoding.list(), ...peerCoding.list()],
     conversations: (query, parent, signal) => desktopCoding(query.application).conversations!(query, parent, signal),
     run: (...args) => desktopCoding(args[0]).run(...args),

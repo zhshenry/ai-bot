@@ -10,29 +10,68 @@ import { permissions, problemMessage, size } from "./ConnectorPackage";
 
 export interface UpgradeTarget {
   id: string; product: string; name: string; version: string; current?: string;
-  hosted?: boolean; digest?: string; reauthorize?: boolean;
+  hosted?: boolean; digest?: string; reauthorize?: boolean; addedCapabilities?: readonly string[];
 }
 
+type Plan = ConnectorPlan & { origins?: string[]; reauthorize?: boolean; addedCapabilities?: readonly string[] };
 type Row = UpgradeTarget & {
-  plan?: ConnectorPlan; selected: boolean; approveAdded?: boolean;
+  plan?: Plan; selected: boolean; approveAdded?: boolean;
   error?: LocaleKey; done?: boolean; waiting?: boolean; running?: boolean;
 };
 type Stage = "checking" | "review" | "running" | "result";
 const path = (row: UpgradeTarget) => row.digest ? "/api/managed-apps" : "/api/connector-packages/" + row.id;
 const enterprise = (row: UpgradeTarget) => row.digest ? row.id.startsWith("enterprise:") : isEnterpriseConnectorId(row.id);
 const failure = (error: unknown) => problemMessage(error instanceof ApiError ? error.body?.problem : undefined, "package.failed");
-const matches = (a: UpgradeTarget, b: UpgradeTarget) => a.id === b.id && a.current === b.current && a.version === b.version && a.digest === b.digest && a.reauthorize === b.reauthorize;
+const matches = (a: UpgradeTarget, b: UpgradeTarget) => a.id === b.id && a.current === b.current && a.version === b.version && a.digest === b.digest;
+
+export interface BatchUpgradeStatus {
+  active: boolean;
+  running: boolean;
+  total: number;
+  done: number;
+  failed: number;
+  currentName?: string;
+  waitingName?: string;
+}
+
+const IDLE_BATCH_STATUS: BatchUpgradeStatus = { active: false, running: false, total: 0, done: 0, failed: 0 };
 
 type Batch = { controller: AbortController; rows: Row[]; running: boolean };
 let batch: Batch | undefined;
+let batchStatusSnapshot: BatchUpgradeStatus = IDLE_BATCH_STATUS;
 const listeners = new Set<() => void>();
+function computeBatchStatus(current?: Batch): BatchUpgradeStatus {
+  if (!current || !current.rows.length) return IDLE_BATCH_STATUS;
+  return {
+    active: true,
+    running: current.running,
+    total: current.rows.length,
+    done: current.rows.filter(row => row.done).length,
+    failed: current.rows.filter(row => row.error).length,
+    currentName: current.rows.find(row => row.running)?.name,
+    waitingName: current.rows.find(row => row.waiting)?.name,
+  };
+}
 function subscribe(listener: () => void) {
   listeners.add(listener);
   return () => { listeners.delete(listener); };
 }
 function publish(next?: Batch) {
   batch = next;
+  batchStatusSnapshot = computeBatchStatus(next);
   for (const listener of listeners) listener();
+}
+
+export function subscribeBatchUpgrade(listener: () => void): () => void {
+  return subscribe(listener);
+}
+
+export function getBatchUpgradeStatus(): BatchUpgradeStatus {
+  return batchStatusSnapshot;
+}
+
+export function useBatchUpgradeStatus(): BatchUpgradeStatus {
+  return useSyncExternalStore(subscribe, getBatchUpgradeStatus, getBatchUpgradeStatus);
 }
 
 function release(rows: Row[]) {
@@ -45,14 +84,16 @@ function release(rows: Row[]) {
 async function preview(target: UpgradeTarget, signal: AbortSignal): Promise<Row> {
   const row = { ...target, selected: false };
   try {
-    const plan = await api<ConnectorPlan>(path(target), { method: "POST", signal, timeoutMs: 45000,
+    const plan = await api<Plan>(path(target), { method: "POST", signal, timeoutMs: 45000,
       body: JSON.stringify({ action: "prepare", ...(target.digest
         ? { key: target.id, digest: target.digest, batch: true, reauthorize: !!target.reauthorize } : { expectedVersion: target.current ?? null }) }) });
     if (!plan.token || plan.version !== row.version || signal.aborted) {
       release([{ ...row, plan }]);
       return { ...row, error: "package.batchChanged" };
     }
-    return { ...row, selected: !target.reauthorize, plan };
+    const reauthorize = plan.reauthorize ?? target.reauthorize;
+    return { ...row, reauthorize, addedCapabilities: plan.addedCapabilities ?? target.addedCapabilities,
+      selected: !reauthorize && !plan.origins?.some(url => url.startsWith("http:")), plan };
   } catch (error) { return { ...row, error: failure(error) }; }
 }
 
@@ -178,6 +219,11 @@ export function useBatchUpgrade(targets: UpgradeTarget[], record: (id: string, s
   const label = stage === "running" ? progress : stage === "result" && rows.length ? summary : t("package.batch", { count });
   const retry = errors.map(row => latest.current.find(item => item.id === row.id)).filter((item): item is UpgradeTarget => !!item);
   return {
+    open: () => {
+      if (rows.length) setOpen(true);
+      else if (targets.length) void start(targets);
+    },
+    hasJob: rows.length > 0,
     button: count || rows.length ? <button type="button" data-batch-upgrade="" className="ui-button ui-button-sm ui-button-pill ui-button-primary"
       onClick={() => rows.length ? setOpen(true) : void start(targets)}>
       {stage === "running" && <LoaderCircle size={15} className="animate-spin" />}
@@ -229,6 +275,8 @@ function UpgradeDialog({ stage, rows, progress, summary, change, close, confirm,
             </label>
             {row.error && <p role="alert" className="text-danger">{t(row.error)}</p>}
             {row.waiting && <p>{t("package.batchWaiting")}</p>}
+            {!!row.addedCapabilities?.length && <p className="text-ink-secondary">{t("managed.added")} · {row.addedCapabilities.join(", ")}</p>}
+            {review && row.plan?.origins?.some(url => url.startsWith("http:")) && <p className="text-warning">{t("managed.http")}</p>}
             {(review || row.done) && row.reauthorize && <p className="text-warning">{t("package.batchAgain")}</p>}
             {(review || row.done) && row.hosted && !row.current && <p>{t("package.batchBind")}</p>}
             {review && row.plan && <div className="space-y-1 ps-5">
@@ -236,6 +284,7 @@ function UpgradeDialog({ stage, rows, progress, summary, change, close, confirm,
                 <summary className="cursor-pointer text-[12px]">{t(enterprise(row) ? "managed.enterprise" : "managed.public")} · {size(row.plan.bytes)} · {t("package.permissions")}</summary>
                 {!enterprise(row) && row.plan.source && <p>{row.plan.source}</p>}
                 <p>{row.plan.changes}</p>
+                {row.plan.origins?.map(url => <p key={url} className="break-all">{url}</p>)}
                 {!!row.plan.permissions?.length && <p>{permissions(row.plan.permissions)}</p>}
                 {row.plan.dependencies?.map(dep => <p key={dep.name}>{dep.name} {dep.version} · {dep.source} · {dep.reused ? t("package.reuse") : size(dep.bytes)}</p>)}
               </details>

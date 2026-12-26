@@ -160,6 +160,13 @@ describe("native conversation management", () => {
     expect(result.ok, result.text).toBe(false);
     expect(JSON.parse(readFileSync(f.file, "utf8")).turns).toEqual([]);
     const calls = f.calls(); expect(calls.some(call => call.method === "session/new" || call.method === "new_session")).toBe(false);
-    if (application === "claude") expect(calls.filter(call => call.argv?.includes("--resume"))).toHaveLength(1);
+    if (application === "claude") {
+      const launches = calls.filter(call => call.argv);
+      expect(launches).toHaveLength(1);
+      const argv: string[] = launches[0].argv;
+      const resumed = argv.flatMap((arg, i) => arg === "--resume" ? [argv[i + 1]] : arg.startsWith("--resume=") ? [arg.slice("--resume=".length)] : []);
+      expect(resumed).toEqual([f.threadId]);
+      expect(calls.filter(call => call.method === "user")).toHaveLength(1);
+    }
   }, 35_000);
 });

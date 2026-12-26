@@ -25,6 +25,8 @@ import { recoveryPromptFor } from "../resume-recovery.ts";
 import { BrowserProgress } from "./browser-progress.ts";
 import { piVisibleReply, visibleReplyGuidance } from "./pi-visible-reply.ts";
 import { createChatToolApproval, refusal } from "./chat-tool-approval.ts";
+import { isHumanOnlyTool, normalizeDelegatedQuestion } from "./elicitation.ts";
+import { desktopPermissionDetail } from "../desktop-apps/desktop-permission.ts";
 import { mcpConfirmationRequired, piToolDecision } from "./pi-tool-policy.ts";
 import { conversationLanguage, serverLine } from "../server-lines.ts";
 import { reviewPiTool, toolReviewIdentity } from "./pi-tool-review.ts";
@@ -176,9 +178,9 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
     const abort = new AbortController(), turnId = newId();
     const base = () => ({ eventId: newEventId(), provider: PI_AGENT_DRIVER, threadId: turn.threadId, turnId, createdAt: new Date().toISOString() });
     const approval = createChatToolApproval({ signal: abort.signal,
-      open: (ask) => emit({ ...base(), type: "request.opened", requestType: "permission", requestId: ask.id, tool: ask.tool, summary: ask.summary, requiresExplicitApproval: ask.requiresExplicitApproval, reviewReason: ask.reviewReason, command: ask.command, commandLine: ask.commandLine, reads: ask.reads, approvalScope: ask.approvalScope }),
+      open: (ask) => emit({ ...base(), type: "request.opened", requestType: "permission", requestId: ask.id, tool: ask.tool, summary: ask.summary, requiresExplicitApproval: ask.requiresExplicitApproval, reviewReason: ask.reviewReason, command: ask.command, commandLine: ask.commandLine, reads: ask.reads, approvalScope: ask.approvalScope, ...(ask.allowSession ? { allowSession: true } : {}), ...(ask.sourceApp ? { sourceApp: ask.sourceApp } : {}) }),
       resolved: (ask, allowed, source) => emit({ ...base(), type: "request.resolved", requestId: ask.id, behavior: allowed ? "allow" : "deny", source }),
-      openQuestion: (ask, questions) => emit({ ...base(), type: "request.opened", requestType: "question", requestId: ask.id, tool: ask.tool, summary: ask.summary, questions, choices: questionChoices(questions) }),
+      openQuestion: (ask, questions) => emit({ ...base(), type: "request.opened", requestType: "question", requestId: ask.id, tool: ask.tool, summary: ask.summary, questions, choices: questionChoices(questions), ...(ask.sourceApp ? { sourceApp: ask.sourceApp } : {}), ...(ask.actionUrl ? { actionUrl: ask.actionUrl } : {}) }),
       resolvedQuestion: (ask, answered, source) => emit({ ...base(), type: "request.resolved", requestId: ask.id, behavior: answered ? "answer" : "deny", source }),
     });
     let settle!: () => void;
@@ -444,23 +446,77 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
               if (args.background || blocked || !await authorize(shown)) { denials.push("run_cli");return textResult({ ok: false, text: refusal(blocked, (message) => emit({ ...base(), type: "runtime.notice", message })) }); }
               if (sameSource && !sameSource()) return sourceChanged();
               const checking = new Map<string, { settle?: () => void }>();
+              const sourceAppLabel = nativeApps.find(app => app.id === args.application)?.name ?? args.application;
               return textResult(await apps.run(args.application, args.task, parent, abort.signal, async (request) => {
                 const requestId = request.requestId;
                 if (!requestId) return { behavior: "deny" };
-                if (request.requestType === "question" && request.questions?.length) {
-                  const message = await approval.question(request.tool ?? "run_cli", safe(request.summary), request.questions, nativeAskId(request.threadId, requestId));
+                const sourceApp = request.sourceApp ?? sourceAppLabel;
+                if (request.requestType === "question") {
+                  const safeSummary = safe(request.summary);
+                  const questions = normalizeDelegatedQuestion({
+                    summary: safeSummary,
+                    questions: request.questions,
+                    choices: request.choices,
+                  });
+                  const message = await approval.question(
+                    request.tool ?? "run_cli",
+                    safeSummary,
+                    questions,
+                    nativeAskId(request.threadId, requestId),
+                    { sourceApp, actionUrl: request.actionUrl },
+                  );
                   return message === null ? { behavior: "deny" } : { behavior: "answer", message };
                 }
                 const id = nativeAskId(request.threadId, requestId);
                 const check: { settle?: () => void } = {};
                 checking.set(id, check);
+                const desktop = desktopPermissionDetail(request);
+                let reviewReason: string | undefined;
                 try {
                   if (await delegatedStorageRefusal(request.command?.command ?? request.commandLine ?? request.summary, request.command?.cwd ?? boundCwd ?? args.projectPath ?? turn.cwd)) return { behavior: "deny" };
+                  if (desktop && !turn.guestConfined && desktop.automatic && !isHumanOnlyTool(request.tool)) {
+                    const mode = () => turn.approvalModeNow?.() ?? turn.approvalMode;
+                    const current = () => !check.settle && !abort.signal.aborted && (!sameSource || sameSource());
+                    if (!current() || await delegatedStorageRefusal(JSON.stringify(desktop.input), boundCwd ?? args.projectPath ?? turn.cwd)) return { behavior: "deny" };
+                    const shown = { title: request.tool, input: desktop.input, ask: true };
+                    if (mode() === "auto" || mode() === "full") {
+                      if (!current() || approval.floored({ full: true, threadId: turn.threadId, botId: turn.botId, shown, summary: safe(request.summary) })) return { behavior: "deny" };
+                      if (mode() === "full" && !request.commandLine) return { behavior: "allow" };
+                      if (mode() === "auto") {
+                        const authorization = turn.approvalContext?.(), context = JSON.stringify(authorization);
+                        const language = conversationLanguage(turn.threadId);
+                        const review = await reviewPiTool({ model, streamFn, language, key: key ?? "", request: safe(turn.text), tool: request.tool,
+                          definition: { name: request.tool, description: desktop.description, parameters: { type: "object", properties: {} } },
+                          authorization: authorization?.map(instruction => ({ ...instruction, text: safe(instruction.text) })), cwd: boundCwd ?? args.projectPath,
+                          input: JSON.parse(safe(JSON.stringify(desktop.input))), signal: abort.signal,
+                          onUsage: count => { usage.input += count.input; usage.output += count.output; usage.cachedInput += count.cachedInput; compaction.recordUsage("review", { model: model.id, ...count }); } });
+                        if (!current()) return { behavior: "deny" };
+                        const allowed = review.decision === "allow" && mode() === "auto" && context === JSON.stringify(turn.approvalContext?.());
+                        reviewReason = safe(review.reason);
+                        appendDecision(DATA_DIR, { threadId: turn.threadId, botId: turn.botId, tool: request.tool,
+                          decision: allowed ? "auto-approved" : "card-shown", source: "auto-review", summary: reviewReason, rule: toolReviewIdentity(request.tool, desktop.input) });
+                        if (allowed) {
+                          emit({ ...base(), type: "runtime.notice", message: serverLine(language, "server.toolReview.allowed", { reason: reviewReason }) });
+                          return { behavior: "allow" };
+                        }
+                      }
+                    }
+                  }
                 } finally { checking.delete(id); }
                 if (sameSource && !sameSource()) return { behavior: "deny" };
-                const decision = approval.ask(request.tool ?? "run_cli", safe(request.summary), undefined, id, request.requiresExplicitApproval, { command: request.command, commandLine: request.commandLine, reads: request.reads, approvalScope: request.approvalScope });
+                const requiresExplicit = request.requiresExplicitApproval === true || isHumanOnlyTool(request.tool ?? "") || !!reviewReason;
+                const decision = approval.askDetailed(
+                  request.tool ?? "run_cli",
+                  safe(request.summary),
+                  undefined,
+                  id,
+                  requiresExplicit,
+                  { command: request.command, commandLine: request.commandLine, reads: request.reads, approvalScope: request.approvalScope, sourceApp,
+                    reviewReason, allowSession: !!desktop && request.allowSession === true && !requiresExplicit },
+                );
                 check.settle?.();
-                return { behavior: await decision ? "allow" : "deny" };
+                const result = await decision;
+                return { behavior: result.allowed ? "allow" : "deny", ...(desktop && result.always && !requiresExplicit ? { always: true } : {}) };
               }, request => {
                 if (!request.requestId) return;
                 const id = nativeAskId(request.threadId, request.requestId);
@@ -470,9 +526,25 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
                 else settle();
               }, event => {
                 if (event.type === "runtime.notice" || event.type === "runtime.error") { emit({ ...base(), type: "runtime.notice", message: safe(event.message) });return; }
+                if (event.type === "turn.progress") {
+                  emit({
+                    ...base(),
+                    type: "turn.progress",
+                    activity: event.activity,
+                    ...(event.itemId ? { itemId: `native-${event.threadId}-${event.itemId}` } : {}),
+                    ...(event.tool ? { tool: safe(event.tool) } : {}),
+                    ...(event.file ? { file: safe(event.file) } : {}),
+                    ...(event.bytes !== undefined ? { bytes: event.bytes } : {}),
+                    ...(event.target ? { target: safe(event.target) } : {}),
+                    ...(event.detail ? { detail: safe(event.detail) } : {}),
+                  });
+                  return;
+                }
                 const item = { ...base(), itemType: "tool" as const, itemId: `native-${event.threadId}-${event.itemId}` };
                 if (event.type === "item.started") emit({ ...item, type: event.type, title: event.title ? safe(event.title) : undefined,
                   summary: event.summary ? safe(event.summary) : undefined, input: event.input ? safe(event.input) : undefined });
+                else if (event.type === "item.updated") emit({ ...item, type: event.type, ...(event.tokens !== undefined ? { tokens: event.tokens } : {}) });
+                else if (event.type === "item.output") emit({ ...item, type: event.type, text: safe(event.text), ...(event.whole ? { whole: true } : {}) });
                 else emit({ ...item, type: event.type, ok: event.ok, output: event.output ? safe(event.output) : undefined });
               }, ...(args.threadId ? [{ threadId: args.threadId, boundCwd, ...selection }] as const : args.newConversation ? [{ create: true, projectPath: args.projectPath, ...selection }] as const : [] as const)));
             },
@@ -824,7 +896,7 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
       onEvent: (listener) => { listeners.add(listener);return () => listeners.delete(listener); },
     },
     generateText,
-    dispose: stopAll,
+    dispose: async () => { await stopAll(); await input.cliApps?.dispose?.(); },
   };
 }
 

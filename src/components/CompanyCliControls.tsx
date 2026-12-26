@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { CliInstallState } from "../../shared/welink-cli-install.mjs";
 import { t } from "@/lib/i18n";
+import { ConnectionValue, ROW_BUTTON } from "./DesktopConnections";
 
 interface Props {
   name: string;
@@ -11,6 +12,33 @@ interface Props {
   state: CliInstallState;
   action(command: "scan" | "updates" | "upgrade" | "install", expected?: string): void;
   children?: ReactNode;
+}
+
+type RowProps = Omit<Props, "name">;
+
+export function CompanyCliRows({ path, managed, version, busy, state, action, children }: RowProps) {
+  const pending = ["checking", "downloading", "verifying"].includes(state.phase);
+  const disabled = busy || pending;
+  const checked = state.path === path ? state : undefined;
+  const current = checked?.current ?? version;
+  const note = pending ? t(state.phase === "downloading" ? "companyCli.downloading" : state.phase === "verifying" ? "welinkCli.phase.verifying" : "common.checking")
+    : checked?.phase === "checked" && checked.latest && !checked.update ? t("companyCli.noUpdate")
+    : checked?.phase === "done" ? t("companyCli.done") : undefined;
+  const copy = checked?.update && !managed ? t("companyCli.copy") : undefined;
+  return <>
+    <ConnectionValue label={t("desktopDetail.version")} data={{ "data-company-cli": "" }} sub={t("companyCli.source")}
+      actions={<>
+        {!path && <button type="button" className={ROW_BUTTON} disabled={disabled} onClick={() => action("install")}>{t("welinkCli.install")}</button>}
+        {checked?.update && <button type="button" className={ROW_BUTTON} disabled={disabled} onClick={() => action("upgrade", checked.latest)}>{t("companyCli.upgrade", { version: checked.latest! })}</button>}
+        {path && <button type="button" className={ROW_BUTTON} disabled={disabled} onClick={() => action("updates")}>{t("companyCli.check")}</button>}
+        <button type="button" className={ROW_BUTTON} disabled={disabled} onClick={() => action("scan")}>{t("companyCli.scan")}</button>
+        {children}
+      </>}>
+      {t("companyCli.current", { version: current ?? "—" })}{checked?.latest && <> · {t("companyCli.latest", { version: checked.latest })}</>}
+    </ConnectionValue>
+    {(note || copy) && <p role="status" className="connection-row-notice">{[note, copy].filter(Boolean).join(" ")}</p>}
+    {checked?.phase === "error" && <p role="alert" className="connection-row-notice text-danger">{checked.message}</p>}
+  </>;
 }
 
 export function CompanyCliControls({ name, path, managed, version, busy, state, action, children }: Props) {

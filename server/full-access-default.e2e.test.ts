@@ -40,8 +40,15 @@ it("starts at Ask, delegates native apps after Full is chosen, and preserves Ask
       if (app === "claude") {
         const argv = JSON.parse(readFileSync(claudeDump, "utf8")).argv;
         expect(argv[argv.indexOf("--permission-mode") + 1]).toBe("bypassPermissions");
-      } else expect(JSON.parse(readFileSync(codexDump, "utf8")).calls.findLast((call: any) => call.method === "turn/start").params)
-        .toMatchObject({ approvalPolicy: "never", approvalsReviewer: "user", sandboxPolicy: { type: "dangerFullAccess" } });
+      } else {
+        const calls = JSON.parse(readFileSync(codexDump, "utf8")).calls;
+        const thread = calls.findLast((call: any) => call.method === "thread/start").params;
+        const turn = calls.findLast((call: any) => call.method === "turn/start").params;
+        expect(thread).toMatchObject({ approvalPolicy: "never", sandbox: "danger-full-access" });
+        expect(turn).toMatchObject({ approvalPolicy: "never", sandboxPolicy: { type: "dangerFullAccess" } });
+        expect(thread).not.toHaveProperty("approvalsReviewer");
+        expect(turn).not.toHaveProperty("approvalsReviewer");
+      }
     }
     const assigned = await tasks.assignedTask(bot.id, "Full assignment");
     expect(assigned.approvalMode).toBe("full");

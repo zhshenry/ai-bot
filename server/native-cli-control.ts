@@ -19,7 +19,7 @@ import { liveControlActions, parseLiveControl, type LiveControl } from "./native
 export const CODING_SESSION_CONTROL = "coding_session_control";
 const codexActions = ["active_list", "status", "queue", "queue_status", "steer", "interrupt"] as const;
 const claudeActions = ["background_list", "logs", "stop"] as const;
-export const cliControlActions = { codex: [...codexActions, "rename"] as const, "codex-desktop": ["status", "rename"] as const, "codeai-desktop": ["rename"] as const, claude: claudeActions, grok: grokControlActions, cursor: grokControlActions, hermes: hermesControlActions, pi: liveControlActions, deepseek: liveControlActions, "workbuddy-desktop": workbuddyControlActions, "qoder-cn-desktop": peerControlActions, "trae-cn-desktop": peerControlActions, "officeace-desktop": officeControlActions };
+export const cliControlActions = { codex: [...codexActions, "rename"] as const, "codex-desktop": ["status", "rename"] as const, "codeai-desktop": ["active_list", "rename"] as const, claude: claudeActions, grok: grokControlActions, cursor: grokControlActions, hermes: hermesControlActions, pi: liveControlActions, deepseek: liveControlActions, "workbuddy-desktop": workbuddyControlActions, "qoder-cn-desktop": peerControlActions, "trae-cn-desktop": peerControlActions, "officeace-desktop": officeControlActions };
 
 type CodexControl = {
   application: "codex"; action: typeof codexActions[number]; threadId?: string;
@@ -28,7 +28,7 @@ type CodexControl = {
 type ClaudeControl = { application: "claude"; action: typeof claudeActions[number]; jobId?: string; jobKey?: string };
 type RenameControl = { application: "codex" | "codex-desktop" | "codeai-desktop"; action: "rename"; threadId: string; title: string };
 type DesktopCodexStatus = { application: "codex-desktop"; action: "status"; threadId: string };
-export type CliControl = DesktopCodexStatus | RenameControl | CodexControl | ClaudeControl | GrokCliControl | HermesCliControl | LiveControl | WorkBuddySessionControl | PeerSessionControl;
+export type CliControl = { application: "codeai-desktop"; action: "active_list" } | DesktopCodexStatus | RenameControl | CodexControl | ClaudeControl | GrokCliControl | HermesCliControl | LiveControl | WorkBuddySessionControl | PeerSessionControl;
 export type CliControlApproval = (details: Record<string, unknown>) => Promise<boolean>;
 export type CodexTarget = { profileKey: string; project: string };
 interface ControlSource {
@@ -71,6 +71,9 @@ const claudeId = (value: unknown): value is string => typeof value === "string" 
 export function parseCliControl(raw: unknown): CliControl | null {
   if (!raw || typeof raw !== "object") return null;
   const query = raw as CliControl;
+  if (query.application === "codeai-desktop" && query.action === "active_list") {
+    return Object.keys(raw).every(key => key === "application" || key === "action") ? query : null;
+  }
   if (query.application === "codex-desktop" && query.action === "status" && codexId(query.threadId)) return query;
   if (query.application === "codex" || query.application === "codex-desktop" || query.application === "codeai-desktop") {
     if (query.action === "rename") {

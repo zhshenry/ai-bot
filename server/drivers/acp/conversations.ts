@@ -1,6 +1,8 @@
+import { forkAcpSession, supportsAcpSessionFork } from "./fork.ts";
+import { acpEdit, type AcpHistoryQuery } from "../../native-history-actions.ts";
 import { isAbsolute } from "node:path";
 import { killCliTree, spawnCli } from "../../procs.ts";
-import type { NativeConversation, NativeConversationQuery, NativeHistory } from "../../native-conversations.ts";
+import type { NativeConversation, NativeHistory } from "../../native-conversations.ts";
 
 interface Connection {
   command: string;
@@ -30,12 +32,12 @@ function selectedModel(result: any): string | undefined {
   return value;
 }
 
-/** Only discovery and history loading are sent; all agent-to-client execution requests are refused. */
-export async function readAcpConversations(connection: Connection, query: NativeConversationQuery, signal: AbortSignal): Promise<NativeHistory> {
+export async function readAcpConversations(connection: Connection, query: AcpHistoryQuery, signal: AbortSignal): Promise<NativeHistory> {
   signal.throwIfAborted();
   const child = spawnCli(connection.command, connection.args, { env: connection.env, cwd: connection.cwd, stdio: ["pipe", "pipe", "pipe"] });
   let serial = 0, buffer = "", bytes = 0, failure: Error | undefined, loaded: string | undefined;
   const pending = new Map<number, { resolve(value: any): void; reject(error: Error): void }>();
+  const commands=new Set<string>();
   const messages: Array<{ role: string; text: string }> = [];
   const fail = (error: Error) => { failure ??= error; for (const request of pending.values()) request.reject(error); pending.clear(); };
   const abort = () => fail(new Error("Native conversation query was cancelled."));
@@ -61,6 +63,10 @@ export async function readAcpConversations(connection: Connection, query: Native
         send({ jsonrpc: "2.0", id: message.id, error: { code: -32601, message: "History queries do not execute tools or grant permissions." } });
       } else if (message.method === "session/update" && message.params?.sessionId === query.threadId) {
         const update = message.params.update;
+        if(update?.sessionUpdate==="available_commands_update" && Array.isArray(update.availableCommands)) {
+          commands.clear();
+          for(const c of update.availableCommands) if(typeof c?.name==="string") commands.add(c.name.replace(/^\//,""));
+        }
         const role = update?.sessionUpdate === "user_message_chunk" ? "user" : update?.sessionUpdate === "agent_message_chunk" ? "assistant" : null;
         if (role && update.content?.type === "text") {
           const previous = messages.at(-1);
@@ -112,9 +118,17 @@ export async function readAcpConversations(connection: Connection, query: Native
     if (!found) throw new Error("This session was not found in the connected engine's native history.");
     const thread = session(found), method = connection.resumeMethod === "resume" ? "session/resume" : "session/load";
     if (thread.ephemeral || thread.status !== "idle" && thread.status !== "notLoaded") throw new Error("This native conversation is busy or temporary. Finish its current task before restoring it.");
-    if (query.action === "inspect" && thread.model) return { thread };
+    const edit=query[acpEdit];
+    if(edit?.action==="fork"){
+      if(!supportsAcpSessionFork(initialized)) throw new Error("This engine does not advertise session/fork.");
+      edit.assertCurrent(thread);
+      const copy=await forkAcpSession(request,{sessionId:thread.id,cwd:thread.cwd});
+      loaded=copy.sessionId;
+      return {thread:{...thread,id:copy.sessionId}};
+    }
+    if (!edit && query.action === "inspect" && thread.model) return { thread };
     if (query.action === "read" && !capabilities.read) throw new Error("This engine can resume the session but does not replay its transcript. History reading is unavailable in this version.");
-    if (query.action === "inspect" && method === "session/resume") throw new Error("This engine does not expose the session's original model in its list. It cannot be bound safely without changing the model route.");
+    if (!edit && query.action === "inspect" && method === "session/resume") throw new Error("This engine does not expose the session's original model in its list. It cannot be bound safely without changing the model route.");
     const capability = initialized.agentCapabilities;
     if (method === "session/load" && capability?.loadSession !== true || method === "session/resume" && !capability?.sessionCapabilities?.resume) {
       throw new Error("This engine version does not advertise native session restoration. Update it before binding a conversation.");
@@ -122,6 +136,18 @@ export async function readAcpConversations(connection: Connection, query: Native
     const result = await request(method, { sessionId: thread.id, cwd: thread.cwd, mcpServers: [] });
     loaded = thread.id; thread.model = selectedModel(result) ?? thread.model;
     if (result?.sessionId && result.sessionId !== thread.id) throw new Error("The engine restored a different session. No message was sent.");
+    if(edit?.action==="compact"){
+      const command=query.application==="hermes"?"compress":"compact";
+      if(!commands.has(command)) throw new Error("This session does not advertise /"+command+".");
+      edit.assertCurrent(thread);
+      messages.length=0;
+      const receipt=await request("session/prompt",{sessionId:thread.id,prompt:[{type:"text",text:"/"+command}]});
+      const status=[receipt?.status,...messages.filter(m=>m.role==="assistant").map(m=>m.text)].join(" ");
+      if(receipt?.stopReason!=="end_turn" || /COMPRESSION_FAILED|comp(?:act|ress)ion failed/i.test(status)) throw new Error("The engine did not confirm compaction.");
+      if(/COMPRESSION_SKIPPED|nothing to compact|too (?:small|short)/i.test(status)) return {thread:{...thread,status:"skipped"}};
+      if(!/compact(?:ed|ion complete)|compress(?:ed|ion complete)|COMPRESSION_SUCCESS/i.test(status)) throw new Error("Unverified compaction acknowledgement.");
+      return {thread:{...thread,status:"compacted"}};
+    }
     if (query.action === "inspect") return { thread };
     if (method === "session/resume" && !messages.length) throw new Error("This engine can resume the session but does not replay its transcript. History reading is unavailable in this version.");
     const limit = Math.max(1, Math.min(50, Math.trunc(query.limit || 20)));

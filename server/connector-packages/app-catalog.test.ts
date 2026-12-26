@@ -1,11 +1,13 @@
 import { generateKeyPairSync } from "node:crypto";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { expect, it, vi } from "vitest";
 import { sources, stageApps } from "../../scripts/release/connector-apps.ts";
 import { stageCatalog } from "../../scripts/release/connector-catalog.ts";
-import { readSource } from "../../scripts/release/connector-publish.ts";
+import { publicCatalogChannel, publicConnectorSource } from "./source.ts";
+import { renewCatalogDirectory } from "../../scripts/release/connector-catalog-renew.ts";
+import { readSource, stagePublicDistribution } from "../../scripts/release/connector-publish.ts";
 import { legacyPublicConnectorIds, publicConnectorIds } from "../../shared/connector-packages.ts";
 import { readPair } from "./app-catalog.ts";
 import { AppHost } from "./app-host.ts";
@@ -37,11 +39,11 @@ it("packages the same adapter expression from module and legacy sources", contex
   expect(legacy.files["adapter.js"]).toBe(expression);
 });
 
-it("publishes 23 products and keeps the 27 and 30 package client catalogs closed", context => {
+it("publishes 24 products and keeps the 27 and 30 package client catalogs closed", context => {
   const { root, key, output, source, read, pair, clean } = fixture();
   context.onTestFinished(clean);
   const { folders, apps } = sources();
-  expect(apps).toHaveLength(23);
+  expect(apps).toHaveLength(24);
   expect([...folders.keys()].sort()).toEqual([...publicConnectorIds].sort());
   const packages = publicConnectorIds.map(id => readSource(folders.get(id)!, id));
   const next = stageCatalog({ output, key, keyId: source.keyId, packages, dualPublicCatalog: true });
@@ -49,12 +51,20 @@ it("publishes 23 products and keeps the 27 and 30 package client catalogs closed
   for (const [name, ids] of [["connectors.json", legacyPublicConnectorIds], ["connectors-v2.json", publicConnectorIds]] as const) {
     const catalog = verifyCatalog(JSON.parse(read(name)), source);
     expect(catalog.entries.map(item => item.manifest.id)).toEqual(ids);
-    for (const item of catalog.entries) verifyPackage(readFileSync(join(output, packagePath(item))), item, source);
+    for (const item of catalog.entries) {
+      const bytes = readFileSync(join(output, packagePath(item)));
+      if (item.manifest.runtime === "local-app") {
+        expect(item.manifest).toMatchObject({ version: "1.1.0", minHost: "0.4.0", api: 1 });
+        expect(() => verifyPackage(bytes, item, source)).toThrow("Incompatible connector");
+        verifyPackage(bytes, item, { ...source, hostVersion: "0.4.0-rc.1" });
+      } else verifyPackage(bytes, item, source);
+    }
   }
   const first = pair();
   const v3 = readPair(first, source);
   expect(v3.entries.size).toBe(30);
-  expect(v3.apps.find(app => app.name === "WorkBuddy")?.connectors.map(link => link.id).sort()).toEqual(["workbuddy-code", "workbuddy-desktop"]);
+  expect(v3.apps.find(app => app.name === "WorkBuddy")?.connectors.map(link => link.id).sort()).toEqual(["workbuddy-desktop"]);
+  expect(v3.apps.find(app => app.name === "WorkBuddy Code")?.connectors.map(link => link.id)).toEqual(["workbuddy-code"]);
   expect(() => readPair(first, { ...source, kind: "enterprise" })).toThrow();
   expect(() => readPair({ ...first, catalog: first.catalog + " " }, source)).toThrow();
   expect(new AppHost(root, source).list()).toEqual([]);
@@ -89,8 +99,13 @@ it("delivers new signed apps independently, preserving version and consent bound
   vi.stubGlobal("fetch", async (url: URL) => {
     const file = url.pathname.slice(1);
     requests.push(file);
-    return new Response(rollback ? file === "applications.json" ? initial.apps : initial.catalog
-      : tamper && file.endsWith(".aibot") ? "wrong" : readFileSync(join(output, file)));
+    if (rollback) {
+      if (file === "applications-v4.json" || file === "connectors-v4.json") return new Response("Not Found", { status: 404 });
+      return new Response(file === "applications.json" ? initial.apps : initial.catalog);
+    }
+    const target = join(output, file);
+    if (!existsSync(target)) return new Response("Not Found", { status: 404 });
+    return new Response(tamper && file.endsWith(".aibot") ? "wrong" : readFileSync(target));
   });
   vi.stubEnv("NO_PROXY", "*");
   let host = new AppHost(root, source);
@@ -98,7 +113,7 @@ it("delivers new signed apps independently, preserving version and consent bound
   const signal = AbortSignal.timeout(5000);
   await host.refresh();
   const plan = host.prepare(id);
-  expect(requests).toEqual(["applications.json", "connectors-v3.json"]);
+  expect(requests).toEqual(["applications-v4.json", "connectors-v4.json", "applications.json", "connectors-v3.json"]);
   expect(host.list()[0].connected).toBe(false);
   await host.install(id, plan.token, signal);
   await expect(host.install(id, plan.token, signal)).rejects.toThrow();
@@ -119,8 +134,10 @@ it("delivers new signed apps independently, preserving version and consent bound
   expect(old.valid()).toBe(true);
   tamper = false;
   await host.install(id, host.prepare(id).token, signal);
+  // Old in-flight handle bound to v1.0.0 digest becomes invalid, while compatible patch preserves long-term grant on v1.0.1!
   expect(old.valid()).toBe(false);
-  expect(host.active(bot)).toEqual([]);
+  expect(host.active(bot)).toHaveLength(1);
+  expect(host.active(bot)[0].pkg.version).toBe("1.0.1");
   expect(() => host.manage(id, first.sha256, "authorize", bot)).toThrow();
   host.manage(id, second.sha256, "authorize", bot);
   const current = host.active(bot)[0];
@@ -136,4 +153,46 @@ it("delivers new signed apps independently, preserving version and consent bound
   expect(() => host.manage(id, second.sha256, "enable")).toThrow();
   host.manage(id, second.sha256, "uninstall");
   expect(host.list()).toEqual([]);
+});
+
+it("keeps all older public installs available while 0.4 independently renews six signed catalogs", context => {
+  const { root, output, source, key, clean } = fixture();
+  context.onTestFinished(clean);
+  const { folders } = sources();
+  const packages = publicConnectorIds.map(id => {
+    const pkg = readSource(folders.get(id)!, id);
+    const manifest = pkg.files["manifest.json"];
+    manifest.version = "1.0.0";
+    manifest.minHost = "0.3.0";
+    return pkg;
+  });
+  const initial = stageCatalog({ output, key, keyId: source.keyId, packages, dualPublicCatalog: true });
+  expect(() => stagePublicDistribution({ dist: output, output: join(root, "partial"), key, keyId: source.keyId, selected: ["codex"] })).toThrow(/Incomplete initial/);
+  const staging = join(root, "candidate");
+  const result = stagePublicDistribution({ dist: output, output: staging, key, keyId: source.keyId });
+  const channel = join(staging, publicCatalogChannel);
+  expect(publicConnectorSource.base.endsWith("/dist/" + publicCatalogChannel + "/")).toBe(true);
+  const parse = (directory: string) => verifyCatalog(JSON.parse(readFileSync(join(directory, "connectors-v2.json"), "utf8")), source);
+  const old = parse(staging);
+  const current = parse(channel);
+  expect(old.entries).toEqual(initial.entries);
+  expect(current.entries.filter(e => e.manifest.minHost === "0.4.0")).toHaveLength(18);
+  expect(current.sequence).toBeGreaterThan(old.sequence);
+  for (const entry of old.entries) {
+    verifyPackage(readFileSync(join(staging, packagePath(entry))), entry, source);
+    const replacement = current.entries.find(e => e.manifest.id === entry.manifest.id)!;
+    expect(replacement.manifest.tools).toEqual(entry.manifest.tools);
+    verifyPackage(readFileSync(join(channel, packagePath(replacement))), replacement, { ...source, hostVersion: "0.4.0-rc.1" });
+  }
+  expect(result.files.filter(path => path.endsWith(".json"))).toHaveLength(8);
+  const renew = (directory: string) => renewCatalogDirectory({ directory, key, keyId: source.keyId, source: "public", force: true });
+  expect(renew(staging).catalogsVerified).toHaveLength(2);
+  expect(renew(channel).catalogsVerified).toHaveLength(6);
+  expect(parse(channel).sequence).toBeGreaterThan(parse(staging).sequence);
+  const revoked = current.entries.find(e => e.manifest.id === "codex")!.sha256;
+  const again = join(root, "revoked");
+  stagePublicDistribution({ dist: staging, output: again, key, keyId: source.keyId, revoke: [revoked] });
+  for (const directory of [again, join(again, publicCatalogChannel)]) expect(parse(directory).revoked).toContain(revoked);
+  expect(parse(again).entries.some(e => e.manifest.id === "codex")).toBe(true);
+  expect(parse(join(again, publicCatalogChannel)).entries.some(e => e.manifest.id === "codex")).toBe(false);
 });

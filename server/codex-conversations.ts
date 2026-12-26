@@ -1,3 +1,4 @@
+import { setTimeout as delay } from "node:timers/promises";
 import { createHash } from "node:crypto";
 import { mkdirSync, readdirSync, readFileSync, realpathSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
@@ -151,6 +152,26 @@ export async function resolveCodexNativeSelection(request: Request, requested: {
   };
 }
 
+function awaitCompaction(threadId: string) {
+  let resolve!: () => void, reject!: (error: Error) => void;
+  const promise = new Promise<void>((ok, fail) => { resolve = ok; reject = fail; });
+  let turnId: string | undefined;
+  let compacted = false;
+  return {
+    promise, reject,
+    notify(method: string, params: any) {
+      if (params?.threadId !== threadId) return;
+      if (method === "turn/started" && !turnId && typeof params.turn?.id === "string") turnId = params.turn.id;
+      if (!turnId) return;
+      if (method === "item/completed" && params.turnId === turnId && params.item?.type === "contextCompaction") compacted = true;
+      if (method === "turn/completed" && params.turn?.id === turnId) {
+        if (params.turn.status === "completed" && compacted) resolve();
+        else reject(new Error("Codex compaction did not complete. Check the original session."));
+      }
+    },
+  };
+}
+
 export async function withCodexConversationRpc<T>(
   cli: string, environment: Record<string, string>, signal: AbortSignal, use: (request: Request, reportedHome?: string) => Promise<T>, mode: boolean | "plugin" = false,
 ): Promise<T> {
@@ -167,16 +188,18 @@ export async function withCodexConversationRpc<T>(
   catch (error) { release(); throw error; }
   let nextId = 0, buffer = "", bytes = 0;
   const pending = new Map<number, { resolve: (value: any) => void; reject: (error: Error) => void }>();
+  let compaction: ReturnType<typeof awaitCompaction> | undefined;
   let stopped: Error | undefined;
   let socket: WebSocket | undefined, rejectConnection: ((error: Error) => void) | undefined;
   const fail = (error: Error) => {
     stopped ??= error;
+    compaction?.reject(error);
     rejectConnection?.(error);
     for (const request of pending.values()) request.reject(error);
     pending.clear();
   };
   const abort = () => fail(new Error("Codex conversation query was cancelled."));
-  const timer = setTimeout(() => fail(new Error("Codex conversation query timed out.")), 30_000);
+  let timer = setTimeout(() => fail(new Error("Codex conversation query timed out.")), 30_000);
   signal.addEventListener("abort", abort, { once: true });
   const unavailable = () => new Error(shared
     ? "The shared local Codex App Server is unavailable. The original CLI must be connected to the default local socket."
@@ -196,18 +219,29 @@ export async function withCodexConversationRpc<T>(
     try { message = JSON.parse(line); } catch { fail(new Error("Codex returned an invalid protocol response.")); return; }
     if (!message || typeof message !== "object") { fail(new Error("Codex returned an invalid protocol response.")); return; }
     if (message.method) {
+      if (message.id === undefined) compaction?.notify(message.method, message.params);
       if (!shared && message.id !== undefined) send({ id: message.id, error: { code: -32601, message: "Conversation queries do not execute tools." } });
       return;
     }
     const request = pending.get(message.id);
     if (!request) return;
     pending.delete(message.id);
-    if (message.error) request.reject(Object.assign(new Error("Codex could not complete this conversation request. Check its ID and Codex version."), { code: message.error.code }));
+    if (message.error) request.reject(Object.assign(new Error("Codex could not complete this conversation request. Check its ID and Codex version."), { code: message.error.code,
+      emptyRollout: typeof message.error.message === "string" && /empty rollout|rollout (?:file )?is empty/i.test(message.error.message) }));
     else request.resolve(message.result);
   };
   const request: Request = (method, params) => {
     if (stopped) return Promise.reject(stopped);
-    return new Promise((resolve, reject) => { const id = ++nextId; pending.set(id, { resolve, reject }); send({ id, method, params }); });
+    // Codex 0.171 acknowledges thread/compact/start before the separate compaction turn completes.
+    if (method === "thread/compact/start") {
+      if (compaction || !params || typeof params !== "object" || !("threadId" in params) || typeof params.threadId !== "string")
+        return Promise.reject(new Error("Invalid Codex compaction request."));
+      compaction = awaitCompaction(params.threadId);
+      clearTimeout(timer);
+      timer = setTimeout(() => fail(new Error("Codex compaction timed out.")), 120_000);
+    }
+    const reply = new Promise((resolve, reject) => { const id = ++nextId; pending.set(id, { resolve, reject }); send({ id, method, params }); });
+    return method === "thread/compact/start" ? Promise.all([reply, compaction!.promise]).then(([result]) => result) : reply;
   };
   try {
     signal.throwIfAborted();
@@ -295,6 +329,34 @@ async function verifiedPeer<T>(cli: string, environment: Record<string, string>,
   }, true);
 }
 
+export async function manageCodexHistory(cli: string, environment: Record<string, string>, threadId: string,
+  action: "fork" | "compact", signal: AbortSignal, assertCurrent: () => void) {
+  const release = lockCodexConversation(codexConversationSource(environment), threadId);
+  try {
+    return await withCodexConversationRpc(cli, environment, signal, async (request, reportedHome) => {
+      const home = codexHome(nativeCliEnvironment(environment));
+      if (!home || !reportedHome || relative(home, reportedHome)) throw new Error("Codex profile could not be verified.");
+      const prior = codexConversation((await request("thread/read", { threadId, includeTurns: false })).thread);
+      if (prior.id !== threadId) throw new Error("Codex conversation changed.");
+      assertCodexConversationIdle(prior);
+      assertCurrent();
+      if (action === "fork") {
+        const copy = codexConversation((await request("thread/fork", { threadId, ephemeral: false })).thread);
+        if (!copy.id || copy.id === threadId || copy.ephemeral || copy.cwd !== prior.cwd) throw new Error("Unverified Codex fork.");
+        assertCurrent();
+        return { status: "forked", threadId: copy.id };
+      }
+      const resumed = codexConversation((await request("thread/resume", { threadId, excludeTurns: true })).thread);
+      if (resumed.id !== threadId || resumed.cwd !== prior.cwd || resumed.modelProvider !== prior.modelProvider) throw new Error("Codex target changed.");
+      assertCodexConversationIdle(resumed);
+      assertCurrent();
+      await request("thread/compact/start", { threadId });
+      assertCurrent();
+      return { status: "compacted", threadId };
+    });
+  } finally { release(); }
+}
+
 export async function renameCodexConversation(cli: string, environment: Record<string, string>, prior: CodexConversation, title: string, signal: AbortSignal, assertCurrent: () => void) {
   const threadId = prior.id;
   let submitted = false;
@@ -310,7 +372,21 @@ export async function renameCodexConversation(cli: string, environment: Record<s
     if (current.name === title) return;
     assertCurrent();
     submitted = true;
-    await request("thread/name/set", { threadId, name: title });
+    for (const wait of [0, 50, 200]) {
+      if (wait) {
+        await delay(wait, undefined, { signal });
+        const latest = await read(request);
+        if (latest.name === title) return;
+        if (codexConversation(latest).title !== prior.title) throw new Error("Codex title changed before retry.");
+      }
+      assertCurrent();
+      try {
+        await request("thread/name/set", { threadId, name: title });
+        break;
+      } catch (error) {
+        if (wait === 200 || !(error instanceof Error && "emptyRollout" in error && error.emptyRollout)) throw error;
+      }
+    }
     if ((await read(request)).name !== title) throw new Error("Codex title was not verified.");
   };
   try {

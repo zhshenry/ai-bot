@@ -5,6 +5,7 @@ import { t } from "@/lib/i18n";
 
 export const CatalogIssues = createContext<((id: string, needsAttention: boolean) => void) | null>(null);
 export const CatalogUpdates = createContext<ReadonlySet<string>>(new Set());
+export const CatalogQuotaAlerts = createContext<ReadonlyMap<string, "warning" | "danger">>(new Map());
 
 export function appCaption(id: string) {
   if (id.startsWith("cli-")) return t(id.endsWith("-desktop") ? "hub.desktop" : "hub.cli");
@@ -39,6 +40,7 @@ export function AppCatalogRow({ id, name, icon, connected, onOpen, actionLabel, 
 } & ButtonHTMLAttributes<HTMLButtonElement>) {
   const report = useContext(CatalogIssues);
   const update = useContext(CatalogUpdates).has(id);
+  const quotaAlert = useContext(CatalogQuotaAlerts).get(id);
   useEffect(() => {
     if (!report || !attention) return;
     report(id, true);
@@ -51,6 +53,14 @@ export function AppCatalogRow({ id, name, icon, connected, onOpen, actionLabel, 
     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
       <span className="flex min-w-0 items-center gap-1.5">
         <span className="truncate text-[14px] font-semibold leading-5 text-ink" title={name}>{name}</span>
+        {quotaAlert && (
+          <span
+            data-quota-alert={quotaAlert}
+            title={t(quotaAlert === "danger" ? "localAi.quota.alertDanger" : "localAi.quota.alertWarning")}
+            aria-label={t(quotaAlert === "danger" ? "localAi.quota.alertDanger" : "localAi.quota.alertWarning")}
+            className={`size-2 shrink-0 rounded-full ${quotaAlert === "danger" ? "bg-danger" : "bg-warning"}`}
+          />
+        )}
         {update && !externalState && <CircleArrowUp size={14} className="shrink-0 text-accent-text" aria-label={t("hub.updates")} />}
       </span>
       {hint && <span className="truncate text-[12px] leading-[18px] text-ink-secondary" title={hint}>{hint}</span>}

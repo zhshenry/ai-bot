@@ -1,6 +1,7 @@
 // A bot's question to the person, whatever asked it: a pick from its choices, its own words, or both. The same card
 // answers in the chat, in the inbox's copy of it and in the inbox panel.
 import { useContext, useMemo, useRef, useState } from "react";
+import { AppWindow, ExternalLink } from "lucide-react";
 import { RoutineRecordAction } from "./RoutineRecordAction";
 import { useStore, type Message } from "@/state/store";
 import { t } from "@/lib/i18n";
@@ -164,12 +165,17 @@ export function QuestionCard({
   const header = asker && origin
     ? <AskHeader asker={asker} line={t("ask.header.asks", { name: asker.name })} origin={origin} />
     : undefined;
+  const sourceApp = card.questionRequest?.sourceApp?.trim() || undefined;
+  const kicker = sourceApp ? { icon: <AppWindow />, label: sourceApp, meta: current.header } : undefined;
+  const rawActionUrl = card.questionRequest?.actionUrl?.trim();
+  const safeActionUrl = rawActionUrl && /^https:\/\//i.test(rawActionUrl) ? rawActionUrl : undefined;
   return (
     <AskCard
       surface={current.options.length ? "question" : "input"}
       choiceColor={asker?.color}
       ariaLabel={t("question.aria.card")}
       header={header}
+      kicker={kicker}
       title={title}
       subtitle={multi ? t("question.multiHint") : undefined}
       footer={<QuestionNavigation active={currentIndex} count={questions.length} sending={sending}
@@ -177,6 +183,18 @@ export function QuestionCard({
     >
       {card.questionRequest?.origin === "output" && <p className="-mt-1 mb-2 text-[12px] text-ink-secondary">{t("question.origin.badge")}</p>}
       {current.question !== title && <ExpandableText text={current.question} className="mb-3 text-[15px] leading-[22px] text-ink" />}
+      {safeActionUrl && (
+        <a
+          href={safeActionUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-question-action-url=""
+          className="mb-3 flex min-w-0 items-center gap-2 rounded-xl border border-ink/10 bg-ink/[0.03] px-3 py-2 text-[13px] leading-5 text-accent-text hover:bg-ink/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+        >
+          <ExternalLink size={14} className="shrink-0" aria-hidden="true" />
+          <span className="min-w-0 flex-1 break-all font-mono text-[12px]">{safeActionUrl}</span>
+        </a>
+      )}
       {current.options.length > 0 && (
         <div data-quiet={typedPast || undefined}>
           <AskChoices
@@ -263,7 +281,9 @@ function SettledQuestion({ card, questions, color }: { card: NonNullable<Message
   const question = questions[index]!;
   const value = answer ? questionAnswersByQuestion(answer, questions)[question.question] ?? "" : "";
   const picked = pickedOptionLabels(value, question);
-  return <AskCard ariaLabel={t("question.aria.card")} surface="answer" contentSized={question.options.length === 0} choiceColor={color} title={question.question}
+  const sourceApp = card.questionRequest?.sourceApp?.trim() || undefined;
+  const kicker = sourceApp ? { icon: <AppWindow />, label: sourceApp, meta: question.header } : undefined;
+  return <AskCard ariaLabel={t("question.aria.card")} surface="answer" contentSized={question.options.length === 0} choiceColor={color} kicker={kicker} title={question.question}
     subtitle={question.multiSelect ? t("question.multiHint") : undefined}
     footer={questions.length > 1 ? <QuestionNavigation active={index} count={questions.length} readOnly
       onBack={() => setActive(Math.max(0, index - 1))} onNext={() => setActive(Math.min(questions.length - 1, index + 1))} /> : undefined}>

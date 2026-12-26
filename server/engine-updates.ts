@@ -270,7 +270,7 @@ export function createEngineUpdater(options: EngineUpdaterOptions): EngineUpdate
 
   async function updateNpm(plan: EnginePlan, pkg: string): Promise<Outcome> {
     const current = steps.npmVersion(pkg, baseDir);
-    if (current === null) return { kind: "absent" };
+    if (current === null) return plan.managed ? updateManaged(plan, plan.managed) : { kind: "absent" };
     // The image's copy runs instead of one here no newer than it: nothing to download, unless the driver needs a newer
     // one than the image carries, or a saved CLI path runs this copy.
     const image = steps.imageVersion(pkg, baseDir);

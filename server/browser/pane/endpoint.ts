@@ -181,7 +181,7 @@ export class PaneEndpoint implements CdpTransport {
     if (!state) return;
     const page = pageSession(tab);
     // A frame left waiting for a debugger never runs its scripts: Google's sign-in then says the browser has no JavaScript.
-    if (method === "Target.attachedToTarget" && params.waitingForDebugger === true && typeof params.sessionId === "string") {
+    if (!this.guardChildSessions && method === "Target.attachedToTarget" && params.waitingForDebugger === true && typeof params.sessionId === "string") {
       void this.#channel.command(tab, "Runtime.runIfWaitingForDebugger", {}, params.sessionId).catch(() => undefined);
     }
     if (method === "Page.frameNavigated" && !session) this.#refusedHere(state, params);
@@ -309,7 +309,7 @@ export class PaneEndpoint implements CdpTransport {
     const route = this.#route(command.sessionId);
     if (route.kind !== "viewer" && route.tab.held && !heldAllows(command.method, command.readOnly === true)) throw new Refusal(PERSON_HOLDS_TAB);
     if (UA_OVERRIDES.has(command.method) && !params.userAgentMetadata) throw new Refusal("A desktop pane keeps Chromium's own client hints: a user agent override needs userAgentMetadata.");
-    if (route.kind === "child") return this.#channel.command(route.tab.tab, command.method, unattached(command.method, unrenamed(command.method, params)), route.child);
+    if (route.kind === "child") return this.#channel.command(route.tab.tab, command.method, this.guardChildSessions ? unrenamed(command.method, params) : unattached(command.method, unrenamed(command.method, params)), route.child);
     if (route.kind === "viewer") return this.#viewer(route.tab, command.sessionId, command.method, params);
     return this.#page(route.tab, command.method, params);
   }
@@ -392,6 +392,8 @@ export class PaneEndpoint implements CdpTransport {
     }
   }
 
+  guardChildSessions = false;
+
   async #page(tab: TabState, method: string, params: Params): Promise<Params> {
     // The driver fronts a page before it navigates; while the person holds another tab, the page loads behind it.
     if (method === "Page.bringToFront") {
@@ -418,7 +420,7 @@ export class PaneEndpoint implements CdpTransport {
     }
     if (method === "Page.enable") this.#setUpPane(tab.tab);
     if (method === "Page.navigate" || method === "Page.reload") await this.#prime(tab.tab);
-    return this.#channel.command(tab.tab, method, unattached(method, params));
+    return this.#channel.command(tab.tab, method, this.guardChildSessions ? params : unattached(method, params));
   }
 
   /**

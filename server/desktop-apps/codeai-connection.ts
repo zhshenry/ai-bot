@@ -9,12 +9,13 @@ import { writeFileAtomic } from "../atomic.ts";
 import type { McpConfig } from "../host/mcp-config.ts";
 import { SPAWNED_PROXIES } from "../proxy-paths.ts";
 import { mcpServerServes } from "../mcp-registry.ts";
+import { discoverDesktopApp } from "./discovery.ts";
 import { codeAIModels } from "./codeai-models.ts";
 import { CodeAIApi, CodeAIError, codeAIProfile, codeAISource, type CodeAISource } from "./codeai-api.ts";
 import { startCodeAIWindow, verifyCodeAIPort, type CodeAIWindow } from "./codeai-window.ts";
 import { CodeAIHistory, codeAIList, type CodeAIPage } from "./codeai-history.ts";
 
-const bindingSchema = z.object({ revision: z.string().uuid(), host: z.string(), identity: z.string(), origin: z.string(), installation: z.string(), profile: z.string() }).strict();
+const bindingSchema = z.object({ revision: z.string().uuid(), host: z.string(), identity: z.string(), agentSdkVersion: z.string().optional(), origin: z.string(), installation: z.string(), profile: z.string() }).strict();
 type Binding = z.infer<typeof bindingSchema>;
 export class CodeAIOpenError extends Error {
   readonly problem: "window" | "notReady" | "unsupported" | "missing" | "unconfirmed";
@@ -183,11 +184,16 @@ export class CodeAIConnection {
   }
   private async verify(binding: Binding, signal: AbortSignal): Promise<void> {
     this.assert(binding);
-    const identity = await this.api.identity(binding, signal);
+    const current = await this.api.fingerprint(binding, signal);
     this.assert(binding);
-    if (identity !== binding.identity) {
+    if (!current.matches(binding.identity)) {
       this.history.clear();
       throw new CodeAIError("changed");
+    }
+    if (current.identity !== binding.identity || current.agentSdkVersion !== binding.agentSdkVersion) {
+      binding.identity = current.identity;
+      binding.agentSdkVersion = current.agentSdkVersion;
+      if (this.binding()?.origin === binding.origin) writeFileAtomic(this.file, JSON.stringify(binding, null, 2));
     }
   }
   private async restore(binding: Binding, signal: AbortSignal, allowed: () => void) {
@@ -249,9 +255,12 @@ export class CodeAIConnection {
   async status(): Promise<CodeAIStatus> {
     const status: CodeAIStatus = { supported: this.deps.supported, configured: false, connected: false };
     try {
+      if (status.supported && !this.deps.locate) status.version = discoverDesktopApp("codeai-desktop").installations[0]?.version;
       const saved = this.binding(); if (!saved) return status;
+      status.agentSdkVersion = saved.agentSdkVersion;
       status.configured = true;
       const binding = await this.restore(saved, this.lifetime.signal, () => {});
+      status.agentSdkVersion = binding.agentSdkVersion;
       const bridge = this.window;
       if (!bridge?.alive || bridge.origin !== binding.origin || bridge.installation !== binding.installation) return { ...status, connected: true };
       const windowCapabilities = await bridge.probe(() => this.assert(binding)).catch(() => undefined);
@@ -274,18 +283,18 @@ export class CodeAIConnection {
     if (!this.deps.supported) throw new CodeAIError("offline");
     const previous = this.binding(), server = this.deps.server();
     if (server && !isCodeAIServer(server)) throw new CodeAIError("conflict");
-    const source = (this.deps.locate ?? codeAISource)(), identity = await this.api.identity(source, combined);
+    const source = (this.deps.locate ?? codeAISource)(), { identity, agentSdkVersion, matches } = await this.api.fingerprint(source, combined);
     if (bridge && (bridge.origin !== source.origin || bridge.installation !== source.installation || !bridge.alive)) throw new CodeAIError("changed");
     combined.throwIfAborted();
     if (generation !== this.generation || this.binding()?.revision !== previous?.revision || this.deps.server() !== server || JSON.stringify((this.deps.locate ?? codeAISource)()) !== JSON.stringify(source)) throw new CodeAIError("changed");
     const descriptor = server as { args?: string[]; enabled?: boolean; runsOn?: unknown } | undefined;
-    if (desktop && previous && previous.identity === identity && previous.host === this.host &&
+    if (desktop && previous && matches(previous.identity) && previous.host === this.host &&
         previous.installation === source.installation && previous.profile === source.profile &&
         descriptor?.enabled === true && descriptor.runsOn === undefined && descriptor.args?.[2] === previous.revision) {
-      writeFileAtomic(this.file, JSON.stringify({ ...previous, origin: source.origin }, null, 2));
+      writeFileAtomic(this.file, JSON.stringify({ ...previous, identity, agentSdkVersion, origin: source.origin }, null, 2));
       return this.status();
     }
-    const binding: Binding = { ...source, identity, host: this.host, revision: randomUUID() };
+    const binding: Binding = { ...source, identity, agentSdkVersion, host: this.host, revision: randomUUID() };
     mkdirSync(this.deps.dataDir, { recursive: true }); writeFileAtomic(this.file, JSON.stringify(binding, null, 2));
     try {
       const owner = (server as { bot?: string } | undefined)?.bot;

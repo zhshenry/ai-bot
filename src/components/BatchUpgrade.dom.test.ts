@@ -99,6 +99,20 @@ it("leaves a disconnected legacy source untouched and requires opt-in for a new 
   expect(document.body.textContent).toContain(t("package.batchChanged"));
 });
 
+it("uses verified changes rather than estimated reauthorization for managed batch upgrades", async () => {
+  const skill = { ...dynamic, id: "enterprise:guide", name: "Guide", reauthorize: false };
+  await draw(dynamic, skill);
+  vi.mocked(api)
+    .mockResolvedValueOnce({ token: "safe", version: dynamic.version, bytes: 10, changes: "", reauthorize: false, addedCapabilities: [] })
+    .mockResolvedValueOnce({ token: "changed", version: skill.version, bytes: 20, changes: "", reauthorize: true, addedCapabilities: ["Read invoices"] });
+  await click(trigger);
+  expect(document.querySelector<HTMLInputElement>('[data-upgrade-id="enterprise:orders"] input')?.checked).toBe(true);
+  expect(document.querySelector<HTMLInputElement>('[data-upgrade-id="enterprise:guide"] input')?.checked).toBe(false);
+  expect(document.body.textContent).toContain("Read invoices");
+  await click(confirm);
+  expect(installs()).toMatchObject([{ id: dynamic.id, token: "safe", reauthorize: false }]);
+});
+
 it("continues other sources and survives closing the panel while a task is using the first connector", async () => {
   vi.useFakeTimers();
   busy = true;

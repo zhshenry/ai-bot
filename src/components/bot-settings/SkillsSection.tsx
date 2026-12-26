@@ -3,6 +3,7 @@ import { BookOpen, Trash2 } from "lucide-react";
 import { t } from "@/lib/i18n";
 import { skillImportLines } from "@/lib/skill-import";
 import type { SkillImportSummary } from "../../../shared/skill-import";
+import { AppSkills } from "./AppSkills";
 import { useEffect, useRef, useState } from "react";
 
 import { type Bot } from "@/state/store";
@@ -406,6 +407,7 @@ export function SkillsSection({ bot }: { bot: Bot }) {
 
   return (<>{confirmation.dialog}{(
     <div className="flex flex-col gap-4">
+      <AppSkills key={bot.id} botId={bot.id}/>
       <div className="rounded-xl bg-card p-4">
         <div className="flex items-center gap-2">
           <BookOpen size={16} className="text-ink-secondary" />

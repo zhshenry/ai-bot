@@ -6,10 +6,10 @@ import { nativeAppFixture } from "./testing/native-app-fixture.ts";
 import { runControlAiBot } from "../scripts/control-ai-bot.ts";
 
 it.each([
-  ["trae-cn", "acp"],
-  ["qoder-cn", "--acp"],
-  ["workbuddy-code", "--acp"],
-] as const)("dispatches an approved %s background job and reports only this Bot's result", async (application, flag) => {
+  ["trae-cn", ["--permission-mode", "default", "acp", "serve"]],
+  ["qoder-cn", ["--acp"]],
+  ["workbuddy-code", ["--acp"]],
+] as const)("dispatches an approved %s background job and reports only this Bot's result", async (application, args) => {
   const app = await nativeAppFixture(application, dir => {
     const project = join(dir, "project");
     mkdirSync(project);
@@ -34,7 +34,7 @@ it.each([
     const tool = (await messages()).find(row => row.tool?.name === "run_cli")?.tool;
     expect(tool?.output).toContain("accepted");
     await expect.poll(async () => (await messages()).some(row => row.kind === "text" && row.text.includes("fixture-only")), { timeout: 15000 }).toBe(true);
-    expect(store().turns).toEqual([expect.objectContaining({ cwd: projectPath, args: [flag], text: "fixture task" })]);
+    expect(store().turns).toEqual([expect.objectContaining({ cwd: projectPath, args, text: "fixture task" })]);
     app.plan(bot.id, { steps: [{ tool: "coding_threads", arguments: { action: "jobs", application } }], reply: "Checked." });
     await app.turn(bot, "Check the background job.");
     const result = (await messages()).findLast(row => row.tool?.name === "coding_threads")?.tool;

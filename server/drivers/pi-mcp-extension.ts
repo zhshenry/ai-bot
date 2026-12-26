@@ -24,6 +24,7 @@ interface McpConfig {
   toolScope?: unknown;
   scopeReadyPath?: string;
   approvalMode?: string;
+  guardNative?: boolean;
   /** Register the ask_user tool: the driver sets it when the turn may ask. */
   askUser?: boolean;
 }
@@ -75,7 +76,7 @@ interface PiToolDefinition {
 /** The slice of Pi 0.84's ExtensionAPI this standalone file uses; the user's installed Pi supplies it. */
 interface PiExtensionApi {
   registerTool(definition: PiToolDefinition): void;
-  on(event: string, handler: (event?: Record<string, unknown>, context?: { abort?(): void }) => unknown): void;
+  on(event: string, handler: (event?: Record<string, unknown>, context?: { abort?(): void; ui?: PiToolContext["ui"] }) => unknown): void;
   getActiveTools?(): string[];
   setActiveTools?(names: string[]): void;
 }
@@ -599,18 +600,26 @@ export default async function (pi: PiExtensionApi): Promise<void> {
     ? canUseMcpServer(scope, directoryTools.get(name)!)
     : allowsTool(scope, identities.get(name) ?? { kind: "native", name }));
 
-  pi.on("tool_call", (event) => {
+  pi.on("tool_call", (event,context) => {
     if (scope !== undefined && (enforcementFailed || typeof event?.toolName !== "string" || !allowed(event.toolName))) {
       return { block: true, reason: "Tool selection excludes this tool" };
     }
-    if (event?.toolName !== "bash" && event?.toolName !== "powershell") return;
+    const shell=event?.toolName==="bash" || event?.toolName==="powershell";
+    if (!shell && event?.toolName!=="edit" && event?.toolName!=="write") return;
     const input = event.input;
     if (!input || typeof input !== "object" || Array.isArray(input)) return;
     const args = input as Record<string, unknown>;
     // Pi 1.5 runs the mutated tool_call.input; its native shell timeout is seconds and has no default.
-    if (args.timeout === undefined) args.timeout = SHELL_DEFAULT_TIMEOUT_SECONDS;
-    if (typeof args.timeout !== "number" || !Number.isFinite(args.timeout) || args.timeout <= 0 || args.timeout > SHELL_MAX_TIMEOUT_SECONDS) {
+    if (shell && args.timeout === undefined) args.timeout = SHELL_DEFAULT_TIMEOUT_SECONDS;
+    if (shell && (typeof args.timeout !== "number" || !Number.isFinite(args.timeout) || args.timeout <= 0 || args.timeout > SHELL_MAX_TIMEOUT_SECONDS)) {
       return { block: true, reason: `Shell timeout must be in seconds, greater than 0 and at most ${SHELL_MAX_TIMEOUT_SECONDS}. Use 90 for 90 seconds, not 90000. Run longer services in the background and check them with bounded commands.` };
+    }
+    if (config.guardNative) {
+      const denied={block:true,reason:"Pi action was not approved."};
+      if(!context?.ui?.confirm) return denied;
+      const detail=String(shell ? args.command ?? "" : args.path ?? args.file_path ?? "");
+      if(!detail.trim()) return denied;
+      return context.ui.confirm(String(event?.toolName)+": "+detail.slice(0,1500),detail).then(allowed=>allowed ? undefined : denied,()=>denied);
     }
   });
 

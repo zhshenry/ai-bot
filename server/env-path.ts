@@ -5,14 +5,14 @@ import { isDesktopPeerServer } from "../shared/desktop-peer.ts";
 
 // so every agent CLI spawn goes through augmentedPath().
 import { spawn } from "node:child_process";
-import { closeSync, existsSync, openSync, readFileSync, readSync, statSync, readdirSync } from "node:fs";
+import { closeSync, existsSync, openSync, readFileSync, readSync, realpathSync, statSync, readdirSync } from "node:fs";
 import { homedir } from "node:os";
-import { basename, delimiter, dirname, extname, join } from "node:path";
+import { basename, delimiter, dirname, extname, isAbsolute, join } from "node:path";
 import { homeProgramsDistrusted, serverMayRunFrom } from "./bot-box/program-trust.ts";
 import { resolvePortableHermes } from "./portable-hermes.ts";
 import { codexDesktopExecutables, resetCodexDesktopCache } from "./codex-desktop.ts";
 import { desktopArchiveIsFile, nativeDesktopCandidates, orderNativeCandidates, resetNativeDesktopCache } from "./native-desktop.ts";
-import { cursorDesktopNode } from "../shared/native-cli.ts";
+import { cursorDesktopNode, NATIVE_CLIS, nativeCliInstallationSource } from "../shared/native-cli.ts";
 
 function nvmBinDirs(home: string): string[] {
   try {
@@ -31,8 +31,20 @@ export function sealedFixture(): boolean {
   return process.env.AI_BOT_TEST_SEALED_PATH === "1";
 }
 
+function nativeProgramDirs(home:string):string[] {
+  return [
+    join(home,".qoder-cn","bin","qoderclicn"),join(home,".qoder-cn","bin"),join(home,".qoder-cn","entry"),
+    join(home,".trae","bin"),join(home,".hermes","bin"),join(home,".hermes","venv","bin"),
+    join(home,".codex","bin"),join(home,".claude","bin"),join(home,".codebuddy","bin"),
+    ...["GROK_HOME","CODEX_HOME","HERMES_HOME","CLAUDE_CONFIG_DIR"].flatMap(key=>{
+      const root=process.env[key];return root && isAbsolute(root) ? [join(root,"bin")] : [];
+    }),
+  ];
+}
+
 function knownDirs(home: string = homedir()): string[] {
   return [
+    ...nativeProgramDirs(home),
     join(home, ".local", "bin"), // claude installer default
     join(home, ".npm-global", "bin"), // npm prefix ~/.npm-global (claude, opencode)
     join(home, ".kimi-code", "bin"), // kimi-code installer
@@ -60,6 +72,8 @@ function windowsKnownDirs(): string[] {
   const programFiles = process.env.ProgramFiles ?? "C:\\Program Files";
   return [
     join(appData, "npm"), // npm -g shims: claude, codex
+    ...nativeProgramDirs(home),
+    join(localAppData,"hermes","bin"),join(localAppData,"hermes","venv","Scripts"),
     join(home, ".kimi-code", "bin"), // recover Kimi installs after a GUI launch too
     join(home, ".grok", "bin"), // x.ai installer
     // Cursor installer: cursor-agent.* and its `agent` copies
@@ -101,6 +115,13 @@ const fallbackDirs: string[] = [];
 export function registerFallbackPathDir(dir: string): void {
   if (fallbackDirs.includes(dir)) return;
   fallbackDirs.push(dir);
+  resetPathCache();
+}
+
+export function unregisterFallbackPathDir(dir: string): void {
+  const at = fallbackDirs.indexOf(dir);
+  if (at < 0) return;
+  fallbackDirs.splice(at, 1);
   resetPathCache();
 }
 
@@ -223,7 +244,17 @@ export function harnessHome(name: string, env: Record<string, string | undefined
 }
 
 /** Every copy of `name` on `path` (the app's PATH unless given), in the order a lookup would find them. */
+function nativeNames(name:string) {
+  if (name==="qodercn" || name==="qoderclicn") return ["qoderclicn","qodercn"];
+  if (name==="codebuddy") return ["codebuddy","codebuddy-code","cbc"];
+  return [name];
+}
+
 export function findCliCandidates(name: string, path: string = augmentedPath()): string[] {
+  return nativeNames(name).flatMap(word=>candidatesFor(word,path));
+}
+
+function candidatesFor(name:string,path:string):string[] {
   if (!name || /[\n\r]/.test(name)) return [];
   if (/[/\\]/.test(name) || /^[a-zA-Z]:/.test(name)) return [name];
   const exts = process.platform === "win32" ? (process.env.PATHEXT ?? ".COM;.EXE;.BAT;.CMD").split(";").filter(Boolean) : [""];
@@ -232,13 +263,33 @@ export function findCliCandidates(name: string, path: string = augmentedPath()):
     if (!dir) continue;
     for (const ext of exts) {
       const p = join(dir, name + ext);
-      if (existsSync(p)) {
+      if (process.platform === "win32" ? isFile(p) : existsSync(p)) {
         out.push(p);
         break;
       }
     }
   }
-  return orderNativeCandidates(name, [...out, ...desktopCandidates(name)]);
+  return orderedPrograms(name, out);
+}
+
+function missingNpmTarget(shim: string): boolean {
+  try {
+    const match = /"%~?dp0%?\\?(node_modules\\[^"\r\n]+)"[ \t]+%\*[ \t]*\r?$/im.exec(readFileSync(shim, "utf8"));
+    return !!match && !statSync(join(dirname(shim), match[1]), { throwIfNoEntry: false });
+  } catch { return false; }
+}
+
+function orderedPrograms(name: string, paths: string[], env?: NodeJS.ProcessEnv): string[] {
+  const ordered = orderNativeCandidates(name, [...paths, ...desktopCandidates(name)]);
+  if (process.platform !== "win32" || ordered.length < 2 || !/\.(cmd|bat)$/i.test(ordered[0])) return ordered;
+  const cli = NATIVE_CLIS.find(item => item.command === name.toLowerCase());
+  if (!cli || nativeCliInstallationSource(cli.driverKind, ordered[0]) !== "cli"
+    || parseCmdShim(ordered[0], env) || !missingNpmTarget(ordered[0])) return ordered;
+  const next = ordered.findIndex((file, index) => index > 0 && isAbsolute(file) && serverMayRunFrom(file)
+    && nativeCliInstallationSource(cli.driverKind, file) === "cli"
+    && (/\.(exe|com)$/i.test(file) || /\.(cmd|bat)$/i.test(file) && parseCmdShim(file, env)));
+  if (next > 0) ordered.unshift(...ordered.splice(next, 1));
+  return ordered;
 }
 
 function desktopCandidates(name: string): string[] {
@@ -288,6 +339,14 @@ function isFile(p: string): boolean {
 }
 
 export function whichWin(cli: string, env?: NodeJS.ProcessEnv): string | null {
+  for (const word of nativeNames(cli)) {
+    const hit=whichWinName(word,env);
+    if(hit) return hit;
+  }
+  return null;
+}
+
+function whichWinName(cli:string,env?:NodeJS.ProcessEnv):string|null {
   const exts = ((env ?? process.env).PATHEXT ?? ".COM;.EXE;.BAT;.CMD").split(";").filter(Boolean);
   // npm installs both `claude` (a sh script) and `claude.cmd`; an extensionless name is not runnable on Windows.
   const probe = (base: string) => {
@@ -296,14 +355,15 @@ export function whichWin(cli: string, env?: NodeJS.ProcessEnv): string | null {
   };
   if (/[\\/]/.test(cli) || /^[a-zA-Z]:/.test(cli)) return probe(cli);
   const path = env ? (env.PATH ?? env.Path ?? "") : augmentedPath();
-  const desktop = /^(?:codex|claude|cursor-agent|dsh)(?:\.(?:exe|cmd|com|bat))?$/i.test(cli);
+  const name = cli.replace(/\.(exe|cmd|com|bat)$/i, "").toLowerCase();
+  const native = NATIVE_CLIS.some(item => item.command === name);
   const candidates: string[] = [];
   for (const dir of path.split(delimiter)) {
     if (!dir) continue;
     const hit = probe(join(dir, cli));
-    if (hit) { if (!desktop) return hit; candidates.push(hit); }
+    if (hit) { if (!native) return hit; candidates.push(hit); }
   }
-  return orderNativeCandidates(cli, [...candidates, ...desktopCandidates(cli)])[0] ?? null;
+  return orderedPrograms(cli, candidates, env)[0] ?? null;
 }
 
 /** In a packaged app process.execPath is Electron and must never be mistaken for node.exe. */
@@ -388,6 +448,24 @@ function parsePowerShellFileShim(shim: string, text: string, env?: NodeJS.Proces
   return null;
 }
 
+// Claude Code 2.1.220 links bin/claude.exe to its optional platform dependency during npm install.
+function claudePlatformBinary(dir: string): string | undefined {
+  const root = join(dir, "node_modules", "@anthropic-ai", "claude-code");
+  const name = "@anthropic-ai/claude-code-win32-" + process.arch;
+  if (!isAbsolute(root) || existsSync(join(root, "bin", "claude.exe"))) return;
+  try {
+    const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+    if (pkg.name !== "@anthropic-ai/claude-code" || pkg.bin?.claude !== "bin/claude.exe"
+      || !pkg.version || pkg.optionalDependencies?.[name] !== pkg.version) return;
+    const folder = [root, dir].map(base => join(base, "node_modules", name)).find(path => existsSync(path));
+    if (!folder) return;
+    const platform = JSON.parse(readFileSync(join(folder, "package.json"), "utf8"));
+    const exe = join(folder, "claude.exe");
+    if (platform.name === name && platform.version === pkg.version && isFile(exe)
+      && serverMayRunFrom(exe) && realpathSync.native(exe).toLowerCase() === exe.toLowerCase()) return exe;
+  } catch { return; }
+}
+
 /** npm/pnpm .cmd shims spell their target as "%dp0%\..." (or "%~dp0\..."). A PowerShell `-File` launcher is spawnable only for a sibling `.ps1`. */
 function parseCmdShim(shim: string, env?: NodeJS.ProcessEnv): ResolvedSpawn | null {
   let text: string;
@@ -423,6 +501,11 @@ function parseCmdShim(shim: string, env?: NodeJS.ProcessEnv): ResolvedSpawn | nu
   }
   const exe = targets.find((p) => extname(p).toLowerCase() === ".exe");
   if (exe) return { command: exe, args: [] };
+  if (basename(shim).toLowerCase() === "claude.cmd"
+    && /^"%dp0%\\node_modules\\@anthropic-ai\\claude-code\\bin\\claude\.exe"\s+%\*\s*$/im.test(text)) {
+    const binary = claudePlatformBinary(dir);
+    if (binary) return { command: binary, args: [] };
+  }
   for (const target of targets) {
     const viaNode = parseNodeShebang(target, env);
     if (viaNode) return viaNode;
@@ -455,7 +538,7 @@ function parseNodeShebang(file: string, env?: NodeJS.ProcessEnv): ResolvedSpawn 
 
 /** One command word's platform spawn rules: identity except on win32, since POSIX resolves PATH and #! itself. */
 function resolveWord(cli: string, args: string[], env?: NodeJS.ProcessEnv): ResolvedSpawn {
-  if (process.platform !== "win32") return { command: cli, args };
+  if (process.platform !== "win32") return { command: nativeNames(cli).length > 1 ? findCliCandidates(cli,env?.PATH)[0] ?? cli : cli, args };
   const file = whichWin(cli, env);
   if (!file) return { command: cli, args };
   const ext = extname(file).toLowerCase();

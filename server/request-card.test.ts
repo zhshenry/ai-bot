@@ -46,4 +46,17 @@ describe("runtime request-card projection", () => {
     expect(runtimeRequestCardFields(event(), context)).not.toHaveProperty("summaryCode");
     expect(runtimeRequestCardFields(event({ summaryParams: { message: "External words" } }), context)).not.toHaveProperty("summaryParams");
   });
+
+  it("projects sourceApp and validated actionUrl into questionRequest without affecting legacy cards", () => {
+    const questions = [{ question: "Complete OAuth?", options: [{ label: "Completed" }], custom: false as const }];
+    expect(runtimeRequestCardFields(
+      event({ requestType: "question", choices: ["Completed"], questions, sourceApp: "Codex CLI", actionUrl: "https://auth.example.com/oauth" }),
+      { permission: false, guestDriven: false },
+    ).questionRequest).toEqual({
+      version: 1,
+      questions,
+      sourceApp: "Codex CLI",
+      actionUrl: "https://auth.example.com/oauth",
+    });
+  });
 });

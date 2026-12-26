@@ -93,7 +93,9 @@ export function createLoginRoutes(deps: LoginRouteDeps): RouteHandler {
       if (deps.list().some(login => login.hosts.length > 1 && login.hosts.includes(host) && login.username.toLowerCase() === username.toLowerCase())) {
         return json(res, 409, { error: LOGIN_ERRORS.taken });
       }
+      if (body.readOnly !== undefined && typeof body.readOnly !== "boolean") return json(res, 400, { error: "Invalid readOnly" });
       const login = deps.create({
+        ...(body.readOnly ? { readOnly: true } : {}),
         ...loginPlace(host, [], body.exactHost !== false), username, password: fields.value.password!,
         ...(fields.value.name ? { name: fields.value.name } : {}),
         totp: totp.value ?? null, source: "settings", bots: bots.value ?? "all",
@@ -118,7 +120,9 @@ export function createLoginRoutes(deps: LoginRouteDeps): RouteHandler {
     if (body.exactHost !== undefined && typeof body.exactHost !== "boolean") return json(res, 400, { error: LOGIN_ERRORS.exactHost });
     const site = body.site === undefined ? undefined : normalizeLoginHost(body.site);
     if (site === null) return json(res, 400, { error: LOGIN_ERRORS.site });
+    if (body.readOnly !== undefined && typeof body.readOnly !== "boolean") return json(res, 400, { error: "Invalid readOnly" });
     const login = deps.update(id, {
+      ...(body.readOnly === undefined ? {} : { readOnly: body.readOnly }),
       ...(site === undefined ? {} : { site }),
       ...fields.value,
       ...(totp.value === undefined ? {} : { totp: totp.value }),

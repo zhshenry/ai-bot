@@ -494,10 +494,11 @@ describe("Hermes advertised ACP edit modes", () => {
     await removeTempDir(scratch);
   });
 
-  async function create(environment: Record<string, string> = {}) {
+  async function create(environment: Record<string, string> = {}, nativeConfig = false) {
     const hermesHome = join(scratch, ".hermes");
     mkdirSync(hermesHome, { recursive: true });
     instance = await HermesAgentDriver.create({
+      ...(nativeConfig ? { nativeConfig: true } : {}),
       instanceId: `hermes-modes-${Math.random().toString(36).slice(2)}`,
       displayName: "Hermes",
       enabled: true,
@@ -521,6 +522,63 @@ describe("Hermes advertised ACP edit modes", () => {
       ? (JSON.parse(readFileSync(`${dumpFile()}.config.json`, "utf8")) as Array<{ method: string; params: any }>)
       : [];
   const modeCalls = () => configCalls().filter((call) => call.method === "session/set_mode").map((call) => call.params.modeId);
+
+  it.each([
+    ["ordinary temporary", false, true, "full", "full", false],
+    ["ordinary persisted", false, false, "full", "full", false],
+    ["native without delegation", true, undefined, "full", "full", false],
+    ["delegated temporary", true, true, "full", "full", true],
+    ["delegated persisted", true, false, "full", "full", true],
+    ["delegated Auto", true, false, "auto", "auto", false],
+    ["delegated Ask with a Full parent", true, false, "ask", "full", false],
+    ["delegated Full reduced to Ask", true, false, "full", "ask", false],
+  ] as const)("keeps Hermes permission scope for %s", async (_scenario, native, ephemeral, approvalMode, live, automatic) => {
+    const answer = join(scratch, "answer.txt");
+    const { instance, recorder } = await create({
+      FAKE_ACP_MODE: "permission", FAKE_ACP_SESSION_MODES: HERMES_SESSION_MODES, FAKE_ACP_PERMISSION_ANSWER: answer,
+    }, native);
+    const threadId = "hermes-scope";
+    const { turnId } = await instance.adapter.sendTurn({
+      threadId, cwd: scratch, text: "Check the permission prompt.", approvalMode, ephemeral, approvalModeNow: () => live,
+    });
+    const first = await recorder.until(event => event.turnId === turnId && (event.type === "request.opened" || event.type === "turn.completed"));
+    expect(modeCalls()).toEqual(automatic ? ["dont_ask"] : []);
+    if (automatic) {
+      expect(first).toMatchObject({ type: "turn.completed", ok: true });
+      expect(readFileSync(answer, "utf8")).toBe("allow-once");
+    } else {
+      expect(first).toMatchObject({ type: "request.opened", requestType: "permission" });
+      expect(existsSync(answer)).toBe(false);
+      if (first.type !== "request.opened") throw Error("Missing permission request");
+      await instance.adapter.respondToRequest(threadId, first.requestId!, { behavior: "deny" });
+      await recorder.until(event => event.type === "turn.completed" && event.turnId === turnId);
+      expect(readFileSync(answer, "utf8")).toBe("reject");
+    }
+  });
+
+  it.each([
+    ["live approval downgrade", { rawInput: { command: "echo hi" } }, "permission", true],
+    ["unreadable command", { rawInput: { command: 13 } }, "permission", false],
+    ["missing command", { rawInput: {} }, "permission", false],
+    ["clarification", { toolCallId: "clarify-1", rawInput: { command: "echo hi" } }, "question", false],
+    ["model confirmation", { toolCallId: "model-confirm-1", rawInput: { command: "echo hi" } }, "question", false],
+  ] as const)("protects delegated Hermes Full requests on %s", async (_case, tool, requestType, downgrade) => {
+    const { instance, recorder } = await create({
+      FAKE_ACP_MODE: "permission", FAKE_ACP_SESSION_MODES: HERMES_SESSION_MODES,
+      FAKE_ACP_PERMISSION_TOOL_CALL: JSON.stringify({ kind: "execute", ...tool }),
+    }, true);
+    const threadId = "hermes-guard";
+    const { turnId } = await instance.adapter.sendTurn({
+      threadId, cwd: scratch, text: "Check the request.", approvalMode: "full", ephemeral: false,
+      approvalModeNow: () => downgrade && modeCalls().includes("dont_ask") ? "ask" : "full",
+    });
+    const first = await recorder.until(event => event.turnId === turnId && (event.type === "request.opened" || event.type === "turn.completed"));
+    expect(modeCalls()).toEqual(["dont_ask"]);
+    expect(first).toMatchObject({ type: "request.opened", requestType });
+    if (first.type !== "request.opened") throw Error("Missing interactive request");
+    await instance.adapter.respondToRequest(threadId, first.requestId!, { behavior: "deny" });
+    await recorder.until(event => event.type === "turn.completed" && event.turnId === turnId);
+  });
 
   it("maps approval modes onto advertised Hermes session modes across pooled turns without respawning", async () => {
     const launches = join(scratch, "launches");

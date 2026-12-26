@@ -30,15 +30,22 @@ describe("control scale", () => {
     expect(rule(".ui-button-primary")).toMatchObject({ background: "var(--color-accent)", color: "var(--color-accent-ink)" });
   });
 
+  it("keeps the 22px inline compact button as tall as a status pill", () => {
+    const compact = rule(".ui-button-xs");
+    expect(compact).toMatchObject({ "min-height": "22px", padding: "1px 0.625rem", "border-radius": "9999px", "font-size": "12px", "line-height": "18px" });
+    expect(18 + 2 + 2).toBe(22);
+    expect(css.match(/\.ui-button-xs \{/g)).toHaveLength(1);
+  });
+
   it("gives pills, chips, code and menu rows one size each", () => {
     expect(rule(".ui-pill")).toMatchObject({ "min-height": "1.75rem", "border-radius": "9999px", "font-size": "13px", "font-weight": "500", "line-height": "1.25rem", "align-items": "center" });
     expect(rule(".ui-chip")).toMatchObject({ "min-height": "1.375rem", "border-radius": "9999px", "font-size": "12px", "font-weight": "500", "line-height": "1rem" });
     expect(rule(".ui-code-chip")).toMatchObject({ "box-decoration-break": "clone", "font-family": "var(--font-mono)", "font-size": "0.93em", "line-height": "1" });
-    expect(rule(".ui-menu-row")).toMatchObject({ "min-height": "30px", "border-radius": "0.375rem", "font-size": "14px", "line-height": "18px", gap: "0.5rem" });
+    expect(rule(".ui-menu-row")).toMatchObject({ "min-height": "30px", "border-radius": "0.375rem", "font-size": "14px", "line-height": "18px", "gap": "0.5rem" });
   });
 
   it("keeps every step on skin tokens", () => {
-    for (const selector of [".ui-button-md", ".ui-button-sm", ".ui-button-primary", ".ui-pill", ".ui-chip", ".ui-code-chip", ".ui-menu-row"]) {
+    for (const selector of [".ui-button-md", ".ui-button-sm", ".ui-button-xs", ".ui-button-primary", ".ui-pill", ".ui-chip", ".ui-code-chip", ".ui-menu-row"]) {
       expect(Object.values(rule(selector)).join(" "), selector).not.toMatch(/#[0-9a-f]{3,8}\b/i);
     }
   });

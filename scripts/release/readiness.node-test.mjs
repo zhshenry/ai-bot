@@ -21,7 +21,7 @@ function directory(t) {
   t.after(() => rmSync(root, {recursive: true, force: true, maxRetries: 4, retryDelay: 150}));
   return root;
 }
-async function fixture(t) {
+async function fixture(t, extra = []) {
   const root = directory(t);
   execFileSync("git", ["init", "--quiet", "-b", "dev", root]);
   await git(root, ["config", "user.name", "Release fixture"]); await git(root, ["config", "user.email", "fixture@example.invalid"]);
@@ -36,7 +36,7 @@ async function fixture(t) {
   writeFileSync(join(root, "server/source.js"), "export const value = 2;\r\n");
   writeFileSync(join(root, "server/source.test.js"), "import test from 'node:test'; import assert from 'node:assert/strict'; import {value} from './source.js'; test('value', () => assert.equal(value, 2));\r\n");
   const input = {requirement: "REL002", scope: "fixture value", releaseNotes: {internalReason: "Isolated runner fixture"}, files: ["server/source.js", "server/source.test.js"], checks: [["node", "--test", "--test-reporter=tap", "server/source.test.js"]], remaining: ["real release not tested"]};
-  const requiredFiles = [...new Set(preflightSteps(input.files).flatMap(step => step.args).filter(arg => /\.test\.[cm]?[jt]sx?$|\.node-test\.mjs$/.test(arg)))];
+  const requiredFiles = [...new Set(preflightSteps([...input.files, ...extra]).flatMap(step => step.args).filter(arg => /\.test\.[cm]?[jt]sx?$|\.node-test\.mjs$/.test(arg)))];
   for (const file of requiredFiles) {
     if (existsSync(join(root, file))) continue;
     mkdirSync(join(root, file, ".."), {recursive: true}); writeFileSync(join(root, file), "");
@@ -513,6 +513,49 @@ test("uncovered source, changed dependency manifests and stale files block candi
   writeFileSync(join(f.root, "server/source.js"), "export const value = 9;\n");
   await git(f.root, ["add", "."]); await git(f.root, ["commit", "--quiet", "-m", "later edit"]);
   await assert.rejects(checkHandoffs({...f, candidate: await git(f.root, ["rev-parse", "HEAD"]), receipts: [f.output]}), /no longer matches/);
+});
+
+test("application handoffs disclose distribution, permissions and upgrades without requiring a release", async t => {
+  const f = await fixture(t);
+  const connectorImpact = {targets: "shared runtime", distribution: "none", host: true,
+    permissions: "unchanged", upgrade: "existing grants checked", verification: "local only"};
+  for (const file of ["server/connector-packages/host.ts", "src/components/PluginsPanel.tsx", "connector-sources/apps/demo/app.json"]) {
+    const input = {...f.input, files: [file]};
+    await assert.rejects(createHandoff({...f, input}), /connectorImpact/);
+    await assert.rejects(createHandoff({...f, input: {...input, connectorImpact: {...connectorImpact, permissions: " "}}}), /connectorImpact/);
+  }
+  const input = {...f.input, connectorImpact};
+  await createHandoff({...f, input});
+  assert.deepEqual(verifiedHandoff(f.root, f.output).connectorImpact, connectorImpact);
+});
+
+test("connector handoffs reject an unregistered, unversioned or undeclared package change", async t => {
+  const app = "connector-sources/apps/demo", dir = app + "/connectors/cli";
+  const f = await fixture(t, [app + "/app.json"]);
+  const save = (path, text) => writeFileSync(join(f.root, path), text);
+  const pkg = version => JSON.stringify({files: {"manifest.json": {id: "demo-cli", source: "public", version}}});
+  mkdirSync(join(f.root, dir), {recursive: true});
+  save(dir + "/package.json", pkg("1.0.0"));
+  save(dir + "/adapter.js", "export default 1");
+  await git(f.root, ["add", app]); await git(f.root, ["commit", "-qm", "connector"]);
+  save(dir + "/adapter.js", "export default 2");
+  const connectorImpact = {targets: "demo-cli", distribution: "package", host: false,
+    permissions: "unchanged", upgrade: "local upgrade", verification: "pending publication"};
+  const input = {...f.input, files: [dir + "/adapter.js", dir + "/package.json", app + "/app.json"], connectorImpact};
+  const attempt = name => createHandoff({...f, input, output: join(f.root, ".receipts", name, "receipt.json")});
+  save(app + "/app.json", JSON.stringify({id: "demo", connectors: []}));
+  await assert.rejects(attempt("missing"), /registration/);
+  save(app + "/app.json", JSON.stringify({id: "demo", connectors: [{id: "demo-cli", type: "cli"}]}));
+  await assert.rejects(attempt("same"), /version/);
+  save(dir + "/package.json", pkg("1.0.1"));
+  connectorImpact.distribution = "catalog";
+  await assert.rejects(attempt("catalog"), /distribution/);
+  connectorImpact.distribution = "package";
+  assert.equal((await attempt("new")).status, "passed");
+  save(dir + "/adapter.js", "export default 1\r\n");
+  save(dir + "/package.json", JSON.stringify({...JSON.parse(pkg("1.0.0")), changes: "metadata only"}));
+  connectorImpact.distribution = "catalog";
+  assert.equal((await attempt("metadata")).status, "passed");
 });
 
 test("handoffs require a disclosure and keep it for the release review", async t => {

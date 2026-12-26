@@ -61,7 +61,7 @@ it.each(["claude", "cursor", "grok", "deepseek", "hermes", "pi", "trae-cn", "qod
     expect(native.turns.every((turn: any) => turn.model === native.model && turn.cwd === native.cwd)).toBe(true);
     expect(native.instructions).toBe("original native persona");
     if (["trae-cn", "qoder-cn", "workbuddy-code"].includes(application)) {
-      for (const turn of native.turns) expect(turn.args).toEqual([application === "trae-cn" ? "acp" : "--acp"]);
+      for (const turn of native.turns) expect(turn.args).toEqual(application === "trae-cn" ? ["--permission-mode","auto","-c",'model="native-model"',"acp","serve"] : ["--acp"]);
     }
     const calls = readFileSync(join(fixture.dataDir, "native-calls.jsonl"), "utf8").trim().split("\n").map(line => JSON.parse(line));
     expect(calls.some(call => call.method === "session/new" || call.method === "new_session")).toBe(false);

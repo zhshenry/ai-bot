@@ -23,19 +23,18 @@
 // Picker ids are `<provider>/<model>` so bot settings, badges and config.json
 // stay readable; resolveTurnModel turns them into dsh's wire pair just before
 // the core selects the model.
-import { readFileSync } from "node:fs";
+import { dshCredential } from "../../deepseek-credentials.ts";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { parse as parseYaml } from "yaml";
+export { dshHome } from "../../deepseek-credentials.ts";
 
 import type { ModelCatalog } from "../../contracts.ts";
-import { harnessHome } from "../../env-path.ts";
+import { cleanDshEnv, prepareNativeLaunch } from "./native-launch.ts";
 import { killCliTree, resolveCli, spawnCli } from "../../procs.ts";
 import { createAcpDriver, type AcpSupport } from "./core.ts";
 import { acpVariantOption } from "./config-options.ts";
 
 export const DEEPSEEK_MODELS: ModelCatalog = {
-  default: "deepseek-official/deepseek-v4-flash",
+  default: "deepseek-official/deepseek-flash",
   options: [
     { id: "deepseek-official/deepseek-v4-flash", label: "DeepSeek-V4-Flash" },
     { id: "deepseek-official/deepseek-flash", label: "DeepSeek-V4.1-Flash" },
@@ -65,57 +64,8 @@ export function deepseekPickerId(wireValue: string): string | null {
   return `${provider}/${model}`;
 }
 
-export function dshHome(env: Record<string, string | undefined>): string {
-  return env.DSH_HOME || harnessHome("dsh", env);
-}
-
-const nonEmpty = (value: unknown): boolean => typeof value === "string" && value.trim() !== "";
-
-/** dsh 0.2.1 writes `version: 1` with the key under `refs:`; it also migrates
- * the pre-release flat layout (the key at the top level), so both count. An
- * empty or quoted-empty value is "no key": dsh treats it as a boot error. */
-function storedCredentialPresent(path: string): boolean {
-  let doc: unknown;
-  try {
-    doc = parseYaml(readFileSync(path, "utf8"));
-  } catch {
-    return false;
-  }
-  if (!doc || typeof doc !== "object") return false;
-  const root = doc as Record<string, unknown>;
-  const refs = root.refs && typeof root.refs === "object" ? root.refs as Record<string, unknown> : {};
-  return nonEmpty(refs.DEEPSEEK_API_KEY) || nonEmpty(root.DEEPSEEK_API_KEY);
-}
-
-const DOTENV_LINE = /^[ \t]*(?:export[ \t]+)?DEEPSEEK_API_KEY[ \t]*=(.*)$/;
-
-/** One dotenv assignment with a non-empty value, quotes and a trailing comment stripped. */
-function dotenvValuePresent(path: string): boolean {
-  let text: string;
-  try {
-    text = readFileSync(path, "utf8");
-  } catch {
-    return false;
-  }
-  for (const line of text.split(/\r?\n/)) {
-    const match = DOTENV_LINE.exec(line);
-    if (!match) continue;
-    let value = match[1]!.trim();
-    const quoted = /^(["'])(.*)\1(?:[ \t]+#.*)?$/.exec(value);
-    if (quoted) value = quoted[2]!;
-    else value = value.replace(/[ \t]+#.*$/, "").trim();
-    if (value !== "") return true;
-  }
-  return false;
-}
-
-/** A DeepSeek key dsh will find: the launch env, its stored credential file,
- * or its home .env (the layers dsh documents, read-only here). The stored
- * file outranks the env inside dsh; for "is there a key at all" any layer counts. */
 export function hasDeepSeekKey(env: Record<string, string | undefined>): boolean {
-  if (nonEmpty(env.DEEPSEEK_API_KEY)) return true;
-  const home = dshHome(env);
-  return storedCredentialPresent(join(home, ".credentials.yaml")) || dotenvValuePresent(join(home, ".env"));
+  return !!dshCredential(env).key;
 }
 
 /** Every `value` string under a select option, descending into groups. */
@@ -201,7 +151,9 @@ export function fetchDeepSeekCatalog(
     try {
       // Security: while the bot box is on, dsh runs in it, as a bot's turn does: it reads ~/.dsh, which a bot can write.
       const resolved = resolveCli(cli, ["--profile", "acp"], env as NodeJS.ProcessEnv);
-      child = spawnCli(resolved.command, resolved.args, { stdio: ["pipe", "pipe", "ignore"], env: { ...env, ...resolved.env }, box: { allowEnv } });
+      child = prepareNativeLaunch("deepseekAgent", {ephemeral:true,approvalMode:"ask"}).start((args,rw)=>({
+        child:spawnCli(resolved.command,[...resolved.args,...args],{stdio:["pipe","pipe","ignore"],env:cleanDshEnv({...env,...resolved.env}),box:{allowEnv,rw}}),
+      })).child;
     } catch (error) {
       return reject(error instanceof Error ? error : new Error(String(error)));
     }
@@ -326,6 +278,15 @@ export const deepseekSupport: AcpSupport = {
 
   spawnArgs: () => ["--profile", "acp"],
   credentialEnv: ["DEEPSEEK_API_KEY"],
+  elicitationForm: true,
+  transformEnv(env){ cleanDshEnv(env); },
+  applyTurnEnv(env,{fullAuto}) { if(fullAuto) env.DSH_PERMISSION_MODE="danger-full-access"; },
+  classifyError(error) {
+    const message = String(error);
+    if (/missing (?:deepseek )?api key|no (?:deepseek )?api key|not (?:logged|signed) in/i.test(message)) return "invalid_credentials";
+    if (/mcp-client\([^)]+\): initial connection or tool synchronization failed/i.test(message)) return "upstream_outage";
+    return;
+  },
   // Model and reasoning effort are session config options (see header).
   selectModel: { configId: "model" },
   modelVariants: true,
@@ -341,9 +302,13 @@ export const deepseekSupport: AcpSupport = {
   // dsh's own credential file, so there is nothing to call authenticate for.
   pickAuthMethod: () => null,
   authFailure: "continue",
-  isAuthenticated: (env) => hasDeepSeekKey(env),
+  isAuthenticated: env => { const {key,loggedIn}=dshCredential(env);return !!key || loggedIn; },
 
-  resolveTurnModel: (model) => (model ? deepseekWireValue(model) : model),
+  resolveTurnModel(model, _env, catalog) {
+    if(!model) return model;
+    const successor = "deepseek-official/deepseek-flash";
+    return deepseekWireValue(/^(?:deepseek-official\/)?deepseek-v4-flash(?:-vision-exp)?$/.test(model) && catalog.options.some(row=>row.id===successor) ? successor : model);
+  },
   fallbackModel: (sessionConfig, catalogDefault) => {
     const { values, current } = offeredWireValues(sessionConfig, "model");
     const wanted = catalogDefault ? deepseekWireValue(catalogDefault) : "";
@@ -352,8 +317,7 @@ export const deepseekSupport: AcpSupport = {
     return null;
   },
 
-  // House convention for ACP harnesses: the persona rides in the prompt text.
-  buildPromptText: (turn) => (turn.system ? `${turn.system}\n\n${turn.text}` : turn.text),
+  buildPromptText: turn=>turn.text,
 };
 
 export const DeepSeekAgentDriver = createAcpDriver(deepseekSupport);

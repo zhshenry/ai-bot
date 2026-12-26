@@ -8,8 +8,9 @@ import type { StderrFailure } from "./harness-failure.ts";
 import type { AcpSteerSupport } from "./steer.ts";
 import type { AcpModelSelection } from "./session-model-controls.ts";
 import type { AcpSessionModes } from "./session-modes.ts";
-import type { EffortLevel, EngineInstall, ProviderSnapshot, ModelCatalog, ProviderErrorCode } from "../../contracts.ts";
+import type { EffortLevel, EngineInstall, ProviderSnapshot, ModelCatalog, ProviderErrorCode, RuntimeEvent } from "../../contracts.ts";
 import type { AcpQuestionRequest } from "./question-requests.ts";
+import type { AcpSession, AcpTurn } from "./turn-state.ts";
 import type { ColdStartCost } from "../session-idle.ts";
 import type { AcpMcpServer } from "../turn-mcp.ts";
 // What a driver may ask of the shared ACP runtime beyond its protocol answers. Only a driver that sets one of these
@@ -49,7 +50,8 @@ export interface AcpDriverHooks {
   clientInfo?(instanceId: string): { name: string; version: string } | undefined;
   /** Whether the driver answers this permission request with "allow" itself, with no card: for an agent that asks
    * about actions the turn's approval level already covers. Never consulted for a question or a never-list command. */
-  allowsAlone?(instanceId: string, turn: { approvalMode?: string; approvalModeNow?: () => string; cwd?: string }, toolCall: { kind?: unknown; rawInput?: unknown; locations?: unknown }): boolean;
+  allowsAlone?(instanceId: string, turn: Pick<SendTurnInput, "approvalMode" | "approvalModeNow" | "cwd" | "ephemeral">,
+    toolCall: { kind?: unknown; rawInput?: unknown; locations?: unknown }, nativeConfig?: boolean): boolean;
   /** Called before each session/prompt. The check it returns gets that prompt's result and names the failure the agent
    * reported as an ordinary reply, which then fails the turn. Neither may throw. */
   promptOutcome?(instanceId: string, sessionId: string): Promise<(result: unknown) => Promise<Error | undefined>>;
@@ -151,9 +153,23 @@ export interface AcpConfig {
   /** Custom ACP only: the agent advertises a `steer` command and answers `/steer <text>` during a turn as Hermes does. */ steer?: boolean;
 }
 
+export interface AcpVendorNotificationContext {
+  session: AcpSession;
+  current: AcpTurn | null;
+  emit: (event: RuntimeEvent) => void;
+  base: (turnId: string) => Pick<RuntimeEvent, "eventId" | "provider" | "threadId" | "turnId" | "createdAt">;
+}
+
 /** Per-CLI specifics plugged into the shared ACP runtime; `askTool` is the native tool `questionRequests` come from. */
 export interface AcpSupport extends AcpDriverHooks {
   questionRequests?: Readonly<Record<string, AcpQuestionRequest>>; askTool?: string;
+  /** Advertises `clientCapabilities.elicitation = { form: {} }` on initialize and routes `elicitation/create` to the unified question card. */
+  elicitationForm?: boolean;
+  /** Identifies decision/clarification permission requests that must always render as a question card and never auto-approve. */
+  isDecisionRequest?(toolCall: Record<string, any>, params: Record<string, any>): boolean;
+  vendorNotification?(msg: { method?: unknown; params?: unknown }, context: AcpVendorNotificationContext): void;
+  /** Observe live extensions embedded in `session/update` before standard ACP handling. */
+  observeSessionUpdate?: AcpSupport["vendorNotification"];
   /** Verified native catalog parameters, applied before both new and restored sessions. */
   toolScopeSessionParams?(turn: SendTurnInput, initializeResult: unknown, hasMcp: boolean,
     context: { config: AcpConfig; env: Record<string, string | undefined>; cwd: string }): Record<string, unknown>;
@@ -320,7 +336,7 @@ export interface AcpSupport extends AcpDriverHooks {
    * and take the model/mode over the wire (droid); a throw fails the turn rather than run another model. */
   configureSession?(ctx: {
     request: (method: string, params: unknown, timeoutMs?: number) => Promise<any>;
-    sessionId: string; instanceId: string;
+    sessionId: string; instanceId: string; agentVersion?: string; nativeConfig?: boolean;
     env: Record<string, string | undefined>;
     config: AcpConfig;
     turn: SendTurnInput;

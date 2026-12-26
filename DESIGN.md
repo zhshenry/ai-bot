@@ -236,6 +236,28 @@ the catalog, then the catalog closes. Returning unmounts the detail and uses the
 existing draft and authorization cleanup. A custom MCP detail links to the
 existing full server manager. Do not invent sharing, skills or publisher data.
 
+The sidebar's 36×36 circular Apps button keeps its exact footprint in both the
+expanded footer and the collapsed 80/92px icon rail without encroaching on the
+account name. When installed or active legacy connectors or managed apps have
+updates (product-deduplicated to match the Apps panel's Updates count), the
+circle wears a 1.5px theme accent ring (`--color-accent`) with a soft outer
+halo, an accent icon, and a top-right accent count pill (`1`–`9`, `9+`) cut out
+against `--color-panel` so it stays visually distinct from the adjacent solid
+main-app `UpdateIndicator`. While a batch upgrade runs in the background, the
+pill switches to a spinning loader micro-badge and returns to the calm default
+circle once updates clear. When 0 updates exist or the catalog is offline, the
+button stays calm with no error dot or badge. Hovering (180ms enter delay,
+220ms bridge leave) or keyboard-focusing opens a viewport-clamped portaled
+quick-preview popover (`268px` wide, `220px` when up to date) above the footer
+or to the right of the collapsed rail edge, showing up to three updatable
+products with single-line change notes and quiet status chips (in use, new
+permissions, sign-in refresh), background progress, or an honest offline retry
+state; `Escape` closes it and returns focus to the button, while touch taps go
+straight to Apps. Left-clicking with updates opens Apps on the Updates filter;
+single-item clicks open that app's detail; Update all opens the existing batch
+confirmation dialog. Background checks remain read-only and never silently
+download or install. See [REL027 verification](docs/requirements/desktop/rel027-sidebar-connector-update-indicator/qa.md).
+
 Local coding-agent details use three compact label/value rows: Capabilities,
 Get started and Limits, above the existing model and configuration controls.
 Use short copy with bold labels; omit repeated delegation and handoff paragraphs.
@@ -728,6 +750,10 @@ element's job and never a pixel value:
   are 36px; beside the thread tabs band both are 32px, on the same centre
   line. On touch screens, targets grow to 40–44px with the `touch:`
   variant.
+- **Inline compact buttons are 22px** (`.ui-button-xs`, 行内紧凑按钮). The one
+  step below 24, and only inside an app detail's status rows: an action that
+  belongs to a row (connect, manage, update, ⋯) matches the 22px status pill
+  beside it. A page or section action never takes it; it stays at 36px.
 - **Sidebar rows:** Simple's rows have 8px padding and a 10px gap after the
   36px avatar; every row hovers at `bg-ink/[0.06]`. The sidebar is 280px wide
   in both modes; pinned bots are 95 × 92px tiles with a 60px avatar. Pinned

@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import WebSocket from "ws";
-import { parseAskQuestions, questionAnswersById } from "../../shared/ask-question.ts";
+import { desktopPermission } from "./desktop-permission.ts";
+import { redactSecretsInText } from "../../shared/redact.ts";
 import type { CodeAISelection } from "./codeai-models.ts";
 import type { NativeCliApps } from "../native-cli-apps.ts";
 
@@ -8,13 +9,13 @@ type Execution = "completed" | "failed" | "stopped" | "unknown";
 type Run = Parameters<NativeCliApps["run"]>;
 export async function continueCodeAIChat(input: {
   selection?: CodeAISelection; origin: string; projectPath: string; sessionId?: string; task: string; signal: AbortSignal;
-  assert(): void; beforeSend(): Promise<void>;
+  assert(): void; beforeSend(): Promise<void>; started?(id: string): void;
   answer: Run[4]; settled: Run[5]; activity: Run[6];
 }) {
   input.signal.throwIfAborted(); input.assert();
   const url = new URL("/ws/chat", input.origin.replace("http:", "ws:")); url.searchParams.set("project", input.projectPath);
   const ws = new WebSocket(url, { followRedirects: false, handshakeTimeout: 8000, maxPayload: 1024 * 1024, perMessageDeflate: false });
-  const threadId = randomUUID();
+  const threadId = randomUUID(), session = new Set<string>();
   const base = () => ({ eventId: randomUUID(), provider: "codeai", providerInstanceId: "codeai-desktop", threadId, createdAt: new Date().toISOString() });
   let sessionId = input.sessionId;
   const creating = sessionId === undefined;
@@ -82,7 +83,7 @@ export async function continueCodeAIChat(input: {
           if (creating && sessionId === undefined && typeof p.sessionId === "string" && /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,255}$/.test(p.sessionId)) sessionId = p.sessionId;
           if (!sessionId || p.sessionId !== sessionId) throw new Error("Missing session");
           if (!fallback) reported = modelId(p.model);
-          owned = true; clearTimeout(admission); if (stopping) send("abort", { sessionId, source: "ai-bot" }); return;
+          owned = true; input.started?.(sessionId); clearTimeout(admission); if (stopping) send("abort", { sessionId, source: "ai-bot" }); return;
         }
         // CodeAI 1.6.8 also emits `aborted` with no running target; wait for its owned process_close.
         if (frame.event === "process_close") {
@@ -100,8 +101,9 @@ export async function continueCodeAIChat(input: {
         input.assert();
         if (frame.event === "assistant_text" && typeof p.text === "string") output = (p.replace === true || p.isPartial === false ? p.text : output + p.text).slice(-64_000);
         if (frame.event === "task_complete") complete = p.isError !== true && p.success !== false;
-        if (frame.event === "tool_use_start" && typeof p.toolCallId === "string") input.activity?.({ ...base(), type: "item.started", itemType: "tool", itemId: p.toolCallId, title: String(p.toolName ?? "CodeAI"), input: JSON.stringify(p.toolInput ?? {}).slice(0, 32000) });
-        if (frame.event === "tool_use_result" && typeof p.toolCallId === "string") input.activity?.({ ...base(), type: "item.completed", itemType: "tool", itemId: p.toolCallId, ok: p.isError !== true, output: String(p.result ?? "").slice(0, 32000) });
+        if (frame.event === "tool_use_start" && typeof p.toolCallId === "string") input.activity?.({ ...base(), type: "item.started", itemType: "tool", itemId: p.toolCallId, title: String(p.toolName ?? "CodeAI"), input: redactSecretsInText(JSON.stringify(p.toolInput ?? {})).slice(0, 32000) });
+        if (frame.event === "tool_use_update" && typeof p.toolCallId === "string") input.activity?.({ ...base(), type: "item.updated", itemType: "tool", itemId: p.toolCallId });
+        if (frame.event === "tool_use_result" && typeof p.toolCallId === "string") input.activity?.({ ...base(), type: "item.completed", itemType: "tool", itemId: p.toolCallId, ok: p.isError !== true, output: redactSecretsInText(typeof p.result === "string" ? p.result : JSON.stringify(p.result ?? "", null, 2)).slice(0, 32000) });
         if (frame.event === "permission_expired" && typeof p.requestId === "string" && pending.delete(p.requestId)) input.settled?.({ ...base(), type: "request.resolved", requestId: p.requestId, behavior: "deny", source: "unavailable" });
         if (frame.event !== "permission_request") return;
         if (p.sessionId !== sessionId || typeof p.requestId !== "string" || typeof p.toolName !== "string") throw new Error("Invalid permission");
@@ -109,14 +111,9 @@ export async function continueCodeAIChat(input: {
         if (requestId.length > 512 || seen.size >= 2000) throw new Error("Invalid permission count");
         seen.add(requestId); pending.add(requestId);
         const toolInput = p.toolInput && typeof p.toolInput === "object" ? p.toolInput as Record<string, unknown> : {};
-        const questions = p.toolName === "AskUserQuestion" ? parseAskQuestions(toolInput) : null;
-        const command = p.toolName === "Bash" && typeof toolInput.command === "string" ? toolInput.command : undefined;
-        const decision = await input.answer({ ...base(), type: "request.opened", requestId, tool: p.toolName, requestType: questions ? "question" : "permission", summary: JSON.stringify({ tool: p.toolName, input: toolInput }).slice(0, 32000), requiresExplicitApproval: !questions,
-          ...(questions ? { questions } : {}), ...(command ? { commandLine: command } : {}) });
+        const { allow, answers } = await desktopPermission(input.answer, { ...base(), requestId }, p.toolName, toolInput, { allowSession: true, session });
         if (finished || stopping || !pending.delete(requestId)) return;
         input.assert();
-        const answers = questions && decision.behavior === "answer" && decision.message ? questionAnswersById(decision.message, questions.map(question => ({ id: question.question, question }))) : undefined;
-        const allow = questions ? !!answers && Object.keys(answers).length === questions.length : decision.behavior === "allow";
         await input.beforeSend(); if (finished || stopping) return; input.assert();
         send("permission_response", { requestId, decision: allow ? "allow" : "deny", ...(answers && allow ? { updatedInput: { ...toolInput, answers } } : {}) });
         input.settled?.({ ...base(), type: "request.resolved", requestId, behavior: allow ? "allow" : "deny", source: "user" });

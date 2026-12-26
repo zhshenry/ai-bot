@@ -16,6 +16,13 @@ export type AcpAskFinish = (
   always?: boolean,
 ) => RequestOutcome;
 
+export interface CachedAcpToolCall {
+  title?: string;
+  kind?: string;
+  rawInput?: Record<string, unknown>;
+  locations?: unknown[];
+}
+
 export interface AcpTurn {
   turnId: string;
   turn: SendTurnInput;
@@ -39,6 +46,8 @@ export interface AcpTurn {
   asks: Map<string, AcpAskFinish>;
   /** Tool calls started and not yet finished: a tool such as `sleep` sends nothing while it runs. */
   runningTools: Set<string>;
+  /** Metadata cached from `tool_call` / `tool_call_update` to backfill sparse `session/request_permission` payloads. */
+  toolCalls: Map<string, CachedAcpToolCall>;
   unkeyedToolIds: string[];
   endedToolIds: Set<string>;
   interruptTimer: ReturnType<typeof setTimeout> | null;
@@ -83,6 +92,52 @@ export interface AcpSession {
   launchModel?: string;
   /** The effort the session runs: its process's launch argv's, or the last one configureSession applied. */
   effort?: SendTurnInput["effort"];
+}
+
+const MAX_CACHED_TOOL_CALLS = 256;
+
+/** Stores `tool_call` / `tool_call_update` metadata per turn so sparse `session/request_permission` frames retain context. */
+export function rememberToolCall(
+  current: AcpTurn,
+  update: { toolCallId?: unknown; title?: unknown; kind?: unknown; rawInput?: unknown; locations?: unknown },
+): void {
+  if (typeof update.toolCallId !== "string" || !update.toolCallId) return;
+  const previous = current.toolCalls.get(update.toolCallId);
+  if (!previous && current.toolCalls.size >= MAX_CACHED_TOOL_CALLS) {
+    const oldest = current.toolCalls.keys().next().value;
+    if (oldest !== undefined) current.toolCalls.delete(oldest);
+  }
+  const title = typeof update.title === "string" && update.title.trim() ? update.title : previous?.title;
+  const kind = typeof update.kind === "string" && update.kind.trim() ? update.kind : previous?.kind;
+  const rawInput = update.rawInput && typeof update.rawInput === "object" && !Array.isArray(update.rawInput)
+    ? { ...previous?.rawInput, ...(update.rawInput as Record<string, unknown>) }
+    : previous?.rawInput;
+  const locations = Array.isArray(update.locations) && update.locations.length ? update.locations : previous?.locations;
+  current.toolCalls.set(update.toolCallId, {
+    ...(title !== undefined ? { title } : {}),
+    ...(kind !== undefined ? { kind } : {}),
+    ...(rawInput !== undefined ? { rawInput } : {}),
+    ...(locations !== undefined ? { locations } : {}),
+  });
+}
+
+/** Backfills missing metadata on a `session/request_permission` toolCall from the turn's cached `tool_call` updates. */
+export function backfillPermissionToolCall(
+  current: AcpTurn,
+  toolCall: Record<string, any>,
+): Record<string, any> {
+  const id = typeof toolCall.toolCallId === "string" ? toolCall.toolCallId : "";
+  const cached = id ? current.toolCalls.get(id) : undefined;
+  if (!cached) return toolCall;
+  const hasRawInput = toolCall.rawInput && typeof toolCall.rawInput === "object" && !Array.isArray(toolCall.rawInput) && Object.keys(toolCall.rawInput).length > 0;
+  const hasLocations = Array.isArray(toolCall.locations) && toolCall.locations.length > 0;
+  return {
+    ...toolCall,
+    ...(typeof toolCall.title === "string" && toolCall.title.trim() ? {} : cached.title !== undefined ? { title: cached.title } : {}),
+    ...(typeof toolCall.kind === "string" && toolCall.kind.trim() ? {} : cached.kind !== undefined ? { kind: cached.kind } : {}),
+    ...(hasRawInput ? {} : cached.rawInput !== undefined ? { rawInput: cached.rawInput } : {}),
+    ...(hasLocations ? {} : cached.locations !== undefined ? { locations: cached.locations } : {}),
+  };
 }
 
 /** A `tool_call` without a status is pending (ACP's default); a `tool_call_update` without one leaves the call as it was. */

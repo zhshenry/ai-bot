@@ -32,7 +32,7 @@ export function codeAISource(): CodeAISource {
     return { origin: `http://127.0.0.1:${port}`, installation, profile };
   } catch (error) { throw new CodeAIError((error as NodeJS.ErrnoException).code === "ENOENT" ? "offline" : "protocol"); }
 }
-const runtimeSchema = z.object({ runtime: z.literal("electron"), hostname: z.string().min(1), agentEngines: z.array(z.string()).refine(value => value.includes("codeai")), agentSdkVersion: z.string().min(1) });
+const runtimeSchema = z.object({ runtime: z.literal("electron"), hostname: z.string().min(1), agentEngines: z.array(z.string()).refine(value => value.some(name => ["codeai", "claude", "pi"].includes(name))), agentSdkVersion: z.string().regex(/^[a-z\d._+-]{1,80}$/i) });
 const sessionSchema = z.object({ id: z.string().min(1).max(256), name: z.string().nullish(), summary: z.string().nullish(), projectPath: z.string().nullish(), model: z.string().nullish(), agentProvider: z.string().optional(), updatedAt: z.string().nullish(), isInternal: z.boolean().optional(), isSubAgent: z.boolean().optional() });
 const timestampSchema = z.union([z.number().min(-8_640_000_000_000_000).max(8_640_000_000_000_000), z.iso.datetime({ offset: true })])
   .nullish().transform(value => value == null ? undefined : new Date(value).toISOString());
@@ -62,10 +62,16 @@ export class CodeAIApi {
     if (!z.object({ success: z.literal(true) }).safeParse(result).success) throw new CodeAIError("protocol");
   }
   async identity(source: CodeAISource, signal: AbortSignal): Promise<string> {
+    return (await this.fingerprint(source, signal)).identity;
+  }
+  async fingerprint(source: CodeAISource, signal: AbortSignal) {
     const auth = z.object({ authMode: z.enum(["none", "access-key", "oauth"]) }).parse(await this.get(source.origin, "/api/auth/status", signal));
     if (auth.authMode === "oauth") throw new CodeAIError("auth");
     const runtime = runtimeSchema.parse(await this.get(source.origin, "/api/system/runtime", signal));
-    return createHash("sha256").update(JSON.stringify([source.installation, source.profile, runtime.hostname, runtime.agentSdkVersion, auth.authMode])).digest("hex");
+    const digest = (...version: string[]) => createHash("sha256").update(JSON.stringify([source.installation, source.profile, runtime.hostname, ...version, auth.authMode])).digest("hex");
+    const identity = digest();
+    return { identity, agentSdkVersion: runtime.agentSdkVersion,
+      matches: (saved: string) => saved === identity || digest(runtime.agentSdkVersion) === saved || digest("1.6.8") === saved };
   }
   async sessions(origin: string, signal: AbortSignal, project?: string): Promise<CodeAISession[]> {
     const path = project ? "/api/sessions?project=" + encodeURIComponent(project) : "/api/sessions";

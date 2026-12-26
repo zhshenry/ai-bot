@@ -39,8 +39,8 @@ describe("DeepSeek model ids", () => {
     expect(deepseekPickerId('["a",1]')).toBeNull();
   });
 
-  it("ships the three official models with V4-Flash as default", () => {
-    expect(DEEPSEEK_MODELS.default).toBe("deepseek-official/deepseek-v4-flash");
+  it("ships the three official models with current Flash as default", () => {
+    expect(DEEPSEEK_MODELS.default).toBe("deepseek-official/deepseek-flash");
     expect(DEEPSEEK_MODELS.options.map((o) => o.id)).toEqual([
       "deepseek-official/deepseek-v4-flash",
       "deepseek-official/deepseek-flash",
@@ -181,8 +181,8 @@ describe("DeepSeek ACP support", () => {
     expect(deepseekSupport.fallbackModel?.({}, "deepseek-official/deepseek-v4-pro")).toBeNull();
   });
 
-  it("puts the persona ahead of the prompt text", () => {
-    expect(deepseekSupport.buildPromptText?.({ system: "You are Maus.", text: "hi" } as never)).toBe("You are Maus.\n\nhi");
+  it("keeps the persona in the launch overlay, outside the user message", () => {
+    expect(deepseekSupport.buildPromptText?.({ system: "You are Maus.", text: "hi" } as never)).toBe("hi");
     expect(deepseekSupport.buildPromptText?.({ system: "", text: "hi" } as never)).toBe("hi");
   });
 });

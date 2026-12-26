@@ -26,12 +26,18 @@ export function createPeerConnection(deps: { id: DesktopPeerId; supported: boole
   let startup: Promise<void> | undefined;
   let bridge: PeerBridge | undefined, closed = false, pending: { id: string; abort: AbortController } | undefined, problem: DesktopPeerStatus["problem"];
   const cancelled = new Set<string>();
-  const binding = () => existsSync(file) ? bindingSchema.parse(JSON.parse(readFileSync(file, "utf8"))) : undefined;
+  const binding = () => {
+    if (!existsSync(file)) return;
+    const saved = bindingSchema.parse(JSON.parse(readFileSync(file, "utf8")));
+    if (deps.id === "officeace-desktop" && saved.source?.id === deps.id && saved.onDemand === undefined) saved.onDemand = true;
+    return saved;
+  };
+  let cloudAvailable: boolean | undefined;
   const failed = (reason: DesktopPeerStatus["problem"], revision?: string) => {
     problem = reason;
     if (!revision || reason !== "login" && reason !== "account") return;
     const saved = binding();
-    if (saved?.onDemand && saved.revision === revision) writeFileAtomic(file, JSON.stringify({ ...saved, onDemand: undefined }));
+    if (saved?.onDemand && saved.revision === revision) writeFileAtomic(file, JSON.stringify({ ...saved, onDemand: deps.id === "officeace-desktop" ? false : undefined }));
   };
   const source = () => {
     if (deps.discover) return deps.discover();
@@ -69,10 +75,10 @@ export function createPeerConnection(deps: { id: DesktopPeerId; supported: boole
     let saved; try { saved = binding(); } catch { return { supported: deps.supported, configured: true, connected: false, state: "unavailable", problem: "changed" }; }
     let detected: PeerSource | undefined; try { detected = source(); } catch {}
     let onDemand = false;
-    try { onDemand = deps.id !== "officeace-desktop" && !!detected && registered().onDemand === true; } catch {}
+    try { onDemand = !!detected && registered().onDemand === true && (deps.id !== "officeace-desktop" || saved?.source?.id === deps.id && saved.source.executable === detected.executable); } catch {}
     const base = { installed: !!detected, ...(onDemand ? { onDemand: true } : {}), supported: deps.supported, configured: !!saved, desktopConfigured: !!saved?.source || !!saved?.onDemand, connected: false, account: saved?.account, version: detected?.version ?? saved?.source?.version, ...(signin ? { checkin: signin.current() } : {}) };
     if (pending) return { ...base, state: "connecting", requestId: pending.id };
-    try { current(); if (bridge?.alive) return { ...base, connected: true, state: "ready" }; } catch {}
+    try { current(); if (!problem && bridge?.alive) return { ...base, connected: true, state: "ready", ...(cloudAvailable !== undefined ? { cloudAvailable } : {}) }; } catch {}
     if (saved?.onDemand && !onDemand && !problem) return { ...base, state: "unavailable", problem: detected ? "changed" : "offline" };
     if ((!saved?.source || onDemand) && !problem) return { ...base, state: "disconnected" };
     const changed = saved?.source && detected && JSON.stringify(saved.source) !== JSON.stringify(detected);
@@ -80,7 +86,7 @@ export function createPeerConnection(deps: { id: DesktopPeerId; supported: boole
   };
   const enableOnDemand = () => {
     const saved = registered();
-    if (deps.id === "officeace-desktop" || !signin?.configured() && !saved.source) throw new Error("Connect the account first.");
+    if (!signin?.configured() && !saved.source) throw new Error("Connect the account first.");
     source();
     writeFileAtomic(file, JSON.stringify({ ...saved, onDemand: true }));
     problem = undefined;
@@ -103,7 +109,7 @@ export function createPeerConnection(deps: { id: DesktopPeerId; supported: boole
         const previous = binding();
         if (expectedRevision && (registered().revision !== expectedRevision || !previous?.onDemand)) throw new Error("Desktop permission changed.");
         if (previous && previous.account !== value.identity.account) throw new PeerBridgeError("account");
-        const saved = { revision: previous?.revision ?? randomUUID(), host, account: value.identity.account, source: selected, ...(deps.id !== "officeace-desktop" && (onDemand || previous?.onDemand && previous.host === host) ? { onDemand: true } : {}) };
+        const saved = { revision: previous?.revision ?? randomUUID(), host, account: value.identity.account, source: selected, ...(deps.id === "officeace-desktop" || onDemand || previous?.onDemand && previous.host === host ? { onDemand: true } : {}) };
         const old = existsSync(file) ? readFileSync(file) : undefined;
         mkdirSync(deps.dataDir, { recursive: true }); writeFileAtomic(file, JSON.stringify(saved));
         if (!expectedRevision) try {
@@ -111,6 +117,7 @@ export function createPeerConnection(deps: { id: DesktopPeerId; supported: boole
           const result = server ? deps.config.replace(deps.id, spec) : deps.config.add(deps.id, spec);
           if (!("body" in result)) throw new Error("Desktop configuration was not saved.");
         } catch (error) { if (old) writeFileAtomic(file, old); else unlinkSync(file); throw error; }
+        cloudAvailable = value.identity.cloudAvailable;
         bridge?.dispose(); bridge = candidate; candidate = undefined;
       } catch (error) { candidate?.dispose(); if (!abort.signal.aborted && pending?.id === id && !closed) failed(error instanceof PeerBridgeError ? error.problem : "protocol", expectedRevision); }
       finally { if (pending?.id === id) pending = undefined; }

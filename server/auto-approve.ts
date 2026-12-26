@@ -10,6 +10,7 @@ import { failedTurnTool, type FailedTurnTool } from "../shared/failed-turn.ts";
 import { isOutboundTool } from "../shared/outbound.ts";
 import type { ProviderAdapter, RequestOutcome } from "./contracts.ts";
 import { isRideTransaction } from "./ride-mcp.ts";
+import { isHumanOnlyTool } from "./drivers/elicitation.ts";
 
 /** An expired ask must never become a fresh Allow/Deny card. */
 export async function deliverFullAccessApproval(
@@ -63,10 +64,6 @@ export function delegatedApprovalMode(input: {
   return null;
 }
 
-// Tools that ask a person: a malformed AskUserQuestion falls back to the permission path, and approving it runs the tool with
-// no answer ("The user did not answer the questions."), so no mode may answer one.
-const ASKS_A_PERSON = new Set(["askuserquestion", "ask_user", "request_contact_info"]);
-
 // Approve for me allows these names and nothing wider: a page fetch and every other tool stay a prompt.
 const WEB_SEARCH = new Set(["websearch", "web_search", "web-search", "search_web"]);
 
@@ -109,7 +106,7 @@ export function autoVerdict(
     ownFilesRead?: boolean;
   },
 ): AutoVerdict {
-  if (ASKS_A_PERSON.has(bareToolName(tool))) {
+  if (isHumanOnlyTool(tool)) {
     return { approve: null, source: "no-grant" };
   }
   if ((isRideTransaction(tool) || isNativeOfficeWrite(tool))) return { approve: null, source: "transaction-guard" };

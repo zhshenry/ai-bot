@@ -50,7 +50,7 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
         return;
       }
       if (event.key === "Tab") {
-        const controls = dialogRef.current?.querySelectorAll<HTMLElement>("button:not([disabled]), select:not([disabled]), textarea:not([disabled])");
+        const controls = dialogRef.current?.querySelectorAll<HTMLElement>("button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled])");
         if (!controls?.length) { event.preventDefault(); dialogRef.current?.focus(); return; }
         const first = controls[0]!;
         const last = controls[controls.length - 1]!;
@@ -136,9 +136,9 @@ export function ConfirmDialogCard({
           <h2 id="confirm-dialog-title" className="text-[15px] font-semibold text-ink">
             {title}
           </h2>
-          <p id="confirm-dialog-body" className="mt-1.5 text-[13px] leading-relaxed text-ink-secondary">
+          <div id="confirm-dialog-body" className="mt-1.5 text-[13px] leading-relaxed text-ink-secondary">
             {body}
-          </p>
+          </div>
         </div>
       </div>
       <div className="mt-5 flex justify-end gap-2">

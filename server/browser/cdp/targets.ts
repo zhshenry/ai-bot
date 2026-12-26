@@ -3,6 +3,7 @@
 // used under the MIT License (third_party/t3-code/LICENSE). Modified: renamed
 // globals.
 
+import { fetchCoordinator, type FetchPolicy } from "./fetch-coordinator.ts";
 import type { CdpSession } from "./connection.ts";
 import { isGone } from "./errors.ts";
 import { WORLD_NAME } from "./frames.ts";
@@ -54,6 +55,7 @@ export interface TargetSetup {
   interceptFileChooser: boolean;
   /** Tabs hold HTTP authentication challenges for an answer (AuthChallenges) instead of failing them. */
   handleAuth?: boolean;
+  fetchPolicy?: FetchPolicy;
   /** Headless: passkey requests end at once as unavailable, as a dismissed passkey sheet does (./passkeys.ts). */
   noPasskeys?: boolean;
 }
@@ -74,7 +76,12 @@ export async function setUpDocumentSession(session: CdpSession, setup: TargetSet
   ];
   if (setup.identity) calls.push(session.send("Emulation.setUserAgentOverride", { ...setup.identity }));
   if (isPage && setup.focusEmulation) calls.push(session.send("Emulation.setFocusEmulationEnabled", { enabled: true }));
-  if (isPage && setup.handleAuth) calls.push(session.send("Fetch.enable", { patterns: AUTH_PATTERNS, handleAuthRequests: true }));
+  if (setup.fetchPolicy) {
+    await Promise.all(calls);
+    await session.send("Fetch.enable", { patterns: [{ urlPattern: "*", requestStage: "Request" }], handleAuthRequests: !!setup.handleAuth });
+    await session.send("Network.setBypassServiceWorker", { bypass: true });
+    await session.send("Network.setCacheDisabled", { cacheDisabled: true });
+  } else if (isPage && setup.handleAuth) calls.push(session.send("Fetch.enable", { patterns: AUTH_PATTERNS, handleAuthRequests: true }));
   // A Chrome without the WebAuthn domain still opens its pages: their passkey requests are then left as they were.
   if (isPage && setup.noPasskeys) for (const [method, params] of NO_PASSKEY_COMMANDS) void session.send(method, params).catch(() => {});
   calls.push(
@@ -82,6 +89,7 @@ export async function setUpDocumentSession(session: CdpSession, setup: TargetSet
     session.send("Page.addScriptToEvaluateOnNewDocument", { source: BOOTSTRAP, worldName: WORLD_NAME, runImmediately: true }),
     session.send("Target.setAutoAttach", AUTO_ATTACH),
   );
+  if (setup.fetchPolicy) await Promise.all(calls);
   const released = session.send("Runtime.runIfWaitingForDebugger");
   const results = await Promise.allSettled([...calls, released]);
   const failed = results.find((result): result is PromiseRejectedResult => result.status === "rejected");
@@ -89,7 +97,13 @@ export async function setUpDocumentSession(session: CdpSession, setup: TargetSet
 }
 
 /** Workers get the identity, and nothing else, before their first line runs. */
-export function setUpWorkerSession(session: CdpSession, identity: IdentityOverride | null): void {
+export function setUpWorkerSession(session: CdpSession, identity: IdentityOverride | null, policy?: FetchPolicy): void {
+  if (policy) {
+    fetchCoordinator(session, policy, true);
+    void session.send("Fetch.enable", { patterns: [{ urlPattern: "*", requestStage: "Request" }] })
+      .then(() => setUpWorkerSession(session, identity)).catch(() => {});
+    return;
+  }
   if (identity) {
     void session.send("Emulation.setUserAgentOverride", { ...identity }).catch(() => {});
     void session.send("Network.setUserAgentOverride", { ...identity }).catch(() => {});

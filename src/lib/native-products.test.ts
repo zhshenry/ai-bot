@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { nativeApp } from "../../shared/native-cli";
-import { nativeTaskDefaults } from "../../shared/native-products";
+import { nativeProductRoutes, nativeTaskDefaults } from "../../shared/native-products";
 import type { InstanceInfo } from "@/state/store";
 import { nativeProducts } from "./native-products";
 
@@ -14,8 +14,16 @@ it("keeps each product stable with no engine installed", () => {
     ["Claude Code", ["claude", "claude-desktop"]], ["Codex", ["codex", "codex-desktop"]],
     ["Grok Build", ["grok", "cursor-desktop"]], ["pi CLI", ["pi"]],
     ["DeepSeek Harness", ["deepseek", "deepseek-desktop"]], ["Hermes CLI", ["hermes"]],
-    ["TRAE CN", ["trae-cn"]], ["Qoder CN", ["qoder-cn"]], ["WorkBuddy", ["workbuddy-code"]],
+    ["TRAE CN", ["trae-cn"]], ["Qoder CN", ["qoder-cn"]], ["WorkBuddy Code", ["workbuddy-code"]],
   ]);
+});
+
+it("keeps WorkBuddy Code independent from the desktop app even when both are connected", () => {
+  const ids = ["workbuddy-desktop", "workbuddy-code"];
+  expect(nativeProducts([instance("workbuddy-code", true)]).find(p => p.id === "workbuddy-code")?.external).toBeUndefined();
+  expect(nativeTaskDefaults(ids)).not.toContain("WorkBuddy=workbuddy-code");
+  expect(nativeProductRoutes(ids).get("auto:workbuddy-code")).toBe("workbuddy-code");
+  expect(nativeProductRoutes(["workbuddy-desktop"]).has("auto:workbuddy-code")).toBe(false);
 });
 
 it.each([["claude", "claude-desktop"], ["codex", "codex-desktop"], ["grok", "cursor-desktop"], ["deepseek", "deepseek-desktop"]])(

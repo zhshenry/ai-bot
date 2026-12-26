@@ -2,6 +2,7 @@ import type { ConnectorId } from "../../shared/connector-packages.ts";
 import type { Declaration } from "./format.ts";
 
 export interface ActiveConnector {
+  version?: string;
   instance: string;
   tools: readonly string[];
   config: Declaration;

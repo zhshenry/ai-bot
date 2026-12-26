@@ -90,6 +90,13 @@ export function decodePiFrame(line: string, chunks: PiRpcChunks): Record<string,
 }
 
 const PI_MAX_LINE = PiRpcChunks.MAX_BYTES;
+function oversizedTool(line:string) {
+  const head=line.slice(0,1024);
+  const id=/"toolCallId"\s*:\s*"([\w.:-]{1,160})"/.exec(head)?.[1];
+  if(id && /^\s*\{\s*"type"\s*:\s*"tool_execution_end"/.test(head)) return JSON.stringify({
+    type:"tool_execution_end",toolCallId:id,isError:true,result:{text:"Pi tool response exceeded the stream limit."},
+  });
+}
 
 export function piLineReader(onLine: (line: string) => boolean | void): (chunk: string) => void {
   let buf = "";
@@ -104,10 +111,12 @@ export function piLineReader(onLine: (line: string) => boolean | void): (chunk: 
         dropping = false;
         continue;
       }
-      if (line.length > PI_MAX_LINE || !line.trim()) continue;
+      if (line.length > PI_MAX_LINE) { const end=oversizedTool(line); if(end) onLine(end); continue; }
+      if (!line.trim()) continue;
       if (onLine(line)) return;
     }
     if (buf.length > PI_MAX_LINE) {
+      const end=oversizedTool(buf); if(end) onLine(end);
       buf = "";
       dropping = true;
     }

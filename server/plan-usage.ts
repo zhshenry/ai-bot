@@ -1,4 +1,5 @@
 
+import { fetchJson, clearUsageGuards, usageGuard, planTransport, codexUsage, grokUsage, refreshGrok } from "./plan-usage-runtime.ts";
 import { createHash } from "node:crypto";
 import { readFileSync, statSync } from "node:fs";
 import { homedir } from "node:os";
@@ -6,110 +7,17 @@ import { join } from "node:path";
 import type { InstanceConfigMap } from "./contracts.ts";
 import { resolveClaudeConfigDir } from "./drivers/claude.ts";
 import { codexHome } from "./drivers/codex-identity.ts"; import { chatgptAccountHome, chatgptAccountSignsInByDevice } from "./drivers/codex-account-home.ts";
+import { nativeApp, isNativeConnection } from "../shared/native-cli.ts";
+import { localConnectorGuard, onLocalConnectionChange } from "./desktop-apps/connector.ts";
+import { trackConnectorWork } from "./connector-packages/activity.ts";
 import { codexHasCredits } from "./codex-credits.ts";
 
 import { harnessHome } from "./env-path.ts";
 
-export type PlanDriver = "claude" | "codex" | "grok" | "opencode";
-
-export interface PlanWindow {
-  available: boolean;
-  remainingPercent: number | null;
-  usedPercent: number | null;
-  resetsAt: string | null;
-}
-
-/** Money in the provider's minor units: 4631 with exponent 2 is 46.31. */
-export interface PlanSpend {
-  usedMinor: number;
-  limitMinor: number;
-  currency: string;
-  exponent: number;
-}
-
-export interface PlanExtra {
-  label: string;
-  remainingPercent: number;
-  usedPercent: number;
-  resetsAt: string | null;
-  /** The amounts behind the percent, on a budget in money. */
-  spend?: PlanSpend;
-}
-
-export interface PlanModelUsage {
-  name: string;
-  windows: PlanExtra[];
-}
-
-export interface PlanWindows {
-  plan: string | null;
-  fiveHour: PlanWindow;
-  weekly: PlanWindow;
-  extra: PlanExtra[];
-  models: PlanModelUsage[];
-  codexCredits?: true; // Codex only: the ChatGPT account has credits to spend past a full window, or has no limit
-}
-
-export interface PlanProviderRow extends PlanWindows {
-  id: string;
-  name: string;
-  driver: string;
-  ok: boolean;
-  error: string | null;
-}
-
-export interface PlanUsageReport {
-  fetchedAt: string;
-  providers: PlanProviderRow[];
-}
-
-export interface PlanAccount {
-  id: string;
-  name: string;
-  driver: PlanDriver;
-  environment: Record<string, string | undefined>;
-  configDir?: string;
-  /** No usage reading: a ChatGPT plan signed in through AI Bot has no CLI login on disk, and a Claude instance whose config sets `usageMeter: false` keeps its login unread (a refused turn still fails over). */
-  noUsage?: true;
-  }
-
-export interface PlanCredential {
-  token: string | null;
-  accountId: string | null;
-  expired: boolean;
-}
-
-export interface CredentialReader {
-  read(account: PlanAccount): PlanCredential | Promise<PlanCredential>;
-}
-
-export interface PlanResponse {
-  ok: boolean;
-  status: number;
-  text(): Promise<string>;
-}
-
-export type PlanFetch = (
-  url: string,
-  init: { headers: Record<string, string>; signal: AbortSignal; method?: "POST"; body?: string; redirect?: "manual" },
-) => Promise<PlanResponse>;
-
-export interface PlanUsageDeps {
-  fetch: PlanFetch;
-  credentials: CredentialReader;
-  now?: () => number;
-  timeoutMs?: number;
-}
-
-export interface CredentialSource {
-  readText: (path: string) => string | null;
-  env?: NodeJS.ProcessEnv;
-  now?: () => number;
-  readClaudeKeychain?: (service: string) => string | null | Promise<string | null>;
-}
+import type { PlanDriver, PlanWindow, PlanSpend, PlanExtra, PlanModelUsage, PlanWindows, PlanProviderRow, PlanUsageReport, PlanAccount, PlanCredential, CredentialReader, PlanFetch, PlanUsageDeps, CredentialSource } from "./plan-usage-types.ts";
+export type * from "./plan-usage-types.ts";
 
 const PROVIDER_TIMEOUT_MS = 8_000;
-const PLAN_USAGE_CACHE_MS = 45_000;
 const CREDENTIAL_READ_MAX_BYTES = 1_000_000;
 const CLAUDE_KEYCHAIN_SERVICE = "Claude Code-credentials";
 const CLAUDE_MODEL_FAMILIES = ["opus", "sonnet", "haiku"];
@@ -145,6 +53,8 @@ export function planAccountsFromInstances(instances: InstanceConfigMap, env: Nod
   for (const [id, entry] of Object.entries(instances)) {
     const driver = DRIVER_OF[entry.driver];
     if (!driver) continue;
+    const native = nativeApp(id, entry.driver);
+    if (native && isNativeConnection(entry.driver, entry.config) && (entry.cliConnected === false || entry.enabled === false)) continue;
     const config = asRecord(entry.config), configDir = typeof config?.configDir === "string" ? config.configDir : undefined;
     const ownCodexHome = driver === "codex" && chatgptAccountSignsInByDevice(config, env);
     accounts.push({
@@ -152,6 +62,8 @@ export function planAccountsFromInstances(instances: InstanceConfigMap, env: Nod
       name: entry.displayName?.trim() || PRODUCT_NAME[driver],
       driver,
       environment: { ...entry.environment, ...(ownCodexHome ? { CODEX_HOME: chatgptAccountHome(id) } : {}) },
+      ...(native && entry.cliConnected && isNativeConnection(entry.driver, entry.config)
+        ? { cli: typeof config?.cli === "string" && config.cli.trim() || native.command } : {}),
       ...(configDir ? { configDir } : {}),
       // Reading ~/.codex/auth.json for a browser-signed ChatGPT plan would report (and hold it on) another account's limit.
       ...((config?.authMode === "chatgpt-plan" && !ownCodexHome) || (driver === "claude" && config?.usageMeter === false) ? { noUsage: true as const } : {}),
@@ -190,13 +102,14 @@ export function parseClaudeUsage(body: unknown): PlanWindows {
 }
 
 export function parseCodexUsage(body: unknown): PlanWindows {
-  const root = asRecord(body);
-  const assigned = assignDurationWindows(durationWindows(root?.rate_limit));
+  const envelope = asRecord(body);
+  const root = asRecord(envelope?.rateLimits) ?? envelope;
+  const assigned = assignDurationWindows(durationWindows(root?.rate_limit ?? root));
   const models: PlanModelUsage[] = [];
   const extra = [...assigned.extra];
   if (root) collectCodexNamedLimits(root, models, extra);
   sortModelWindows(models);
-  return { ...assigned, extra, models, plan: planLabel(root?.plan_type ?? root?.plan), ...(codexHasCredits(root?.credits) ? { codexCredits: true as const } : {}) };
+  return { ...assigned, extra, models, plan: planLabel(root?.plan_type ?? root?.planType ?? root?.plan), ...(codexHasCredits(root?.credits) ? { codexCredits: true as const } : {}) };
 }
 
 export function parseGrokUsage(credits: unknown, billing?: unknown, settings?: unknown): PlanWindows {
@@ -282,15 +195,21 @@ export function defaultCredentialReader(env: NodeJS.ProcessEnv = process.env): C
 
 export async function fetchPlanUsage(accounts: PlanAccount[], deps: PlanUsageDeps): Promise<PlanUsageReport> {
   const now = deps.now?.() ?? Date.now();
-  const providers = (await Promise.all(accounts.filter((account) => !account.noUsage).map((account) => fetchProvider(account, deps)))).filter((row) => row !== null);
+  const providers = (await Promise.all(accounts.filter(account => !account.noUsage).map(async account => {
+    if (!account.cli || !nativeApp(account.id)) return fetchProvider(account, deps);
+    const valid = localConnectorGuard(account.id, "session");
+    if (!valid()) return null;
+    const row = await trackConnectorWork(account.id, fetchProvider(account, deps));
+    return valid() ? row : null;
+  }))).filter(row => row !== null);
   return { fetchedAt: new Date(now).toISOString(), providers };
 }
 
-let cachedReport: { at: number; key: string; accounts: Set<string>; report: PlanUsageReport } | null = null;
-
 export function clearPlanUsageCache(): void {
-  cachedReport = null;
+  clearUsageGuards();
 }
+
+onLocalConnectionChange(clearPlanUsageCache);
 
 export async function loadPlanUsage(input: {
   accounts: PlanAccount[];
@@ -302,19 +221,13 @@ export async function loadPlanUsage(input: {
   timeoutMs?: number;
 }): Promise<PlanUsageReport> {
   const now = input.now ?? Date.now();
-  const key = planUsageCacheKey(input.accounts);
-  if (!input.refresh && cachedReport && now - cachedReport.at < PLAN_USAGE_CACHE_MS) { // a read of more accounts serves a caller that asks for some of them (the limit clock)
-    if (cachedReport.key === key) return cachedReport.report;
-    if (input.accounts.every((account) => cachedReport!.accounts.has(planUsageCacheKey([account])))) return { ...cachedReport.report, providers: cachedReport.report.providers.filter((row) => input.accounts.some((account) => account.id === row.id)) };
-  }
-  const report = await fetchPlanUsage(input.accounts, {
+  return fetchPlanUsage(input.accounts, {
     fetch: input.fetch ?? ((url, init) => globalThis.fetch(url, init)),
+    native: true, refresh: input.refresh, defaultTransport: !input.fetch,
     credentials: input.credentials ?? defaultCredentialReader(input.env),
     now: () => now,
     timeoutMs: input.timeoutMs,
   });
-  cachedReport = { at: now, key, accounts: new Set(input.accounts.map((account) => planUsageCacheKey([account]))), report };
-  return report;
 }
 
 function closedWindow(): PlanWindow {
@@ -417,8 +330,8 @@ function claudeRoot(body: unknown): Record<string, unknown> | null {
   const root = asRecord(body);
   if (!root) return null;
   if ("five_hour" in root || "seven_day" in root) return root;
-  const nested = asRecord(root.usage) ?? asRecord(root.windows);
-  if (nested && ("five_hour" in nested || "seven_day" in nested)) return nested;
+  const nested = asRecord(root.usage) ?? asRecord(root.windows) ?? asRecord(root.limits);
+  if (nested && ("five_hour" in nested || "seven_day" in nested)) return { ...root, ...nested };
   return root;
 }
 
@@ -488,7 +401,7 @@ export function claudeHasExtraUsageRoom(row: Pick<PlanProviderRow, "driver" | "f
 /** A plan with no rolling windows lives on its monthly budget (Claude Enterprise); on others that budget is the extra usage
  * bought on top of them. */
 function readClaudeBudget(root: Record<string, unknown>, hasWindows: boolean): PlanExtra | null {
-  return readSpendBudget(root.spend) ?? readExtraUsage(root.extra_usage, hasWindows ? EXTRA_USAGE : MONTHLY_SPEND);
+  return readSpendBudget(root.spend ?? root.spend_control) ?? readExtraUsage(root.extra_usage, hasWindows ? EXTRA_USAGE : MONTHLY_SPEND);
 }
 
 function claudeExtraLabel(key: string): string {
@@ -535,14 +448,14 @@ interface DurationWindow {
 function readDurationWindow(value: unknown): DurationWindow | null {
   const record = asRecord(value);
   if (!record) return null;
-  const used = finiteNumber(record.used_percent);
+  const used = finiteNumber(record.used_percent ?? record.usedPercent);
   let seconds = finiteNumber(record.limit_window_seconds);
   if (seconds == null) {
-    const minutes = finiteNumber(record.window_minutes);
+    const minutes = finiteNumber(record.window_minutes ?? record.windowDurationMins);
     if (minutes != null) seconds = minutes * 60;
   }
   if (used == null || seconds == null || seconds <= 0) return null;
-  return { used, seconds, resetsAt: isoOrNull(record.reset_at ?? record.resetAt) };
+  return { used, seconds, resetsAt: isoOrNull(record.reset_at ?? record.resetAt ?? record.resetsAt) };
 }
 
 function durationWindows(node: unknown): DurationWindow[] {
@@ -550,7 +463,7 @@ function durationWindows(node: unknown): DurationWindow[] {
   if (!record) return [];
   const source = asRecord(record.rate_limit) ?? record;
   const windows: DurationWindow[] = [];
-  for (const key of ["primary_window", "secondary_window"]) {
+  for (const key of ["primary_window", "secondary_window", "primary", "secondary"]) {
     const window = readDurationWindow(source[key]);
     if (window) windows.push(window);
   }
@@ -663,7 +576,7 @@ function readGrokSample(body: unknown): GrokSample | null {
   const root = asRecord(body);
   if (!root) return null;
   const config = asRecord(root.config) ?? root;
-  let used = finiteNumber(config.creditUsagePercent);
+  let used = finiteNumber(config.creditUsagePercent ?? config.usedPercent ?? config.usagePercent);
   if (used == null) {
     const cap = finiteNumber(asRecord(config.onDemandCap)?.val ?? config.onDemandCap);
     const spent = finiteNumber(asRecord(config.onDemandUsed)?.val ?? config.onDemandUsed);
@@ -673,7 +586,7 @@ function readGrokSample(body: unknown): GrokSample | null {
   const period = asRecord(config.currentPeriod);
   const type = period?.type ?? period?.period ?? config.period ?? config.interval;
   const start = period?.start ?? period?.periodStart;
-  const end = period?.end ?? period?.periodEnd ?? config.billingPeriodEnd ?? root.billingPeriodEnd;
+  const end = config.resetsAt ?? period?.end ?? period?.periodEnd ?? config.billingPeriodEnd ?? root.billingPeriodEnd;
   const startMs = timeMs(start);
   const endMs = timeMs(end);
   const seconds = startMs != null && endMs != null && endMs > startMs ? (endMs - startMs) / 1000 : null;
@@ -684,18 +597,7 @@ function grokPlan(settings: unknown): string | null {
   const root = asRecord(settings);
   if (!root) return null;
   const nested = asRecord(root.settings);
-  return planLabel(nested?.subscription_tier_display ?? root.subscription_tier_display);
-}
-
-function planUsageCacheKey(accounts: PlanAccount[]): string {
-  return accounts.map((account) => {
-    const environment = Object.entries(account.environment)
-      .filter((entry): entry is [string, string] => typeof entry[1] === "string")
-      .sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0))
-      .map(([name, value]) => `${name}=${value}`)
-      .join("\n");
-    return [account.id, account.driver, account.name, account.configDir ?? "", environment, account.noUsage ? "no-usage" : "usage"].join("\u0000");
-  }).join("\n");
+  return planLabel(nested?.subscription_tier_display ?? root.subscription_tier_display ?? root.plan);
 }
 
 function claudeCredentialFromText(text: string | null, now: number): PlanCredential {
@@ -771,6 +673,7 @@ function readCodexCredential(
   if (!home) return missingCredential();
   const root = asRecord(parseJson(readText(join(home, "auth.json"))));
   if (!root) return missingCredential();
+  if ((secretString(root.OPENAI_API_KEY) && !root.tokens) || root.auth_mode === "apikey") return { ...missingCredential(), channel: "api-key" };
   const tokens = asRecord(root.tokens);
   const token = secretString(tokens?.access_token) ?? secretString(root.access_token);
   if (!token) return missingCredential();
@@ -781,14 +684,15 @@ function readCodexCredential(
 }
 
 interface GrokCandidate {
+  accountId: string | null;
   token: string;
   expiresAt: number | null;
 }
 
 function grokCandidate(record: Record<string, unknown>): GrokCandidate | null {
-  const token = secretString(record.access_token) ?? secretString(record.key);
+  const token = secretString(record.access_token) ?? secretString(record.accessToken) ?? secretString(record.key);
   if (!token) return null;
-  return { token, expiresAt: timeMs(record.expires_at ?? record.expiresAt) };
+  return { token, accountId: secretString(record.user_id ?? record.userId), expiresAt: timeMs(record.expires_at ?? record.expiresAt) };
 }
 
 function readGrokCredential(
@@ -799,14 +703,16 @@ function readGrokCredential(
   const rootDir = env.GROK_HOME?.trim() || harnessHome("grok", env);
   const root = asRecord(parseJson(readText(join(rootDir, "auth.json"))));
   if (!root) return missingCredential();
-  const direct = grokCandidate(root);
+  const preferred = Object.entries(root).filter(([k]) => /^https:\/\/auth\.x\.ai(?:[/:]|$)/.test(k));
+  if (!preferred.length && root["cursor::session"]) return { ...missingCredential(), channel: "grok-cli" };
+  const direct = preferred.length ? null : grokCandidate(root);
   if (direct) {
     if (direct.expiresAt != null && direct.expiresAt <= now) return expiredCredential();
-    return { token: direct.token, accountId: null, expired: false };
+    return { token: direct.token, accountId: direct.accountId, expired: false };
   }
   let sawExpired = false;
   let best: GrokCandidate | null = null;
-  for (const value of Object.values(root)) {
+  for (const [, value] of preferred.length ? preferred : Object.entries(root).filter(([k]) => !k.includes("://") && !k.includes("::"))) {
     const record = asRecord(value);
     if (!record) continue;
     const candidate = grokCandidate(record);
@@ -819,7 +725,7 @@ function readGrokCredential(
     const stamp = candidate.expiresAt ?? Number.NEGATIVE_INFINITY;
     if (!best || stamp >= bestStamp) best = candidate;
   }
-  if (best) return { token: best.token, accountId: null, expired: false };
+  if (best) return { token: best.token, accountId: best.accountId, expired: false, ...(best.expiresAt && best.expiresAt <= now + 300000 ? { refreshSoon: true } : {}) };
   return sawExpired ? expiredCredential() : missingCredential();
 }
 
@@ -888,48 +794,43 @@ async function fetchProvider(account: PlanAccount, deps: PlanUsageDeps): Promise
   } catch {
     return account.driver === "opencode" ? null : errorRow(account, signInAgain(account.driver));
   }
-  if (credential.expired || !credential.token) return account.driver === "opencode" && !credential.expired ? null : errorRow(account, signInAgain(account.driver));
+  const fresh = (local: PlanUsageDeps) => readProvider(account, credential, local);
+  if (!deps.native) return fresh(deps);
   try {
+    const dir = account.driver === "claude" && deps.defaultTransport ? resolveClaudeConfigDir(account.configDir, { ...process.env, ...account.environment }) : undefined;
+    return await usageGuard(account, credential, deps.defaultTransport ? { ...deps, fetch: planTransport(account, dir) } : deps, fresh);
+  } catch { return errorRow(account, couldNotReach(account.driver)); }
+}
+
+async function readProvider(account: PlanAccount, credential: PlanCredential, deps: PlanUsageDeps) {
+  const unavailable = () => errorRow(account, signInAgain(account.driver));
+  try {
+    if (credential.channel === "api-key") return errorRow(account, "API Key · Pay as you go");
+    if (account.driver === "grok" && deps.native && account.cli && (credential.expired || credential.refreshSoon)) {
+      credential = await refreshGrok(account, deps).catch(() => null) ?? credential;
+    }
+    if (credential.channel === "grok-cli") {
+      const usage = deps.native && await grokUsage(account, deps);
+      const windows = parseGrokUsage(usage?.usage ?? usage, undefined, usage);
+      return windows.fiveHour.available || windows.weekly.available || windows.extra.length ? okRow(account, windows) : errorRow(account, unexpectedUsage("grok"));
+    }
+    if (account.driver === "codex" && deps.native) {
+      const live = await codexUsage(account, false, deps);
+      if (live) return okRow(account, parseCodexUsage(live));
+      if (credential.token && !credential.expired) {
+        const result = await fetchCodex(account, credential.token, credential.accountId, deps);
+        if (result.error !== signInAgain("codex")) return result;
+      }
+      const rpc = await codexUsage(account, true, deps);
+      return rpc ? okRow(account, parseCodexUsage(rpc)) : unavailable();
+    }
+    if (credential.expired || !credential.token) return account.driver === "opencode" && !credential.expired ? null : unavailable();
     if (account.driver === "claude") return await fetchClaude(account, credential.token, deps);
     if (account.driver === "codex") return await fetchCodex(account, credential.token, credential.accountId, deps);
     if (account.driver === "opencode") return await fetchOpenCode(account, credential.token, deps);
-    return await fetchGrok(account, credential.token, deps);
+    return await fetchGrok(account, credential.token, deps, credential.accountId);
   } catch {
     return errorRow(account, couldNotReach(account.driver));
-  }
-}
-
-interface HttpResult {
-  status: number;
-  ok: boolean;
-  body: unknown;
-}
-
-async function fetchJson(
-  fetchImpl: PlanFetch,
-  url: string,
-  headers: Record<string, string>,
-  timeoutMs: number,
-): Promise<HttpResult> {
-  try {
-    const response = await fetchImpl(url, { headers, signal: AbortSignal.timeout(timeoutMs) });
-    let text = "";
-    try {
-      text = await response.text();
-    } catch {
-      text = "";
-    }
-    let body: unknown = null;
-    if (text.trim()) {
-      try {
-        body = JSON.parse(text) as unknown;
-      } catch {
-        body = null;
-      }
-    }
-    return { status: response.status, ok: response.ok, body };
-  } catch {
-    return { status: 0, ok: false, body: null };
   }
 }
 
@@ -969,10 +870,11 @@ async function fetchCodex(
   return okRow(account, parseCodexUsage(result.body));
 }
 
-async function fetchGrok(account: PlanAccount, token: string, deps: PlanUsageDeps): Promise<PlanProviderRow> {
+async function fetchGrok(account: PlanAccount, token: string, deps: PlanUsageDeps, userId: string | null): Promise<PlanProviderRow> {
   const headers = {
     Authorization: `Bearer ${token}`,
     Accept: "application/json",
+    ...(userId ? { "x-userid": userId } : {}),
     "X-XAI-Token-Auth": "xai-grok-cli",
   };
   const timeout = deps.timeoutMs ?? PROVIDER_TIMEOUT_MS;

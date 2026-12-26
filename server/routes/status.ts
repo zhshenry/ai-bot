@@ -11,6 +11,11 @@ import { editionForMembers, editionStatus, entitled } from "../deployment-policy
 import { reportableServerVersion } from "../environment.ts";
 import { fleetAvailable, fleetRequest, fleetSocketPath } from "../fleet-client.ts";
 import { noteKeyAccepted, noteKeyRejected } from "../key-rejections.ts";
+import { loadDeepSeekUsage } from "../deepseek-usage.ts";
+import { nativeCliEnvironment } from "../native-cli-environment.ts";
+import { isNativeConnection } from "../../shared/native-cli.ts";
+import { localConnectorGuard } from "../desktop-apps/connector.ts";
+import { trackConnectorWork } from "../connector-packages/activity.ts";
 import { loadPlanUsage, planAccountsFromInstances } from "../plan-usage.ts";
 import { checkProviderKey, PROVIDER_KEY_KINDS, providerBaseUrl, type ProviderKeyKind } from "../provider-key-check.ts";
 import type { Store } from "../store.ts";
@@ -130,6 +135,22 @@ export function createStatusRoutes(deps: StatusRouteDeps): RouteHandler {
       const limit = parsedLimit;
       flushNativeLog(threadId);
       return json(res, 200, readThreadEvents({ eventsDir: EVENTS_DIR, nativeDir: NATIVE_DIR, threadId, limit }));
+    }
+
+    if(method==="GET" && path==="/api/deepseek-usage"){
+      res.setHeader("cache-control","no-store");
+      const id=url.searchParams.get("application");
+      if(!auth.scopes.includes("admin") || (id!=="deepseek" && id!=="deepseek-desktop")) return json(res,403,{error:"Unavailable"});
+      const entry=instanceConfigs(cfg)[id];
+      const valid=localConnectorGuard(id,"session");
+      if(!valid() || entry?.driver!=="deepseekAgent" || !entry.cliConnected || entry.enabled===false || !isNativeConnection(entry.driver,entry.config))
+        return json(res,409,{error:"Not connected"});
+      const before=JSON.stringify(entry.environment);
+      const balance=await trackConnectorWork(id, loadDeepSeekUsage(nativeCliEnvironment(entry.environment),url.searchParams.get("refresh")==="1"));
+      const current=instanceConfigs(cfg)[id];
+      if(!valid() || !current?.cliConnected || current.enabled===false || current.driver!=="deepseekAgent" ||
+         !isNativeConnection(current.driver,current.config) || JSON.stringify(current.environment)!==before) return json(res,409,{error:"Connection changed"});
+      return json(res,200,balance);
     }
 
     // Subscription windows (5-hour and weekly). Unlisted, so it stays admin.

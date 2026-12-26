@@ -3,7 +3,7 @@ import { Globe, Terminal } from "lucide-react";
 import { t } from "@/lib/i18n";
 import type { HostedApp } from "@/lib/hosted-mcp-apps";
 import { AppDetailSection } from "./AppDetailSection";
-import { CapabilityLine, ConnectionList, ConnectionRow, ConnectionTips } from "./DesktopConnections";
+import { CapabilityLine, ConnectionBlock, ConnectionList, ConnectionTips } from "./DesktopConnections";
 import { isRemoteMcpListing, type McpServerListing } from "./mcp-draft";
 
 export function McpAppDetails({ page, app, server, connected, label, attention, pending, restriction, children }: {
@@ -20,12 +20,12 @@ export function McpAppDetails({ page, app, server, connected, label, attention, 
       <CapabilityLine title={capability} line={t(app?.description ?? "apps.detail.mcpCapabilities")} />
     </AppDetailSection>
     <AppDetailSection kind="status">
-      <ConnectionList connector>
-        <ConnectionRow icon={local ? Terminal : Globe} stacked title={t(local ? "mcpDetail.local" : "mcpDetail.remote")}
+      <ConnectionList>
+        <ConnectionBlock kind="mcp" icon={local ? Terminal : Globe} title={t(local ? "mcpDetail.local" : "mcpDetail.remote")} connector
           label={label} tone={pending ? "progress" : attention ? "attention" : connected ? "ready" : "neutral"} notice={restriction}>
-          {app && server && <p>{t("mcp.field.name")} · <bdi>{server.name}</bdi></p>}
-          <p className="break-all">{endpoint}</p>
-        </ConnectionRow>
+          {app && server && <p className="connection-value-body">{t("mcp.field.name")} · <bdi>{server.name}</bdi></p>}
+          <p className="connection-value-body break-all">{endpoint}</p>
+        </ConnectionBlock>
       </ConnectionList>
       {children}
     </AppDetailSection>

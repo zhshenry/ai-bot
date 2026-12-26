@@ -2,11 +2,15 @@
 // forward it), and OPENAI_API_KEY makes provider:auto resolve to OpenRouter without its key ("HTTP 401:
 // Missing Authentication header"), so injects write providers.<host> and set_model `custom:<host>:<model>`.
 import { accessSync, constants, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import { homedir } from "node:os";
+import { tmpdir } from "node:os";
+import { mkdtempSync, rmSync } from "node:fs";
+import { hermesDirectory, nativeCredentials } from "../../native-cli-account.ts";
+import { hermesDecision, hermesPermission, hermesTool, removeTemporaryHermesSession } from "./hermes-dialect.ts";
 import { join } from "node:path";
 import { parse as parseYaml } from "yaml";
 
-import type { ModelCatalog } from "../../contracts.ts";
+import type { ModelCatalog, SendTurnInput } from "../../contracts.ts";
+import { acpCarriesCommand } from "../permission-command.ts";
 import { findCliCandidates, harnessHome, resolveCliSpawn, splitCliString, whichWin } from "../../env-path.ts";
 import { killCliTree, resolveCli, spawnCli } from "../../procs.ts";
 import { decodeInjectId, hostApiKey, INJECT_SEP, localHost, mergeLocalInject } from "../local-inject.ts";
@@ -280,12 +284,15 @@ export async function fetchHermesAcpModels(
 ): Promise<{ id: string; label: string; custom: true }[]> {
   return await new Promise((resolve) => {
     let child: ReturnType<typeof spawnCli>;
+    const cwd=mkdtempSync(join(tmpdir(),"aibot-hermes-probe-"));
+    const clean=()=>{try{rmSync(cwd,{recursive:true,force:true});}catch{}};
     try {
       // Resolved on the supplied PATH (Windows npm shims), then spawned by spawnCli, which resolves on the app's.
       const resolved = resolveCli(cli, ["acp"], env as NodeJS.ProcessEnv);
-      child = spawnCli(resolved.command, resolved.args, { stdio: ["pipe", "pipe", "ignore"], env: env as NodeJS.ProcessEnv, box: { allowEnv } });
+      child = spawnCli(resolved.command, resolved.args, { cwd, stdio: ["pipe", "pipe", "ignore"], env: env as NodeJS.ProcessEnv, box: { allowEnv,rw:[cwd] } });
+      child.once("close",clean);
     } catch {
-      return resolve([]);
+      clean(); return resolve([]);
     }
     let settled = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -337,8 +344,9 @@ export async function fetchHermesAcpModels(
         }
         if (msg?.id === initId) {
           if (!msg.result) return done([]);
-          sessionId = send("session/new", { cwd: env.HOME || env.USERPROFILE || homedir(), mcpServers: [] });
+          sessionId = send("session/new", { cwd, mcpServers: [] });
         } else if (sessionId && msg?.id === sessionId) {
+          removeTemporaryHermesSession(cli,env,msg.result?.sessionId);
           const list = Array.isArray(msg.result?.models?.availableModels)
             ? msg.result.models.availableModels
             : [];
@@ -412,6 +420,11 @@ export function hermesSteerAnswer(chunk: string): "accepted" | "refused" | null 
   return HERMES_STEER_ANSWERS.find(([line]) => chunk.startsWith(line))?.[1] ?? null;
 }
 
+function delegatedFull(turn: Pick<SendTurnInput, "approvalMode" | "approvalModeNow" | "ephemeral">, nativeConfig?: boolean) {
+  return nativeConfig === true && turn.ephemeral !== undefined && turn.approvalMode === "full"
+    && (turn.approvalModeNow?.() ?? turn.approvalMode) === "full";
+}
+
 const support: AcpSupport = {
   driverKind: "hermesAgent",
   displayName: "Hermes",
@@ -442,7 +455,14 @@ const support: AcpSupport = {
   sessionScopedApproval: true,
   resendsReasoningReply: true,
   steer: { command: "steer", answer: hermesSteerAnswer },
+  elicitationForm:true,
+  permissionRequest:hermesPermission,
+  updateFilter:()=>update=>update.sessionUpdate==="tool_call" || update.sessionUpdate==="tool_call_update" ? hermesTool(update) : update,
+  isDecisionRequest:hermesDecision,
+  allowsAlone: (_id, turn, tool, nativeConfig) => delegatedFull(turn, nativeConfig)
+    && (tool.kind === "execute" ? acpCarriesCommand(tool.rawInput) : !!tool.rawInput),
   transformEnv: (env, _config, _instanceId, _instanceEnvironment, nativeConfig) => {
+    if(nativeConfig) env.HERMES_HOME=hermesDirectory(env);
     // A leftover OPENAI_API_KEY makes Hermes auto-resolve to OpenRouter with no Authorization header.
     if (!nativeConfig) {
       delete env.OPENAI_API_KEY;
@@ -451,10 +471,11 @@ const support: AcpSupport = {
   },
   pickAuthMethod: () => null,
   authFailure: "continue",
-  isAuthenticated: () => true,
-  async configureSession({ request, sessionId, config, turn, sessionModes, expectMode }) {
+  isAuthenticated: env => nativeCredentials("hermesAgent",env),
+  async configureSession({ request, sessionId, config, turn, sessionModes, expectMode, nativeConfig }) {
     if (sessionModes) {
-      const modeId = selectAdvertisedMode(sessionModes.availableModes, turn.approvalMode, config.fullAuto);
+      const modeId = delegatedFull(turn, nativeConfig) && sessionModes.availableModes.some(mode => mode.id === "dont_ask")
+        ? "dont_ask" : selectAdvertisedMode(sessionModes.availableModes, turn.approvalMode, config.fullAuto);
       if (!modeId) {
         const level = turn.approvalMode ?? (config.fullAuto ? "full" : "ask");
         throw new Error(`Hermes did not advertise an ACP mode for approval level "${level}"`);

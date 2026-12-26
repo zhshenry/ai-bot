@@ -1,5 +1,8 @@
+export const enterpriseApplicationDomains = ["huawei.com"] as const;
+
+export const publicCatalogChannel = "host-0.4";
 export const publicConnectorSource = {
-  base: "https://raw.githubusercontent.com/zhshenry/ai_bot_connectors/main/dist/",
+  base: `https://raw.githubusercontent.com/zhshenry/ai_bot_connectors/main/dist/${publicCatalogChannel}/`,
   keyId: "public-v1",
   publicKey: `-----BEGIN PUBLIC KEY-----
 MCowBQYDK2VwAyEAcNhGYs3wRboNV7HEUwNWgAPbIQvUq37drPgA7oav1mk=

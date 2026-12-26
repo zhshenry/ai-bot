@@ -14,7 +14,7 @@ const id = "officeace-desktop", version = "1.11.0", owner = "fixture-owner", ori
 function fixture() {
   const row = { id: "local", title: "Original", createdBy: owner, projectPath: "default" };
   const cloud = { ...row, id: "cloud-123", cloudChatId: "123", executionLocation: "cloud", cloudRuntime: "officeace", cloudAgentId: "agent", cloudStatus: "end", lastActiveAt: 123 };
-  const state = { owner, row, cloud, showCloud: false, available: true, eventId: "prompt", cloudQueue: false, active: [] as string[], invocation: "turn", phase: "succeeded", pending: false, queued: false, status: "processing", lost: false, userMessageId: "user" };
+  const state = { owner, row, response: "Our result", cloud, showCloud: false, available: true, eventId: "prompt", cloudQueue: false, active: [] as string[], invocation: "turn", phase: "succeeded", pending: false, queued: false, status: "processing", lost: false, userMessageId: "user" };
   const fetch = vi.fn(async (url: string, init: RequestInit) => {
     expect(init).toMatchObject({ mode: "same-origin", credentials: "same-origin", redirect: "error" });
     expect(url.startsWith(origin + "/api/")).toBe(true);
@@ -74,7 +74,7 @@ function fixture() {
     }
     if (path.startsWith("messages?threadId=local&")) return Response.json({ hasMore: true, messages: [
       { id: "one", timestamp: 10, type: "assistant", content: "text".repeat(400), thinking: "private-thinking", extra: { stream: { invocationId: "other" } } },
-      { id: "two", timestamp: 11, type: "assistant", content: "Our result", extra: { stream: { invocationId: "turn" } } },
+      { id: "two", timestamp: 11, type: "assistant", content: state.response, extra: { stream: { invocationId: "turn" } } },
     ] });
     if (path === "invocations/turn" || path === "invocations/next") return Response.json({ id: path.split("/")[1], userId: owner, threadId: row.id, userMessageId: state.userMessageId, status: state.phase, targetAgents: ["agent"] });
     throw new Error(path);
@@ -238,4 +238,19 @@ test("OfficeAce host uses desktop permissions, exact invocations and never repea
     expect(use.status().connected).toBe(false);
     expect(server).toBeUndefined();
   } finally { use.close(); rmSync(dataDir, { recursive: true, force: true }); }
+});
+
+test("OfficeAce keeps waiting and progressing turns live and preserves answers up to 32,000 characters", async () => {
+  const { state, request } = fixture();
+  const poll = () => request("poll", { sessionId: "local", turnId: "turn", messageId: "user" });
+  state.phase = "wait_user";
+  expect(await poll()).toMatchObject({ phase: "running", nativeApproval: true });
+  state.phase = "running";
+  expect(await poll()).toMatchObject({ phase: "running", progress: "running" });
+  state.invocation = "other";
+  expect(await poll()).not.toHaveProperty("progress");
+  state.phase = "succeeded"; state.response = "x".repeat(30000);
+  expect((await poll()).text).toBe(state.response);
+  state.response = "x".repeat(32001);
+  expect(await poll()).toMatchObject({ text: "x".repeat(32000), truncated: true });
 });

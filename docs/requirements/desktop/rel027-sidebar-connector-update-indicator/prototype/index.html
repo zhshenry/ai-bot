@@ -1,0 +1,1976 @@
+<!doctype html>
+<html lang="zh-CN" data-skin="daylight">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AI Bot · 方案 B「蓝环升级态 + 悬浮快览」完整交互高保真原型</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    /* Exact AI Bot tokens from src/styles.css */
+    :root, [data-skin="daylight"] {
+      --color-app: #fcfcfc;
+      --color-panel: #f5f5f5;
+      --color-raised: #e4e4e4;
+      --color-raised-hover: #d8d8d8;
+      --color-card: #efefef;
+      --color-inset: #e9e9e9;
+      --color-control: #e3e3e3;
+      --color-hairline: #1c1c1c3d;
+      --color-edge: #1c1c1c16;
+      --color-ink: #1c1c1c;
+      --color-ink-secondary: #1c1c1cad;
+      --color-ink-tertiary: #1c1c1c8f;
+      --color-accent: #126fd4;
+      --color-accent-border: #1680f3;
+      --color-accent-text: #0b69cc;
+      --color-accent-ink: #ffffff;
+      --color-composer: #ffffff;
+      --color-menu: #ffffff;
+      --color-success: #007a44;
+      --color-warning: #9c5b00;
+      --color-danger: #cd2834;
+      --canvas-bg: #e7e8eb;
+      --ring-elevated: rgba(28, 28, 28, 0.08);
+      --row-hover: rgba(28, 28, 28, 0.055);
+      --avatar-bg: rgba(28, 28, 28, 0.075);
+      --guide-rail: rgba(28, 28, 28, 0.16);
+      --shadow-win: 0 22px 54px -16px rgba(16, 17, 22, 0.22), 0 4px 14px -2px rgba(0, 0, 0, 0.08);
+      --shadow-popover: 0 16px 38px -8px rgba(16, 17, 22, 0.18), 0 3px 10px -2px rgba(0, 0, 0, 0.08);
+      --font-sans: "Segoe UI", "Microsoft YaHei UI", "PingFang SC", system-ui, -apple-system, sans-serif;
+      --font-mono: "Cascadia Mono", Consolas, ui-monospace, SFMono-Regular, monospace;
+    }
+
+    [data-skin="midnight"] {
+      --color-app: #121212;
+      --color-panel: #0e0e0e;
+      --color-raised: #202020;
+      --color-raised-hover: #2c2c2c;
+      --color-card: #1f1f1f;
+      --color-inset: #1b1b1b;
+      --color-control: #282828;
+      --color-hairline: #383838;
+      --color-edge: rgba(245, 245, 245, 0.07);
+      --color-ink: #f5f5f5;
+      --color-ink-secondary: rgba(245, 245, 245, 0.66);
+      --color-ink-tertiary: rgba(245, 245, 245, 0.50);
+      --color-accent: #1084fe;
+      --color-accent-border: #459ffe;
+      --color-accent-text: #7fc0ff;
+      --color-accent-ink: #ffffff;
+      --color-composer: #1f1f1f;
+      --color-menu: #1f1f1f;
+      --color-success: #38d591;
+      --color-warning: #ff9800;
+      --color-danger: #ff5667;
+      --canvas-bg: #070708;
+      --ring-elevated: rgba(245, 245, 245, 0.10);
+      --row-hover: rgba(245, 245, 245, 0.06);
+      --avatar-bg: rgba(245, 245, 245, 0.10);
+      --guide-rail: rgba(245, 245, 245, 0.16);
+      --shadow-win: 0 28px 64px -14px rgba(0, 0, 0, 0.72), 0 4px 16px rgba(0, 0, 0, 0.45);
+      --shadow-popover: 0 20px 44px -8px rgba(0, 0, 0, 0.76), 0 4px 12px rgba(0, 0, 0, 0.48);
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: var(--canvas-bg);
+      color: var(--color-ink);
+      font: 13px/20px var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input { font: inherit; color: inherit; }
+    button {
+      border: 0;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, box-shadow 140ms ease, opacity 120ms ease;
+    }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button:focus-visible, input:focus-visible { outline: 2px solid var(--color-accent-border); outline-offset: 2px; }
+    svg { display: block; flex: none; }
+    h1, h2, h3, h4, p { margin: 0; }
+    .mono { font-family: var(--font-mono); }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .clip { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spin { animation: spin 0.9s linear infinite; }
+
+    /* ── Outer Review Stage ── */
+    .stage {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 18px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .review-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 11px 14px;
+      border-radius: 14px;
+      border: 1px dashed var(--color-hairline);
+      background: color-mix(in srgb, var(--color-menu) 82%, transparent);
+      font-size: 12px;
+      color: var(--color-ink-secondary);
+    }
+    .review-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+    }
+    .review-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .review-bar strong { color: var(--color-ink); font-weight: 600; }
+    .seg {
+      display: inline-flex;
+      gap: 2px;
+      padding: 2px;
+      border-radius: 9999px;
+      border: 1px solid var(--color-hairline);
+      background: var(--color-panel);
+    }
+    .seg button {
+      height: 23px;
+      padding: 0 9px;
+      border-radius: 9999px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--color-ink-secondary);
+    }
+    .seg button:hover { color: var(--color-ink); }
+    .seg button.on { background: var(--color-ink); color: var(--color-app); }
+    .pill-btn {
+      height: 25px;
+      padding: 0 10px;
+      border-radius: 9999px;
+      border: 1px solid var(--color-hairline);
+      background: var(--color-menu);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--color-ink);
+    }
+    .pill-btn:hover { background: var(--color-control); }
+    .pill-btn.active { background: var(--color-ink); color: var(--color-app); border-color: transparent; }
+    .chk-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 25px;
+      padding: 0 10px;
+      border-radius: 9999px;
+      border: 1px solid var(--color-hairline);
+      background: var(--color-menu);
+      font-size: 11.5px;
+      color: var(--color-ink);
+      cursor: pointer;
+      user-select: none;
+    }
+    .chk-pill input { margin: 0; accent-color: var(--color-accent); }
+
+    /* ── Simulated AI Bot Desktop Window ── */
+    .desktop-window {
+      width: 100%;
+      height: min(690px, calc(100dvh - 150px));
+      min-height: 560px;
+      border-radius: 18px;
+      border: 1px solid var(--color-hairline);
+      background: var(--color-panel);
+      box-shadow: var(--shadow-win);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+    .titlebar {
+      flex: none;
+      height: 36px;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--color-panel);
+      user-select: none;
+    }
+    .titlebar-left { display: flex; align-items: center; gap: 8px; }
+    .win-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--color-ink-secondary);
+      padding-left: 2px;
+    }
+    .win-brand-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 5px;
+      background: var(--color-ink);
+      color: var(--color-app);
+      display: grid;
+      place-items: center;
+      font-size: 9px;
+      font-weight: 700;
+    }
+    .win-controls { display: flex; align-items: center; gap: 2px; color: var(--color-ink-secondary); }
+    .win-ctrl { width: 32px; height: 26px; border-radius: 6px; font-size: 12px; }
+    .win-ctrl:hover { background: var(--row-hover); color: var(--color-ink); }
+
+    .workspace {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      position: relative;
+    }
+
+    /* ── Left Sidebar (Expanded 260px / Collapsed 80px Rail) ── */
+    .sidebar {
+      width: 260px;
+      flex: none;
+      display: flex;
+      flex-direction: column;
+      background: var(--color-panel);
+      transition: width 160ms ease;
+      position: relative;
+      z-index: 15;
+    }
+    .sidebar.rail { width: 80px; align-items: center; }
+    .sidebar-top {
+      flex: none;
+      padding: 6px 14px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .sidebar.rail .sidebar-top {
+      width: 100%;
+      padding: 6px 0 8px;
+      justify-content: center;
+    }
+    .corner-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      color: var(--color-ink-secondary);
+    }
+    .corner-btn:hover { background: var(--row-hover); color: var(--color-ink); }
+    .sidebar-top-right { display: flex; align-items: center; gap: 4px; }
+
+    .bot-list {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 4px 12px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .sidebar.rail .bot-list {
+      width: 100%;
+      padding: 4px 8px 8px;
+      align-items: center;
+      gap: 8px;
+    }
+    .bot-group-label {
+      padding: 8px 10px 4px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--color-ink-tertiary);
+    }
+    .bot-row {
+      width: 100%;
+      min-height: 52px;
+      padding: 6px 10px;
+      border-radius: 12px;
+      justify-content: flex-start;
+      gap: 10px;
+      text-align: left;
+    }
+    .bot-row:hover { background: var(--row-hover); }
+    .bot-row.active { background: var(--color-raised); }
+    .bot-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 9999px;
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      flex: none;
+    }
+    .bot-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+    .bot-name { font-size: 13.5px; font-weight: 500; color: var(--color-ink); line-height: 18px; }
+    .bot-preview { font-size: 12px; color: var(--color-ink-secondary); line-height: 16px; }
+    .rail-bot {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+    }
+    .rail-bot:hover { background: var(--row-hover); }
+    .rail-bot.active { background: var(--color-raised); }
+
+    /* SidebarInboxRow ("任务") */
+    .inbox-row {
+      flex: none;
+      margin: 0 12px 4px;
+      min-height: 46px;
+      border-radius: 10px;
+      padding: 0 8px 0 12px;
+      display: flex;
+      align-items: center;
+      color: var(--color-ink);
+    }
+    .inbox-row:hover { background: var(--row-hover); }
+    .inbox-left { flex: 1; display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 500; }
+    .inbox-dot { width: 8px; height: 8px; border-radius: 9999px; background: var(--color-accent); margin-right: 10px; }
+    .rail-inbox {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      position: relative;
+      margin-bottom: 4px;
+      color: var(--color-ink);
+    }
+    .rail-inbox:hover { background: var(--row-hover); }
+    .rail-inbox .inbox-dot { position: absolute; top: 8px; right: 8px; margin: 0; box-shadow: 0 0 0 2px var(--color-panel); }
+
+    /* SidebarFooter */
+    .sidebar-footer {
+      flex: none;
+      padding: 0 16px 10px;
+    }
+    .footer-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+    }
+    .rail-footer {
+      flex: none;
+      padding: 6px 8px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+    }
+    .account-btn {
+      flex: 1;
+      min-width: 0;
+      height: 42px;
+      padding: 3px 6px 3px 2px;
+      border-radius: 12px;
+      justify-content: flex-start;
+      gap: 10px;
+    }
+    .account-btn:hover { background: var(--row-hover); }
+    .account-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 9999px;
+      background: var(--avatar-bg);
+      color: var(--color-ink-secondary);
+      font-size: 14px;
+      font-weight: 500;
+      display: grid;
+      place-items: center;
+      flex: none;
+    }
+    .account-name { font-size: 14.5px; font-weight: 500; color: var(--color-ink); min-width: 0; }
+
+    /* ── PROPOSAL B: SidebarConnectApps Button + Accent Ring + Quick-Preview Popover ── */
+    .apps-anchor {
+      position: relative;
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+    }
+    .apps-btn {
+      position: relative;
+      width: 36px;
+      height: 36px;
+      border-radius: 9999px;
+      background: var(--color-menu);
+      color: var(--color-ink);
+      box-shadow: inset 0 0 0 1px var(--ring-elevated), 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+    .apps-btn:hover { background: color-mix(in srgb, var(--color-menu), var(--color-ink) 6%); }
+    .apps-btn.has-updates {
+      color: var(--color-accent-text);
+      box-shadow:
+        inset 0 0 0 1.5px color-mix(in srgb, var(--color-accent) 70%, transparent),
+        0 0 0 3px color-mix(in srgb, var(--color-accent) 10%, transparent);
+    }
+    .apps-btn.has-updates:hover,
+    .apps-btn.has-updates[aria-expanded="true"] {
+      background: color-mix(in srgb, var(--color-accent) 8%, var(--color-menu));
+      box-shadow:
+        inset 0 0 0 1.5px var(--color-accent),
+        0 0 0 3px color-mix(in srgb, var(--color-accent) 16%, transparent);
+    }
+    .apps-btn.is-updating {
+      color: var(--color-accent-text);
+      box-shadow:
+        inset 0 0 0 1.5px color-mix(in srgb, var(--color-accent) 55%, transparent),
+        0 0 0 3px color-mix(in srgb, var(--color-accent) 10%, transparent);
+    }
+    .apps-badge {
+      position: absolute;
+      top: -3px;
+      right: -3px;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 9999px;
+      background: var(--color-accent);
+      color: var(--color-accent-ink);
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 0 2px var(--color-panel);
+      pointer-events: none;
+    }
+    .apps-badge.updating {
+      width: 17px;
+      min-width: 17px;
+      height: 17px;
+      padding: 0;
+      background: var(--color-menu);
+      color: var(--color-accent-text);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-accent) 45%, transparent), 0 0 0 2px var(--color-panel);
+    }
+
+    /* Main-app UpdateIndicator (solid blue circle) */
+    .main-update-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 9999px;
+      background: var(--color-accent);
+      color: var(--color-accent-ink);
+      box-shadow: 0 2px 6px color-mix(in srgb, var(--color-accent) 32%, transparent);
+      flex: none;
+    }
+    .main-update-btn:hover { filter: brightness(1.08); }
+
+    /* Proposal B Quick-Preview Popover (with real JS 180ms enter / 220ms leave bridge!) */
+    .preview-popover {
+      position: absolute;
+      bottom: calc(100% + 10px);
+      left: -160px;
+      width: 268px;
+      z-index: 40;
+      border-radius: 16px;
+      border: 1px solid var(--color-hairline);
+      background: var(--color-menu);
+      box-shadow: var(--shadow-popover);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(6px);
+      transition: opacity 150ms ease, transform 150ms ease, visibility 150ms ease;
+    }
+    .footer-row.has-main-update .preview-popover {
+      left: -120px;
+    }
+    .sidebar.rail .preview-popover {
+      left: calc(100% + 12px);
+      bottom: -8px;
+      transform: translateX(-6px);
+    }
+    .preview-popover.open {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(0, 0);
+    }
+    /* Invisible hover bridge so moving mouse between circle and popover never drops hover */
+    .preview-popover::after {
+      content: "";
+      position: absolute;
+      inset-inline: 0;
+      top: 100%;
+      height: 14px;
+    }
+    .sidebar.rail .preview-popover::after {
+      top: 0;
+      bottom: 0;
+      right: 100%;
+      left: -16px;
+      height: auto;
+    }
+    .pv-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 2px 4px 6px;
+    }
+    .pv-head-left { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+    .pv-head strong { font-size: 13px; font-weight: 600; color: var(--color-ink); }
+    .pv-head-sub { font-size: 11px; color: var(--color-ink-tertiary); }
+    .pv-head-right { display: flex; align-items: center; gap: 4px; }
+    .pv-count-pill {
+      height: 18px;
+      padding: 0 7px;
+      border-radius: 9999px;
+      background: color-mix(in srgb, var(--color-accent) 13%, transparent);
+      color: var(--color-accent-text);
+      font-size: 11px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+    }
+    .pv-icon-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      color: var(--color-ink-secondary);
+    }
+    .pv-icon-btn:hover { background: var(--row-hover); color: var(--color-ink); }
+    .pv-list { display: flex; flex-direction: column; gap: 2px; }
+    .pv-item {
+      width: 100%;
+      padding: 7px 8px;
+      border-radius: 10px;
+      justify-content: flex-start;
+      align-items: flex-start;
+      gap: 9px;
+      text-align: left;
+      white-space: normal;
+    }
+    .pv-item:hover { background: var(--row-hover); }
+    .pv-mark {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-size: 10.5px;
+      font-weight: 700;
+      flex: none;
+      margin-top: 1px;
+    }
+    .pv-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+    .pv-line1 { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .pv-name { font-size: 12.5px; font-weight: 600; color: var(--color-ink); line-height: 17px; }
+    .pv-ver { font-size: 11px; color: var(--color-accent-text); font-weight: 500; flex: none; }
+    .pv-desc { font-size: 11.5px; color: var(--color-ink-secondary); line-height: 16px; }
+    .pv-tag-warn {
+      display: inline-flex;
+      align-items: center;
+      height: 16px;
+      padding: 0 5px;
+      border-radius: 9999px;
+      background: color-mix(in srgb, var(--color-warning) 14%, transparent);
+      color: var(--color-warning);
+      font-size: 10px;
+      font-weight: 600;
+    }
+    .pv-more {
+      padding: 3px 8px 2px;
+      font-size: 11.5px;
+      color: var(--color-ink-tertiary);
+    }
+    .pv-progress-box {
+      padding: 6px 8px;
+      border-radius: 10px;
+      background: color-mix(in srgb, var(--color-ink) 4%, transparent);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .pv-track {
+      height: 4px;
+      border-radius: 9999px;
+      background: color-mix(in srgb, var(--color-ink) 10%, transparent);
+      overflow: hidden;
+    }
+    .pv-fill {
+      height: 100%;
+      border-radius: 9999px;
+      background: var(--color-accent);
+      transition: width 180ms ease;
+    }
+    .pv-foot {
+      margin-top: 4px;
+      padding-top: 8px;
+      border-top: 1px solid var(--color-edge);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pv-btn-sec {
+      flex: 1;
+      height: 30px;
+      border-radius: 9999px;
+      background: color-mix(in srgb, var(--color-ink) 7%, transparent);
+      color: var(--color-ink);
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .pv-btn-sec:hover { background: color-mix(in srgb, var(--color-ink) 12%, transparent); }
+    .pv-btn-pri {
+      flex: 1;
+      height: 30px;
+      border-radius: 9999px;
+      background: var(--color-ink);
+      color: var(--color-app);
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .pv-btn-pri:hover { opacity: 0.88; }
+    .pv-offline-note {
+      padding: 6px 8px;
+      border-radius: 10px;
+      background: color-mix(in srgb, var(--color-warning) 10%, transparent);
+      color: var(--color-warning);
+      font-size: 11.5px;
+      line-height: 17px;
+      white-space: normal;
+    }
+
+    /* ── Main Chat Surface (Background context so upgrades feel non-disruptive!) ── */
+    .chat-pane {
+      flex: 1;
+      min-width: 0;
+      background: var(--color-app);
+      border-top-left-radius: 18px;
+      border-left: 1px solid var(--color-edge);
+      border-top: 1px solid var(--color-edge);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .chat-head {
+      flex: none;
+      height: 52px;
+      padding: 0 22px;
+      border-bottom: 1px solid var(--color-edge);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .chat-head-title { font-size: 15px; font-weight: 600; color: var(--color-ink); }
+    .chat-head-sub { font-size: 12px; color: var(--color-ink-secondary); }
+    .chat-body {
+      flex: 1;
+      padding: 22px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+    }
+    .bubble-user {
+      align-self: flex-end;
+      max-width: 72%;
+      padding: 10px 15px;
+      border-radius: 18px;
+      background: var(--color-ink);
+      color: var(--color-app);
+      font-size: 13.5px;
+      line-height: 20px;
+    }
+    .bubble-bot {
+      max-width: 82%;
+      font-size: 13.5px;
+      line-height: 22px;
+      color: var(--color-ink);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .guide-card {
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 1px solid var(--color-edge);
+      background: var(--color-panel);
+      font-size: 12.5px;
+      line-height: 20px;
+      color: var(--color-ink-secondary);
+    }
+    .guide-card strong { color: var(--color-ink); }
+    .guide-card ol { margin: 6px 0 0; padding-left: 18px; }
+    .guide-card li { margin: 3px 0; }
+    .chat-composer {
+      flex: none;
+      margin: 0 24px 18px;
+      height: 48px;
+      padding: 0 14px 0 18px;
+      border-radius: 9999px;
+      border: 1px solid var(--color-hairline);
+      background: var(--color-composer);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--color-ink-tertiary);
+      font-size: 13.5px;
+    }
+
+    /* ── Apps Modal Overlay (Real AI Bot PluginsPanel + REL026 ConnectionBlock!) ── */
+    .scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.42);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .apps-modal {
+      width: min(740px, 100%);
+      height: min(600px, 100%);
+      border-radius: 20px;
+      border: 1px solid var(--color-hairline);
+      background: var(--color-panel);
+      box-shadow: var(--shadow-win);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .apps-modal-head {
+      flex: none;
+      padding: 14px 20px 12px;
+      border-bottom: 1px solid var(--color-edge);
+      background: var(--color-panel);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .apps-head-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .apps-head-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .apps-head-title { font-size: 16px; font-weight: 600; color: var(--color-ink); }
+    .counts-group { display: flex; align-items: center; gap: 4px; }
+    .count-btn {
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 9999px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--color-ink-secondary);
+    }
+    .count-btn:hover { background: var(--row-hover); }
+    .count-btn.active { background: var(--color-raised); color: var(--color-ink); }
+    .count-btn.tone-accent { color: var(--color-accent-text); }
+    .icon-circle {
+      width: 30px;
+      height: 30px;
+      border-radius: 9999px;
+      color: var(--color-ink-secondary);
+    }
+    .icon-circle:hover { background: var(--row-hover); color: var(--color-ink); }
+    .apps-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 14px 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .updates-banner {
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid color-mix(in srgb, var(--color-accent) 28%, var(--color-hairline));
+      background: color-mix(in srgb, var(--color-accent) 8%, var(--color-menu));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .updates-banner-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .updates-banner-text strong { font-size: 13.5px; color: var(--color-ink); }
+    .updates-banner-text span { font-size: 12px; color: var(--color-ink-secondary); }
+    .ui-btn-sm {
+      height: 30px;
+      padding: 0 14px;
+      border-radius: 9999px;
+      font-size: 12.5px;
+      font-weight: 500;
+      border: 1px solid var(--color-hairline);
+      background: var(--color-menu);
+      color: var(--color-ink);
+    }
+    .ui-btn-sm:hover { background: var(--color-control); }
+    .ui-btn-sm.primary { background: var(--color-ink); color: var(--color-app); border-color: transparent; }
+    .ui-btn-sm.primary:hover { opacity: 0.88; }
+    .ui-btn-xs {
+      height: 22px;
+      padding: 0 9px;
+      border-radius: 9999px;
+      border: 1px solid var(--color-hairline);
+      background: var(--color-menu);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--color-ink);
+      gap: 4px;
+    }
+    .ui-btn-xs:hover { background: var(--color-control); }
+    .ui-btn-xs.accent {
+      background: color-mix(in srgb, var(--color-accent) 12%, var(--color-menu));
+      border-color: color-mix(in srgb, var(--color-accent) 34%, transparent);
+      color: var(--color-accent-text);
+    }
+    .ui-btn-xs.accent:hover { background: color-mix(in srgb, var(--color-accent) 18%, var(--color-menu)); }
+
+    .catalog-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 10px; }
+    @media (max-width: 720px) { .catalog-grid { grid-template-columns: 1fr; } }
+    .catalog-row {
+      width: 100%;
+      min-height: 62px;
+      padding: 10px;
+      border-radius: 14px;
+      justify-content: flex-start;
+      gap: 11px;
+      text-align: left;
+    }
+    .catalog-row:hover { background: var(--row-hover); }
+    .app-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      flex: none;
+    }
+    .row-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .row-name-line { display: flex; align-items: center; gap: 5px; }
+    .row-name { font-size: 13.5px; font-weight: 600; color: var(--color-ink); }
+    .row-hint { font-size: 12px; color: var(--color-ink-secondary); }
+    .row-status { font-size: 12px; color: var(--color-ink-secondary); display: inline-flex; align-items: center; gap: 4px; flex: none; }
+
+    /* Detail ConnectionBlock (REL026 style) */
+    .detail-header { display: flex; align-items: center; gap: 12px; }
+    .detail-header h3 { font-size: 18px; font-weight: 600; }
+    .detail-header p { font-size: 12.5px; color: var(--color-ink-secondary); margin-top: 2px; }
+    .conn-card {
+      border-radius: 14px;
+      border: 1px solid var(--color-hairline);
+      background: var(--color-menu);
+      overflow: hidden;
+    }
+    .conn-head {
+      padding: 13px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .conn-head-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .conn-title { font-size: 13.5px; font-weight: 600; color: var(--color-ink); display: flex; align-items: center; gap: 8px; }
+    .conn-sub { font-size: 12px; color: var(--color-ink-secondary); margin-top: 2px; }
+    .conn-pill {
+      height: 20px;
+      padding: 0 7px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: color-mix(in srgb, var(--color-success) 14%, transparent);
+      color: var(--color-success);
+    }
+    .conn-body {
+      position: relative;
+      padding: 2px 15px 14px 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .conn-body::before {
+      content: "";
+      position: absolute;
+      left: 24px;
+      top: 0;
+      bottom: 20px;
+      width: 1px;
+      background: var(--guide-rail);
+    }
+    .conn-val {
+      display: grid;
+      grid-template-columns: 74px minmax(0, 1fr);
+      gap: 10px;
+      font-size: 12.5px;
+      line-height: 19px;
+    }
+    .conn-k { color: var(--color-ink-secondary); }
+    .conn-v { color: var(--color-ink); overflow-wrap: anywhere; }
+
+    /* Sub-Modal (Single InstallDialog / BatchUpgrade Dialog) */
+    .sub-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 65;
+      background: rgba(0, 0, 0, 0.48);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .dialog-box {
+      width: min(440px, 100%);
+      max-height: 88%;
+      border-radius: 16px;
+      border: 1px solid var(--color-hairline);
+      background: var(--color-panel);
+      box-shadow: var(--shadow-win);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .dialog-head {
+      padding: 14px 18px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .dialog-head h4 { font-size: 15px; font-weight: 600; color: var(--color-ink); display: flex; align-items: center; gap: 8px; }
+    .dialog-body {
+      padding: 6px 18px 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      font-size: 12.5px;
+      color: var(--color-ink-secondary);
+    }
+    .summary-box {
+      border-radius: 12px;
+      border: 1px solid var(--color-hairline);
+      background: var(--color-menu);
+      overflow: hidden;
+    }
+    .summary-row {
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-top: 1px solid var(--color-edge);
+    }
+    .summary-row:first-child { border-top: 0; }
+    .perm-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid color-mix(in srgb, var(--color-warning) 35%, var(--color-hairline));
+      background: var(--color-menu);
+      color: var(--color-ink);
+      cursor: pointer;
+    }
+    .perm-box input { margin-top: 2px; accent-color: var(--color-accent); }
+    .dialog-foot {
+      padding: 11px 18px;
+      border-top: 1px solid var(--color-edge);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+    .batch-row {
+      padding: 9px 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      border-top: 1px solid var(--color-edge);
+    }
+    .batch-row:first-child { border-top: 0; }
+    .batch-row input { margin-top: 2px; accent-color: var(--color-accent); }
+    .batch-info { flex: 1; min-width: 0; }
+    .batch-title { font-size: 13px; font-weight: 500; color: var(--color-ink); display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .batch-sub { font-size: 11.5px; color: var(--color-ink-secondary); margin-top: 2px; }
+    .prog-bar {
+      width: 100%;
+      height: 6px;
+      border-radius: 9999px;
+      background: var(--color-control);
+      overflow: hidden;
+    }
+    .prog-bar-fill {
+      height: 100%;
+      background: var(--color-accent);
+      transition: width 140ms linear;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 95;
+      padding: 9px 16px;
+      border-radius: 9999px;
+      background: var(--color-ink);
+      color: var(--color-app);
+      font-size: 12.5px;
+      font-weight: 500;
+      box-shadow: var(--shadow-popover);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 150ms ease;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="review-bar">
+      <div class="review-row">
+        <div class="review-group">
+          <strong>方案 B 完整交互高保真</strong>
+          <span>（评审控制栏，正式界面无此栏）· 鼠标悬停左下角蓝环按钮体验 180ms 延迟弹出、220ms 桥接、单点更新与后台批量升级全闭环</span>
+        </div>
+        <div class="seg">
+          <button type="button" id="skin-daylight" class="on">Daylight 浅色</button>
+          <button type="button" id="skin-midnight">Midnight 深色</button>
+        </div>
+      </div>
+      <div class="review-row">
+        <div class="review-group">
+          <span>场景预设：</span>
+          <button type="button" class="pill-btn" data-preset="3">重置 3 个可更新</button>
+          <button type="button" class="pill-btn" data-preset="12">模拟 12 个 (9+)</button>
+          <button type="button" class="pill-btn" data-preset="perm">模拟含新增权限</button>
+          <button type="button" class="pill-btn" data-preset="inuse">模拟 1 个使用中</button>
+          <button type="button" class="pill-btn" data-preset="offline">模拟检查离线</button>
+          <button type="button" class="pill-btn" data-preset="0">全部已最新 (0)</button>
+        </div>
+        <div class="review-group">
+          <label class="chk-pill"><input type="checkbox" id="chk-main-update" />同框：主程序蓝圈更新</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="desktop-window" id="desktop-window"></div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const ICONS = {
+        gridPlus: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v17a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1H3"/><path d="M16 19h6"/><path d="M19 22v-6"/></svg>',
+        listChecks: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></svg>',
+        panelLeft: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg>',
+        search: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>',
+        plus: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>',
+        refresh: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>',
+        arrowDown: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>',
+        upCircle: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4"/><path d="M12 16V8"/></svg>',
+        checkCircle: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>',
+        check: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+        back: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>',
+        close: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
+        loader: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class="spin"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>',
+        pkg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 7.7 4.73a2 2 0 0 0 2 0L20.7 7"/></svg>',
+        terminal: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="m8 9 3 3-3 3"/><path d="M13 15h3"/></svg>',
+        monitor: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg>',
+        download: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>'
+      };
+
+      function createBaseCatalog() {
+        return [
+          {
+            id: "codex", name: "Codex", wayTitle: "命令行工具", iconType: "terminal", badge: "CX", color: "#10a37f",
+            caption: "命令行 · 桌面端", installed: "1.0.0", available: "1.1.0", bytes: 4820,
+            changes: "修复新建原生会话误隔离；接入同 CODEX_HOME 热连接池与双通道额度采集；保留原账号与任务绑定。",
+            perms: ["发现应用", "会话控制"], addedPerms: [], inUse: false
+          },
+          {
+            id: "claude", name: "Claude Code", wayTitle: "命令行工具", iconType: "terminal", badge: "CC", color: "#d97757",
+            caption: "命令行 · 桌面端", installed: "1.0.0", available: "1.1.0", bytes: 5140,
+            changes: "升级 Agent SDK 原生审批通道，完整继承 ~/.claude 配置并支持官方 SHA-256 托管兜底。",
+            perms: ["发现应用", "会话控制"], addedPerms: [], inUse: false
+          },
+          {
+            id: "officeace", name: "果办 OfficeAce", wayTitle: "桌面客户端", iconType: "monitor", badge: "OA", color: "#126fd4",
+            caption: "桌面应用 · 本地与云端", installed: "1.0.0", available: "1.1.0", bytes: 3960,
+            changes: "解除 1.11.0 版本硬锁实现升级保绑，开放按需唤醒与运行中精准取消。",
+            perms: ["发现应用", "会话控制"], addedPerms: [], inUse: false
+          },
+          {
+            id: "workbuddy", name: "WorkBuddy", wayTitle: "桌面客户端", iconType: "monitor", badge: "WB", color: "#0052d9",
+            caption: "办公桌面端 · 签到与会话", installed: "1.0.0", available: "1.0.0", bytes: 4120,
+            changes: "已是最新版本。", perms: ["发现应用", "会话控制", "每日签到"], addedPerms: [], inUse: false
+          },
+          {
+            id: "codeai", name: "CodeAI", wayTitle: "桌面客户端", iconType: "monitor", badge: "CA", color: "#5865f2",
+            caption: "桌面应用", installed: "1.0.0", available: "1.0.0", bytes: 3890,
+            changes: "已是最新版本。", perms: ["发现应用", "会话控制"], addedPerms: [], inUse: false
+          },
+          {
+            id: "trae-cn", name: "TRAE CN", wayTitle: "命令行 · 桌面端", iconType: "terminal", badge: "TR", color: "#00b578",
+            caption: "命令行 · 桌面端", installed: "1.0.0", available: "1.0.0", bytes: 4310,
+            changes: "已是最新版本。", perms: ["发现应用", "会话控制", "每日签到"], addedPerms: [], inUse: false
+          }
+        ];
+      }
+
+      const EXTRA_UPDATE_NAMES = [
+        ["grok", "Grok Build", "GK", "#222222"],
+        ["dsh", "DeepSeek Harness", "DS", "#3b6df0"],
+        ["pi", "Pi CLI", "PI", "#6d4aff"],
+        ["hermes", "Hermes", "HM", "#0f766e"],
+        ["qoder-cn", "Qoder CN", "QD", "#0ea5e9"],
+        ["workbuddy-code", "WorkBuddy Code", "WC", "#2563eb"],
+        ["github", "GitHub", "GH", "#24292f"],
+        ["feishu", "飞书", "FS", "#1677ff"],
+        ["tmeet", "腾讯会议", "TM", "#006eff"]
+      ];
+
+      const state = {
+        skin: "daylight",
+        rail: false,
+        mainUpdate: false,
+        offline: false,
+        checking: false,
+        popoverOpen: false,
+        apps: createBaseCatalog(),
+        // Apps modal state
+        appsModalOpen: false,
+        appsFilter: "all", // "all" | "updates"
+        detailId: null,
+        // Single update dialog
+        singleModal: null, // { id, approveAdded, step: "confirm"|"downloading", pct: 0 }
+        // Batch upgrade state (persists even if Apps modal is closed!)
+        batchDialogOpen: false,
+        batchRunning: false,
+        batchRows: [] // { id, selected, approveAdded, status: "pending"|"running"|"done"|"waiting", pct }
+      };
+
+      let hoverOpenTimer = null;
+      let hoverCloseTimer = null;
+      let toastTimer = null;
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+      }
+
+      function esc(str) {
+        return String(str ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      }
+
+      function formatBytes(b) {
+        return b < 1024 ? b + " B" : (Math.ceil(b / 102.4) / 10) + " KB";
+      }
+
+      function updatableApps() {
+        if (state.offline) return [];
+        return state.apps.filter(a => a.available !== a.installed);
+      }
+
+      function clearHoverTimers() {
+        clearTimeout(hoverOpenTimer);
+        clearTimeout(hoverCloseTimer);
+      }
+
+      function setPopoverOpen(next) {
+        if (state.popoverOpen === next) return;
+        state.popoverOpen = next;
+        const pop = document.getElementById("proposal-b-popover");
+        const btn = document.getElementById("proposal-b-trigger");
+        if (pop) pop.classList.toggle("open", next);
+        if (btn) btn.setAttribute("aria-expanded", String(next));
+      }
+
+      function applyPreset(preset) {
+        state.batchRunning = false;
+        state.batchDialogOpen = false;
+        state.batchRows = [];
+        state.singleModal = null;
+        state.appsModalOpen = false;
+        state.detailId = null;
+        state.offline = false;
+        state.apps = createBaseCatalog();
+
+        if (preset === "0") {
+          state.apps.forEach(a => { a.installed = a.available; });
+          showToast("预设：全部连接器已最新（观察蓝环与角标彻底消失）");
+        } else if (preset === "12") {
+          EXTRA_UPDATE_NAMES.forEach(([id, name, badge, color]) => {
+            state.apps.push({
+              id, name, wayTitle: "连接器", iconType: "terminal", badge, color,
+              caption: "已连接", installed: "1.0.0", available: "1.1.0", bytes: 3420,
+              changes: "同步 1.1.0 连接增强与版本解析升级，保留原授权与任务。",
+              perms: ["发现应用", "会话控制"], addedPerms: [], inUse: false
+            });
+          });
+          showToast("预设：12 个连接器可更新（角标显示 9+，快览列出前 3 条 + 剩余统计）");
+        } else if (preset === "perm") {
+          state.apps[0].addedPerms = ["订阅额度读取"];
+          state.apps[0].changes = "升级至 1.1.0，新增只读订阅额度查询能力，需要你额外勾选确认新增权限。";
+          showToast("预设：Codex 1.1.0 含新增权限项（更新确认弹窗需勾选同意）");
+        } else if (preset === "inuse") {
+          state.apps[0].inUse = true;
+          showToast("预设：Codex 当前有 Bot 任务执行中（升级将安全暂缓至空闲）");
+        } else if (preset === "offline") {
+          state.offline = true;
+          showToast("预设：目录检查离线（不误报红点，悬停提示离线与手动重试）");
+        } else {
+          showToast("预设：3 个连接器可更新（Codex、Claude Code、果办）");
+        }
+        render();
+      }
+
+      function runSingleUpgrade(id) {
+        const app = state.apps.find(a => a.id === id);
+        if (!app || !state.singleModal) return;
+        if (app.inUse) {
+          showToast(app.name + " 正在执行任务，已自动暂缓升级（空闲后可重试）");
+          return;
+        }
+        state.singleModal.step = "downloading";
+        state.singleModal.pct = 12;
+        render();
+
+        const stepTimer = setInterval(() => {
+          if (!state.singleModal) { clearInterval(stepTimer); return; }
+          state.singleModal.pct = Math.min(100, state.singleModal.pct + 28);
+          render();
+          if (state.singleModal.pct >= 100) {
+            clearInterval(stepTimer);
+            setTimeout(() => {
+              app.installed = app.available;
+              app.addedPerms = [];
+              state.singleModal = null;
+              const left = updatableApps().length;
+              if (left === 0 && state.appsFilter === "updates") state.appsFilter = "all";
+              render();
+              showToast(`${app.name} 已升级至 v${app.installed}（保留原账号与绑定），剩余 ${left} 项可更新`);
+            }, 220);
+          }
+        }, 210);
+      }
+
+      function openBatchReview() {
+        const list = updatableApps();
+        if (!list.length) return;
+        state.popoverOpen = false;
+        state.appsModalOpen = true;
+        state.detailId = null;
+        state.appsFilter = "updates";
+        if (!state.batchRunning) {
+          state.batchRows = list.map(a => ({
+            id: a.id,
+            selected: !a.inUse && a.addedPerms.length === 0,
+            approveAdded: false,
+            status: a.inUse ? "waiting" : "pending",
+            pct: 0
+          }));
+        }
+        state.batchDialogOpen = true;
+        render();
+      }
+
+      function startBatchExecution() {
+        const runnable = state.batchRows.filter(r => r.selected);
+        if (!runnable.length || state.batchRunning) return;
+        state.batchRunning = true;
+        render();
+
+        let idx = 0;
+        function next() {
+          if (!state.batchRunning) return;
+          while (idx < state.batchRows.length && !state.batchRows[idx].selected) idx++;
+          if (idx >= state.batchRows.length) {
+            state.batchRunning = false;
+            const left = updatableApps().length;
+            if (left === 0 && state.appsFilter === "updates") state.appsFilter = "all";
+            render();
+            showToast(left === 0
+              ? "全部连接器已升级完成，侧边栏蓝环与角标已自动收起"
+              : `本批升级完成，尚有 ${left} 个待处理（使用中或需确认权限）`);
+            return;
+          }
+          const row = state.batchRows[idx];
+          const app = state.apps.find(a => a.id === row.id);
+          if (!app || app.inUse) {
+            row.status = "waiting";
+            idx++;
+            render();
+            next();
+            return;
+          }
+          row.status = "running";
+          row.pct = 18;
+          render();
+          const timer = setInterval(() => {
+            if (!state.batchRunning) { clearInterval(timer); return; }
+            row.pct = Math.min(100, row.pct + 32);
+            render();
+            if (row.pct >= 100) {
+              clearInterval(timer);
+              row.status = "done";
+              app.installed = app.available;
+              app.addedPerms = [];
+              idx++;
+              render();
+              setTimeout(next, 240);
+            }
+          }, 260);
+        }
+        next();
+      }
+
+      function renderPopover() {
+        const updates = updatableApps();
+        const total = updates.length;
+        const openCls = state.popoverOpen ? "open" : "";
+
+        // Batch running state in popover (even when user closed Apps modal!)
+        if (state.batchRunning) {
+          const selected = state.batchRows.filter(r => r.selected);
+          const doneCount = selected.filter(r => r.status === "done").length;
+          const activeRow = selected.find(r => r.status === "running");
+          const activeApp = activeRow && state.apps.find(a => a.id === activeRow.id);
+          const pct = selected.length ? Math.round(((doneCount + (activeRow ? activeRow.pct / 100 : 0)) / selected.length) * 100) : 0;
+          return `<div id="proposal-b-popover" class="preview-popover ${openCls}" role="dialog" aria-label="连接器升级进度">
+            <div class="pv-head">
+              <div class="pv-head-left">
+                <strong>正在后台升级连接器</strong>
+              </div>
+              <span class="pv-count-pill tabular">${doneCount}/${selected.length}</span>
+            </div>
+            <div class="pv-progress-box">
+              <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px">
+                <span class="clip" style="color:var(--color-ink);font-weight:500">${activeApp ? `正在更新 ${esc(activeApp.name)}…` : "即将完成…"}</span>
+                <span class="tabular" style="color:var(--color-accent-text);font-weight:600">${pct}%</span>
+              </div>
+              <div class="pv-track"><div class="pv-fill" style="width:${pct}%"></div></div>
+              <div style="font-size:11px;color:var(--color-ink-tertiary)">升级期间可继续聊天，失败自动保留旧版</div>
+            </div>
+            <div class="pv-foot">
+              <button type="button" class="pv-btn-pri" data-act="open-batch-progress">查看升级进度</button>
+            </div>
+          </div>`;
+        }
+
+        // Offline state
+        if (state.offline) {
+          return `<div id="proposal-b-popover" class="preview-popover ${openCls}" role="dialog" aria-label="应用与连接器">
+            <div class="pv-head">
+              <div class="pv-head-left"><strong>应用与连接器</strong></div>
+              <button type="button" class="pv-icon-btn" title="重新检查更新" data-act="retry-check">${state.checking ? ICONS.loader : ICONS.refresh}</button>
+            </div>
+            <div class="pv-offline-note">当前无法连接更新目录，已连接的应用仍可正常使用。</div>
+            <div class="pv-foot">
+              <button type="button" class="pv-btn-sec" data-act="retry-check">重试检查</button>
+              <button type="button" class="pv-btn-pri" data-act="open-apps-all">打开应用</button>
+            </div>
+          </div>`;
+        }
+
+        // Up-to-date (0 updates): light tooltip-like popover only when hovered/focused
+        if (total === 0) {
+          return `<div id="proposal-b-popover" class="preview-popover ${openCls}" role="dialog" aria-label="应用与连接器" style="width:208px">
+            <div class="pv-head" style="padding-bottom:2px">
+              <div class="pv-head-left">
+                <strong>应用与连接器</strong>
+              </div>
+              <button type="button" class="pv-icon-btn" title="检查连接器更新" data-act="check-now">${state.checking ? ICONS.loader : ICONS.refresh}</button>
+            </div>
+            <div style="padding:2px 4px 4px;font-size:11.5px;color:var(--color-ink-secondary)">已连接的 ${state.apps.length} 个应用均为最新版本</div>
+          </div>`;
+        }
+
+        // Normal updates available state!
+        const shown = updates.slice(0, 3);
+        const rest = total - shown.length;
+        return `<div id="proposal-b-popover" class="preview-popover ${openCls}" role="dialog" aria-label="可更新连接器快览">
+          <div class="pv-head">
+            <div class="pv-head-left">
+              <strong>连接器可更新</strong>
+              <span class="pv-head-sub">保留原绑定</span>
+            </div>
+            <div class="pv-head-right">
+              <span class="pv-count-pill tabular">${total} 项</span>
+              <button type="button" class="pv-icon-btn" title="重新检查" data-act="check-now">${state.checking ? ICONS.loader : ICONS.refresh}</button>
+            </div>
+          </div>
+          <div class="pv-list">
+            ${shown.map(app => `<button type="button" class="pv-item" data-act="open-detail" data-id="${app.id}">
+              <span class="pv-mark" style="color:${app.color};background:color-mix(in srgb, ${app.color} 14%, var(--color-control))">${esc(app.badge)}</span>
+              <span class="pv-info">
+                <span class="pv-line1">
+                  <span class="pv-name clip">${esc(app.name)}</span>
+                  <span class="pv-ver mono">v${app.installed}→${app.available}</span>
+                </span>
+                <span class="pv-desc clip">${app.inUse ? '<span class="pv-tag-warn">使用中 · 空闲后升级</span>' : app.addedPerms.length ? '<span class="pv-tag-warn">含新增权限</span> ' + esc(app.changes) : esc(app.changes)}</span>
+              </span>
+            </button>`).join("")}
+          </div>
+          ${rest > 0 ? `<div class="pv-more">另有 ${rest} 个连接器可更新…</div>` : ""}
+          <div class="pv-foot">
+            <button type="button" class="pv-btn-sec" data-act="open-apps-updates">查看全部</button>
+            <button type="button" class="pv-btn-pri" data-act="open-batch">全部更新</button>
+          </div>
+        </div>`;
+      }
+
+      function renderAppsTrigger() {
+        const count = updatableApps().length;
+        const badgeText = count > 9 ? "9+" : String(count);
+        const cls = state.batchRunning
+          ? "apps-btn is-updating"
+          : count > 0
+            ? "apps-btn has-updates"
+            : "apps-btn";
+        const badgeHtml = state.batchRunning
+          ? `<span class="apps-badge updating" aria-hidden="true">${ICONS.loader}</span>`
+          : count > 0
+            ? `<span class="apps-badge tabular" aria-hidden="true">${badgeText}</span>`
+            : "";
+        const ariaLabel = state.batchRunning
+          ? "应用与连接器（正在后台升级）"
+          : count > 0
+            ? `应用与连接器（${count} 个连接器可更新）`
+            : "应用与连接器";
+
+        return `<span class="apps-anchor" id="proposal-b-anchor">
+          <button type="button" id="proposal-b-trigger" class="${cls}"
+            aria-label="${ariaLabel}" aria-haspopup="dialog" aria-expanded="${state.popoverOpen}"
+            data-act="click-apps-btn">
+            ${ICONS.gridPlus}
+            ${badgeHtml}
+          </button>
+          ${renderPopover()}
+        </span>`;
+      }
+
+      function renderAppsModal() {
+        if (!state.appsModalOpen) return "";
+        const updates = updatableApps();
+        const detailApp = state.detailId ? state.apps.find(a => a.id === state.detailId) : null;
+
+        if (detailApp) {
+          const hasUp = !state.offline && detailApp.available !== detailApp.installed;
+          return `<div class="scrim" data-act="close-apps-modal">
+            <div class="apps-modal" role="dialog" aria-modal="true" aria-label="${esc(detailApp.name)} 详情" data-stop>
+              <header class="apps-modal-head">
+                <div class="apps-head-row">
+                  <div class="apps-head-left">
+                    <button type="button" class="icon-circle" title="返回列表" data-act="detail-back">${ICONS.back}</button>
+                    <span class="apps-head-title">${esc(detailApp.name)}</span>
+                  </div>
+                  <button type="button" class="icon-circle" title="关闭" data-act="close-apps-modal">${ICONS.close}</button>
+                </div>
+              </header>
+              <div class="apps-scroll">
+                <div class="detail-header">
+                  <span class="app-icon" style="width:46px;height:46px;font-size:15px;color:${detailApp.color};background:color-mix(in srgb, ${detailApp.color} 14%, var(--color-control))">${esc(detailApp.badge)}</span>
+                  <div>
+                    <h3>${esc(detailApp.name)}</h3>
+                    <p>${esc(detailApp.caption)}</p>
+                  </div>
+                </div>
+                <div style="font-size:12.5px;font-weight:600;color:var(--color-ink);margin-top:4px">当前连接状态：</div>
+                <div class="conn-card">
+                  <div class="conn-head">
+                    <div class="conn-head-left">
+                      <span style="color:var(--color-ink-secondary)">${ICONS[detailApp.iconType] || ICONS.terminal}</span>
+                      <div>
+                        <div class="conn-title">
+                          <span>${esc(detailApp.wayTitle)}</span>
+                          <span class="conn-pill">${ICONS.check}已连接</span>
+                        </div>
+                        <div class="conn-sub">连接器 v${detailApp.installed}${hasUp ? ` → v${detailApp.available}` : "（已是最新）"}</div>
+                      </div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:6px">
+                      ${hasUp ? `<button type="button" class="ui-btn-xs accent" data-act="open-single" data-id="${detailApp.id}">${ICONS.upCircle}更新</button>` : ""}
+                      <button type="button" class="ui-btn-xs" data-act="toast-disconnect">断开连接</button>
+                    </div>
+                  </div>
+                  <div class="conn-body">
+                    <div class="conn-val"><span class="conn-k">运行状态</span><span class="conn-v">${detailApp.inUse ? '<span style="color:var(--color-warning);font-weight:500">当前有 Bot 任务运行中（升级将暂缓至空闲）</span>' : "就绪 · 保留存量账号与任务绑定"}</span></div>
+                    <div class="conn-val"><span class="conn-k">已授权限</span><span class="conn-v">${detailApp.perms.join(" · ")}</span></div>
+                    <div class="conn-val"><span class="conn-k">${hasUp ? "新版说明" : "当前版本"}</span><span class="conn-v">${esc(detailApp.changes)}</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>`;
+        }
+
+        const shown = state.appsFilter === "updates" ? updates : state.apps;
+        return `<div class="scrim" data-act="close-apps-modal">
+          <div class="apps-modal" role="dialog" aria-modal="true" aria-label="应用" data-stop>
+            <header class="apps-modal-head">
+              <div class="apps-head-row">
+                <div class="apps-head-left">
+                  <span class="apps-head-title">应用</span>
+                  <div class="counts-group">
+                    <button type="button" class="count-btn ${state.appsFilter === "all" ? "active" : ""}" data-act="set-filter" data-filter="all">
+                      <span style="color:var(--color-success)">${ICONS.checkCircle}</span>已连接 ${state.apps.length}
+                    </button>
+                    ${updates.length > 0 ? `<button type="button" class="count-btn tone-accent ${state.appsFilter === "updates" ? "active" : ""}" data-act="set-filter" data-filter="updates">
+                      ${ICONS.upCircle}可更新 ${updates.length}
+                    </button>` : ""}
+                  </div>
+                </div>
+                <div style="display:flex;align-items:center;gap:4px">
+                  <button type="button" class="icon-circle" title="刷新目录" data-act="check-now">${state.checking ? ICONS.loader : ICONS.refresh}</button>
+                  <button type="button" class="icon-circle" title="关闭" data-act="close-apps-modal">${ICONS.close}</button>
+                </div>
+              </div>
+            </header>
+            <div class="apps-scroll">
+              ${state.appsFilter === "updates" && updates.length > 0 ? `<div class="updates-banner">
+                <div class="updates-banner-text">
+                  <strong>${updates.length} 个已连接应用有新版本连接器</strong>
+                  <span>升级前会逐项展示变更与权限，全程保留既有账号、Bot 授权与历史任务绑定。</span>
+                </div>
+                <button type="button" class="ui-btn-sm primary" data-act="open-batch">${state.batchRunning ? "查看升级进度" : "全部更新"}</button>
+              </div>` : ""}
+
+              ${shown.length === 0 ? `<div style="padding:40px 20px;text-align:center;color:var(--color-ink-secondary)">当前所有连接器均为最新版本。</div>` : `
+                <div class="catalog-grid">
+                  ${shown.map(app => {
+                    const hasUp = !state.offline && app.available !== app.installed;
+                    return `<button type="button" class="catalog-row" data-act="open-detail" data-id="${app.id}">
+                      <span class="app-icon" style="color:${app.color};background:color-mix(in srgb, ${app.color} 14%, var(--color-control))">${esc(app.badge)}</span>
+                      <span class="row-meta">
+                        <span class="row-name-line">
+                          <span class="row-name clip">${esc(app.name)}</span>
+                          ${hasUp ? `<span style="color:var(--color-accent-text)" title="可更新至 v${app.available}">${ICONS.upCircle}</span>` : ""}
+                        </span>
+                        <span class="row-hint clip">${hasUp ? `v${app.installed} → v${app.available} · ` : ""}${esc(app.caption)}</span>
+                      </span>
+                      <span class="row-status"><span style="color:var(--color-success)">${ICONS.check}</span>已连接</span>
+                    </button>`;
+                  }).join("")}
+                </div>
+              `}
+            </div>
+          </div>
+        </div>`;
+      }
+
+      function renderSingleModal() {
+        if (!state.singleModal) return "";
+        const app = state.apps.find(a => a.id === state.singleModal.id);
+        if (!app) return "";
+        const needPerm = app.addedPerms.length > 0;
+        const canConfirm = !needPerm || state.singleModal.approveAdded;
+        const downloading = state.singleModal.step === "downloading";
+
+        return `<div class="sub-scrim" data-act="close-single">
+          <div class="dialog-box" role="dialog" aria-modal="true" aria-label="更新 ${esc(app.name)}" data-stop>
+            <div class="dialog-head">
+              <h4>${ICONS.pkg}更新 ${esc(app.name)} 连接器</h4>
+              <button type="button" class="icon-circle" data-act="close-single" ${downloading ? "disabled" : ""}>${ICONS.close}</button>
+            </div>
+            <div class="dialog-body">
+              <div class="summary-box">
+                <div class="summary-row">
+                  <div>
+                    <div style="font-weight:600;color:var(--color-ink)">连接器包 · v${app.installed} → v${app.available}</div>
+                    <div style="font-size:11.5px;color:var(--color-ink-secondary)">公网签名目录（Ed25519 + SHA-256 校验）</div>
+                  </div>
+                  <span class="tabular" style="font-weight:500;color:var(--color-ink)">${formatBytes(app.bytes)}</span>
+                </div>
+              </div>
+              ${downloading ? `
+                <div style="display:flex;flex-direction:column;gap:6px">
+                  <div style="display:flex;justify-content:space-between;color:var(--color-ink)"><span>正在下载并校验安装包…</span><span class="tabular">${state.singleModal.pct}%</span></div>
+                  <div class="prog-bar"><div class="prog-bar-fill" style="width:${state.singleModal.pct}%"></div></div>
+                </div>
+              ` : `
+                <p>${esc(app.changes)}</p>
+                <div><strong style="color:var(--color-ink)">权限范围：</strong>${app.perms.join(" · ")}</div>
+                ${needPerm ? `<label class="perm-box">
+                  <input type="checkbox" id="chk-single-perm" ${state.singleModal.approveAdded ? "checked" : ""} />
+                  <span><strong style="display:block">确认新增权限：${app.addedPerms.join(" · ")}</strong><span style="font-size:11.5px;color:var(--color-ink-secondary)">勾选后允许本次更新启用上述新增能力；不勾选则保持旧版。</span></span>
+                </label>` : ""}
+                <p style="font-size:11.5px;color:var(--color-ink-tertiary)">保留既有账号、Bot 授权与历史任务绑定；若更新失败自动保留仍可信的旧版。</p>
+              `}
+            </div>
+            <div class="dialog-foot">
+              <button type="button" class="ui-btn-sm" data-act="close-single" ${downloading ? "disabled" : ""}>取消</button>
+              ${!downloading ? `<button type="button" class="ui-btn-sm primary" data-act="confirm-single" ${!canConfirm ? "disabled" : ""}>${ICONS.download}确认更新</button>` : ""}
+            </div>
+          </div>
+        </div>`;
+      }
+
+      function renderBatchModal() {
+        if (!state.batchDialogOpen) return "";
+        const selectedCount = state.batchRows.filter(r => r.selected).length;
+        const doneCount = state.batchRows.filter(r => r.status === "done").length;
+
+        return `<div class="sub-scrim" data-act="close-batch">
+          <div class="dialog-box" role="dialog" aria-modal="true" aria-label="批量更新连接器" data-stop>
+            <div class="dialog-head">
+              <h4>${ICONS.pkg}${state.batchRunning ? `正在更新连接器 (${doneCount}/${selectedCount})` : "批量更新连接器"}</h4>
+              <button type="button" class="icon-circle" data-act="close-batch">${ICONS.close}</button>
+            </div>
+            <div class="dialog-body">
+              <div class="summary-box">
+                ${state.batchRows.map(row => {
+                  const app = state.apps.find(a => a.id === row.id);
+                  if (!app) return "";
+                  const disabled = state.batchRunning || app.inUse || (app.addedPerms.length > 0 && !row.approveAdded);
+                  return `<div class="batch-row">
+                    ${state.batchRunning || row.status === "done"
+                      ? `<span style="margin-top:2px;color:${row.status === "done" ? "var(--color-success)" : row.status === "running" ? "var(--color-accent-text)" : "var(--color-ink-tertiary)"}">${row.status === "done" ? ICONS.check : row.status === "running" ? ICONS.loader : "·"}</span>`
+                      : `<input type="checkbox" data-batch-check="${row.id}" ${row.selected ? "checked" : ""} ${disabled ? "disabled" : ""} />`}
+                    <div class="batch-info">
+                      <div class="batch-title">
+                        <span>${esc(app.name)}</span>
+                        <span class="mono" style="font-size:11.5px;color:var(--color-ink-secondary)">v${app.installed} → v${app.available}</span>
+                      </div>
+                      <div class="batch-sub">
+                        ${row.status === "done" ? '<span style="color:var(--color-success)">已更新完成</span>'
+                          : row.status === "running" ? `<div style="margin-top:4px"><div class="prog-bar"><div class="prog-bar-fill" style="width:${row.pct}%"></div></div></div>`
+                          : app.inUse ? '<span style="color:var(--color-warning)">当前有任务运行中，暂缓更新（空闲后重试）</span>'
+                          : app.addedPerms.length ? `<label style="display:inline-flex;align-items:center;gap:5px;color:var(--color-warning);cursor:pointer"><input type="checkbox" data-batch-perm="${row.id}" ${row.approveAdded ? "checked" : ""} />含新增权限（${app.addedPerms.join("·")}），勾选同意以纳入更新</label>`
+                          : esc(app.changes)}
+                      </div>
+                    </div>
+                  </div>`;
+                }).join("")}
+              </div>
+              <p style="font-size:11.5px;color:var(--color-ink-tertiary)">${state.batchRunning ? "你可以点击「后台继续」关闭弹窗继续聊天，侧边栏右下角会实时显示升级进度。" : "每个连接器独立校验签名与 SHA-256；单项失败不影响其他连接器并保留旧版。"}</p>
+            </div>
+            <div class="dialog-foot">
+              ${state.batchRunning
+                ? `<button type="button" class="ui-btn-sm primary" data-act="background-batch">后台继续（去聊天）</button>`
+                : `<button type="button" class="ui-btn-sm" data-act="close-batch">取消</button>
+                   <button type="button" class="ui-btn-sm primary" data-act="start-batch" ${selectedCount === 0 ? "disabled" : ""}>${ICONS.download}更新已选 (${selectedCount})</button>`}
+            </div>
+          </div>
+        </div>`;
+      }
+
+      function render() {
+        document.documentElement.setAttribute("data-skin", state.skin);
+        document.getElementById("skin-daylight").classList.toggle("on", state.skin === "daylight");
+        document.getElementById("skin-midnight").classList.toggle("on", state.skin === "midnight");
+
+        const win = document.getElementById("desktop-window");
+        win.innerHTML = `
+          <div class="titlebar">
+            <div class="titlebar-left">
+              <span class="win-brand"><span class="win-brand-dot">A</span>AI Bot</span>
+            </div>
+            <div class="win-controls" aria-hidden="true">
+              <span class="win-ctrl">—</span><span class="win-ctrl">□</span><span class="win-ctrl">×</span>
+            </div>
+          </div>
+          <div class="workspace">
+            <aside class="sidebar ${state.rail ? "rail" : ""}">
+              <div class="sidebar-top">
+                <button type="button" class="corner-btn" title="${state.rail ? "展开侧边栏" : "收起侧边栏"} (Ctrl+\\)" data-act="toggle-rail">${ICONS.panelLeft}</button>
+                ${!state.rail ? `<div class="sidebar-top-right">
+                  <button type="button" class="corner-btn" title="搜索">${ICONS.search}</button>
+                  <button type="button" class="corner-btn" title="新建">${ICONS.plus}</button>
+                </div>` : ""}
+              </div>
+
+              <div class="bot-list">
+                ${state.rail ? `
+                  <button type="button" class="rail-bot active" title="总BOT"><span class="bot-avatar" style="background:color-mix(in srgb, #126fd4 16%, var(--color-control));color:#126fd4">总</span></button>
+                  <button type="button" class="rail-bot" title="研发主助手"><span class="bot-avatar" style="background:color-mix(in srgb, #007a44 16%, var(--color-control));color:#007a44">研</span></button>
+                  <button type="button" class="rail-bot" title="代码评审 Bot"><span class="bot-avatar" style="background:color-mix(in srgb, #d97757 16%, var(--color-control));color:#d97757">评</span></button>
+                ` : `
+                  <div class="bot-group-label">团队</div>
+                  <button type="button" class="bot-row active">
+                    <span class="bot-avatar" style="background:color-mix(in srgb, #126fd4 16%, var(--color-control));color:#126fd4">总</span>
+                    <span class="bot-info"><span class="bot-name clip">总BOT</span><span class="bot-preview clip">连接器更新已就绪</span></span>
+                  </button>
+                  <button type="button" class="bot-row">
+                    <span class="bot-avatar" style="background:color-mix(in srgb, #007a44 16%, var(--color-control));color:#007a44">研</span>
+                    <span class="bot-info"><span class="bot-name clip">研发主助手</span><span class="bot-preview clip">Codex · Claude Code</span></span>
+                  </button>
+                  <button type="button" class="bot-row">
+                    <span class="bot-avatar" style="background:color-mix(in srgb, #d97757 16%, var(--color-control));color:#d97757">评</span>
+                    <span class="bot-info"><span class="bot-name clip">代码评审 Bot</span><span class="bot-preview clip">等待评审任务</span></span>
+                  </button>
+                `}
+              </div>
+
+              ${state.rail
+                ? `<button type="button" class="rail-inbox" title="任务">${ICONS.listChecks}<span class="inbox-dot"></span></button>`
+                : `<button type="button" class="inbox-row" title="任务"><span class="inbox-left">${ICONS.listChecks}<span>任务</span></span><span class="inbox-dot"></span></button>`}
+
+              ${state.rail ? `
+                <div class="rail-footer">
+                  ${renderAppsTrigger()}
+                  ${state.mainUpdate ? `<button type="button" class="main-update-btn" title="AI Bot 主程序可更新" data-act="main-update">${ICONS.arrowDown}</button>` : ""}
+                  <button type="button" class="account-avatar" title="OnOSaN" data-act="account">O</button>
+                </div>
+              ` : `
+                <div class="sidebar-footer">
+                  <div class="footer-row ${state.mainUpdate ? "has-main-update" : ""}">
+                    <button type="button" class="account-btn" data-act="account">
+                      <span class="account-avatar">O</span>
+                      <span class="account-name clip">OnOSaN</span>
+                    </button>
+                    ${renderAppsTrigger()}
+                    ${state.mainUpdate ? `<button type="button" class="main-update-btn" title="AI Bot 主程序可更新" data-act="main-update">${ICONS.arrowDown}</button>` : ""}
+                  </div>
+                </div>
+              `}
+            </aside>
+
+            <section class="chat-pane">
+              <div class="chat-head">
+                <div>
+                  <div class="chat-head-title">总BOT</div>
+                  <div class="chat-head-sub">聊天区保持不受打扰 · 左下角体验方案 B 全流程</div>
+                </div>
+              </div>
+              <div class="chat-body">
+                <div class="bubble-user">当连接器有新版本时，我希望在不打断当前对话的前提下，能一眼看到、顺手预览并安全升级。</div>
+                <div class="bubble-bot">
+                  <div>这里已经把 <strong>方案 B（蓝环升级态 + 悬浮快览卡片）</strong> 做成了完整可跑通的高保真交互，你可以直接按下面 4 步试一遍：</div>
+                  <div class="guide-card">
+                    <strong>推荐体验路径：</strong>
+                    <ol>
+                      <li><strong>真实悬停手感</strong>：把鼠标移到左下角带蓝环的圆形应用按钮上（快速划过不会误弹，停顿 ~180ms 才弹出快览卡，滑进卡片有 220ms 桥接宽容；也支持 <code>Tab</code> 聚焦与 <code>Esc</code> 关闭）。</li>
+                      <li><strong>单点直达更新</strong>：在快览卡里点 <strong>Codex</strong> → 直接进入详情 <code>ConnectionBlock</code> → 点 <strong>更新</strong> → 确认弹窗 → 看着侧边栏角标实时从 <strong>3 变 2</strong>。</li>
+                      <li><strong>后台批量升级</strong>：点快览卡里的 <strong>全部更新</strong> → 点「更新已选」→ 立刻点 <strong>「后台继续（去聊天）」</strong> → 观察侧边栏应用按钮切为旋转进度态、悬停还能看实时进度，全部完成后蓝环与角标自动恢复平静白圆！</li>
+                      <li><strong>折叠窄栏 & 同框压力测试</strong>：点侧边栏左上角图标折叠到 80px 窄栏再悬停，或勾选顶部「主程序蓝圈更新」观察两个圆并排时的层次区分。</li>
+                    </ol>
+                  </div>
+                </div>
+              </div>
+              <div class="chat-composer">
+                <span>给 总BOT 发消息…</span>
+                <span style="font-size:12px">Ctrl+\ 切换侧边栏</span>
+              </div>
+            </section>
+
+            ${renderAppsModal()}
+            ${renderSingleModal()}
+            ${renderBatchModal()}
+          </div>
+        `;
+
+        wireHoverBridge();
+      }
+
+      function wireHoverBridge() {
+        const anchor = document.getElementById("proposal-b-anchor");
+        const trigger = document.getElementById("proposal-b-trigger");
+        if (!anchor || !trigger) return;
+
+        anchor.addEventListener("pointerenter", () => {
+          clearTimeout(hoverCloseTimer);
+          if (state.popoverOpen) return;
+          hoverOpenTimer = setTimeout(() => setPopoverOpen(true), 180);
+        });
+        anchor.addEventListener("pointerleave", () => {
+          clearTimeout(hoverOpenTimer);
+          hoverCloseTimer = setTimeout(() => setPopoverOpen(false), 220);
+        });
+        trigger.addEventListener("focus", () => {
+          clearTimeout(hoverCloseTimer);
+          setPopoverOpen(true);
+        });
+        anchor.addEventListener("focusout", e => {
+          if (!anchor.contains(e.relatedTarget)) {
+            clearTimeout(hoverOpenTimer);
+            setPopoverOpen(false);
+          }
+        });
+      }
+
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape") {
+          if (state.singleModal && state.singleModal.step !== "downloading") { state.singleModal = null; render(); return; }
+          if (state.batchDialogOpen) { state.batchDialogOpen = false; render(); return; }
+          if (state.appsModalOpen) { state.appsModalOpen = false; state.detailId = null; render(); return; }
+          if (state.popoverOpen) {
+            setPopoverOpen(false);
+            document.getElementById("proposal-b-trigger")?.focus();
+          }
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key === "\\") {
+          e.preventDefault();
+          state.rail = !state.rail;
+          state.popoverOpen = false;
+          render();
+        }
+      });
+
+      document.addEventListener("change", e => {
+        if (e.target.id === "chk-main-update") { state.mainUpdate = e.target.checked; render(); return; }
+        if (e.target.id === "chk-single-perm" && state.singleModal) {
+          state.singleModal.approveAdded = e.target.checked;
+          render();
+          return;
+        }
+        const bCheck = e.target.getAttribute("data-batch-check");
+        if (bCheck) {
+          const row = state.batchRows.find(r => r.id === bCheck);
+          if (row) { row.selected = e.target.checked; render(); }
+          return;
+        }
+        const bPerm = e.target.getAttribute("data-batch-perm");
+        if (bPerm) {
+          const row = state.batchRows.find(r => r.id === bPerm);
+          if (row) {
+            row.approveAdded = e.target.checked;
+            row.selected = e.target.checked;
+            render();
+          }
+        }
+      });
+
+      document.addEventListener("click", e => {
+        if (e.target.id === "skin-daylight") { state.skin = "daylight"; render(); return; }
+        if (e.target.id === "skin-midnight") { state.skin = "midnight"; render(); return; }
+
+        const preset = e.target.closest("[data-preset]");
+        if (preset) { applyPreset(preset.getAttribute("data-preset")); return; }
+
+        if (e.target.closest("[data-stop]")) {
+          // Click inside modal box: still let inner data-act handle
+          const innerAct = e.target.closest("[data-act]");
+          if (!innerAct) return;
+        }
+
+        const actEl = e.target.closest("[data-act]");
+        if (!actEl) return;
+        const act = actEl.getAttribute("data-act");
+
+        if (act === "toggle-rail") { state.rail = !state.rail; state.popoverOpen = false; render(); return; }
+        if (act === "click-apps-btn") {
+          clearHoverTimers();
+          state.popoverOpen = false;
+          state.appsModalOpen = true;
+          state.detailId = null;
+          state.appsFilter = updatableApps().length > 0 ? "updates" : "all";
+          render();
+          return;
+        }
+        if (act === "open-apps-updates") {
+          clearHoverTimers();
+          state.popoverOpen = false;
+          state.appsModalOpen = true;
+          state.detailId = null;
+          state.appsFilter = "updates";
+          render();
+          return;
+        }
+        if (act === "open-apps-all") {
+          clearHoverTimers();
+          state.popoverOpen = false;
+          state.appsModalOpen = true;
+          state.detailId = null;
+          state.appsFilter = "all";
+          render();
+          return;
+        }
+        if (act === "open-detail") {
+          clearHoverTimers();
+          state.popoverOpen = false;
+          state.appsModalOpen = true;
+          state.detailId = actEl.getAttribute("data-id");
+          render();
+          return;
+        }
+        if (act === "detail-back") { state.detailId = null; render(); return; }
+        if (act === "close-apps-modal") {
+          if (e.target.closest("[data-stop]") && actEl.classList.contains("scrim")) return;
+          state.appsModalOpen = false;
+          state.detailId = null;
+          render();
+          return;
+        }
+        if (act === "set-filter") { state.appsFilter = actEl.getAttribute("data-filter"); render(); return; }
+        if (act === "open-single") {
+          const id = actEl.getAttribute("data-id");
+          state.singleModal = { id, approveAdded: false, step: "confirm", pct: 0 };
+          render();
+          return;
+        }
+        if (act === "close-single") {
+          if (e.target.closest("[data-stop]") && actEl.classList.contains("sub-scrim")) return;
+          if (state.singleModal?.step === "downloading") return;
+          state.singleModal = null;
+          render();
+          return;
+        }
+        if (act === "confirm-single" && state.singleModal) {
+          runSingleUpgrade(state.singleModal.id);
+          return;
+        }
+        if (act === "open-batch" || act === "open-batch-progress") {
+          openBatchReview();
+          return;
+        }
+        if (act === "close-batch") {
+          if (e.target.closest("[data-stop]") && actEl.classList.contains("sub-scrim")) return;
+          state.batchDialogOpen = false;
+          render();
+          return;
+        }
+        if (act === "start-batch") {
+          startBatchExecution();
+          return;
+        }
+        if (act === "background-batch") {
+          state.batchDialogOpen = false;
+          state.appsModalOpen = false;
+          render();
+          showToast("已切至后台升级，可在左下角随时悬停查看实时进度");
+          return;
+        }
+        if (act === "check-now" || act === "retry-check") {
+          if (state.checking) return;
+          state.checking = true;
+          render();
+          setTimeout(() => {
+            state.checking = false;
+            state.offline = false;
+            render();
+            showToast("目录检查完成：发现 " + updatableApps().length + " 个可更新连接器");
+          }, 550);
+          return;
+        }
+        if (act === "main-update") { showToast("AI Bot 主程序更新弹窗（实心蓝圆，与连接器蓝环各自独立）"); return; }
+        if (act === "account") { showToast("个人账号与设置菜单"); return; }
+        if (act === "toast-disconnect") { showToast("演示：断开连接前会弹出二次确认"); }
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

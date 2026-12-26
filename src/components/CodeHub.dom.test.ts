@@ -31,7 +31,7 @@ test.each(["zh", "en"] as const)("CodeHub shows connection and explicit model gr
     expect(host.textContent).toContain(t("codehub.login"));
     const click = (selector: string) => act(async () => { host.querySelector<HTMLButtonElement>(selector)!.click(); });
     const press = (label: string) => act(async () => { [...host.querySelectorAll("button")].find(b => b.textContent?.includes(label))!.click(); });
-    const header = host.querySelector("[data-app-action]"), notice = host.querySelector('[role="status"]');
+    const header = host.querySelector("[data-app-action]"), notice = host.querySelector('[data-app-detail-section="status"] > div > [role="status"]');
     await click("[data-app-action]");
     expect(host.querySelector(`select[aria-label="${t("codehub.site")}"]`)?.parentElement?.hasAttribute("data-select-menu")).toBe(true);
     expect(host.querySelector("[data-app-action]")).toBe(header);
@@ -39,7 +39,7 @@ test.each(["zh", "en"] as const)("CodeHub shows connection and explicit model gr
     await click("[data-codehub-back]");
     await press(t("codehub.saveSite"));
     expect(JSON.parse(call.mock.calls[1]![1].body)).toEqual({ action: "save", site, revision: "" });
-    await press(site);
+    await press(t("codehub.manage"));
     expect(host.querySelector("[data-app-action]")).toBe(header);
     expect(host.querySelector('[role="status"]')).toBe(notice);
     expect(host.querySelector("button[role=switch]")?.hasAttribute("disabled")).toBe(true);

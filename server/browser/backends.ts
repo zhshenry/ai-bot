@@ -1,5 +1,6 @@
 // Where a profile's browser runs. Everything above the CDP connection (tools, control, viewers) is the same on every
 // backend; a backend only decides how that connection is made and what the browser it reaches can do.
+import { profileFetchPolicy } from "./cdp/fetch-coordinator.ts";
 import { CdpBrowser, type BrowserOptions } from "./cdp/browser.ts";
 import { loopbackPage, openOwnPage } from "./chrome/calibrate.ts";
 import type { Identity } from "./cdp/identity.ts";
@@ -198,10 +199,10 @@ export class LocalBackend implements Backend {
         maxPages: 8,
         viewport: headless ? viewport : null,
         screen: screen ? { width: screen.width, height: screen.height } : null,
-        handleAuth: true,
+        handleAuth: true, fetchPolicy: profileFetchPolicy(request.key),
       };
       const browser = await CdpBrowser.connect(chrome.transport, browserOptions);
-      if (created && platform === "win32") await takeFirstNavigation(browser).catch(() => undefined);
+      if (!browserOptions.fetchPolicy && created && platform === "win32") await takeFirstNavigation(browser).catch(() => undefined);
       return {
         browser,
         pageLimit: limit,
