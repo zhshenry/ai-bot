@@ -138,7 +138,7 @@
     {
       "requirement": "REL029",
       "scope": "REL029 个人工作区智能 UI Beta，含开关、只读试算、数据与文稿、追问草稿、手动重新生成、打包首张卡片修正、协议验证及文档。共享文件仅纳入 REL029 的修改。",
-      "receiptSha256": "f25161050c208dcc9d7c66ca8adf3cb561ae8644c44e0b35faba1f52f69581b6",
+      "receiptSha256": "fac5c04078d001e3cfe1873b0346ef8f270392005f3a79a946979ff6f61e561e",
       "files": [
         "docs/requirements/shared/rel029-intelligent-ui/beta.md",
         "docs/requirements/shared/rel029-intelligent-ui/evidence/beta-20261227-diff.png",
@@ -363,5 +363,5 @@
     "REL026": "RC1 发布后仅归档应用详情的文档与安装验证，未改变本次候选代码。"
   },
   "cumulativeSha256": "39fd55504bd988f9fd66069cebfb4423d9037aadcd1afa2c1d47530b14e5a777",
-  "reviewed": "a0c7cf78334f76d9b7322af4ca607177cb7fe33e7c1deb74fe8cba83392812d9"
+  "reviewed": "381f6ca22167ed4b83931e1b2429e02422c29b4d3e715c24eb2bcb3f1a8dd639"
 }

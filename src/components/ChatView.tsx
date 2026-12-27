@@ -272,7 +272,7 @@ export function FailedTurnRow({ tool, engine, onRetry, botId, threadId, messageA
 export { MessageBoundary };
 
 const Bubble = memo(function Bubble({
-  message: row,
+  message: row, intelligentUi,
   emerging = false,
   eagerAttachments = false,
   joinAbove = false,
@@ -287,7 +287,7 @@ const Bubble = memo(function Bubble({
   onReply,
   forked = false,
 }: {
-  message: Message;
+  message: Message; intelligentUi: boolean;
   /** A conversation was forked from this message. */
   forked?: boolean;
   emerging?: boolean;
@@ -343,7 +343,7 @@ const Bubble = memo(function Bubble({
   );
   const join: BubbleJoin = { above: joinAbove, below: joinBelow };
   const reply = useReplySegments(conversational && !user && !peer && !viewRaw && !replyTarget && message.kind === "text", text, message.at, openedAt, message.id);
-  const beta = useStoreSelector(s => s.config?.features?.intelligentUi === true), InlineCard = interactiveReply.Card ?? (beta && !phone ? IntelligentCard : undefined);
+  const InlineCard = interactiveReply.Card ?? (intelligentUi && !phone ? IntelligentCard : undefined);
   const ordered = InlineCard && !user && !message.from && !peer && !viewRaw && !isIslandChat() && message.kind === "text" &&
     message.blocks?.some(b => b.kind === "interactive") ? message.blocks : undefined;
   const split = !ordered && reply.segments.length > 1;
@@ -721,7 +721,7 @@ const MessagesList = memo(function MessagesList({
               if (!user && isPureLeakedSystemHarnessMessage(m.text) && !m.attachments?.length) return null;
               return (
                 <Bubble
-                  message={m}
+                  message={m} intelligentUi={beta}
                   emerging={m.id === emergingId}
                   eagerAttachments={m.id === newestMessageId || m.id === newestUserMessageId}
                   joinAbove={layout?.joins[i]?.above}

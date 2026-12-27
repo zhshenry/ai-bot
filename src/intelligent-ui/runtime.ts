@@ -5,7 +5,7 @@ import type { Action, Value } from "./validate.ts";
 import { clock } from "./time.ts";
 
 export type Task = { program: UiProgram; json?: string; state?: Value[]; event?: Action };
-const engine = newQuickJSWASMModuleFromVariant(variant);
+const engine = newQuickJSWASMModuleFromVariant(Promise.resolve(variant));
 
 export async function evaluate(guest: string, { program, json, state, event }: Task) {
   if (program.version !== 1) throw new Error("不支持这个程序版本");
