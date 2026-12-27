@@ -1,5 +1,7 @@
 # REL027 · 侧边栏连接器更新提示与快览升级
 
+[v0.4.0-rc.2](../../shared/rel002-release-and-issue-workflow/release-v0.4.0-rc.2-20261228.md#rc-发行结果) 修复公网环境下企业更新源不可达时的侧栏误报。
+
 2026-12-27 · RC1 后续修复。[按网络区分更新提示](qa.md#按网络区分更新提示)已在本地验证，尚未发布。公网目录检查成功、仅企业网络不可达时，外网用户不再看到离线快览。网络判断只决定是否展示提示，不阻断双源检查。
 
 [v0.4.0-rc.1](https://github.com/zhshenry/ai-bot/releases/tag/v0.4.0-rc.1) 已发布 Windows 预发布版，通过[完整回归](https://github.com/zhshenry/ai-bot/actions/runs/52040900992)、[公开安装](https://github.com/zhshenry/ai-bot/actions/runs/52047826701)和两条升级验收。企业部署、连接器分发与厂商账号联调单独验收。

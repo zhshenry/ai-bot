@@ -1,0 +1,34 @@
+{
+  "id": 499920555,
+  "tag_name": "v0.4.0-rc.2",
+  "draft": false,
+  "prerelease": true,
+  "published_at": "2026-12-27T19:28:44Z",
+  "html_url": "https://github.com/zhshenry/ai-bot/releases/tag/v0.4.0-rc.2",
+  "assets": [
+    {
+      "name": "AI-Bot-0.4.0-rc.2-setup.exe",
+      "state": "uploaded",
+      "size": 249017304,
+      "digest": "sha256:a20970020e1c644fbcd9de37f0c4be254fc3887a1ef6f420a94ceb18d1a01a4d"
+    },
+    {
+      "name": "AI-Bot-0.4.0-rc.2-setup.exe.blockmap",
+      "state": "uploaded",
+      "size": 252554,
+      "digest": "sha256:bacae993241fdc8bf5f2ccd581f35214f7c09e8e426061a3321aa292c28e468b"
+    },
+    {
+      "name": "latest.yml",
+      "state": "uploaded",
+      "size": 370,
+      "digest": "sha256:f2d0d546b8419c11080069f042d5184d1187f99c199eb48c8bf078c7c74d6b39"
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "state": "uploaded",
+      "size": 274,
+      "digest": "sha256:374deaf555f45121b3df7471622d1385d1fd63de92d11f54f61b26769c6e677c"
+    }
+  ]
+}

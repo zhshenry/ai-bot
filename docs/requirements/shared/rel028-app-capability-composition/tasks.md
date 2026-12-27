@@ -1,5 +1,7 @@
 # REL028 · 应用通用能力组合与动态化架构实施清单
 
+[v0.4.0-rc.2](../rel002-release-and-issue-workflow/release-v0.4.0-rc.2-20261228.md#rc-发行结果) 包含兼容版本选择与网页版应用增强 BETA 设置。公网签发和内网部署另验。
+
 ## RC2 候选
 
 - [x] 公网单一版本目录、旧客户端兼容清单、续签和撤销，[本地验收记录](evidence/rc2-distribution.md)。

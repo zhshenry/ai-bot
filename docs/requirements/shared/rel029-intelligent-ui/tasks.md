@@ -1,5 +1,7 @@
 # REL029 · 智能交互回答任务清单
 
+[v0.4.0-rc.2](../rel002-release-and-issue-workflow/release-v0.4.0-rc.2-20261228.md#rc-发行结果) 已提供个人单聊智能 UI，默认关闭，可在 BETA 开启。实际业务数据和不同模型表现另验。
+
 [需求正文](proposal.md) · [第四版方案](spec.md) · [合成测试记录](evidence/quickjs-worker-20261226.md)
 
 ## 方案评审

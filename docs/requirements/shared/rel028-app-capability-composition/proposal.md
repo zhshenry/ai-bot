@@ -1,5 +1,7 @@
 # REL028 · 应用通用能力组合与动态化架构升级
 
+[v0.4.0-rc.2](../rel002-release-and-issue-workflow/release-v0.4.0-rc.2-20261228.md#rc-发行结果) 包含兼容版本选择与网页版应用增强 BETA 设置。公网签发和内网部署另验。
+
 0.4.0-rc.2 候选将公网版本选择收敛到一个签名目录，继续为旧客户端生成原地址的兼容清单。BETA 页新增「启用网页版应用增强能力」，使用自研 Chrome 时默认开启。[分发与验证范围](evidence/rc2-distribution.md)。
 
 [v0.4.0-rc.1](https://github.com/zhshenry/ai-bot/releases/tag/v0.4.0-rc.1) 已发布 Windows 预发布版，通过[完整回归](https://github.com/zhshenry/ai-bot/actions/runs/52040900992)、[公开安装](https://github.com/zhshenry/ai-bot/actions/runs/52047826701)和两条升级验收。企业部署、连接器分发与厂商账号联调单独验收。

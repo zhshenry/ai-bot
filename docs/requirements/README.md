@@ -1,5 +1,7 @@
 # AI Bot 需求文档规范与总表
 
+[v0.4.0-rc.2](shared/rel002-release-and-issue-workflow/release-v0.4.0-rc.2-20261228.md#rc-发行结果) 已发布 Windows 预发布版，通过公开安装和三条升级验收。包含 Codex 详情去重、存量应用兼容、更新检查和 BETA 设置。
+
 REL002 · Windows 0.4.0-rc.2 的[应用架构与智能 UI 更新亮点](shared/rel002-release-and-issue-workflow/proposal.md#应用架构与智能-ui)已在独立候选副本完成界面验证，安装与升级另验。
 
 REL006 · [Codex 连接详情刷新](shared/rel006-native-cli-and-desktop-connections/qa.md#codex-连接详情刷新)已完成隔离回归。

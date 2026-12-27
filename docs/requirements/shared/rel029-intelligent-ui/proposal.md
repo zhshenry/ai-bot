@@ -1,5 +1,7 @@
 # REL029 · 智能交互回答（Intelligent UI）
 
+[v0.4.0-rc.2](../rel002-release-and-issue-workflow/release-v0.4.0-rc.2-20261228.md#rc-发行结果) 已提供个人单聊智能 UI，默认关闭，可在 BETA 开启。实际业务数据和不同模型表现另验。
+
 适用范围为 AI Bot 的消息生成、桌面会话、数据展示与历史回看。首批面向支持该能力的桌面单聊。
 
 ## 业务目标与范围

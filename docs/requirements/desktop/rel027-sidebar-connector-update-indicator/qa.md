@@ -1,5 +1,7 @@
 # REL027 · 侧边栏连接器更新提示与快览升级隔离验收记录
 
+[v0.4.0-rc.2](../../shared/rel002-release-and-issue-workflow/release-v0.4.0-rc.2-20261228.md#rc-发行结果) 修复公网环境下企业更新源不可达时的侧栏误报。
+
 [v0.4.0-rc.1](https://github.com/zhshenry/ai-bot/releases/tag/v0.4.0-rc.1) 已发布 Windows 预发布版，通过[完整回归](https://github.com/zhshenry/ai-bot/actions/runs/52040900992)、[公开安装](https://github.com/zhshenry/ai-bot/actions/runs/52047826701)和两条升级验收。企业部署、连接器分发与厂商账号联调单独验收。
 
 2026-12-25 · 状态：**本地开发与隔离验证通过（已随 RC 发布）** · 入口：[proposal.md](proposal.md) · 任务清单：[tasks.md](tasks.md)

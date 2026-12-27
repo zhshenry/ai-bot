@@ -1,5 +1,7 @@
 # REL029 · 智能 UI 的桌面 Beta
 
+[v0.4.0-rc.2](../rel002-release-and-issue-workflow/release-v0.4.0-rc.2-20261228.md#rc-发行结果) 已提供个人单聊智能 UI，默认关闭，可在 BETA 开启。实际业务数据和不同模型表现另验。
+
 [需求](proposal.md) · [协议和设计](spec.md) · [任务](tasks.md) · [首次验证](evidence/beta-20261227.md) · [本轮验证](evidence/beta-next-20261227.md) · [本机离线体验](prototype/start-beta.cmd)
 
 ## 使用
