@@ -1,6 +1,8 @@
 # REL027 · 侧边栏连接器更新提示与快览升级隔离验收记录
 
-2026-12-25 · 状态：**本地开发与隔离验证通过（未发布）** · 入口：[proposal.md](proposal.md) · 任务清单：[tasks.md](tasks.md)
+[v0.4.0-rc.1](https://github.com/zhshenry/ai-bot/releases/tag/v0.4.0-rc.1) 已发布 Windows 预发布版，通过[完整回归](https://github.com/zhshenry/ai-bot/actions/runs/52040900992)、[公开安装](https://github.com/zhshenry/ai-bot/actions/runs/52047826701)和两条升级验收。企业部署、连接器分发与厂商账号联调单独验收。
+
+2026-12-25 · 状态：**本地开发与隔离验证通过（已随 RC 发布）** · 入口：[proposal.md](proposal.md) · 任务清单：[tasks.md](tasks.md)
 
 > 本记录仅覆盖本地开发分支 `dev` 上的隔离单元测试、DOM 交互测试、静态守卫与隔离预览页无头 Chrome 真渲染验收；不包含完整 Windows CI 矩阵、真实公网/内网签名目录更新实测或公开安装包验收。
 

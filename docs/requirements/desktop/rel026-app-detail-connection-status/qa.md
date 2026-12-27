@@ -1,5 +1,7 @@
 # REL026 验收记录
 
+[v0.4.0-rc.1](https://github.com/zhshenry/ai-bot/releases/tag/v0.4.0-rc.1) 已发布 Windows 预发布版，通过[完整回归](https://github.com/zhshenry/ai-bot/actions/runs/52040900992)、[公开安装](https://github.com/zhshenry/ai-bot/actions/runs/52047826701)和两条升级验收。企业部署、连接器分发与厂商账号联调单独验收。
+
 ## 开发版隔离验收
 
 2026-12-23，Windows 11，Node 24.16.0，`dev` 的 `c6f38738e` 加本项未提交改动。未发布。

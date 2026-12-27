@@ -1,6 +1,8 @@
 # REL025 · 本机 AI 应用连接能力对标与调度体验升级
 
-2026-12-27 · 11 组均已有本地实现和隔离验证，18 个本机连接器包已在暂存目录验证。实机联调、正式交接和发布按各自回执记录。适用范围：Windows 个人主机的跨界面与服务能力（服务端本机 AI 应用驱动、连接/额度采集与「应用」界面详情）。关联需求：[REL006 本机 CLI 与桌面端内置引擎独立连接](../rel006-native-cli-and-desktop-connections/proposal.md)、[REL007 应用目录与按应用组织连接器](../rel007-domestic-app-catalog-and-im-channels/proposal.md)。
+[v0.4.0-rc.1](https://github.com/zhshenry/ai-bot/releases/tag/v0.4.0-rc.1) 已发布 Windows 预发布版，通过[完整回归](https://github.com/zhshenry/ai-bot/actions/runs/52040900992)、[公开安装](https://github.com/zhshenry/ai-bot/actions/runs/52047826701)和两条升级验收。企业部署、连接器分发与厂商账号联调单独验收。
+
+2026-12-27 · 11 组均已有本地实现和隔离验证，18 个本机连接器包已在暂存目录验证。主程序已交接，厂商实机联调另验。适用范围：Windows 个人主机的跨界面与服务能力（服务端本机 AI 应用驱动、连接/额度采集与「应用」界面详情）。关联需求：[REL006 本机 CLI 与桌面端内置引擎独立连接](../rel006-native-cli-and-desktop-connections/proposal.md)、[REL007 应用目录与按应用组织连接器](../rel007-domestic-app-catalog-and-im-channels/proposal.md)。
 
 [本机应用与连接器升级验收](evidence/rc04.md)记录了各组结果与当前限制。
 

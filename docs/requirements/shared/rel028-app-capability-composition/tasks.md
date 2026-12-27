@@ -1,6 +1,8 @@
 # REL028 · 应用通用能力组合与动态化架构实施清单
 
-2026-12-27 · **P1 已交接，P2 已通过终审，P3–P5 完成本地实现与隔离验收。P2–P5 各阶段正式交接结果以对应的 release:handoff 回执为准。未发布。** · 入口：[proposal.md](proposal.md) · 技术规格：[spec.md](spec.md) · P1 验收与交接：[evidence/p1-implementation-verification-20261225.md](evidence/p1-implementation-verification-20261225.md) · P2 验收记录：[evidence/p2-implementation-verification-20261226.md](evidence/p2-implementation-verification-20261226.md) · 高保真原型：[prototype/app-capability-composition/index.html](prototype/app-capability-composition/index.html)
+[v0.4.0-rc.1](https://github.com/zhshenry/ai-bot/releases/tag/v0.4.0-rc.1) 已发布 Windows 预发布版，通过[完整回归](https://github.com/zhshenry/ai-bot/actions/runs/52040900992)、[公开安装](https://github.com/zhshenry/ai-bot/actions/runs/52047826701)和两条升级验收。企业部署、连接器分发与厂商账号联调单独验收。
+
+2026-12-27 · **P1 已交接，P2 已通过终审，P3–P5 完成本地实现与隔离验收。P2–P5 各阶段已完成正式交接，详见分项回执。** · 入口：[proposal.md](proposal.md) · 技术规格：[spec.md](spec.md) · P1 验收与交接：[evidence/p1-implementation-verification-20261225.md](evidence/p1-implementation-verification-20261225.md) · P2 验收记录：[evidence/p2-implementation-verification-20261226.md](evidence/p2-implementation-verification-20261226.md) · 高保真原型：[prototype/app-capability-composition/index.html](prototype/app-capability-composition/index.html)
 
 > 开工前须运行 `pnpm release:status --development` 确认 `dev` 可写；改动共享默认值、目录契约或夹具时同步更新 [scripts/release/preflight.mjs](../../../../scripts/release/preflight.mjs)；每个阶段独立完成隔离验证与 `pnpm release:handoff`（填妥 `releaseNotes.items` 与 `connectorImpact`）。修改 [docs/standards/connectors.md#L8](../../../standards/connectors.md#L8) 规范前须先说明影响并获得用户明确授权。**原型交互验证与正式运行时隔离验证分开记录，互不替代。**
 

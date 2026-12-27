@@ -1,8 +1,10 @@
 # REL026 · 应用详情「当前连接状态」重排
 
+[v0.4.0-rc.1](https://github.com/zhshenry/ai-bot/releases/tag/v0.4.0-rc.1) 已发布 Windows 预发布版，通过[完整回归](https://github.com/zhshenry/ai-bot/actions/runs/52040900992)、[公开安装](https://github.com/zhshenry/ai-bot/actions/runs/52047826701)和两条升级验收。企业部署、连接器分发与厂商账号联调单独验收。
+
 桌面「应用连接」面板的应用详情页。界面规则沿用 [REL002 应用管理与六种连接方式](../../shared/rel002-release-and-issue-workflow/proposal.md#应用管理与六种连接方式)；展示的连接方式来自 [REL006 本机 AI 应用按产品连接](../../shared/rel006-native-cli-and-desktop-connections/qa.md#本机-ai-应用按产品连接)、[REL007 按应用组织连接器](../../shared/rel007-domestic-app-catalog-and-im-channels/application-catalog-v3.md)、[REL020](../../shared/rel020-desktop-app-connections-and-checkin/proposal.md) 和 [REL023](../../shared/rel023-codehub-app-connection/proposal.md)。本项只改详情页的版式与入口位置，不改连接、安装或更新逻辑。
 
-2026-12-23 · 已完成本地开发与隔离验证，未发布 · [开发版验收](qa.md#开发版隔离验收) · [证据截图](evidence/README.md)
+2026-12-23 · 已完成本地开发与隔离验证 · [开发版验收](qa.md#开发版隔离验收) · [证据截图](evidence/README.md)
 
 [交互原型](prototype/index.html) · [原型截图](prototype/shots/)
 

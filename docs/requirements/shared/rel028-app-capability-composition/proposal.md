@@ -1,6 +1,8 @@
 # REL028 · 应用通用能力组合与动态化架构升级
 
-2026-12-27 · **P1 已通过独立终审并完成 `pnpm release:handoff` 交接；P2 已通过独立终审，P3–P5 已本地实现并隔离验证**（已按授权更新 [docs/standards/connectors.md](../../../standards/connectors.md#L8) 第 4 条，完成 `P1` 能力模型/多目录兼容与续签/B+ 授权与落盘迁移及正式交接，见 [P1 验收与交接记录](evidence/p1-implementation-verification-20261225.md)；完成 `P2` 完整自然语言描述分离、确定性五步调度、失败切换红线、两步按需加载与五元来源键双层托管 Skill，见 [P2 验收记录](evidence/p2-implementation-verification-20261226.md)；[P3 统一审批与来源验证](evidence/p3-approval-and-origins.md)、[P4 浏览器验证](evidence/p4-web.md)、[P5 应用与授权](evidence/p5-apps.md)见各分项记录，阶段交接以实际回执为准，未发布主程序、未更新线上目录、未改动内网生产环境）。适用范围：Windows 个人主机的跨界面与服务能力（五层应用能力模型、公网 6 文件 / 内网 5 文件目录演进与防降级、三轴状态与能力级可用性、多 Bot B+ 授权与无感迁移、五元来源双层托管 Skill、动态 MCP 统一审批、渐进开放式 Web 与「应用 / Bot 技能」界面）。
+[v0.4.0-rc.1](https://github.com/zhshenry/ai-bot/releases/tag/v0.4.0-rc.1) 已发布 Windows 预发布版，通过[完整回归](https://github.com/zhshenry/ai-bot/actions/runs/52040900992)、[公开安装](https://github.com/zhshenry/ai-bot/actions/runs/52047826701)和两条升级验收。企业部署、连接器分发与厂商账号联调单独验收。
+
+2026-12-27 · **P1 已通过独立终审并完成 `pnpm release:handoff` 交接；P2 已通过独立终审，P3–P5 已本地实现并隔离验证**（已按授权更新 [docs/standards/connectors.md](../../../standards/connectors.md#L8) 第 4 条，完成 `P1` 能力模型/多目录兼容与续签/B+ 授权与落盘迁移及正式交接，见 [P1 验收与交接记录](evidence/p1-implementation-verification-20261225.md)；完成 `P2` 完整自然语言描述分离、确定性五步调度、失败切换红线、两步按需加载与五元来源键双层托管 Skill，见 [P2 验收记录](evidence/p2-implementation-verification-20261226.md)；[P3 统一审批与来源验证](evidence/p3-approval-and-origins.md)、[P4 浏览器验证](evidence/p4-web.md)、[P5 应用与授权](evidence/p5-apps.md)见各分项记录，阶段交接以实际回执为准，内网生产部署另行验收）。适用范围：Windows 个人主机的跨界面与服务能力（五层应用能力模型、公网 6 文件 / 内网 5 文件目录演进与防降级、三轴状态与能力级可用性、多 Bot B+ 授权与无感迁移、五元来源双层托管 Skill、动态 MCP 统一审批、渐进开放式 Web 与「应用 / Bot 技能」界面）。
 
 - 技术规格：[spec.md](spec.md)
 - 分阶段任务与专项验收门禁：[tasks.md](tasks.md)

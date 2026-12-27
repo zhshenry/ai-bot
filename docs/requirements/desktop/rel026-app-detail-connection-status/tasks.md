@@ -1,5 +1,7 @@
 # REL026 任务
 
+[v0.4.0-rc.1](https://github.com/zhshenry/ai-bot/releases/tag/v0.4.0-rc.1) 已发布 Windows 预发布版，通过[完整回归](https://github.com/zhshenry/ai-bot/actions/runs/52040900992)、[公开安装](https://github.com/zhshenry/ai-bot/actions/runs/52047826701)和两条升级验收。企业部署、连接器分发与厂商账号联调单独验收。
+
 每项完成后写实际结果；未完成项写清还差什么。
 
 - [x] 共用原件：`ConnectionHeader`、`ConnectionList`、`ConnectionBlock`、`ConnectionRow`、`ConnectionValue`、`ConnectionPill`、`RowAction`、`HeroAction`。块默认展开且互不影响，功能行默认收起，问题提示放在折叠外。

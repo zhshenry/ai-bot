@@ -1,8 +1,10 @@
 # REL027 · 侧边栏连接器更新提示与快览升级
 
+[v0.4.0-rc.1](https://github.com/zhshenry/ai-bot/releases/tag/v0.4.0-rc.1) 已发布 Windows 预发布版，通过[完整回归](https://github.com/zhshenry/ai-bot/actions/runs/52040900992)、[公开安装](https://github.com/zhshenry/ai-bot/actions/runs/52047826701)和两条升级验收。企业部署、连接器分发与厂商账号联调单独验收。
+
 适用范围：桌面端侧边栏底栏与折叠窄栏的「应用」入口（[SidebarConnectApps.tsx](../../../../src/components/SidebarConnectApps.tsx)、[SidebarFooter.tsx](../../../../src/components/SidebarFooter.tsx)、[SidebarSimpleRail.tsx](../../../../src/components/SidebarSimpleRail.tsx)）及「应用」弹窗更新筛选/详情直达（[PluginsPanel.tsx](../../../../src/components/PluginsPanel.tsx)、[BatchUpgrade.tsx](../../../../src/components/BatchUpgrade.tsx)）。界面与交互规则遵循 [DESIGN.md](../../../../DESIGN.md)、[UX-CONTRACT.md](../../../../UX-CONTRACT.md) 与 [应用与连接器规范](../../../standards/connectors.md)；关联需求：[REL007 国内应用目录与连接器分发](../../shared/rel007-domestic-app-catalog-and-im-channels/proposal.md)、[REL025 本机 AI 应用连接能力对标](../../shared/rel025-native-agent-connection-parity/proposal.md)、[REL026 应用详情「当前连接状态」重排](../rel026-app-detail-connection-status/proposal.md)。
 
-2026-12-25 · **本地开发与隔离验证通过（未发布）** · 已在 `dev` 完成**方案 B（蓝环升级态 + 悬浮快览卡片）**全量主程序实现、共享连接器更新状态源与 `BatchUpgrade` 后台进度订阅、19 项新增单测/DOM 测试、多皮肤/窄栏/英文隔离 Chrome 真渲染截图验收（见 [qa.md](qa.md)）、经授权写入 [DESIGN.md](../../../../DESIGN.md) 视觉规范，并完成官方 `pnpm release:handoff` 交接；未改动任何连接器包，真实公网/内网目录联调、完整 Windows 回归与公开安装包发布待办。
+2026-12-25 · **本地开发与隔离验证通过（已随 RC 发布）** · 已在 `dev` 完成**方案 B（蓝环升级态 + 悬浮快览卡片）**全量主程序实现、共享连接器更新状态源与 `BatchUpgrade` 后台进度订阅、19 项新增单测/DOM 测试、多皮肤/窄栏/英文隔离 Chrome 真渲染截图验收（见 [qa.md](qa.md)）、经授权写入 [DESIGN.md](../../../../DESIGN.md) 视觉规范，并完成官方 `pnpm release:handoff` 交接；未改动任何连接器包，真实公网与内网目录联调单列。
 
 [交互原型](prototype/index.html) · [原型说明](prototype/README.md) · [任务清单](tasks.md) · [隔离验收](qa.md) · [组件预览](../../../../dev/previews/sidebar-connector-updates.html)
 
