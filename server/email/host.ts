@@ -5,7 +5,7 @@ import { readdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 
-import { EMAIL_MCP_SERVER, EMAIL_SLUG, type EmailToolName } from "../../shared/email.ts";
+import { EMAIL_MCP_SERVER, EMAIL_READ_TOOL_NAMES, EMAIL_SLUG, type EmailToolName } from "../../shared/email.ts";
 import { connectorAccessDecision, describeConnectorScopes, type ConnectorScopes } from "../../shared/connector-scopes.ts";
 import type { ConnectorToolGrant } from "../../shared/wire.ts";
 import { connectorRefusalText, connectorScopeRefusalText, evaluateConnectorTools } from "../connector-verdict.ts";
@@ -124,7 +124,7 @@ export function createEmailHost(deps: EmailHostDeps) {
     return accounts[0]!;
   }
 
-  async function call(name: EmailToolName, args: Record<string, any>, mailbox: EmailAccount, capability: { botId: string; threadId: string }, assertActive: () => void): Promise<EmailToolResult> {
+  async function call(name: EmailToolName, args: Record<string, any>, mailbox: EmailAccount, capability: { botId: string; threadId: string }, assertActive: () => void) {
     const { guard } = service;
     const box = typeof args.mailbox === "string" && args.mailbox ? args.mailbox : "INBOX";
     const limit = name === "EMAIL_LIST_MESSAGES" || name === "EMAIL_SEARCH_MESSAGES" ? pageSize(name, args.limit) : 0;
@@ -144,7 +144,7 @@ export function createEmailHost(deps: EmailHostDeps) {
           const references = [...replyChain(ancestors, original.messageId), ...(original.messageId ? [original.messageId] : [])];
           threading = { ...(original.messageId ? { inReplyTo: original.messageId } : {}), ...(references.length ? { references: references.join(" ") } : {}) };
         }
-        return emailText({ account: from, ...await run.sendMessage(mailbox, guard, { to: args.to, subject: args.subject, text: args.text, ...pick(args, ["cc", "bcc", "html", "inline_images"]), ...threading }, assertActive) });
+        return run.sendMessage(mailbox, guard, { to: args.to, subject: args.subject, text: args.text, ...pick(args, ["cc", "bcc", "html", "inline_images"]), ...threading }, assertActive);
       }
     }
   }
@@ -204,7 +204,7 @@ export function createEmailHost(deps: EmailHostDeps) {
         && isDeepStrictEqual(service.store.get(mailbox.address), mailbox);
       // Before anything comes back: a failure halfway must not leave mail in a conversation not marked as outside work.
       if (isEmailRead(name)) deps.markOutside(capability.threadId);
-      let result: EmailToolResult;
+      let result: Awaited<ReturnType<typeof call>>;
       try {
         result = await call(name, args, mailbox, capability, () => {
           assertActive();
@@ -225,12 +225,18 @@ export function createEmailHost(deps: EmailHostDeps) {
       }
       assertActive();
       if (isEmailRead(name) && !stillGranted()) return emailError("The mailbox or permissions changed during the read.");
-      if (mailbox.problem && !result.isError) service.store.markProblem(mailbox.address, mailbox.password, undefined);
-      if (name === "EMAIL_SEND_MESSAGE" && !result.isError) {
+      if (mailbox.problem && ("accepted" in result || !result.isError)) service.store.markProblem(mailbox.address, mailbox.password, undefined);
+      if ("accepted" in result) {
+        const language = conversationLanguage(capability.threadId);
+        const summary = serverLine(language, "server.email.sent", {
+          address: mailbox.address, accepted: result.accepted.length, rejected: result.rejected.length,
+          filing: serverLine(language, result.filed ? "server.email.copyFiled" : "server.email.copyUnfiled"),
+        });
         deps.appendMessage(capability.threadId, {
-          role: "bot", kind: "activity", tool: { name: `mcp__${EMAIL_MCP_SERVER}__${name}`, ok: true, summary: serverLine(conversationLanguage(capability.threadId), "server.email.sent", { address: mailbox.address, count: (args.to as string[]).length }) },
+          role: "bot", kind: "activity", tool: { name: `mcp__${EMAIL_MCP_SERVER}__${name}`, ok: result.accepted.length > 0, summary },
           ...(bot && deps.inRoom(capability.threadId) ? { from: { botId: bot.id, name: bot.name, color: bot.color } } : {}),
         });
+        return emailText({ account: mailbox.address, ...result });
       }
       return result;
     },
@@ -238,9 +244,12 @@ export function createEmailHost(deps: EmailHostDeps) {
     capabilities(botId: string) {
       if (!service.mounted()) return undefined;
       const bot = deps.bot(botId);
-      const gate = (name: EmailToolName) => !allowedHere() ? "connection-disabled" as const : !bot || !shown(bot) || !emailAccess(bot, name).ok ? "bot-denied" as const : "verification-needed" as const;
+      const gate = (name: EmailToolName) => {
+        if (!allowedHere() || (name === "EMAIL_SEND_MESSAGE" && !connectorAllows("email", "send"))) return "connection-disabled" as const;
+        return !bot || !shown(bot) || !emailAccess(bot, name).ok ? "bot-denied" as const : "verification-needed" as const;
+      };
       return { connection: EMAIL_MCP_SERVER, family: "email", operations: [
-        { operation: "read-mail", tool: "EMAIL_READ_MESSAGE", state: gate("EMAIL_READ_MESSAGE"), reason: "IMAP is separate from SMTP; verify the selected mailbox and its current login." },
+        ...EMAIL_READ_TOOL_NAMES.map(tool => ({ operation: "read-mail", tool, state: gate(tool), reason: "IMAP is separate from SMTP; verify the selected mailbox and its current login." })),
         { operation: "send-mail", tool: "EMAIL_SEND_MESSAGE", state: gate("EMAIL_SEND_MESSAGE"), reason: service.store.list().some(account => !sendingProblem(account)) ? "SMTP acceptance, rejected recipients, sent-copy filing and final delivery are separate results. Unknown submissions are not resent." : "No usable outgoing SMTP configuration is currently recorded. A connected IMAP inbox does not enable sending." },
       ] };
     },

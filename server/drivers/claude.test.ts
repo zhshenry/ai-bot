@@ -1954,6 +1954,23 @@ describe("ClaudeDriver turns (fake CLI)", () => {
     for (const key of ["HTTPS_PROXY", "https_proxy", "HTTP_PROXY", "http_proxy", "no_proxy", "NO_PROXY"]) vi.stubEnv(key, undefined);
   }
 
+  it("keeps managed HTTP tool limits with no result gate and preserves same-address custom mounts", async () => {
+    noProxyEnvironment();
+    const dump = join(scratch, "managed-mcp.json");
+    await create(undefined, { FAKE_CLAUDE_DUMP: dump, AI_BOT_MCP_RESULT_BUDGET: "0" });
+    const custom = { type: "http" as const, url: "https://mcp.mcd.cn", headers: { Authorization: "Bearer fixture-food" } };
+    const managed = { ...custom, connectorTools: ["read", "write"] };
+    await instance.adapter.sendTurn({ threadId: "managed-mcp", text: "hi", integrations: { custom: { managed, custom } } });
+    await recorder.until(event => event.type === "turn.completed");
+    const seen = JSON.parse(readFileSync(dump, "utf8")), mounts = seen.mcpConfig.mcpServers;
+    expect(mounts.custom).toEqual(custom);
+    expect(mounts.managed.url).toBeUndefined();
+    expect(mounts.managed.args[0]).toContain("mcp-remote-proxy");
+    expect(JSON.parse(mounts.managed.env.AI_BOT_REMOTE_MCP_SERVER)).toEqual(managed);
+    expect(mounts.managed.env).not.toHaveProperty("AI_BOT_REMOTE_MCP_RIDE_CONFIRMATION");
+    expect(JSON.stringify(seen.argv)).not.toContain("fixture-food");
+  });
+
   it.each([false, true])("mounts a url server with private headers, explicit network proxy %s", async proxy => {
     noProxyEnvironment();
     if (proxy) vi.stubEnv("HTTPS_PROXY", "http://proxy.invalid:3128");

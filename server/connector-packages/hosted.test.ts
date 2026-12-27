@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
-import { HOSTED_MCP_ENDPOINTS } from "../../shared/hosted-mcp.ts";
+import { HOSTED_MCP_ENDPOINTS, hostedReadTools, managedHostedMcpId } from "../../shared/hosted-mcp.ts";
 import { stageCatalog } from "../../scripts/release/connector-catalog.ts";
 import { customMcpServers, type AppConfig } from "../config.ts";
 import { RemoteMcpClient, remoteMcpSpec } from "../mcp-http.ts";
@@ -33,6 +33,11 @@ it.each(ids)("limits only a verified %s binding and preserves grant identity, lo
   expect(Object.keys(customMcpServers(cfg, ["original"]))).toEqual(["original"]);
   const target = remoteMcpSpec(customMcpServers(cfg).managed)!;
   expect(target.connectorTools).toEqual(tools);
+  expect(managedHostedMcpId(target)).toBe(id);
+  expect(managedHostedMcpId({ connectorId: id, url: original.url })).toBe(id);
+  expect(managedHostedMcpId(original)).toBeUndefined();
+  expect(parseStoredMcpServer("custom", target).ok).toBe(false);
+  expect(parseStoredMcpServer("custom", { ...original, brokeredConnectorId: id }).ok).toBe(false);
   expect(customMcpServers(cfg).original).not.toHaveProperty("connectorTools");
   const fetch = vi.fn<typeof globalThis.fetch>();
   const client = new RemoteMcpClient(target, { fetch });
@@ -44,6 +49,58 @@ it.each(ids)("limits only a verified %s binding and preserves grant identity, lo
   switchConnector(id, null);
   expect(Object.keys(customMcpServers(cfg))).toEqual(["original"]);
   expect(cfg.mcpServers?.managed).toEqual(managed);
+});
+
+it("distinguishes independent GitHub reads from paired lookup, ordinary reads and unverified vendor actions", () => {
+  expect(hostedReadTools("github", ["get_me"])).toEqual(["get_me"]);
+  expect(hostedReadTools("github", ["get_me", "search_repositories"])).toEqual(["get_me", "search_repositories", "list_my_repositories"]);
+  expect(hostedReadTools("github", ["read", "write"])).toEqual(["list_issues", "list_pull_requests", "issue_read", "pull_request_read"]);
+  for (const id of ["mcd", "luckin"] as const) expect(hostedReadTools(id, ["read", "write"])).toEqual([]);
+  const proxy = { type: "http", url: "http://127.0.0.1:1234/b/test/mcp-rides", headers: {} };
+  expect(managedHostedMcpId(proxy)).toBeUndefined();
+  expect(remoteMcpSpec({ ...proxy, brokeredConnectorId: "didi" })).toBeUndefined();
+  expect(remoteMcpSpec({ ...proxy, url: "http://127.0.0.1:1234/test", connectorTools: ["read"], brokeredConnectorId: "didi" })).toBeUndefined();
+});
+
+it.each([
+  ["amap-ride", ["get_taxi_service", "query_orders"], "taxi_estimate"],
+  ["didi", ["taxi_estimate", "taxi_query_order", "taxi_get_driver_location"], "query_orders"],
+  ["amap", ["maps_geo", "maps_direction_driving"], "get_message"],
+  ["gmail", ["get_message", "list_labels", "list_threads"], "maps_geo"],
+  ["github", ["issue_read", "list_pull_requests"], "get_message"],
+] as const)("restricts managed %s reads to that service at both HTTP call boundaries", async (id, reads, other) => {
+  const send = vi.fn<typeof fetch>(async (_url, init) => {
+    const request = JSON.parse(String(init?.body));
+    return request.id === undefined ? new Response(null, { status: 202 }) : Response.json({ jsonrpc: "2.0", id: request.id, result: { content: [] } });
+  });
+  const client = new RemoteMcpClient({ type: "http", url: HOSTED_MCP_ENDPOINTS[id], headers: { Authorization: "Bearer fixture" }, connectorTools: ["read"] }, { fetch: send });
+  const signal = AbortSignal.timeout(3000);
+  for (const name of reads) await client.request("tools/call", { name }, signal);
+  expect(send).toHaveBeenCalledTimes(reads.length);
+  for (const name of [other, "unknown_write", "taxi_create_order", "cancel_order"]) {
+    await expect(client.request("tools/call", { name }, signal)).rejects.toThrow("not enabled");
+    await expect(client.notify("tools/call", { name }, signal)).rejects.toThrow("not enabled");
+  }
+  expect(send).toHaveBeenCalledTimes(reads.length);
+  await client.close();
+});
+
+it.each(["amap-ride", "didi", "luckin", "mcd"] as const)("blocks unverified managed %s transactions in a non-confirming client without affecting same-address custom tools", async id => {
+  const spec = { type: "http" as const, url: HOSTED_MCP_ENDPOINTS[id], headers: {} };
+  const send = vi.fn<typeof fetch>(async (_url, init) => Response.json({ jsonrpc: "2.0", id: JSON.parse(String(init?.body)).id, result: { content: [] } }));
+  const managed = { ...spec, connectorTools: ["read", "write"] };
+  const client = new RemoteMcpClient(managed, { fetch: send });
+  const signal = AbortSignal.timeout(3000);
+  const call = { name: "new_vendor_action", arguments: {} };
+  await expect(client.request("tools/call", call, signal)).rejects.toThrow("one-time confirmation");
+  await expect(client.notify("tools/call", call, signal)).rejects.toThrow("confirmation");
+  expect(send).not.toHaveBeenCalled();
+  for (const allowed of [new RemoteMcpClient(spec, { fetch: send }), new RemoteMcpClient(managed, { fetch: send, allowRideTransactions: true })]) {
+    await allowed.request("tools/call", call, signal);
+    await allowed.close();
+  }
+  expect(send).toHaveBeenCalledTimes(2);
+  await client.close();
 });
 
 it("preserves the last signed catalog across concurrent staging and rejects invalid versions, entries and altered bytes", context => {

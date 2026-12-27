@@ -111,7 +111,7 @@ export function autoVerdict(
   }
   if ((isRideTransaction(tool) || isNativeOfficeWrite(tool))) return { approve: null, source: "transaction-guard" };
   if (tool === GMAIL_MCP_CONFIRMATION) return { approve: null, source: "explicit-approval-block" };
-  if (context?.requiresExplicitApproval) return { approve: null, source: "explicit-approval-block" };
+  if (context?.requiresExplicitApproval) return { approve: null, source: tool.startsWith("mcp__") ? "transaction-guard" : "explicit-approval-block" };
   if (mode === "full") return { approve: `approved ${tool} (full access)`, source: "full-access" };
   if (isOutboundTool(tool)) return { approve: null, source: "outbound-guard" };
   if (context?.commandAllowed) return { approve: `approved ${tool} (saved command)`, source: "command-allowlist" };

@@ -1,10 +1,13 @@
-import { allowsTool, canUseMcpServer } from "../shared/tool-scope.ts";
+import { allowsTool, canUseMcpServer, parseToolScope } from "../shared/tool-scope.ts";
 import { localConnectorAllows } from "./desktop-apps/connector.ts";
 import { nativeOfficeApp } from "../shared/native-office.ts";
 import { isWorkBuddyServer } from "../shared/workbuddy.ts";
 import { isCodeAIServer } from "../shared/codeai.ts";
 import { isDesktopPeerServer } from "../shared/desktop-peer.ts";
-import { hostedMcpEndpoint, HOSTED_MCP_ENDPOINTS } from "../shared/hosted-mcp.ts";
+import { hostedReadTools, hostedToolAllowed, managedHostedMcpId } from "../shared/hosted-mcp.ts";
+import { EMAIL_READ_TOOL_NAMES } from "../shared/email.ts";
+import { activeConnector, connectorAllows } from "./connector-packages/runtime.ts";
+import { officeToolAllowed } from "./native-office/enterprise.ts";
 import { permitsCliControl, permitsCliSessionRead } from "./native-cli-control.ts";
 
 type State = "available" | "bot-denied" | "connection-disabled" | "authorization-needed" | "confirmation-required" | "verification-needed" | "mode-unavailable" | "model-tools-unavailable";
@@ -19,13 +22,30 @@ export function connectorCapabilities(input: {
     if (!raw || typeof raw !== "object") continue;
     if ("bot" in raw && typeof raw.bot === "string" && raw.bot !== input.bot.id) continue;
     if (input.bot.mcpServers && !input.bot.mcpServers.includes(name)) continue;
-    const server = raw as { enabled?: boolean; url?: string; args?: unknown[]; command?: string };
+    const server = raw as { type?: string; enabled?: boolean; url?: string; args?: unknown[]; command?: string };
     const desktop = isWorkBuddyServer(server) ? "workbuddy-desktop" : isCodeAIServer(server) ? "codeai-desktop"
       : isDesktopPeerServer(server) ? name : undefined;
+    const office = nativeOfficeApp(server);
+    const hosted = managedHostedMcpId(server);
+    const tools = hosted ? activeConnector(hosted)?.tools ?? [] : [];
+    const reads = hosted ? hostedReadTools(hosted, tools) : [];
+    const writes = hosted !== "amap" && tools.includes("read") && tools.includes("write");
+    const scope = hosted && parseToolScope(input.bot.toolScope);
+    const allow = scope?.ok && scope.scope?.allow;
+    const prefix = `mcp:${name}:`;
+    const named = allow && !allow.includes(prefix + "*") ? allow.filter(value => value.startsWith(prefix)).map(value => value.slice(prefix.length)) : undefined;
+    const mail = name === "email" && server.args?.some(value => typeof value === "string" && /(?:^|[/\\])harness-mcp-proxy\.(?:ts|js)$/.test(value));
     const gate = (operation: string, tool: string | undefined, state: State, reason?: string): Operation => {
-      const disabled = desktop && !localConnectorAllows(desktop, tool?.startsWith("APP_CHECKIN_") ? "checkin" : "session");
+      const transaction = operation === "transaction" || hosted === "mcd" || hosted === "luckin";
+      const candidates = !hosted ? undefined : transaction ? named?.filter(op => !reads.includes(op))
+        : operation === "query" || !writes ? reads : named?.filter(op => hostedToolAllowed(hosted, tools, op));
+      const disabled = desktop ? !localConnectorAllows(desktop, tool?.startsWith("APP_CHECKIN_") ? "checkin" : "session")
+        : office === "tmeet" ? !connectorAllows(office, "read") || tool === "TMEET_WRITE" && !connectorAllows(office, "write")
+        : office && tool ? !officeToolAllowed(office, tool)
+        : hosted ? transaction ? !writes : !reads.length && !writes
+        : mail && (!connectorAllows("email", "read") || tool === "EMAIL_SEND_MESSAGE" && !connectorAllows("email", "send"));
       const available = input.modelTools === false ? "model-tools-unavailable" : server.enabled === false || disabled ? "connection-disabled"
-        : !canUseMcpServer(input.bot.toolScope, name) || tool && !allowsTool(input.bot.toolScope, { kind: "mcp", server: name, name: tool }) ? "bot-denied" : state;
+        : !canUseMcpServer(input.bot.toolScope, name, candidates) || tool && !allowsTool(input.bot.toolScope, { kind: "mcp", server: name, name: tool }) ? "bot-denied" : state;
       return { operation, ...(tool ? { tool } : {}), state: available, ...(available === state && reason ? { reason } : {}) };
     };
     let family = "mcp", operations: Operation[];
@@ -47,24 +67,38 @@ export function connectorCapabilities(input: {
       const state = input.desktopState?.(name);
       operations = sessions(state);
       if (name !== "officeace-desktop") operations.push(gate("checkin-status", "APP_CHECKIN_STATUS", state?.checkin === false ? "authorization-needed" : "available"), gate("claim-checkin", "APP_CHECKIN_CLAIM", state?.checkin !== false && claim ? "available" : "authorization-needed", "Independent check-in does not open Desktop. A direct automatic check-in request binds this Bot, app, account and schedule."));
-    } else if (nativeOfficeApp(server)) {
-      family = nativeOfficeApp(server)!;
+    } else if (office) {
+      family = office;
       operations = family === "tmeet"
         ? [gate("read-meetings", "TMEET_READ", "available", "Tencent Meeting 腾讯会议 schedules, recordings, minutes, todos, transcripts, reports and events. Use scheduled reads for reminders and recaps."),
           gate("manage-meetings", "TMEET_WRITE", input.directUser ? "confirmation-required" : "mode-unavailable", "Each booking, update or cancellation requires explicit confirmation in a direct chat.")]
         : family === "welink"
-        ? [gate("read-office", "WELINK_READ", "available"), gate("write-office", "WELINK_WRITE", "confirmation-required", "Every write needs confirmation, including Full. Recovery retries reads only.")]
-        : [gate("read-materials", "WECLAW_MEETING_CONTENT", "available"), gate("submit-task", "WECLAW_AGENT_TASK", "confirmation-required", "Accepted is not completed."), gate("read-sessions", "WECLAW_SESSION_READ", "verification-needed", "Online reads need the verified local service. Saved history is not the current login or live status."), gate("create-session", "WECLAW_SESSION_CREATE", "confirmation-required", "Requires a supported native API and explicit project. Offline history cannot create."), gate("stop-session", "WECLAW_SESSION_STOP", "confirmation-required", "Abort receipt is not proof of idle; trace-only cancellation is not claimed.")];
+        ? [gate("read-office", "WELINK_READ", "available"), gate("write-office", "WELINK_WRITE", "confirmation-required", "Every write needs confirmation, including Full. Recovery retries reads only."),
+          gate("send-mail", "WELINK_MAIL_SEND_MESSAGE", "confirmation-required", "Check the mailbox and recipients. Sending requires a separate grant and confirmation.")]
+        : [gate("list-models", "WECLAW_AGENT_MODELS", "available"),
+          gate("read-materials", "WECLAW_MEETING_CONTENT", "available"),
+          gate("read-transcript", "WECLAW_TRANSCRIPT", "verification-needed", "Verify the exact meeting and available transcript."),
+          gate("submit-task", "WECLAW_AGENT_TASK", "confirmation-required", "Keep the original agent, session and trace. Acceptance alone leaves the task pending."),
+          gate("task-status", "WECLAW_TASK_STATUS", "verification-needed", "Use the original trace. Session idle or another task's result cannot establish completion."),
+          gate("list-sessions", "WECLAW_SESSION_LIST", "verification-needed", "Keep agent and session identity together."),
+          gate("read-sessions", "WECLAW_SESSION_READ", "verification-needed", "Verify live status separately from saved history."),
+          gate("create-session", "WECLAW_SESSION_CREATE", "confirmation-required", "Requires the live native service. The project is optional."),
+          gate("continue-session", "WECLAW_SESSION_SEND", "confirmation-required", "Continue only the exact agent and session. Never resend an unknown submission."),
+          gate("stop-session", "WECLAW_SESSION_STOP", "confirmation-required", "Check the exact task after cancellation. An abort receipt alone leaves the outcome unknown.")];
     } else if (isCodeAIServer(server)) {
       family = "codeai"; operations = [gate("read-sessions", "DESKTOP_SESSION_READ", "available", "Saved history is readable. This adapter does not expose a verified live foreground-status query; binding does not add it."), gate("continue-session", undefined, "verification-needed", "Resolve the original chat and project; the app prepares its internal association and uses the app default unless model/effort is requested."), gate("create-session", undefined, allowsTool(input.bot.toolScope, { kind: "native", name: "run_cli" }) ? "available" : "bot-denied", "Explicit newConversation and an existing projectPath create a native chat with optional model/effort.")];
     } else {
-      let endpoint: string | undefined;
-      try { if (server.url) { const url = new URL(server.url); url.search = ""; endpoint = hostedMcpEndpoint(url.href); } } catch {}
-      family = Object.entries(HOSTED_MCP_ENDPOINTS).find(([, url]) => url === endpoint)?.[0] ?? (name === "email" && server.args?.some(value => typeof value === "string" && /(?:^|[/\\])harness-mcp-proxy\.(?:ts|js)$/.test(value)) ? "email" : "mcp");
-      if (family === "email") operations = [gate("read-mail", "EMAIL_READ_MESSAGE", "available"), gate("send-mail", "EMAIL_SEND_MESSAGE", "verification-needed", "SMTP availability is separate from IMAP. Accepted, rejected, sent-copy and final delivery are different facts.")];
+      family = hosted ?? (mail ? "email" : "mcp");
+      if (family === "email") operations = [
+        ...EMAIL_READ_TOOL_NAMES.map(tool => gate("read-mail", tool, "available")),
+        gate("send-mail", "EMAIL_SEND_MESSAGE", "verification-needed", "SMTP availability is separate from IMAP. Accepted, rejected, sent-copy and final delivery are different facts.")];
+      else if (family === "amap") operations = [gate("query", undefined, "verification-needed", "Discover available map and route queries. Ride booking uses a separate connection.")];
       else if (family === "gmail") operations = [gate("mail-operations", undefined, "verification-needed", "Discover actual tools and OAuth scope. Provider confirmation, when requested, requires Allow once; Full does not replace it.")];
       else if (family === "github") operations = [gate("repository-operations", undefined, "verification-needed", "Discover actual tools and verify PAT/repository scope; no blanket background grant is implied.")];
-      else if (["amap-ride", "didi", "mcd", "luckin"].includes(family)) operations = [gate("query", undefined, "verification-needed", "Discover the service's actual query tools."), gate("transaction", undefined, "verification-needed", "Query, claim, order, cancel, payment and fulfillment are separate. Preserve native and AI Bot confirmations; unknown writes must not be replayed.")];
+      else if (["amap-ride", "didi", "mcd", "luckin"].includes(family)) operations = [
+        reads.length ? gate("query", undefined, "verification-needed", "Discover the service's actual query tools.")
+          : gate("query", undefined, "confirmation-required", "No verified read-only actions. Confirm the exact operation before use."),
+        gate("transaction", undefined, "confirmation-required", "Query, claim, order, cancel, payment and fulfillment are separate. Preserve native and AI Bot confirmations; unknown writes must not be replayed.")];
       else operations = [gate("tools", undefined, "verification-needed", "Use MCP directory discovery. A hidden, budgeted or starting tool is not proof it is unsupported. Connection configuration and health do not prove a business action succeeded.")];
     }
     connections.push({ connection: name, family, operations });

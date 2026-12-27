@@ -13,6 +13,78 @@ const run = (application: string, result: object, ok = true) =>
   row("run_cli", { task: "review", application, threadId: "abc" }, result, ok);
 const accepted = { status: "accepted", completion: "unverified", agentId: "agent", traceId: "trace" };
 
+describe("Employee Assistant task receipts", () => {
+  const sessionId = "ses_a";
+  const sent = { ...accepted, requestedSessionId: sessionId, sessionId, targetVerification: "server-session-receipt" };
+  const send = (result: object = sent) => row("WECLAW_SESSION_SEND", { sessionId, text: "review" }, result);
+  const observed = { agentId: "agent", traceId: "trace", sessionId, status: "completed" };
+  const outcome = { source: "live", correlation: "exact-trace", completion: "verified", status: "completed", session: { id: sessionId }, observed };
+  const later = (result: object = outcome, args: object = { sessionId, traceId: "trace" }): Message => ({
+    ...row("call_tool", { name: "weclaw_weclaw_task_status", arguments: args }, { content: [{ type: "text", text: JSON.stringify(result) }] }),
+    id: "check", turnId: "later",
+  });
+  const task = (start: Message, ...messages: Message[]) => applicationTask(start, false, { messages: [start, ...messages] } as Bot)!;
+
+  it("uses only subsequent exact evidence and keeps trace-only requests separate from execution sessions", () => {
+    expect(task(send(), later())).toMatchObject({ status: "completed", sessionId });
+    const trace = row("mcp__weclaw__WECLAW_AGENT_TASK", { task: "summary" }, accepted);
+    expect(task(trace, later())).toMatchObject({ status: "completed", key: JSON.stringify(["request", trace.id]) });
+    expect(task(trace, later()).sessionId).toBeUndefined();
+    const bot = { messages: [later(), trace] } as Bot;
+    expect(applicationTask(trace, false, bot)?.status).toBe("accepted");
+    expect(task(send(), later({ ...outcome, status: "failed", completion: "unverified", observed: { ...observed, status: "failed" } })).status).toBe("failed");
+    expect(task(send({ ...accepted, status: "unknown", requestedSessionId: sessionId, targetVerification: "unverified" }), later()).status).toBe("completed");
+  });
+
+  it("does not use a different identity, unrelated messages, stale results or a session stop as proof", () => {
+    const other = later();
+    other.tool!.whose = { app: "weclaw", person: "other" };
+    for (const result of [
+      other, { ...later(), from: { botId: "other" } } as Message,
+      later({ ...outcome, source: "saved" }), later({ ...outcome, completion: "unverified" }),
+      later({ ...outcome, correlation: "exact-message" }), later({ ...outcome, partial: true }),
+      later(outcome, { sessionId, traceId: "other" }), later(outcome, { sessionId, agentId: "other", traceId: "trace" }),
+      later({ ...outcome, observed: { ...observed, correlationLost: true } }),
+      later({ ...outcome, observed: { ...observed, agentId: "other" } }),
+      later({ ...outcome, observed: { ...observed, traceId: "other" } }),
+      later({ ...outcome, observed: { ...observed, sessionId: "ses_b" }, session: { id: "ses_b" } }, { sessionId: "ses_b", traceId: "trace" }),
+      later({ ...outcome, observed: { ...observed, status: "running" } }),
+      later({ sessionStatus: "idle", recentTasks: [observed] }),
+      row("WECLAW_SESSION_STOP", { sessionId }, { status: "session-idle", stopVerified: true, sessionId }),
+    ]) expect(task(send(), result).status).toBe("accepted");
+  });
+
+  it("only exact queued cancellation changes the original request", () => {
+    const queued = send({ ...accepted, status: "queued", targetVerification: "pending", requestedSessionId: sessionId });
+    const stop = (queuedTraceId: string) => row("WECLAW_SESSION_STOP", { sessionId, queuedTraceId }, { status: "cancelled", traceId: "trace", agentId: "agent" });
+    expect(task(queued, stop("different")).status).toBe("queued");
+    expect(task(queued, stop("trace"))).toMatchObject({ status: "stopped", key: JSON.stringify(["request", queued.id]) });
+    expect(task(send(), stop("trace")).status).toBe("accepted");
+  });
+
+  it("uses host-projected evidence for clipped messages and never trusts a clipped prefix", () => {
+    const start = send(), check = later();
+    start.tool = { ...start.tool!, clipped: true, output: "{", applicationReceipt: { status: "accepted", sessionId, agentId: "agent", traceId: "trace" } };
+    check.tool!.clipped = true;
+    expect(task(start, check).status).toBe("accepted");
+    check.tool!.applicationReceipt = { status: "completed", sessionId, agentId: "agent", traceId: "trace" };
+    expect(task(start, check).status).toBe("completed");
+    check.tool!.partial = true;
+    expect(task(start, check).status).toBe("accepted");
+  });
+
+  it("never attaches a conflicting receipt to the created session", () => {
+    const created = { ...row("WECLAW_SESSION_CREATE", { title: "Project" }, { status: "created", agentId: "agent", registration: "gateway-acknowledged", sessionBinding: "mapping-verified", sessionId }), id: "create" };
+    for (const result of [{ ...sent, requestedSessionId: "ses_b" }, { ...accepted, status: "queued", requestedSessionId: "ses_b" }]) {
+      expect(applicationTask(send(result))?.status).toBe("unknown");
+      expect(groupTranscript([created, send(result)])).toHaveLength(2);
+    }
+    const different = [created, send({ ...sent, agentId: "other" })];
+    expect(groupTranscript(different)).toHaveLength(2);
+    expect(sessionGroups({ messages: different } as Bot).size).toBe(2);
+  });
+});
+
 describe("application dispatch records", () => {
   it("keeps explicit pending targets inspectable without claiming activity or creating a new session", () => {
     const pending = run("codex", {});

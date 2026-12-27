@@ -8,6 +8,7 @@ import { Readable } from "node:stream";
 
 import type { RemoteMcpSpec } from "./contracts.ts";
 import { hostedMcpTransport, isRideTransaction } from "./ride-mcp.ts";
+import { hostedToolAllowed, hostedTransaction, managedHostedMcpId, type HostedMcpId } from "../shared/hosted-mcp.ts";
 import { GMAIL_MCP_PROTOCOL, isGmailMcp } from "../shared/gmail-mcp.ts";
 import { callGmailWithApprovals, type McpElicitation } from "./gmail-mcp.ts";
 
@@ -67,14 +68,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
-export function connectorToolAllowed(tools: readonly string[] | undefined, name: unknown) {
-  if (tools === undefined) return true;
-  if (typeof name !== "string") return false;
-  if (name === "list_my_repositories") return tools.includes("get_me") && tools.includes("search_repositories");
-  if (name === "get_me" || name === "search_repositories") return tools.includes(name);
-  if (!tools.includes("read")) return false;
-  if (tools.includes("write")) return true;
-  return /^(?:maps_(?:geo|regeocode|ip_location|weather|text_search|around_search|search_detail|distance|direction_(?:walking|driving|bicycling|transit_integrated))|get_profile|get_message|list_messages|search_messages|list_labels|get_thread|list_threads|list_issues|list_pull_requests|issue_read|pull_request_read)$/.test(name);
+export function connectorToolAllowed(tools: readonly string[] | undefined, name: unknown, id: HostedMcpId | undefined) {
+  return tools === undefined || !!id && typeof name === "string" && hostedToolAllowed(id, tools, name);
 }
 
 /** Validate private proxy configuration without including secrets in errors. */
@@ -87,7 +82,10 @@ export function remoteMcpSpec(value: unknown): RemoteMcpSpec | undefined {
     if (!isRecord(headers) || !Object.values(headers).every((header) => typeof header === "string")) return;
     new Headers(headers as Record<string, string>);
     if (value.connectorTools !== undefined && (!Array.isArray(value.connectorTools) || !value.connectorTools.every(tool => typeof tool === "string"))) return;
+    const brokeredConnectorId = value.brokeredConnectorId === undefined ? undefined : managedHostedMcpId(value);
+    if (value.brokeredConnectorId !== undefined && !brokeredConnectorId) return;
     return { type: value.type, url: value.url, headers: headers as Record<string, string>,
+      ...(brokeredConnectorId && { brokeredConnectorId }),
       ...(Array.isArray(value.connectorTools) && { connectorTools: value.connectorTools }),
       ...(value.githubRepositories === true && githubMcp(value.url) && value.type === "http" && { githubRepositories: true }) };
   } catch { return; }
@@ -225,6 +223,7 @@ function drain(response: Response): void {
 
 export class RemoteMcpClient {
   private readonly target: RemoteMcpSpec;
+  private readonly connector: HostedMcpId | undefined;
   private readonly fetchImpl: typeof fetch;
   private readonly allowRideTransactions: boolean;
   private readonly redirect: "error" | undefined;
@@ -243,6 +242,7 @@ export class RemoteMcpClient {
   private readonly sseAbort = new AbortController();
 
   constructor(target: RemoteMcpSpec, options: { githubPipe?: string; fetch?: typeof fetch; maxBytes?: number; onNotification?: (message: JsonRpcMessage) => void; allowRideTransactions?: boolean; elicit?: McpElicitation } = {}) {
+    this.connector = managedHostedMcpId(target);
     this.target = hostedMcpTransport(target);
     this.redirect = this.target === target && !githubMcp(target.url) ? undefined : "error";
     this.allowRideTransactions = options.allowRideTransactions === true;
@@ -293,7 +293,7 @@ export class RemoteMcpClient {
   }
 
   request(method: string, params: unknown, signal: AbortSignal): Promise<unknown> {
-    if (method === "tools/call" && !connectorToolAllowed(this.target.connectorTools, isRecord(params) ? params.name : undefined)) {
+    if (method === "tools/call" && !connectorToolAllowed(this.target.connectorTools, isRecord(params) ? params.name : undefined, this.connector)) {
       return Promise.reject(new Error("This tool is not enabled by the connector."));
     }
     if (isGmailMcp(this.target.url) && method === "tools/call" && isRecord(params)) {
@@ -335,7 +335,7 @@ export class RemoteMcpClient {
   private sendRequest(method: string, params: unknown, signal: AbortSignal): Promise<unknown> {
     if (this.closed) return Promise.reject(new McpHttpError("protocol", "client closed"));
     if (signal.aborted) return Promise.reject(new McpHttpError("network", "aborted"));
-    if (this.transactionDenied(method, params)) return Promise.reject(new McpHttpError("protocol", "Ride orders and cancellations require a one-time confirmation in the main Bot conversation. Do not retry through a CLI application."));
+    if (this.transactionDenied(method, params)) return Promise.reject(new McpHttpError("protocol", "Transactions require a one-time confirmation in the main Bot conversation. Do not retry through a CLI application."));
     const id = this.nextId++;
     const frame = { jsonrpc: "2.0", id, method, ...(params === undefined ? {} : { params }) };
     const onAbort = () => {
@@ -347,12 +347,12 @@ export class RemoteMcpClient {
   }
 
   async notify(method: string, params: unknown, signal: AbortSignal): Promise<void> {
-    if (method === "tools/call" && !connectorToolAllowed(this.target.connectorTools, isRecord(params) ? params.name : undefined)) {
+    if (method === "tools/call" && !connectorToolAllowed(this.target.connectorTools, isRecord(params) ? params.name : undefined, this.connector)) {
       throw new Error("This tool is not enabled by the connector.");
     }
     if (isGmailMcp(this.target.url)) return;
     if (this.closed) throw new McpHttpError("protocol", "client closed");
-    if (this.transactionDenied(method, params)) throw new McpHttpError("protocol", "Ride transactions cannot run without one-time confirmation.");
+    if (this.transactionDenied(method, params)) throw new McpHttpError("protocol", "Transactions require one-time confirmation.");
     const frame = { jsonrpc: "2.0", method, ...(params === undefined ? {} : { params }) };
     if (this.target.type === "sse") {
       await this.ssePost(frame, signal);
@@ -428,7 +428,8 @@ export class RemoteMcpClient {
   }
 
   private transactionDenied(method: string, params: unknown): boolean {
-    return !this.allowRideTransactions && method === "tools/call" && isRecord(params) && typeof params.name === "string" && isRideTransaction(params.name);
+    return !this.allowRideTransactions && method === "tools/call" && isRecord(params) && typeof params.name === "string"
+      && (isRideTransaction(params.name) || hostedTransaction(this.connector, params.name));
   }
 
   private async streamableRequest(id: number, frame: unknown, signal: AbortSignal): Promise<unknown> {

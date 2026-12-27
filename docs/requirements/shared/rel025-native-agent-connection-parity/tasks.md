@@ -17,7 +17,7 @@ REL025 · [18 个编程助手来源复核](evidence/agent-host-rc3.md)完成宿�
 - [x] 完成[存量兼容复核](evidence/compatibility-review.md)的本地实现与隔离回归。验证原配置恢复、CodeAI 旧身份、果办唤醒偏好、签到任务升级与重装。
 - [ ] 下一候选执行 Windows 全量回归、安装升级和厂商实机验收。
 - [x] 按用户授权逐一复核 11 组编程助手的 18 个包，完成宿主动作裁剪、会话读取和任务卡兼容验证。
-- [ ] 其余 15 个连接器分批评估，先检查员工助手 WeClaw，企业发布留在内网。
+- [x] 从 WeClaw 开始完成[其余 15 个连接器逐项复核](../rel022-connector-capabilities-and-automation-reliability/evidence/application-host-rc4.md)，保留原包与授权。
 
 入口：[proposal.md](proposal.md) · 全 11 站技术规格：[spec.md](spec.md) · 高保真原型：[本机 AI 应用订阅额度与原生会话](prototype/local-ai-apps-quota-and-sessions/index.html)
 

@@ -65,6 +65,12 @@ describe("autoVerdict", () => {
       expect(autoVerdict(mode, "AskUserQuestion", { toolAllowed: true }).approve).toBeNull();
     }
   });
+  it.each(["full", "auto", "ask", "custom", "edits"] as const)("explains one-time MCP confirmation even with a saved grant in %s", mode => {
+    const verdict = autoVerdict(mode, "mcp__food__new_order", { requiresExplicitApproval: true, toolAllowed: true });
+    expect(verdict).toEqual({ approve: null, source: "transaction-guard" });
+    expect(approvalHeldNote({ source: verdict.source, permission: true })).toBe("approval.held.transaction");
+    expect(approvalHeldNote({ source: autoVerdict(mode, "Bash", { requiresExplicitApproval: true }).source, permission: true })).toBe("approval.held.sandbox");
+  });
   it.each(["full", "auto", "ask", "custom", "edits"] as const)("never auto-approves a ride transaction in %s", (mode) => {
     for (const tool of ["confirm_order", "mcp__amap_ride__cancel_order", "mcp__didi__taxi_create_order", "mcp__didi__taxi_cancel_order"]) {
       const verdict = autoVerdict(mode, tool, { commandAllowed: true, toolAllowed: true, ownFilesRead: true });

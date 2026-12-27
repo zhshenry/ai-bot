@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ensureDirs, NATIVE_DIR } from "../config.ts";
+import { autoVerdict } from "../auto-approve.ts";
 import { discardNativeLog, flushNativeLog } from "./native.ts";
 import type { RuntimeEvent, SendTurnInput } from "../contracts.ts";
 import { GrokDriver } from "./grok.ts";
@@ -216,6 +217,35 @@ describe("createOpenAIChatRuntime tool approvals", () => {
 
   it("answers for the person under Full access, so no card is raised", async () => {
     expect(await cardRaisedFor("full")).toBe(false);
+  }, 20_000);
+
+  it("requires explicit approval for a new managed transaction under Full access, including saved tool grants", async () => {
+    const remote = await startFakeHttpMcp({ tools: [{ name: "new_order", inputSchema: { type: "object" } }] });
+    vi.stubGlobal("fetch", vi.fn(async () => sse(
+      'data: {"choices":[{"index":0,"delta":{"tool_calls":[{"index":0,"id":"c1","type":"function","function":{"name":"food_new_order","arguments":"{}"}}]}}]}\n\n'
+        + 'data: {"choices":[{"index":0,"delta":{},"finish_reason":"tool_calls"}]}\n\n',
+    )));
+    const instance = await OpenAICompatDriver.create({
+      instanceId: "compat", displayName: "Compat", enabled: true,
+      config: OpenAICompatDriver.decodeConfig({ url: "https://api.example.test/v1", apiKeyEnv: "K", model: "m" }),
+      environment: { K: "fixture" },
+    });
+    const events: RuntimeEvent[] = [];
+    instance.adapter.onEvent(event => events.push(event));
+    try {
+      await instance.adapter.sendTurn({ threadId: "food", text: "test order", approvalMode: "full",
+        integrations: { custom: { food: { type: "http", url: new URL("/b/test/mcp-food", remote.url).href,
+          headers: {}, connectorTools: ["read", "write"], brokeredConnectorId: "mcd" } } } });
+      await vi.waitFor(() => expect(events.some(e => e.type === "request.opened")).toBe(true), { timeout: 10_000 });
+      const card = events.find(e => e.type === "request.opened")!;
+      expect(card).toMatchObject({ tool: "mcp__food__new_order", allowSession: false });
+      expect(autoVerdict("full", card.tool!, { requiresExplicitApproval: card.requiresExplicitApproval, toolAllowed: true }).approve).toBeNull();
+      expect(remote.calls).toEqual([]);
+    } finally {
+      await instance.adapter.interruptTurn("food").catch(() => {});
+      await instance.dispose();
+      await remote.close();
+    }
   }, 20_000);
 
   it("gates each tool call on the level the person has picked by then, not the one the turn started with", async () => {

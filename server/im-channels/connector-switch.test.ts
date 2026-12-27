@@ -217,12 +217,25 @@ it.each(["feishu", "weixin", "qq"] as const)("switches %s in flight without losi
   expect(restored.status().accounts).toEqual(accounts);
 });
 
+it("keeps Weixin private pairing separate from scheduled notification grants", async () => {
+  const { channel, pair } = fixture("weixin");
+  await pair();
+  channel.setConnector(pkg("weixin"));
+  const target = channel.status().accounts[0]!.id;
+  expect(channel.botStatus("A")).not.toHaveProperty("scheduledPrivateForThisBot");
+  expect(() => channel.notifyAccount(target, "A")).toThrow();
+  expect(channel.status().accounts[0]?.notifyBotId).toBeUndefined();
+});
+
 it.each(["qq", "feishu"] as const)("does not replay %s scheduled delivery during an upgrade, downgrade of grants or restart", async id => {
   const { channel, pair, push, open } = fixture(id);
   await pair();
   channel.setConnector(pkg(id));
   const target = channel.status().accounts[0]!.id;
+  expect(channel.botStatus("A").scheduledPrivateForThisBot).toBe(0);
   channel.notifyAccount(target, "A");
+  expect(channel.botStatus("A").scheduledPrivateForThisBot).toBe(1);
+  expect(channel.botStatus("B").scheduledPrivateForThisBot).toBe(0);
   const task = { id: "run", routineName: "fixture", botId: "A", triggerSource: "schedule", target: "bot", status: "completed", finishedAt: 42 } as RoutineRun;
   const pending = pendingResult<void>();
   push.mockImplementationOnce(() => pending.promise);
@@ -234,6 +247,8 @@ it.each(["qq", "feishu"] as const)("does not replay %s scheduled delivery during
   await delivery;
   expect(connectorInUse(id)).toBe(false);
   channel.setConnector(pkg(id, 2, ["receive", "reply"]));
+  expect(channel.botStatus("A").scheduledPrivateForThisBot).toBe(0);
+  expect(() => channel.notifyAccount(target, "A")).toThrow();
   await channel.notifyRoutine({ ...task, id: "other" });
   channel.close();
   const restored = open();
@@ -243,6 +258,10 @@ it.each(["qq", "feishu"] as const)("does not replay %s scheduled delivery during
   expect(push).toHaveBeenCalledOnce();
   expect(push.mock.calls[0]![0]).toBe("user");
   expect(restored.status().accounts[0]).toMatchObject({ id: target, notifyBotId: "A" });
+  expect(restored.botStatus("A").scheduledPrivateForThisBot).toBe(1);
+  restored.setAccountBot(target, "B");
+  expect(restored.botStatus("A").scheduledPrivateForThisBot).toBe(0);
+  expect(restored.botStatus("B").scheduledPrivateForThisBot).toBe(0);
 });
 
 it("invalidates a pending Feishu approval and prevents automatic retries of unknown replies after reactivation", async () => {

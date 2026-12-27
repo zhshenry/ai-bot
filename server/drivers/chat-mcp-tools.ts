@@ -16,7 +16,7 @@ import { lstat, mkdir, readdir, unlink, writeFile } from "node:fs/promises";
 import { isAbsolute, join } from "node:path";
 import type { ValidateFunction } from "ajv";
 import { stripControlPlaneEnv } from "../config.ts";
-import type { SendTurnInput } from "../contracts.ts";
+import type { RemoteMcpSpec, SendTurnInput } from "../contracts.ts";
 import { cloudRole } from "../bot-box/detect.ts";
 import { redactSecretsInText } from "../redact.ts";
 import { MESSAGE_FILE_MAX_BYTES } from "../message-file.ts";
@@ -33,6 +33,7 @@ import { AppObserver, modelVisible, withUiExtension } from "../mcp-app-observer.
 import { appMountFor, mcpStdioServer } from "../mcp-gate-config.ts";
 import { REMOTE_MCP_STARTUP_MS, remoteMcpSpec } from "../mcp-http.ts";
 import { isRideTransaction } from "../ride-mcp.ts";
+import { hostedTransaction, managedHostedMcpId, type HostedMcpId } from "../../shared/hosted-mcp.ts";
 import { compileToolSchema, schemaProblems, serverToolValidator, type ServerToolCheck } from "../mcp-schema-validator.ts";
 import { fitToolList, withoutDanglingReferences } from "../mcp-tool-schema.ts";
 import { listsComputerTool } from "../computer-tool-list.ts";
@@ -546,12 +547,9 @@ function checkedTools(tools: readonly unknown[], server: string): CheckedTool[] 
   });
 }
 
-/** Two configured URL servers are the same when they share the address and every header, the sign-in among them. */
-function sameServerKey(server: unknown): string | undefined {
-  const remote = remoteMcpSpec(server);
-  if (!remote) return undefined;
+function sameServerKey(remote: RemoteMcpSpec): string {
   const headers = Object.entries(remote.headers).map(([name, value]) => [name.toLowerCase(), value]).sort(([a], [b]) => a! < b! ? -1 : a! > b! ? 1 : 0);
-  return JSON.stringify([new URL(remote.url).href, headers, remote.githubRepositories]);
+  return JSON.stringify([new URL(remote.url).href, headers, remote.githubRepositories, remote.connectorTools, remote.brokeredConnectorId]);
 }
 
 function uniqueName(base: string, taken: (name: string) => boolean): string {
@@ -572,7 +570,7 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
   const welinkReading = new WelinkReadBudget(options.readingHeadroom);
   const servers: Array<[string, Server]> = [];
   const observers = new Map<string, AppObserver>();
-  const searchable = new Map<string, { github: boolean }>();
+  const searchable = new Map<string, { github: boolean; hosted?: HostedMcpId }>();
   const eligible = (server: string) => scope === undefined || canUseMcpServer(scope, server);
   if (computerUse && integrations?.localComputer && eligible("computer")) servers.push(["computer", integrations.localComputer]);
   if (computerUse && integrations?.browser && eligible("browser")) servers.push(["browser", integrations.browser]);
@@ -601,16 +599,16 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
   for (const [name, server] of Object.entries(integrations?.custom ?? {})) {
     if (!eligible(name)) continue;
     // A selection names each server's tools, so with one every server keeps its own name.
-    const key = scope === undefined ? sameServerKey(server) : undefined;
+    const remote = remoteMcpSpec(server);
+    const key = scope === undefined && remote ? sameServerKey(remote) : undefined;
     const first = key === undefined ? undefined : firstOf.get(key);
     if (first) { first.same.push(name); continue; }
     if (key !== undefined) firstOf.set(key, { server: name, same: [] });
-    const remote = remoteMcpSpec(server);
     const apps = appMountFor(name, { integrations });
     if (apps && !remote) observers.set(name, new AppObserver(apps));
     const stdio = mcpStdioServer(server, { nodeEnv: { ELECTRON_RUN_AS_NODE: "1" }, confirmRideTransactions: true, ...(remote ? { directory: { name, ...(scope ? { toolScope: scope } : {}) } } : {}), ...(apps && remote ? { apps } : {}) });
     if (!stdio) throw new Error("MCP server configuration is invalid");
-    if (remote) searchable.set(name, { github: githubMcp(remote.url) });
+    if (remote) searchable.set(name, { github: githubMcp(remote.url), hosted: managedHostedMcpId(remote) });
     servers.push([name, { command: stdio.command, args: stdio.args ?? [], env: stdio.env ?? {} }]);
   }
   for (const group of firstOf.values()) if (group.same.length) merged.push(group);
@@ -881,7 +879,8 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
     const file = tool.hostComputer && HOST_FILE_TOOL_NAMES.has(runs);
     const kind = tool.builtInBrowser && tool.name === runs ? { kind: "browser" as const, operation: runs } : tool.hostComputer ? { kind: file ? "host-file" as const : "host-desktop" as const, operation: runs } : tool.github ? { github: tool.github } : {};
     const browserFallback = usedConnector && tool.builtInBrowser && /^agent_browser_(open|navigate|tabs|batch|eval)$/.test(runs);
-    const alwaysConfirm = (browserFallback || tool.builtInBrowser && runs === "agent_browser_click" && args.checkpoint !== undefined || isRideTransaction(runs) || isNativeOfficeWrite(runs) || file && (["trash_files", "restore_file_revision"].includes(runs)
+    const alwaysConfirm = (browserFallback || tool.builtInBrowser && runs === "agent_browser_click" && args.checkpoint !== undefined
+      || isRideTransaction(runs) || hostedTransaction(searchable.get(tool.server)?.hosted, runs) || isNativeOfficeWrite(runs) || file && (["trash_files", "restore_file_revision"].includes(runs)
       || runs === "write_file" && args.overwrite === true));
     const grant = !tool.hostComputer && !alwaysConfirm ? JSON.stringify([tool.server, tool.launch, runs]) : undefined, permissionTool = `mcp__${tool.server}__${runs}`;
     const confirmation = { ...kind, ...(tool.client.officeBinding && isWelinkSend(tool.name, args) ? { welinkRequestId: "wim-" + crypto.randomUUID() } : {}), ...(tool.searched && tool.name === CALL_TOOL ? {} : { definition: { name: tool.name, description: tool.description, parameters: tool.schema.schema as Record<string, unknown> } }), ...(alwaysConfirm ? { alwaysConfirm: true as const } : {}) };

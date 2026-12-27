@@ -1,6 +1,7 @@
 // The upstream handshake is AI Bot's own, never the engine's: an engine's client adds capability fields a strict server
 // refuses. stdout carries only protocol frames.
 import { networkMessages, remoteRoute } from "./github/mcp-network.ts";
+import { managedHostedMcpId } from "../shared/hosted-mcp.ts";
 import { githubRepositoryTool, listMyRepositories } from "./github/repository-queries.ts";
 import { createInterface } from "node:readline";
 import { redactSecretsInText } from "../shared/redact.ts";
@@ -164,7 +165,8 @@ function remoteStatusText(status: number | undefined): string {
   return status === undefined ? "Remote MCP request failed" : `Remote MCP request failed (HTTP ${status})`;
 }
 const connectorTools = spec.connectorTools;
-const allowed = (name: string) => connectorToolAllowed(connectorTools, name)
+const connector = managedHostedMcpId(spec);
+const allowed = (name: string) => connectorToolAllowed(connectorTools, name, connector)
   && (!directory?.scope || allowsTool(directory.scope, { kind: "mcp", server: directory.server, name }));
 
 interface Catalog { tools: ToolDirectory; searched: boolean; ownedLookup?: string }
@@ -246,7 +248,7 @@ async function upstream(method: string, params: unknown, signal: AbortSignal): P
       if (modelVisible(tool)) appOnly.delete(tool.name);
       else appOnly.add(tool.name);
     }
-    return { ...result, tools: result.tools.filter(modelVisible) };
+    return { ...result, tools: result.tools.filter(tool => modelVisible(tool) && (directory || !connectorTools || isRecord(tool) && typeof tool.name === "string" && allowed(tool.name))) };
   }
   if (method === "tools/call") observer?.returned(params, result);
   return result;

@@ -1043,7 +1043,7 @@ export const ClaudeDriver: ProviderDriver<ClaudeConfig> = {
       const botOwned = new Set<string>();
       for (const [name, server] of Object.entries(turn.integrations?.custom ?? {})) {
         if (Object.hasOwn(mcpServers, name)) continue;
-        mcpServers[name] = "url" in server && (hostedMcpQueryKey(server.url) || (githubMcp(server.url) && remoteRoute(server.url, turnEnvironment)))
+        mcpServers[name] = "url" in server && (server.connectorTools || hostedMcpQueryKey(server.url) || (githubMcp(server.url) && remoteRoute(server.url, turnEnvironment)))
           ? mcpStdioServer(server, { nodeEnv: NODE_ENV_FLAG, sourceEnv: turnEnvironment }) ?? { ...server }
           : { ...server };
         botOwned.add(name);

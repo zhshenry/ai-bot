@@ -29,7 +29,7 @@ test("a desktop Bot can check its paired QQ channel even when QQ is absent from 
     expect(results.map((entry: { event: { ok: boolean } }) => entry.event.ok)).toEqual([true, true]);
     expect(JSON.stringify(results[0].message)).toContain("use connection_info");
     const text = results[1].message.content;
-    expect(text).toContain('"channel":"qq","enabled":true,"state":"connected","defaultForNewAccounts":false,"pairedPrivateForThisBot":1,"pairedGroupsForThisBot":0,"lastConversation":null');
+    expect(text).toContain('"channel":"qq","enabled":true,"state":"connected","defaultForNewAccounts":false,"pairedPrivateForThisBot":1,"pairedGroupsForThisBot":0,"scheduledPrivateForThisBot":0,"lastConversation":null');
     for (const channel of ["weixin", "feishu"]) expect(text).toContain(`"channel":"${channel}","enabled":false`);
     for (const sensitive of [accounts[0].id, "qq_fixture", "fixture-qq-secret", '"appId"', '"openId"', `"${code}"`]) expect(text).not.toContain(sensitive);
     expect(gateway.replies).toHaveLength(1);

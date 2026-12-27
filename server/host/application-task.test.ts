@@ -1,6 +1,20 @@
 import { expect, test } from "vitest";
 import { pageMessage, TOOL_OUTPUT_PREVIEW } from "./message-pages.ts";
 
+test("long Employee Assistant dispatches and exact status results retain only their task identifiers and status", () => {
+  const agentId = "agent", traceId = "trace", sessionId = "ses_a";
+  const clip = (name: string, result: object) => pageMessage({ id: "item", role: "bot", kind: "activity", at: 123,
+    tool: { name, input: JSON.stringify({ sessionId, traceId, text: "review" }), ok: true,
+      output: JSON.stringify({ padding: "x".repeat(2000), ...result, replies: ["private"] }) } });
+  const sent = clip("WECLAW_SESSION_SEND", { status: "accepted", agentId, traceId, sessionId, requestedSessionId: sessionId, targetVerification: "server-session-receipt" });
+  expect(sent.tool).toMatchObject({ clipped: true, applicationReceipt: { status: "accepted", agentId, traceId, sessionId } });
+  const status = clip("WECLAW_TASK_STATUS", { source: "live", session: { id: sessionId }, status: "completed", completion: "verified",
+    correlation: "exact-trace", observed: { agentId, traceId, sessionId, status: "completed" } });
+  expect(status.tool).toMatchObject({ clipped: true, applicationReceipt: { status: "completed", agentId, traceId, sessionId } });
+  expect(JSON.stringify([sent, status])).not.toContain("private");
+  expect(clip("WECLAW_TASK_STATUS", { status: "completed", completion: "verified", correlation: "exact-message" }).tool).not.toHaveProperty("applicationReceipt");
+});
+
 test("clipping a WeClaw preflight error preserves unsent without asserting a server session", () => {
   const output = JSON.stringify({ error: { outcome: "not_started", message: "x".repeat(4000) } });
   const row = pageMessage({ id: "item", role: "bot", kind: "activity", at: 123,

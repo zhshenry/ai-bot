@@ -1,7 +1,7 @@
 import type { Message, Store } from "../store.ts";
 import { messagesAround } from "../thread-history.ts";
 import { toolResultPrefix } from "../tool-results.ts";
-import { applicationRequest, applicationResult } from "../../shared/application-task.ts";
+import { applicationRequest, applicationResult, weclawOutcome } from "../../shared/application-task.ts";
 
 const MESSAGE_PAGE_MAX = 200;
 /** How much of a tool step's output a conversation page or a live frame carries: the rest is fetched when the step is
@@ -32,8 +32,10 @@ export function pageMessage(message: Message): Message | Record<string, unknown>
   const output = tool.output;
   if (output === undefined || output.length <= TOOL_OUTPUT_PREVIEW) return slim;
   const request = applicationRequest(message);
-  const result = request && applicationResult(request, tool);
-  const receipt = result && { status: result.status, sessionId: result.sessionId, ...(result.pendingSessionId && { pendingSessionId: result.pendingSessionId }), ...(result.reason && { reason: result.reason }) };
+  const result = request ? applicationResult(request, tool) : weclawOutcome(message);
+  const receipt = result && { status: result.status, sessionId: result.sessionId, ...(result.pendingSessionId && { pendingSessionId: result.pendingSessionId }), ...(result.reason && { reason: result.reason }),
+    ...(result.agentId && { agentId: result.agentId }), ...(result.traceId && { traceId: result.traceId }),
+    ...(result.requestedSessionId && { requestedSessionId: result.requestedSessionId }), ...(result.targetConflict && { targetConflict: true as const }) };
   return { ...slim, tool: { ...tool, ...(receipt && { applicationReceipt: receipt }), output: toolResultPrefix(output, TOOL_OUTPUT_PREVIEW), clipped: true } };
 }
 

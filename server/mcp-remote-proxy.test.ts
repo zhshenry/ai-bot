@@ -416,6 +416,21 @@ describe("remote MCP tool directory", () => {
     child = undefined; fake = undefined;
   });
 
+  it.each([false, true])("enforces managed read limits in the proxy with directory mode %s", async directory => {
+    const tools = ["taxi_estimate", "taxi_create_order", "get_message"].map(name => ({ name, inputSchema: { type: "object" } }));
+    fake = await startFakeHttpMcp({ tools });
+    try {
+      const server = { ...spec(new URL("/b/test/mcp-rides", fake.url).href), connectorTools: ["read"], brokeredConnectorId: "didi" };
+      start(mcpStdioServer(server, directory ? { directory: { name: "rides" } } : {})!);
+      await initialize();
+      expect((await request("tools/list")).result.tools.map((t: { name: string }) => t.name)).toEqual(["taxi_estimate"]);
+      await call("taxi_estimate", {});
+      await call("taxi_create_order", {});
+      await call("get_message", {});
+      expect(fake.calls).toEqual([{ name: "taxi_estimate", arguments: {} }]);
+    } finally { await fake.close(); }
+  });
+
   it("answers a big catalog with three tools that search, describe and run it", async () => {
     fake = await startFakeHttpMcp({
       tools: catalog, instructions: `Manage a Whop business.\n${"More detail. ".repeat(400)}`,

@@ -1040,6 +1040,25 @@ describe("Chat MCP approvals by server", () => {
 });
 
 describe("Chat MCP tool directory", () => {
+  it.each([4, 150])("separates custom and managed endpoints and confirms each unverified transaction (%i tools)", async count => {
+    const names = ["taxi_estimate", "new_order", ...Array.from({ length: count - 2 }, (_, i) => `extra_${i}`)];
+    const remote = await startFakeHttpMcp({ tools: names.map(name => ({ name, inputSchema: { type: "object", properties: {} } })) });
+    const controller = new AbortController(); controllers.push(controller);
+    try {
+      const custom = { type: "http" as const, url: new URL("/b/test/mcp-rides", remote.url).href, headers: {} };
+      const managed = { ...custom, connectorTools: ["read", "write"], brokeredConnectorId: "didi" as const };
+      const session = await mountChatTools({ custom: { custom, managed } }, controller.signal, false);
+      sessions.push(session);
+      const call = (server: string, name: string) => count > 100
+        ? session.view(`${server}_call_tool`, { name, arguments: {} }) : session.view(`${server}_${name}`, {});
+      expect(call("custom", "new_order").grant).toBeDefined();
+      expect(call("custom", "new_order").alwaysConfirm).toBeUndefined();
+      expect(call("managed", "new_order")).toMatchObject({ ask: true, alwaysConfirm: true, permissionTool: "mcp__managed__new_order" });
+      expect(call("managed", "new_order").grant).toBeUndefined();
+      expect(call("managed", "taxi_estimate").grant).toBeDefined();
+    } finally { await remote.close(); }
+  });
+
   it.each([4, 150])("requires a fresh confirmation for direct and searched ride tools (%i tools)", async (count) => {
     const names = ["taxi_create_order", "taxi_cancel_order", "taxi_estimate", ...Array.from({ length: count - 3 }, (_, i) => `lookup_${i}`)];
     const remote = await startFakeHttpMcp({ tools: names.map((name) => ({ name, inputSchema: { type: "object", properties: {} } })) });

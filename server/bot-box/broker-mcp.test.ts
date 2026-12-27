@@ -20,6 +20,20 @@ const custom = {
 };
 
 describe("remote MCP servers through the broker", () => {
+  it.each(["mcd", "didi"] as const)("keeps managed %s policy when brokering without treating the custom sibling as managed", async id => {
+    const broker = { port: BOX_BROKER_PORT, mintForThread: () => ({ token: "fixture-token" }), touchThread: vi.fn() } as unknown as BoxBroker;
+    const original = { type: "http" as const, url: HOSTED_MCP_ENDPOINTS[id], headers: { Authorization: "Bearer private" } };
+    const upstream = brokerRemoteMcp({ managed: { ...original, connectorTools: ["read", "write"] }, other: original }, { botId: "bot", threadId: "managed" }, broker);
+    const spec = (name: string) => JSON.parse(mcpStdioServer(upstream[name])!.env!.AI_BOT_REMOTE_MCP_SERVER);
+    expect(spec("other")).not.toHaveProperty("brokeredConnectorId");
+    const target = spec("managed");
+    expect(target.headers).toEqual({});
+    const send = vi.fn<typeof fetch>();
+    const client = new RemoteMcpClient(target, { fetch: send });
+    await expect(client.request("tools/call", { name: "unknown_order" }, AbortSignal.timeout(1000))).rejects.toThrow("one-time confirmation");
+    expect(send).not.toHaveBeenCalled();
+    await client.close();
+  });
   it.each(["amap", "amap-ride", "didi"] as const)("keeps %s behind the private transport and enables transactions only for a confirming chat caller", (id) => {
     const mint = vi.fn((input: Parameters<BoxBroker["mintForThread"]>[0]) => ({ token: "fixture-broker-token", expiresAt: Date.now() + 60000, grants: input.grants, botId: input.botId ?? null, threadId: input.threadId }));
     const broker = { port: BOX_BROKER_PORT, mintForThread: mint, touchThread: vi.fn(), revokeThread: vi.fn(), lookup: vi.fn() } as unknown as BoxBroker;

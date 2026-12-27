@@ -112,7 +112,10 @@ export class PrivateMessageChannel {
       channel: this.deps.channel, enabled: this.state.enabled, state: this.connectionState(),
       defaultForNewAccounts: this.recipient({ botId: null }, bots)?.id === botId,
       pairedPrivateForThisBot: routed.length - groups, pairedGroupsForThisBot: groups,
-      ...(this.deps.channel === "feishu" && { scheduledPrivateForThisBot: routed.filter(item => item.notifyBotId === botId && !item.group).length }),
+      ...(["feishu", "qq"].includes(this.deps.channel) && {
+        scheduledPrivateForThisBot: this.allows("schedule") ? routed.filter(item => !item.group && item.notifyBotId === botId
+          && (this.deps.channel !== "qq" || item.botId === botId)).length : 0,
+      }),
       lastConversation: latest ? { receivedAt: latest.receivedAt, reply: latest.reply, replyAt: latest.replyAt } : null,
     };
   }

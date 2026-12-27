@@ -99,18 +99,24 @@ describe("the installed mailbox connector", () => {
     const before = f.service.store.list();
     activate("restricted", 20);
     expect(f.host.toolListing()?.email.map(tool => tool.name)).toEqual(EMAIL_READ_TOOL_NAMES);
+    expect(f.host.capabilities("b1")!.operations.find(row => row.operation === "send-mail")?.state).toBe("connection-disabled");
+    expect(f.host.capabilities("b1")!.operations.filter(row => row.state === "verification-needed").map(row => row.tool)).toEqual(EMAIL_READ_TOOL_NAMES);
     expect(f.host.prompt(bot)).toContain("only read");
     expect((await f.call("EMAIL_SEND_MESSAGE", send)).isError).toBe(true);
     switchConnector("email", null);
     expect(f.host.available()).toBe(false);
+    expect(f.host.capabilities("b1")!.operations.every(row => row.state === "connection-disabled")).toBe(true);
     expect(f.host.integration(bot, () => "token", "http://127.0.0.1:1")).toBeNull();
     expect(f.host.toolListing()).toBeNull();
     expect((await f.call("EMAIL_LIST_MESSAGES")).isError).toBe(true);
     expect(f.marked).toEqual([]);
     activate("reinstalled", 20, true);
     expect(f.service.store.list()).toEqual(before);
+    expect(f.host.capabilities("b1")!.operations.find(row => row.operation === "send-mail")?.state).toBe("verification-needed");
     expect((await f.call("EMAIL_LIST_MESSAGES")).isError).toBeUndefined();
     const denied = await fixture({ sendMessage }, { ...bot, connectorScopes: { apps: { email: "read" } } });
+    expect(denied.host.capabilities("b1")!.operations.find(row => row.operation === "send-mail")?.state).toBe("bot-denied");
+    expect(denied.host.capabilities("b1")!.operations.filter(row => row.state === "verification-needed").map(row => row.tool)).toEqual(EMAIL_READ_TOOL_NAMES);
     expect((await denied.call("EMAIL_SEND_MESSAGE", send)).isError).toBe(true);
     expect(sendMessage).not.toHaveBeenCalled();
   });
@@ -147,6 +153,7 @@ describe("the installed mailbox connector", () => {
     expect(uncertain.isError).toBe(true);
     expect(uncertain.content[0]!.text).toContain("Delivery is unknown");
     expect(sendMessage).toHaveBeenCalledTimes(1);
+    expect(f.rows).toEqual([]);
     expect(f.service.store.list()).toHaveLength(1);
     const result = await f.call("EMAIL_READ_MESSAGE", { uid: 9 });
     expect(result.isError).toBe(true);
@@ -157,11 +164,23 @@ describe("the installed mailbox connector", () => {
 describe("a turn's Email tools", () => {
   it("diagnoses actual mailbox and Bot restrictions without exporting account credentials", async () => {
     const f = await fixture();
-    expect(f.host.capabilities("b1")).toMatchObject({ family: "email", operations: [{ operation: "read-mail", state: "verification-needed" }, { operation: "send-mail", state: "verification-needed" }] });
+    expect(f.host.capabilities("b1")).toMatchObject({ family: "email", operations: [
+      ...EMAIL_READ_TOOL_NAMES.map(tool => ({ operation: "read-mail", tool, state: "verification-needed" })),
+      { operation: "send-mail", tool: "EMAIL_SEND_MESSAGE", state: "verification-needed", reason: expect.stringContaining("SMTP acceptance") },
+    ] });
     expect(JSON.stringify(f.host.capabilities("b1"))).not.toContain(PASSWORD);
     const denied = await fixture({}, { id: "b1", name: "Blocked", connectorTools: {} });
     expect(denied.host.capabilities("b1")!.operations.every(row => row.state === "bot-denied")).toBe(true);
     expect((await fixture({}, null, false)).host.capabilities("b1")).toBeUndefined();
+  });
+
+  it.each(EMAIL_READ_TOOL_NAMES)("reports only the granted IMAP tool %s, matching the Bot's tool listing", async tool => {
+    const { host } = await fixture({}, { id: "b1", name: "Reader", connectorTools: { email: { tools: [tool] } } });
+    const listing = await host.handle({ method: "tools/list" }, { botId: "b1", threadId: "t" }, () => {}) as { tools: Array<{ name: string }> };
+    expect(listing.tools.map(item => item.name)).toEqual([tool]);
+    expect(host.capabilities("b1")!.operations).toMatchObject(EMAIL_TOOL_NAMES.map(name => ({
+      tool: name, state: name === tool ? "verification-needed" : "bot-denied",
+    })));
   });
 
   it("saved attachments go with their conversation, and with their bot", async () => {
@@ -211,6 +230,17 @@ describe("a turn's Email tools", () => {
     expect(JSON.stringify(rows)).not.toContain("Body");
   });
 
+  it("counts accepted and rejected envelope recipients without exposing addresses or claiming delivery", async () => {
+    const receipt = { messageId: "<1@x>", accepted: ["copy@example.test", "private@example.test"], rejected: ["team@example.test"], filed: false };
+    const sendMessage = vi.fn(async () => receipt);
+    const { rows, call } = await fixture({ sendMessage });
+    const answer = await call("EMAIL_SEND_MESSAGE", { to: receipt.rejected, cc: [receipt.accepted[0]], bcc: [receipt.accepted[1]], subject: "Hi", text: "Body" });
+    expect(sendMessage).toHaveBeenCalledOnce();
+    expect(JSON.parse(answer.content[0]!.text)).toEqual({ account: "me@shop.example", ...receipt });
+    expect(rows).toMatchObject([{ tool: { summary: "The outgoing server for me@shop.example accepted 2 recipient(s) and rejected 1. Sent copy not confirmed. Delivery is unconfirmed." } }]);
+    expect(JSON.stringify(rows)).not.toContain("@example.test");
+  });
+
   it("a send the outgoing server refuses for good stops sends until the person fixes it; one that may pass doesn't", async () => {
     const server = { host: "smtp.shop.example", port: 587, secure: false };
     let fault: "password" | "no-answer" = "no-answer";
@@ -227,6 +257,7 @@ describe("a turn's Email tools", () => {
     expect(lasting.content[0]!.text).toContain("Connected apps");
     expect(lasting.content[0]!.text).not.toMatch(/try again/iu);
     expect(service.sendingProblem("me@shop.example")).toContain("refused the password");
+    expect(host.capabilities("b1")!.operations.find(row => row.operation === "send-mail")?.reason).toContain("No usable outgoing SMTP");
     expect((await send()).isError).toBe(true);
     expect(calls, "the third send never reached the server").toBe(2);
     expect(host.prompt({ id: "b1", name: "Ada" })).toContain("Sending from me@shop.example doesn't work until the person fixes its outgoing server");
@@ -336,10 +367,12 @@ describe("a turn's Email tools", () => {
   });
 });
 
+const englishReceipt = "The outgoing server for me@shop.example accepted 1 recipient(s) and rejected 0. Sent copy saved. Delivery is unconfirmed.";
 it.each([
-  ["en", "Sent from me@shop.example to 1 recipient(s)"],
-  ["pt-br", "Sent from me@shop.example to 1 recipient(s)"],
-  ["de", "Sent from me@shop.example to 1 recipient(s)"],
+  ["en", englishReceipt],
+  ["zh", "me@shop.example 的发件服务器已接受 1 个收件地址，拒收 0 个。已保存发件副本。最终送达尚未确认。"],
+  ["pt-br", englishReceipt],
+  ["de", englishReceipt],
 ])("the send activity uses the conversation's language %s", async (language, summary) => {
   setConversationLanguage(() => language);
   try {

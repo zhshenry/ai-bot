@@ -279,6 +279,8 @@ export interface RemoteMcpSpec {
   githubRepositories?: true;
   /** The installed declaration can narrow the host's existing MCP tool policy. */
   connectorTools?: readonly string[];
+  /** The credential broker replaces a managed server's original endpoint with its private URL. */
+  brokeredConnectorId?: import("../shared/hosted-mcp.ts").HostedMcpId;
   headers: Record<string, string>;
 }
 

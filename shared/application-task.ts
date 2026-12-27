@@ -9,6 +9,10 @@ export interface ApplicationReceipt {
   workbuddyProblem?: WorkBuddyControlProblem;
   sessionId?: string;
   pendingSessionId?: string;
+  agentId?: string;
+  traceId?: string;
+  requestedSessionId?: string;
+  targetConflict?: true;
 }
 type Step = { name: string; input?: string; output?: string; ok?: boolean; partial?: boolean; clipped?: boolean; applicationReceipt?: ApplicationReceipt };
 type Row = { kind?: string; tool?: Step; relay?: unknown; comm?: unknown; threadRef?: unknown; roomRequest?: unknown; checkBack?: unknown; dataResult?: unknown };
@@ -25,15 +29,24 @@ function identifier(value: unknown) {
   return typeof value === "string" && /^[^\s<>[\]*]{1,256}$/u.test(value) ? value : undefined;
 }
 
-export function applicationRequest(row: Row) {
+const conflicts = (value: unknown, expected: string) => value !== undefined && value !== expected;
+
+function applicationCall(row: Row) {
   const tool = row.tool;
   if (row.kind !== "activity" || !tool || row.comm || row.relay || row.threadRef || row.roomRequest || row.checkBack || row.dataResult) return;
-  if (!/^(?:run_cli|call_tool|(?:mcp__weclaw__)?WECLAW_(?:SESSION_CREATE|SESSION_SEND|AGENT_TASK)|weclaw_(?:weclaw_)?(?:session_create|session_send|agent_task))$/.test(tool.name)) return;
+  if (!/^(?:run_cli|call_tool|(?:mcp__weclaw__)?WECLAW_(?:SESSION_CREATE|SESSION_SEND|AGENT_TASK|TASK_STATUS|SESSION_STOP)|weclaw_(?:weclaw_)?(?:session_create|session_send|agent_task|task_status|session_stop))$/.test(tool.name)) return;
   const raw = fields(tool.input);
   const call = tool.name === "call_tool" ? raw?.name : tool.name;
   const args = tool.name === "call_tool" ? fields(raw?.arguments) : raw;
   if (!args || typeof call !== "string") return;
   const name = call.replace(/^(?:mcp__weclaw__|weclaw_(?=weclaw_))/, "").toUpperCase();
+  return { name, args };
+}
+
+export function applicationRequest(row: Row) {
+  const call = applicationCall(row);
+  if (!call) return;
+  const { name, args } = call;
   const createAgent = name === "WECLAW_SESSION_CREATE";
   const employee = createAgent || name === "WECLAW_SESSION_SEND" || name === "WECLAW_AGENT_TASK";
   const app = employee ? "weclaw" : name === "RUN_CLI" && typeof args.application === "string" ? args.application : "";
@@ -41,8 +54,57 @@ export function applicationRequest(row: Row) {
   const task = createAgent ? args.title : name === "WECLAW_SESSION_SEND" ? args.text : args.task;
   if ((!employee && !label) || typeof task !== "string" || !task.trim()) return;
   const project = createAgent ? args.directory : args.projectPath;
-  return { app, label, task: task.trim(), name, creating: args.newConversation === true,
+  return { app, label, task: task.trim(), name, creating: args.newConversation === true, targetAgent: employee ? identifier(args.agentId) : undefined,
     target: identifier(employee ? args.sessionId : args.threadId), project: typeof project === "string" ? project : undefined };
+}
+
+function weclawPayload(tool: Step) {
+  let receipt = fields(tool.output);
+  let failed = !tool.ok;
+  for (let i = 0; i < 5 && receipt; i++) {
+    if (receipt.partial) return;
+    failed ||= Boolean(receipt.isError) || receipt.ok === false;
+    if (receipt.status || receipt.error) return { receipt, failed };
+    const content = receipt.content;
+    receipt = fields(receipt.result ?? receipt.text ?? (Array.isArray(content) && content.length === 1 ? content[0]?.text : undefined));
+  }
+}
+
+export function weclawOutcome(row: Row): ApplicationReceipt | undefined {
+  const tool = row.tool;
+  if (!tool?.ok || tool.partial) return;
+  const call = applicationCall(row);
+  if (!call || (call.name !== "WECLAW_TASK_STATUS" && call.name !== "WECLAW_SESSION_STOP")) return;
+  const { args } = call;
+  if (tool.clipped) {
+    const saved = tool.applicationReceipt;
+    const trace = call.name === "WECLAW_SESSION_STOP" ? args.queuedTraceId : args.traceId;
+    if (saved?.sessionId && saved.agentId && saved.traceId && trace === saved.traceId &&
+        !conflicts(args.sessionId, saved.sessionId) && !conflicts(args.agentId, saved.agentId) &&
+        (saved.status === "stopped" || call.name === "WECLAW_TASK_STATUS" && (saved.status === "completed" || saved.status === "failed"))) return saved;
+    return;
+  }
+  const data = weclawPayload(tool);
+  if (!data || data.failed) return;
+  const { receipt } = data;
+  if (call.name === "WECLAW_SESSION_STOP") {
+    const sessionId = identifier(args.sessionId), agentId = identifier(receipt.agentId), traceId = identifier(receipt.traceId);
+    if (sessionId && agentId && traceId && traceId === args.queuedTraceId && !conflicts(receipt.sessionId, sessionId) && receipt.status === "cancelled")
+      return { status: "stopped", sessionId, agentId, traceId };
+    return;
+  }
+  const observed = fields(receipt.observed);
+  if (receipt.source !== "live" || conflicts(receipt.freshness, "online") || receipt.correlation !== "exact-trace" ||
+      !observed || observed.correlationLost || observed.status !== receipt.status) return;
+  const sessionId = identifier(fields(receipt.session)?.id), agentId = identifier(observed.agentId), traceId = identifier(observed.traceId);
+  if (!sessionId || !agentId || !traceId || args.traceId !== traceId ||
+      conflicts(args.agentId, agentId) || conflicts(args.sessionId, sessionId) ||
+      args.messageId !== undefined && args.messageId !== observed.messageId ||
+      conflicts(observed.requestedSessionId, sessionId) ||
+      (observed.sessionId ?? observed.requestedSessionId) !== sessionId) return;
+  const status = receipt.status === "completed" && receipt.completion === "verified" && observed.sessionId === sessionId ? "completed"
+    : receipt.status === "failed" ? "failed" : receipt.status === "cancelled" ? "stopped" : undefined;
+  if (status) return { status, agentId, traceId, sessionId };
 }
 
 type Request = NonNullable<ReturnType<typeof applicationRequest>>;
@@ -52,6 +114,31 @@ export function applicationResult(request: Request, tool: Step): ApplicationRece
   if (!tool.ok && tool.applicationReceipt && (request.app === "codex" || request.app === "codex-desktop")) return tool.applicationReceipt;
   if (tool.clipped) return tool.applicationReceipt ?? unknown;
   const { app, creating, target } = request;
+  if (app === "weclaw") {
+    const data = weclawPayload(tool);
+    if (!data) return unknown;
+    const { receipt, failed } = data;
+    if (failed) return !receipt.status && request.name === "WECLAW_SESSION_SEND" && fields(receipt.error)?.outcome === "not_started" ? { status: "unsent" } : unknown;
+    const agentId = identifier(receipt.agentId), sessionId = identifier(receipt.sessionId);
+    if (request.name === "WECLAW_SESSION_SEND" && (
+      request.targetAgent && conflicts(receipt.agentId, request.targetAgent) ||
+      target && (conflicts(receipt.requestedSessionId, target) || conflicts(receipt.sessionId, target)) ||
+      sessionId && conflicts(receipt.requestedSessionId, sessionId))) return { ...unknown, targetConflict: true };
+    if (!agentId) return unknown;
+    if (request.name === "WECLAW_SESSION_CREATE") {
+      if (receipt.status !== "created" || receipt.registration !== "gateway-acknowledged") return unknown;
+      return { status: "created", agentId, sessionId: receipt.sessionBinding === "mapping-verified" ? sessionId : undefined };
+    }
+    const traceId = identifier(receipt.traceId);
+    if (request.name === "WECLAW_AGENT_TASK") return traceId && receipt.status === "accepted" ? { status: "accepted", agentId, traceId } : unknown;
+    const requestedSessionId = identifier(receipt.requestedSessionId);
+    if (!traceId) return unknown;
+    if (receipt.status === "queued") return { status: "queued", agentId, traceId, requestedSessionId };
+    if (receipt.status === "unknown" && receipt.targetVerification === "unverified" && requestedSessionId)
+      return { ...unknown, agentId, traceId, requestedSessionId };
+    if (receipt.status !== "accepted" || !sessionId || sessionId !== requestedSessionId || receipt.targetVerification !== "server-session-receipt") return unknown;
+    return { status: "accepted", sessionId, agentId, traceId };
+  }
   const envelope = fields(tool.output);
   const body = envelope?.ok === tool.ok && typeof envelope?.result === "string" ? envelope.result : tool.output;
   const output = body === tool.output ? envelope : fields(body);
@@ -62,29 +149,6 @@ export function applicationResult(request: Request, tool: Step): ApplicationRece
       || body === "WorkBuddy desktop unavailable: " + value
       || value === "restart" && body === "Save work and quit WorkBuddy normally, then retry.");
     if (problem) return { status: "unsent", workbuddyProblem: problem };
-  }
-  if (app === "weclaw") {
-    let receipt = output;
-    let failed = !tool.ok;
-    for (let i = 0; i < 4 && receipt && !receipt.status; i++) {
-      if (receipt.partial) return unknown;
-      failed ||= Boolean(receipt.isError) || receipt.ok === false;
-      if (failed && request.name === "WECLAW_SESSION_SEND" && fields(receipt.error)?.outcome === "not_started") return { status: "unsent" };
-      const content = receipt.content;
-      receipt = fields(receipt.result ?? receipt.text ?? (Array.isArray(content) && content.length === 1 ? content[0]?.text : undefined));
-    }
-    if (failed || !receipt || receipt.partial || receipt.isError || receipt.ok === false || !identifier(receipt.agentId)) return unknown;
-    if (request.name === "WECLAW_SESSION_CREATE") {
-      if (receipt.status !== "created" || receipt.registration !== "gateway-acknowledged") return unknown;
-      return { status: "created", sessionId: receipt.sessionBinding === "mapping-verified" ? identifier(receipt.sessionId) : undefined };
-    }
-    if (!identifier(receipt.traceId)) return unknown;
-    if (receipt.status === "queued" && request.name === "WECLAW_SESSION_SEND") return { status: "queued" };
-    if (receipt.status !== "accepted") return unknown;
-    if (request.name === "WECLAW_AGENT_TASK") return { status: "accepted" };
-    const sessionId = identifier(receipt.sessionId);
-    if (!sessionId || sessionId !== receipt.requestedSessionId || target && target !== sessionId || receipt.targetVerification !== "server-session-receipt") return unknown;
-    return { status: "accepted", sessionId };
   }
 
   // Only an explicit create operation wraps model text in a native session receipt.
