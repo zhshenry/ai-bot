@@ -133,6 +133,7 @@ it.each([
   ["src/lib/drafts.ts", ["src/components/RoutineCalendarPage.simple.test.ts", "src/components/Composer.simple.test.ts", "server/routes/bot-messages-apps.test.ts", "server/routine-change.e2e.test.ts"]],
   ["src/components/routines/RoutineAuthorization.tsx", ["server/routine-authorization.e2e.test.ts", "server/pi-tool-review.e2e.test.ts", "src/components/routines/RoutineAuthorization.dom.test.ts"]],
   ["src/components/RoutineChangeCard.tsx", ["server/routine-batch.e2e.test.ts", "server/routine-app-actions.test.ts", "src/components/TriggerCard.test.ts"]],
+  ["server/coding-action-profile.ts", ["server/drivers/pi-agent.test.ts", "server/connector-capabilities.test.ts", "src/components/ChatView.connector-cards.dom.test.ts"]],
   ["server/native-history-profile.ts", ["server/native-cli-apps.test.ts", "server/routes/local-ai-sessions.test.ts", "src/components/LocalAiConnectedSessions.dom.test.ts"]],
   ["server/connector-packages/store.ts", ["server/routine-app-actions.test.ts", "server/connector-packages/store.test.ts"]],
   ["src/components/ImChannelCard.tsx", ["src/components/PluginsPanel.native.test.ts", "server/routes/im-channels.test.ts", "server/im-channels/turns.test.ts"]],

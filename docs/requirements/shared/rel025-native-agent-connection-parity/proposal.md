@@ -1,5 +1,7 @@
 # REL025 · 本机 AI 应用连接能力对标与调度体验升级
 
+REL025 · [18 个编程助手来源复核](evidence/agent-host-rc3.md)完成宿主能力适配和隔离验证。厂商实机账号联调单独验收。
+
 [v0.4.0-rc.2](../rel002-release-and-issue-workflow/release-v0.4.0-rc.2-20261228.md#rc-发行结果) 包含原生应用历史连接与自动签到授权兼容修复，厂商账号单独验收。
 
 [v0.4.0-rc.1](https://github.com/zhshenry/ai-bot/releases/tag/v0.4.0-rc.1) 已发布 Windows 预发布版，通过[完整回归](https://github.com/zhshenry/ai-bot/actions/runs/52040900992)、[公开安装](https://github.com/zhshenry/ai-bot/actions/runs/52047826701)和两条升级验收。企业部署、连接器分发与厂商账号联调单独验收。

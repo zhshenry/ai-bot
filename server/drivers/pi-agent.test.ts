@@ -1079,7 +1079,7 @@ describe("in-process Pi Agent runtime", () => {
       return { ok: true, text: "Read result." };
     } };
     answer = (_body, n) => n === 1 ? stream({ tool_calls: [{ index: 0, id: "delegate", type: "function",
-      function: { name: "run_cli", arguments: JSON.stringify({ application, task: "Read demo.md" }) } }] }, "tool_calls")
+      function: { name: "run_cli", arguments: JSON.stringify({ application, task: "Read demo.md", newConversation: true, projectPath: process.cwd() }) } }] }, "tool_calls")
       : mode === "auto" && n <= 3 ? stream({ content: '{"decision":"allow","reason":"Read demo.md authorized"}' }) : stream({ content: "done" });
     const instance = fixture({ cliApps: cli }), events = recordEvents(instance.adapter);
     await instance.adapter.sendTurn({ threadId, text: "Delegate to WorkBuddy and read demo.md", approvalMode: mode, ephemeral: true });

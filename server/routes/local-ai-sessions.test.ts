@@ -51,6 +51,24 @@ describe("local session desk", () => {
     expect(body.threads).toMatchObject([{ id: "a", state: "running", boundBotId: "owner" }]);
     expect(body.threads[0]).not.toHaveProperty("secret");
   });
+  it("keeps only previously visible Codex Desktop child bindings verified against the same project", async () => {
+    const primary = { id: "main", cwd: "p" }, child = { id: "child", cwd: "p" };
+    const { send } = fixture("codex-desktop", { conversations: async query => {
+      const threads = query.action === "bindings" ? [child, { id: "changed", cwd: "q" }, { id: "gone", cwd: "p" }]
+        : query.includeSubagents ? [primary, child, child, { id: "changed", cwd: "p" }, { id: "unbound", cwd: "p" }] : [primary];
+      return { ok: true, text: JSON.stringify({ threads }) };
+    } });
+    expect((await send())[1].threads).toMatchObject([{ id: "main" }, { id: "child", boundBotId: "owner" }]);
+  });
+
+  it("preserves the Codex Desktop main list when the optional old binding lookup fails", async () => {
+    const { send } = fixture("codex-desktop", { conversations: async query => {
+      if (query.includeSubagents) throw new Error("unavailable");
+      return { ok: true, text: JSON.stringify({ threads: [{ id: query.action === "bindings" ? "extra" : "main", cwd: "p" }] }) };
+    } });
+    expect((await send())[1].threads).toMatchObject([{ id: "main" }]);
+  });
+
   it("requires exact bot and local owner confirmation before changing bindings", async () => {
     const { send, conversations } = fixture();
     const bind = { botId: "owner", application: "codex", threadId: "a", action: "bind", confirmed: true };

@@ -28,6 +28,7 @@ test("CLI controls report their runtime and confirmation conditions without gran
   for (const app of [codex, desktop]) expect(app.operations).toContainEqual(expect.objectContaining({ operation: "continue-session", reason: expect.stringContaining("model/effort") }));
   expect(codex.operations).toContainEqual(expect.objectContaining({ operation: "queue-message", state: "confirmation-required", tool: "codex_threads" }));
   expect(claude.operations).toContainEqual(expect.objectContaining({ operation: "stop-background-session", state: "confirmation-required", tool: "coding_threads" }));
+  expect(desktop.operations.filter(row => ["create-session", "continue-session"].includes(row.operation)).map(row => row.tool)).toEqual(["run_cli", "run_cli"]);
   expect(desktop.operations.map(operation => operation.operation)).toEqual(["read-sessions", "create-session", "continue-session", "rename-session"]);
   const blocked = connectorCapabilities({ ...input, bot: { toolScope: { deny: ["native:codex_threads"] } } });
   expect(blocked.connections[0].operations).toContainEqual(expect.objectContaining({ operation: "control-active-turn", state: "bot-denied" }));

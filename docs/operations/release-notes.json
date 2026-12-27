@@ -1,367 +1,68 @@
 {
-  "version": "0.4.0-rc.2",
+  "version": "0.4.0-rc.3",
   "date": "2026-12-28",
-  "tag": "v0.4.0-rc.1",
-  "base": "9185e7b062eb1af83a7ebe9154c4ed102df90e61",
+  "tag": "v0.4.0-rc.2",
+  "base": "1678e6555d9ad3765ca964b2be504be8d97f4657",
   "stable": "v0.2.4",
   "handoffs": [
     {
       "requirement": "REL025",
-      "scope": "存量应用升级兼容，原生 CLI 历史来源、CodeAI 登录识别、果办按需启动偏好和三款签到应用的重装授权",
-      "receiptSha256": "cd6c21671e00a9d00c32737b5d9aae5be75f6874c13cc334020a6a1a5b930944",
+      "scope": "18 个本机编程助手来源的能力和任务控制统一、Codex 桌面会话读取、历史与智能 UI 卡片兼容",
+      "receiptSha256": "28485dc729d3ebb9b7e4adca6a1f81d156efca9716720d2e8de4e9e507fa082f",
       "files": [
-        "server/connector-packages/runtime.ts",
-        "server/desktop-apps/codeai-api.ts",
-        "server/desktop-apps/codeai-connection.ts",
-        "server/desktop-apps/codeai.test.ts",
-        "server/desktop-apps/desktop-parity.test.ts",
-        "server/desktop-apps/peer-connection.ts",
-        "server/desktop-apps/peer-host.ts",
-        "server/native-cli-account.ts",
-        "server/native-cli-apps.test.ts",
-        "server/native-cli-apps.ts",
-        "server/native-history-profile.ts",
-        "server/routes/local-ai-sessions.test.ts",
-        "server/routes/local-ai-sessions.ts",
-        "server/routine-app-actions.test.ts",
-        "server/routine-app-actions.ts",
-        "src/components/DesktopAppCard.dom.test.ts",
-        "src/components/DesktopPeerCard.tsx",
-        "src/components/LocalAiConnectedSessions.dom.test.ts",
-        "src/components/LocalAiConnectedSessions.tsx",
+        "server/drivers/pi-agent.ts",
+        "server/coding-action-profile.ts",
+        "server/coding-action-profile.test.ts",
+        "server/coding-jobs.ts",
+        "server/coding-jobs.test.ts",
+        "server/coding-overview.ts",
+        "server/coding-overview.test.ts",
+        "server/codex-conversations.ts",
+        "server/codex-conversations.test.ts",
+        "server/testing/fake-codex-conversations.ts",
+        "server/drivers/pi-agent.test.ts",
+        "server/connector-capabilities.ts",
+        "server/connector-capabilities.test.ts",
+        "src/components/ChatView.connector-cards.dom.test.ts",
         "docs/requirements/shared/rel025-native-agent-connection-parity/proposal.md",
         "docs/requirements/shared/rel025-native-agent-connection-parity/tasks.md",
-        "docs/requirements/shared/rel025-native-agent-connection-parity/evidence/compatibility-review.md"
-      ],
-      "releaseNotes": {
-        "items": [
-          {
-            "category": "问题修复",
-            "text": "Hermes 和 Qoder CN 切换配置后，可以在应用详情中找回原配置绑定的会话。CodeAI 升级 SDK 后保留已核实的旧连接。"
-          },
-          {
-            "category": "体验优化",
-            "text": "果办原连接没有按需启动设置时，升级后保持关闭。新连接默认开启，可在桌面客户端详情中关闭。"
-          },
-          {
-            "category": "重要调整",
-            "text": "WorkBuddy、TRAE CN 和 Qoder CN 正常更新保留有效签到授权。主动卸载再装后，自动领取需重新确认，原任务和记录保留。",
-            "impact": "卸载后重新安装的用户需要在应用详情中确认原任务的自动签到授权。"
-          }
-        ]
-      }
-    },
-    {
-      "requirement": "REL027",
-      "scope": "桌面侧栏按软件源和当前网络区分连接器检查失败，避免公网误报企业源离线",
-      "receiptSha256": "afc94e93d0b4e810ab9a5744af0531b627d547fa4216979f4bef818cb2ed1551",
-      "files": [
-        "src/lib/connector-updates.ts",
-        "src/lib/use-network-environment.ts",
-        "src/components/SidebarConnectApps.tsx",
-        "src/lib/connector-updates.test.ts",
-        "src/components/SidebarConnectApps.updates.dom.test.ts",
-        "src/components/SidebarConnectorUpdatePopover.tsx",
-        "docs/requirements/desktop/README.md",
-        "docs/requirements/desktop/rel027-sidebar-connector-update-indicator/proposal.md",
-        "docs/requirements/desktop/rel027-sidebar-connector-update-indicator/tasks.md",
-        "docs/requirements/desktop/rel027-sidebar-connector-update-indicator/qa.md"
-      ],
-      "releaseNotes": {
-        "items": [
-          {
-            "category": "问题修复",
-            "text": "在公网检查连接器更新时，企业目录暂时不可达不会再触发侧栏离线提示。单个软件源连接失败时，提示会标明受影响的来源。"
-          }
-        ]
-      }
-    },
-    {
-      "requirement": "REL028",
-      "scope": "统一连接器目录按主程序兼容性选择制品，保留旧版目录、续签和撤销",
-      "receiptSha256": "12529474abbab5f6abe2fe56dd7ab3d683d951786b288f8c979c12bd9c91f1f9",
-      "files": [
-        "scripts/release/connector-distribution.ts",
-        "server/connector-packages/unified-catalog.test.ts",
-        "scripts/release/connector-apps.ts",
-        "scripts/release/connector-catalog-renew.ts",
-        "scripts/release/connector-catalog.ts",
-        "scripts/release/connector-publish.ts",
-        "server/connector-packages/app-catalog.test.ts",
-        "server/connector-packages/app-catalog.ts",
-        "server/connector-packages/app-host-state.ts",
-        "server/connector-packages/app-host.ts",
-        "server/connector-packages/download.ts",
-        "server/connector-packages/format.ts",
-        "server/connector-packages/host.ts",
-        "server/connector-packages/source.ts",
-        "server/connector-packages/store.ts",
-        "docs/requirements/shared/rel028-app-capability-composition/evidence/rc2-distribution.md",
-        "docs/requirements/shared/rel028-app-capability-composition/proposal.md",
-        "docs/requirements/shared/rel028-app-capability-composition/spec.md",
-        "docs/requirements/shared/rel028-app-capability-composition/tasks.md"
-      ],
-      "releaseNotes": {
-        "items": [
-          {
-            "category": "体验优化",
-            "text": "检查连接器更新时，自动选择当前 AI Bot 版本支持的最新连接器。安装前仍需确认。"
-          }
-        ]
-      }
-    },
-    {
-      "requirement": "REL028",
-      "scope": "BETA 网页版应用增强开关与 Chrome 控制引擎联动",
-      "receiptSha256": "6822de28b41c5b93520cda4183ccd4bb77158dd4390d4fc16047c0e508bb326e",
-      "files": [
-        "server/browser/config.ts",
-        "src/components/BrowserSettingsRows.tsx",
-        "src/components/settings/settings-index.ts",
-        "src/components/settings/pages/BetaPage.dom.test.ts",
-        "src/state/config-status.ts",
-        "server/index.ts",
-        "server/connector-packages/managed-apps.ts",
-        "server/connector-packages/web.ts",
-        "server/connector-packages/web-access.e2e.test.ts"
-      ],
-      "releaseNotes": {
-        "items": [
-          {
-            "category": "重要调整",
-            "text": "BETA 新增网页版应用增强设置。启用 Chrome 控制引擎时默认开启，支持已适配应用的多页操作。",
-            "impact": "保留原浏览器选择和账号权限。可在 BETA 关闭，未授权的操作仍不可用。"
-          }
-        ]
-      }
-    },
-    {
-      "requirement": "REL029",
-      "scope": "REL029 个人工作区智能 UI Beta，含开关、只读试算、数据与文稿、追问草稿、手动重新生成、打包首张卡片修正、协议验证及文档。共享文件仅纳入 REL029 的修改。",
-      "receiptSha256": "fac5c04078d001e3cfe1873b0346ef8f270392005f3a79a946979ff6f61e561e",
-      "files": [
-        "docs/requirements/shared/rel029-intelligent-ui/beta.md",
-        "docs/requirements/shared/rel029-intelligent-ui/evidence/beta-20261227-diff.png",
-        "docs/requirements/shared/rel029-intelligent-ui/evidence/beta-20261227-disabled.png",
-        "docs/requirements/shared/rel029-intelligent-ui/evidence/beta-20261227-filtered.png",
-        "docs/requirements/shared/rel029-intelligent-ui/evidence/beta-20261227-followup.png",
-        "docs/requirements/shared/rel029-intelligent-ui/evidence/beta-20261227-late-widget.png",
-        "docs/requirements/shared/rel029-intelligent-ui/evidence/beta-20261227-revoked.png",
-        "docs/requirements/shared/rel029-intelligent-ui/evidence/beta-20261227-settings-on.png",
-        "docs/requirements/shared/rel029-intelligent-ui/evidence/beta-20261227.md",
-        "docs/requirements/shared/rel029-intelligent-ui/evidence/beta-file-20261227.json",
-        "docs/requirements/shared/rel029-intelligent-ui/evidence/beta-live-20261227.json",
-        "docs/requirements/shared/rel029-intelligent-ui/evidence/beta-next-20261227.md",
-        "docs/requirements/shared/rel029-intelligent-ui/evidence/beta-protocols-20261227.json",
-        "docs/requirements/shared/rel029-intelligent-ui/evidence/beta-regenerated-20261227.png",
-        "docs/requirements/shared/rel029-intelligent-ui/evidence/beta-retry-20261227.png",
-        "docs/requirements/shared/rel029-intelligent-ui/evidence/p0-generation-20261226.json",
-        "docs/requirements/shared/rel029-intelligent-ui/evidence/p0-generation-20261226.md",
-        "docs/requirements/shared/rel029-intelligent-ui/evidence/p0a-20261226.md",
-        "docs/requirements/shared/rel029-intelligent-ui/evidence/p0b-20261226.md",
-        "docs/requirements/shared/rel029-intelligent-ui/evidence/p0b-binding-20261226.json",
-        "docs/requirements/shared/rel029-intelligent-ui/evidence/p0b-binding-p1-20261226.md",
-        "docs/requirements/shared/rel029-intelligent-ui/evidence/p0b-holdout-20261226.json",
-        "docs/requirements/shared/rel029-intelligent-ui/evidence/p1-card-before-20261226.png",
-        "docs/requirements/shared/rel029-intelligent-ui/evidence/p1-card-white-20261226.png",
-        "docs/requirements/shared/rel029-intelligent-ui/evidence/p1-focus-20261226.png",
-        "docs/requirements/shared/rel029-intelligent-ui/evidence/p1-hours-20261226.png",
-        "docs/requirements/shared/rel029-intelligent-ui/evidence/p1-live-20261227.json",
-        "docs/requirements/shared/rel029-intelligent-ui/evidence/p1-live-20261227.md",
-        "docs/requirements/shared/rel029-intelligent-ui/evidence/p1-live-orders-20261227.png",
-        "docs/requirements/shared/rel029-intelligent-ui/evidence/p1-live-page-failure-20261227.png",
-        "docs/requirements/shared/rel029-intelligent-ui/evidence/p1-live-widget-20261227.png",
-        "docs/requirements/shared/rel029-intelligent-ui/evidence/p1-live-work-20261227.png",
-        "docs/requirements/shared/rel029-intelligent-ui/evidence/p1-phrase-retry-20261226.png",
-        "docs/requirements/shared/rel029-intelligent-ui/evidence/quickjs-worker-20261226.md",
-        "docs/requirements/shared/rel029-intelligent-ui/proposal.md",
-        "docs/requirements/shared/rel029-intelligent-ui/prototype/app.tsx",
-        "docs/requirements/shared/rel029-intelligent-ui/prototype/beta-preview.mjs",
-        "docs/requirements/shared/rel029-intelligent-ui/prototype/beta.verify.mjs",
-        "docs/requirements/shared/rel029-intelligent-ui/prototype/card.tsx",
-        "docs/requirements/shared/rel029-intelligent-ui/prototype/compile.ts",
-        "docs/requirements/shared/rel029-intelligent-ui/prototype/data.ts",
-        "docs/requirements/shared/rel029-intelligent-ui/prototype/decisions-followup/README.md",
-        "docs/requirements/shared/rel029-intelligent-ui/prototype/decisions-followup/index.html",
-        "docs/requirements/shared/rel029-intelligent-ui/prototype/decisions-retry/README.md",
-        "docs/requirements/shared/rel029-intelligent-ui/prototype/decisions-retry/index.html",
-        "docs/requirements/shared/rel029-intelligent-ui/prototype/decisions-settings/README.md",
-        "docs/requirements/shared/rel029-intelligent-ui/prototype/decisions-settings/index.html",
-        "docs/requirements/shared/rel029-intelligent-ui/prototype/desktop-cases.ts",
-        "docs/requirements/shared/rel029-intelligent-ui/prototype/desktop-live.ts",
-        "docs/requirements/shared/rel029-intelligent-ui/prototype/desktop-live.verify.mjs",
-        "docs/requirements/shared/rel029-intelligent-ui/prototype/desktop-prompt.ts",
-        "docs/requirements/shared/rel029-intelligent-ui/prototype/desktop-server.ts",
-        "docs/requirements/shared/rel029-intelligent-ui/prototype/desktop-ui.tsx",
-        "docs/requirements/shared/rel029-intelligent-ui/prototype/desktop.ts",
-        "docs/requirements/shared/rel029-intelligent-ui/prototype/desktop.verify.mjs",
-        "docs/requirements/shared/rel029-intelligent-ui/prototype/guest.txt",
-        "docs/requirements/shared/rel029-intelligent-ui/prototype/index.html",
-        "docs/requirements/shared/rel029-intelligent-ui/prototype/live.ts",
-        "docs/requirements/shared/rel029-intelligent-ui/prototype/presentation.ts",
-        "docs/requirements/shared/rel029-intelligent-ui/prototype/runtime.ts",
-        "docs/requirements/shared/rel029-intelligent-ui/prototype/samples.ts",
-        "docs/requirements/shared/rel029-intelligent-ui/prototype/serve.ts",
-        "docs/requirements/shared/rel029-intelligent-ui/prototype/session.ts",
-        "docs/requirements/shared/rel029-intelligent-ui/prototype/start-beta.cmd",
-        "docs/requirements/shared/rel029-intelligent-ui/prototype/start-desktop.cmd",
-        "docs/requirements/shared/rel029-intelligent-ui/prototype/start-live-desktop.cmd",
-        "docs/requirements/shared/rel029-intelligent-ui/prototype/start.cmd",
-        "docs/requirements/shared/rel029-intelligent-ui/prototype/style.css",
-        "docs/requirements/shared/rel029-intelligent-ui/prototype/time.ts",
-        "docs/requirements/shared/rel029-intelligent-ui/prototype/tsconfig.json",
-        "docs/requirements/shared/rel029-intelligent-ui/prototype/validate.ts",
-        "docs/requirements/shared/rel029-intelligent-ui/prototype/verify.mjs",
-        "docs/requirements/shared/rel029-intelligent-ui/prototype/visuals.tsx",
-        "docs/requirements/shared/rel029-intelligent-ui/prototype/worker.ts",
-        "docs/requirements/shared/rel029-intelligent-ui/spec.md",
-        "docs/requirements/shared/rel029-intelligent-ui/tasks.md",
-        "scripts/bundle-server.mjs",
-        "scripts/control-ai-bot.ts",
-        "scripts/server-bundle-banner.mjs",
-        "scripts/testing/packaged-intelligent-ui.test.ts",
-        "scripts/testing/pi-fixture.ts",
-        "server/config.test.ts",
-        "server/config.ts",
-        "server/harness/public-reply.ts",
-        "server/headless/export.test.ts",
-        "server/headless/export.ts",
-        "server/index.test.ts",
-        "server/intelligent-ui/binding.test.ts",
-        "server/intelligent-ui/binding.ts",
-        "server/intelligent-ui/compile.test.ts",
-        "server/intelligent-ui/compile.ts",
-        "server/intelligent-ui/reply.test.ts",
-        "server/intelligent-ui/reply.ts",
-        "server/intelligent-ui/retry.test.ts",
-        "server/intelligent-ui/retry.ts",
-        "server/routes/config-engine-effect.test.ts",
-        "server/routes/config-engine-effect.ts",
-        "server/routes/threads.ts",
-        "server/side-jobs.ts",
-        "shared/intelligent-ui-data.ts",
-        "shared/intelligent-ui.ts",
-        "shared/runtime-events.ts",
-        "shared/settings-places.ts",
-        "shared/wire.ts",
-        "src/components/ChatView.tsx",
-        "src/components/Composer.tsx",
-        "src/components/interactive-reply.ts",
-        "src/components/settings/pages/BetaPage.tsx",
-        "src/components/settings/settings-context.ts",
-        "src/components/settings/settings-index.test.ts",
-        "src/components/settings/settings-places.ts",
-        "src/intelligent-ui/ContinueDraft.test.ts",
-        "src/intelligent-ui/ContinueDraft.tsx",
-        "src/intelligent-ui/Inline.tsx",
-        "src/intelligent-ui/card.css",
-        "src/intelligent-ui/card.tsx",
-        "src/intelligent-ui/data.ts",
-        "src/intelligent-ui/guest.txt",
-        "src/intelligent-ui/runtime.test.ts",
-        "src/intelligent-ui/runtime.ts",
-        "src/intelligent-ui/session.ts",
-        "src/intelligent-ui/time.ts",
-        "src/intelligent-ui/validate.ts",
-        "src/intelligent-ui/visuals.tsx",
-        "src/intelligent-ui/worker.ts",
-        "src/lib/drafts.ts",
-        "src/state/live-reply.test.ts",
-        "src/state/live-reply.ts",
-        "src/state/store.tsx",
-        "tests/evals/intelligent-ui/beta.ts",
-        "tests/evals/intelligent-ui/binding-cases.ts",
-        "tests/evals/intelligent-ui/cases.ts",
-        "tests/evals/intelligent-ui/holdout.ts",
-        "tests/evals/intelligent-ui/p0b-prompt.ts",
-        "tests/evals/intelligent-ui/prompt.ts",
-        "tests/evals/intelligent-ui/run.ts",
-        "tests/evals/intelligent-ui/score.test.ts",
-        "tests/evals/intelligent-ui/score.ts",
-        "vite.config.ts"
-      ],
-      "releaseNotes": {
-        "items": [
-          {
-            "category": "新增功能",
-            "text": "个人工作区可在设置的 BETA 页开启智能 UI，试算、对比文稿、筛选已有表格或按当前条件追问。生成失败时可以只重新生成该卡片。"
-          }
-        ]
-      }
-    },
-    {
-      "requirement": "REL002",
-      "scope": "RC2 共享语言资源、需求总表和关联回归选测",
-      "receiptSha256": "0ef484df51f5f2d42264ce51158513090b7dd852e6c25ffd233c303e833a809f",
-      "files": [
-        "scripts/release/preflight.mjs",
-        "scripts/release/preflight.test.ts",
+        "docs/requirements/shared/rel025-native-agent-connection-parity/evidence/agent-host-rc3.md",
         "docs/requirements/README.md",
         "docs/requirements/shared/README.md",
-        "src/locales/zh.json",
-        "src/locales/en.json",
-        "src/locales/source-hashes.json"
-      ],
-      "releaseNotes": {
-        "internalReason": "合并 RC2 各项的共享文件和预检选测，用户变化见独立交接。"
-      }
-    },
-    {
-      "requirement": "REL006",
-      "scope": "Codex 桌面端与 CLI 连接详情刷新去重、内置引擎文案和窄屏模型显示",
-      "receiptSha256": "581c85eead01a8e838e5a0ac06c7c7fe88f1a7950e4856bf393ea706a6e8384a",
-      "files": [
-        "src/components/NativeCliSettings.tsx",
-        "src/components/NativeCliAppCard.tsx",
-        "src/components/NativeCliSettings.dom.test.ts",
-        "docs/requirements/shared/rel006-native-cli-and-desktop-connections/proposal.md",
-        "docs/requirements/shared/rel006-native-cli-and-desktop-connections/qa.md"
+        "scripts/release/preflight.mjs",
+        "scripts/release/preflight.test.ts",
+        "server/routes/local-ai-sessions.ts",
+        "server/routes/local-ai-sessions.test.ts"
       ],
       "releaseNotes": {
         "items": [
           {
             "category": "问题修复",
-            "text": "修复 Codex 连接详情刷新后重复显示多组设置的问题。桌面端会标明使用内置引擎，窄窗口中模型名和状态可分行显示。"
-          }
-        ]
-      }
-    },
-    {
-      "requirement": "REL002",
-      "scope": "Windows 0.4.0 从 RC2 起展示应用架构、智能 UI 两张更新亮点及本地示例，支持手动回看和跳转",
-      "receiptSha256": "50e45cefa8b5122a5c48f251d6c0950b944a476da6a071fe228fced9cf72a730",
-      "files": [
-        "electron/desktop-prefs.mjs",
-        "electron/desktop-prefs.d.mts",
-        "electron/desktop-prefs.node-test.mjs",
-        "src/components/announcements/UpgradeHighlights.tsx",
-        "src/components/announcements/UpgradeHighlights.dom.test.ts",
-        "docs/requirements/shared/rel002-release-and-issue-workflow/proposal.md",
-        "src/assets/whats-new/intelligent-ui.webp",
-        "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/highlights-040-20261228/desktop-app.png",
-        "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/highlights-040-20261228/desktop-ui.png",
-        "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/highlights-040-20261228/desktop-table.png",
-        "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/highlights-040-20261228/dark-ui.png",
-        "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/highlights-040-20261228/small-app.png",
-        "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/highlights-040-20261228/en-small-table.png"
-      ],
-      "releaseNotes": {
-        "items": [
+            "text": "Codex 桌面端默认列出主会话，也可以按需查询子会话。读取多轮长对话时会自动缩小分页，正文超限会说明哪些内容未能读取。"
+          },
           {
             "category": "体验优化",
-            "text": "Windows 个人工作区升级后，可在「更新亮点」查看应用的组成，切换示例问题体验智能 UI。关闭后可从左下角个人菜单回看。"
+            "text": "使用多个编程助手时，AI Bot 按连接方式和授权选择会话操作，减少把命令行操作发给桌面端的情况。"
+          },
+          {
+            "category": "体验优化",
+            "text": "查看编程进度时，可以把后台任务与对应的原生会话一起核对。追加要求时区分实时传递和本轮成功后排队。"
           }
         ]
       }
     }
   ],
   "previous": [
-    "应用架构已升级，各 Bot 可分别选择账号和允许的操作。已有连接与有效授权保留，新增权限需要确认。",
-    "应用详情可按连接方式安装、检查和更新连接器，部分命令行工具支持按需安装。"
+    "原生应用连接与有效签到授权保留，旧目录和桌面端来源可在应用详情核对。",
+    "连接器按宿主兼容范围更新，已支持智能 UI 和新版应用授权。"
   ],
   "excludedRequirements": {
-    "REL026": "RC1 发布后仅归档应用详情的文档与安装验证，未改变本次候选代码。"
+    "REL027": "上一 RC 的发行与安装证据归档，仅更新文档",
+    "REL002": "上一 RC 的发行与安装证据归档，仅更新文档",
+    "REL006": "上一 RC 的发行与安装证据归档，仅更新文档",
+    "REL028": "上一 RC 的发行与安装证据归档，仅更新文档",
+    "REL029": "上一 RC 的发行与安装证据归档，仅更新文档"
   },
-  "cumulativeSha256": "39fd55504bd988f9fd66069cebfb4423d9037aadcd1afa2c1d47530b14e5a777",
-  "reviewed": "381f6ca22167ed4b83931e1b2429e02422c29b4d3e715c24eb2bcb3f1a8dd639"
+  "cumulativeSha256": "f16860bfe41ce9a4745f97ef513285cbcd93508ae2a5754c9670f2fd5b7d68dc",
+  "reviewed": "5b0522245d3c293c349a6e39d82f66f7996665e62e21665afe52fc5d83ecbc69"
 }

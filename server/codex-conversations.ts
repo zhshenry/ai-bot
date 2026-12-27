@@ -20,6 +20,7 @@ export interface CodexConversationQuery {
   threadId?: string;
   cursor?: string;
   limit?: number;
+  includeSubagents?: boolean;
 }
 
 export interface CodexConversation {
@@ -108,8 +109,9 @@ export function assertCodexConversationIdle(thread: CodexConversation, report?: 
   }
 }
 
-type Query = { action: "list" | "read" | "inspect" | "status"; threadId?: string; cursor?: string; limit?: number };
+type Query = Partial<Omit<CodexConversationQuery, "action">> & { action: "list" | "read" | "inspect" | "status" };
 type Request = (method: string, params: unknown) => Promise<any>;
+class CodexPageTooLarge extends Error {}
 
 export async function codexNativeModels(request: Request) {
   const models: Array<{ model: string; efforts: string[]; isDefault: boolean }> = [];
@@ -260,7 +262,7 @@ export async function withCodexConversationRpc<T>(
     } else {
       child.stdout.setEncoding("utf8").on("data", (chunk: string) => {
         bytes += Buffer.byteLength(chunk);
-        if (bytes > 16 * 1024 * 1024) { fail(new Error("Codex history is too large for one page. Request fewer turns or update Codex for paged history.")); return; }
+        if (bytes > 16 * 1024 * 1024) { fail(new CodexPageTooLarge("Codex history is too large for one page. Request fewer turns or update Codex for paged history.")); return; }
         buffer += chunk;
         let newline: number;
         while ((newline = buffer.indexOf("\n")) >= 0) {
@@ -465,6 +467,15 @@ async function withLatestTurns(request: Request, threads: CodexConversation[], s
 }
 
 export async function readCodexConversations(cli: string, environment: Record<string, string>, query: Query, signal: AbortSignal, observe = false): Promise<any> {
+  const limit = Math.max(1, Math.min(50, Math.trunc(query.limit || 20)));
+  const page = (count: number, view: "full" | "summary" | "notLoaded") =>
+    readCodexPage(cli, environment, query, signal, observe, count, view);
+  return await page(limit, "full") ?? (limit > 1 ? await page(1, "full") : undefined)
+    ?? await page(1, "summary") ?? await page(1, "notLoaded");
+}
+
+async function readCodexPage(cli: string, environment: Record<string, string>, query: Query, signal: AbortSignal,
+  observe: boolean, limit: number, itemsView: "full" | "summary" | "notLoaded") {
   const saved: any[] = [];
   let key: string | undefined;
   const source = codexConversationSource(environment);
@@ -481,11 +492,12 @@ export async function readCodexConversations(cli: string, environment: Record<st
       if (observe) throw new Error("The selected Codex profile could not be verified.");
       directory = undefined;
     }
-    const limit = Math.max(1, Math.min(50, Math.trunc(query.limit || 20)));
     if (query.action === "list") {
       // Codex 0.167 defaults to CLI/VS Code sources; Desktop app-server history needs an explicit source filter.
-      const result = await request("thread/list", { cursor: query.cursor, limit, modelProviders: [], sortKey: "updated_at",
-        sourceKinds: ["cli", "vscode", "exec", "appServer", "subAgent", "subAgentReview", "subAgentCompact", "subAgentThreadSpawn", "subAgentOther", "unknown"] });
+      const sourceKinds = ["cli", "vscode", "exec", "appServer", "unknown"];
+      if (query.application !== "codex-desktop" || observe || query.includeSubagents === true)
+        sourceKinds.push("subAgent", "subAgentReview", "subAgentCompact", "subAgentThreadSpawn", "subAgentOther");
+      const result = await request("thread/list", { cursor: query.cursor, limit, modelProviders: [], sortKey: "updated_at", sourceKinds });
       if (observe || result.data?.length && (directory || sharedHome(environment))) {
         key = await accountKey(request).catch(() => undefined);
         saved.push(...(result.data ?? []));
@@ -507,26 +519,29 @@ export async function readCodexConversations(cli: string, environment: Record<st
       return { source: "saved-history", thread: { id: row.id, status: row.status, latestTurn: row.latestTurn, ...(observe ? { cwd: row.cwd } : {}) }, canControlCurrentTurn: false };
     }
     let history;
-    try { history = await request("thread/turns/list", { threadId: thread.id, cursor: query.cursor, limit, itemsView: "full", sortDirection: "desc" }); }
+    try { history = await request("thread/turns/list", { threadId: thread.id, cursor: query.cursor, limit, itemsView, sortDirection: "desc",
+      ...(itemsView === "summary" ? { deferImages: true } : {}) }); }
     catch (error) {
+      if (error instanceof CodexPageTooLarge && itemsView !== "notLoaded") return;
       if ((error as { code?: number }).code !== -32601 || query.cursor) throw error;
       const legacy = await request("thread/read", { threadId: thread.id, includeTurns: true });
       const turns = legacy.thread?.turns ?? [];
       history = { data: turns.slice(-limit).reverse(), nextCursor: null, truncated: turns.length > limit };
     }
-    let truncated = history.truncated === true;
+    let truncated = history.truncated === true || itemsView !== "full";
     const clip = (text: string) => { if (text.length > 16_000) truncated = true; return text.slice(0, 16_000); };
     const turns = (history.data ?? []).map((turn: any) => ({ ...savedTurn(turn),
-      messages: (turn.items ?? []).flatMap((item: any) => item.type === "agentMessage" ? [{ role: "assistant", text: clip(String(item.text ?? "")) }]
+      messages: itemsView === "notLoaded" ? [] : (turn.items ?? []).flatMap((item: any) => item.type === "agentMessage" ? [{ role: "assistant", text: clip(String(item.text ?? "")) }]
         : item.type === "userMessage" ? [{ role: "user", text: clip((item.content ?? []).filter((part: any) => part.type === "text").map((part: any) => part.text).join("\n")) }] : []) }));
-    return { thread: query.cursor ? thread : { ...thread, latestTurn: history.data?.[0] ? savedTurn(history.data[0]) : null }, turns, nextCursor: history.nextCursor ?? null, truncated };
+    return { thread: query.cursor ? thread : { ...thread, latestTurn: history.data?.[0] ? savedTurn(history.data[0]) : null }, turns, nextCursor: history.nextCursor ?? null, truncated,
+      ...(itemsView === "notLoaded" ? { unavailable: "turn-content-too-large" } : {}) };
   }).catch(error => {
     if (error && typeof error === "object" && "code" in error && typeof error.code === "number") {
       throw Object.assign(new Error("Codex could not read this conversation. Check its ID, local history and Codex version."), { code: error.code });
     }
     throw error;
   });
-  if (!key) return result;
+  if (!result || !key) return result;
   const profileKey = codexProfileKey(environment, key);
   if (observe) Object.assign(result, { profileKey });
   if (directory && source === codexConversationSource(environment)) {

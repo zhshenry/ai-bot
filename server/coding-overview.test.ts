@@ -159,6 +159,36 @@ test("includes jobs from this chat without double counting or falsely declaring 
   expect(active).toHaveBeenCalledWith(["claude"]);
 });
 
+test("links one job to the matching source, project and session without replacing native job evidence", async () => {
+  const f = fixture("claude", "grok");
+  f.parent.toolScope = undefined;
+  const job = { application: "claude", status: "running", jobId: "managed", project: "C:/one", sessionId: "same" };
+  const active = vi.fn(() => [job]);
+  f.parent.codingJobs = { active } as unknown as SendTurnInput["codingJobs"];
+  const native = { sessionId: "same", jobId: "native", project: job.project, state: "working" };
+  f.control.mockImplementation(async query => reply(query.application === "claude"
+    ? { jobs: [native, { ...native, project: "C:/other" }] } : { sessions: [native] }));
+  const result = await f.data();
+  expect(result.sources[0].sessions[0]).toMatchObject({ jobId: "native", managedJobId: "managed" });
+  expect(result.sources[0].sessions[1]).not.toHaveProperty("managedJobId");
+  expect(result.sources[1].sessions[0]).not.toHaveProperty("managedJobId");
+  expect(result.totals).toBeNull();
+  f.control.mockResolvedValueOnce(reply({ jobs: [native, native] }));
+  expect(JSON.stringify((await f.data("claude")).sources)).not.toContain("managedJobId");
+  f.parent.toolScope = { deny: ["native:coding_session_control"] };
+  expect(await f.data("claude")).not.toHaveProperty("managedJobs");
+  expect(active).toHaveBeenCalledTimes(2);
+});
+
+test.each(["trae-cn", "qoder-cn", "workbuddy-code"])("%s saved history is never probed as live or presented as idle", async application => {
+  const f = fixture(application);
+  const result = await f.data();
+  expect(f.control).not.toHaveBeenCalled();
+  expect(result.sources[0].gaps).toContain("runtime:unsupported");
+  expect(result.verdict).toBe("incomplete");
+  expect(result.totals).toBeNull();
+});
+
 test("cancellation aborts pending work and prevents further dispatch", async () => {
   const f = fixture("codex", "claude", "grok");
   f.control.mockImplementation(async () => new Promise(() => {}));

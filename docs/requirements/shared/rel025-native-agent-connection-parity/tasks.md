@@ -1,5 +1,7 @@
 # REL025 · 骨架前置 + 逐 Agent 纵向实施清单
 
+REL025 · [18 个编程助手来源复核](evidence/agent-host-rc3.md)完成宿主能力适配和隔离验证。厂商实机账号联调单独验收。
+
 [v0.4.0-rc.2](../rel002-release-and-issue-workflow/release-v0.4.0-rc.2-20261228.md#rc-发行结果) 包含原生应用历史连接与自动签到授权兼容修复，厂商账号单独验收。
 
 [v0.4.0-rc.1](https://github.com/zhshenry/ai-bot/releases/tag/v0.4.0-rc.1) 已发布 Windows 预发布版，通过[完整回归](https://github.com/zhshenry/ai-bot/actions/runs/52040900992)、[公开安装](https://github.com/zhshenry/ai-bot/actions/runs/52047826701)和两条升级验收。企业部署、连接器分发与厂商账号联调单独验收。
@@ -12,7 +14,7 @@
 
 - [x] 完成[存量兼容复核](evidence/compatibility-review.md)的本地实现与隔离回归。验证原配置恢复、CodeAI 旧身份、果办唤醒偏好、签到任务升级与重装。
 - [ ] 下一候选执行 Windows 全量回归、安装升级和厂商实机验收。
-- [ ] 与用户逐个评审 11 组编程助手的 18 个包，逐组确认能力、工具、授权和技能后实施。
+- [x] 按用户授权逐一复核 11 组编程助手的 18 个包，完成宿主动作裁剪、会话读取和任务卡兼容验证。
 - [ ] 其余 15 个连接器分批评估，先检查员工助手 WeClaw，企业发布留在内网。
 
 入口：[proposal.md](proposal.md) · 全 11 站技术规格：[spec.md](spec.md) · 高保真原型：[本机 AI 应用订阅额度与原生会话](prototype/local-ai-apps-quota-and-sessions/index.html)

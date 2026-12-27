@@ -1,5 +1,7 @@
 # 跨界面与服务需求
 
+REL025 · [18 个编程助手来源复核](rel025-native-agent-connection-parity/evidence/agent-host-rc3.md)完成宿主能力适配和隔离验证。厂商实机账号联调单独验收。
+
 [v0.4.0-rc.2](rel002-release-and-issue-workflow/release-v0.4.0-rc.2-20261228.md#rc-发行结果) 已发布 Windows 预发布版，通过公开安装和三条升级验收。包含 Codex 详情去重、存量应用兼容、更新检查和 BETA 设置。
 
 REL006 · [Codex 连接详情刷新](rel006-native-cli-and-desktop-connections/qa.md#codex-连接详情刷新)已完成隔离回归。

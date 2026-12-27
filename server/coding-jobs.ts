@@ -1,4 +1,6 @@
 import { randomUUID } from "node:crypto";
+import { realpathSync, statSync } from "node:fs";
+import { isAbsolute } from "node:path";
 import type { SendTurnInput, SteerOutcome } from "./contracts.ts";
 import type { NativeCliApps } from "./native-cli-apps.ts";
 import type { WatchTarget } from "./coding-watches.ts";
@@ -11,12 +13,13 @@ type State = "running" | "stopping" | "completed" | "failed" | "stopped" | "unve
 type Command = { application: string; jobId?: string; action: string; message?: string };
 type Start = { application: string; task: string; threadId?: string; projectPath?: string; model?: string; effort?: string };
 type Job = {
-  id: string; target: WatchTarget; project: string; valid(): boolean; abort: AbortController; state: State;
+  id: string; target: WatchTarget; project: string; projectKey: string; valid(): boolean; abort: AbortController; state: State;
   steer?: (text: string) => Promise<SteerOutcome>; next?: string; result?: string; reason?: string; acting?: boolean;
 };
 const running = (job: Job) => job.state === "running" || job.state === "stopping";
+const uncertainAppend = { reason: "append-unverified", instruction: "The original session may have received the instruction. Check jobs and the original conversation. Do not resend." };
 const receipt = (job: Job) => ({ jobId: job.id, application: job.target.application, sessionId: job.target.sessionId,
-  project: job.project, status: job.state, queued: !!job.next, reason: job.reason });
+  project: job.project, status: job.state, queued: !!job.next, ...(job.reason === uncertainAppend.reason ? uncertainAppend : { reason: job.reason }) });
 const reply = (value: unknown, ok = true) => ({ ok, text: JSON.stringify(value) });
 
 export function createCodingJobs(options: {
@@ -25,6 +28,17 @@ export function createCodingJobs(options: {
   deliver(target: WatchTarget, event: Exclude<State, "running" | "stopping">): void;
 }) {
   const jobs = new Map<string, Job>();
+  const available = (job: Job) => {
+    const actions = ["jobs"];
+    if (job.state !== "running" || job.acting || job.abort.signal.aborted) return { actions };
+    actions.push("job_stop");
+    if (job.target.sessionId && !job.reason && !job.next && (job.steer || options.apps.conversations)) {
+      actions.push("job_append");
+      return { actions, appendMode: job.steer ? "steer" : "queue-after-success" };
+    }
+    return { actions };
+  };
+  const view = (job: Job) => ({ ...receipt(job), ...available(job) });
   const allowed = (job: Job) => {
     const { botId, threadId, application } = job.target;
     const turn = options.parent(botId, threadId);
@@ -48,6 +62,11 @@ export function createCodingJobs(options: {
         if (!turn || signal.aborted) break;
         const result = await options.apps.run(application, task, { ...turn, approvalMode: "ask",
           onNativeExecution(sessionId, steer) {
+            if (job.target.sessionId && job.target.sessionId !== sessionId) {
+              job.reason = "session-changed";
+              job.abort.abort();
+              return;
+            }
             job.target.sessionId = sessionId;
             job.steer = steer;
           } }, signal, async () => {
@@ -89,46 +108,67 @@ export function createCodingJobs(options: {
     return {
       hasJobs: () => [...jobs.values()].some(mine),
       active: (sources: readonly string[]) => [...jobs.values()]
-        .filter(job => running(job) && sources.includes(job.target.application) && mine(job)).map(receipt),
+        .filter(job => running(job) && sources.includes(job.target.application) && mine(job)).map(view),
       start(input: Start, valid: () => boolean) {
         const { application, projectPath, threadId: sessionId } = input;
         const job: Job = { id: randomUUID(), target: { botId, threadId, application, sessionId }, valid,
-          project: projectPath ?? "", abort: new AbortController(), state: "running" };
+          project: projectPath ?? "", projectKey: projectPath ?? "", abort: new AbortController(), state: "running" };
         if (!job.project || !nativeApp(application) || !mine(job)) return reply("Background execution requires a verified CLI project and control access.", false);
+        const invalid = () => reply("Choose an existing absolute project directory for the new native conversation.", false);
+        try {
+          job.projectKey = realpathSync.native(job.project);
+          if (!sessionId) {
+            if (!isAbsolute(job.project) || !statSync(job.project).isDirectory()) return invalid();
+            job.project = realpathSync(job.project);
+          }
+        } catch {
+          if (!sessionId) return invalid();
+        }
         const active = [...jobs.values()].filter(running);
-        if (active.length >= 8 || active.some(j => j.target.application === application && j.project === job.project)) return reply("Background slot busy. Not sent.", false);
+        if (active.length >= 8 || active.some(j => j.target.application === application && j.projectKey === job.projectKey)) return reply("Background slot busy. Not sent.", false);
         for (const prior of jobs.values()) {
           if (jobs.size < 32) break;
           if (!running(prior)) discard(prior);
         }
         jobs.set(job.id, job);
         void run(job, input).catch(() => { job.reason = "notification-failed"; });
-        return reply({ ...receipt(job), status: "accepted", scope: "this host process", instruction: "Use jobs for results. Do not resubmit." });
+        return reply({ ...view(job), status: "accepted", scope: "this host process", instruction: "Use jobs for results. Do not resubmit." });
       },
       async command(input: Command, signal: AbortSignal, approve: (value: object) => Promise<boolean>) {
         const { application, action, jobId, message } = input;
         const matches = (j: Job) => jobs.get(j.id) === j && mine(j) && (j.target.application === application || application === "all");
         if (action === "jobs") return reply({ jobs: [...jobs.values()].filter(j => matches(j) && (!jobId || j.id === jobId))
-          .map(j => ({ ...receipt(j), result: jobId ? j.result : undefined })) });
+          .map(j => ({ ...view(j), result: jobId ? j.result : undefined })) });
         const job = jobId && jobs.get(jobId);
         const conflict = () => reply("Task changed or unavailable. Inspect jobs before taking another action.", false);
-        if (!job || application !== job.target.application || !matches(job) || job.acting || job.state !== "running") return conflict();
-        if (action !== "job_stop" && (action !== "job_append" || !message?.trim() || message.length > 4000 || job.next || !job.target.sessionId)) return conflict();
+        if (!job || application !== job.target.application || !matches(job) || !available(job).actions.includes(action)) return conflict();
+        if (action === "job_append" && (!message?.trim() || message.length > 4000)) return conflict();
         job.acting = true;
         const steer = job.steer;
+        const sessionId = job.target.sessionId;
+        const result = (status: string, ok = true) => reply({ application, jobId, sessionId, status, actions: ["jobs"] }, ok);
         try {
           if (message && await delegatedStorageRefusal(message, job.project)) return reply("Protected storage. Not sent.", false);
           const mode = action === "job_stop" ? "interrupt" : steer ? "steer" : "queue-after-success";
           if (signal.aborted || !await approve({ ...receipt(job), action, mode, message }) || signal.aborted || !matches(job)
-            || job.state !== "running" || job.steer !== steer) return conflict();
+            || job.state !== "running" || job.abort.signal.aborted || job.steer !== steer || job.target.sessionId !== sessionId
+            || action === "job_append" && job.reason) return conflict();
           if (mode === "interrupt") {
             job.state = "stopping";
             job.abort.abort();
-            return reply({ status: "stop-requested", jobId });
+            return result("stop-requested");
           }
-          if (!steer) { job.next = message; return reply({ status: "queued", jobId }); }
-          const outcome = await steer(message!).catch(() => "indeterminate");
-          return reply({ status: matches(job) ? outcome : "indeterminate", jobId }, outcome === "steered" && matches(job));
+          if (!steer) { job.next = message; return result("queued"); }
+          let outcome: SteerOutcome;
+          try { outcome = await steer(message!); } catch { outcome = "indeterminate"; }
+          const current = matches(job);
+          if (outcome === "indeterminate" || !current) {
+            job.reason = uncertainAppend.reason;
+            if (!running(job)) job.state = "unverified";
+            return reply({ status: "indeterminate", jobId, ...uncertainAppend,
+              ...(current ? { application, sessionId, actions: ["jobs"] } : {}) }, false);
+          }
+          return result(outcome, outcome === "steered");
         } finally { job.acting = false; }
       },
     };

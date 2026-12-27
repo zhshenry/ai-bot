@@ -87,13 +87,13 @@ export function createLocalAiSessionRoutes(deps: {
         signal.throwIfAborted();
         if (current && !current()) throw new Error("Session source changed.");
       };
-      const read = async (action: "list" | "bindings") => {
+      const read = async (action: "list" | "bindings", includeSubagents = false) => {
         const rows: z.infer<typeof thread>[] = [];
         const cursors = new Set<string>();
         let cursor: string | undefined;
         for (let page = 0; page < 5; page++) {
           assertCurrent();
-          const result = await apps.conversations!({ application, action, limit: 50, ...(cursor ? { cursor } : {}) }, parent, signal);
+          const result = await apps.conversations!({ application, action, limit: 50, ...(includeSubagents ? { includeSubagents } : {}), ...(cursor ? { cursor } : {}) }, parent, signal);
           if (!result.ok) throw new Error("History unavailable.");
           const batch = listing.parse(JSON.parse(result.text));
           rows.push(...batch.threads);
@@ -175,6 +175,21 @@ export function createLocalAiSessionRoutes(deps: {
         return json(res, 200, { ...context, threads: [], unavailable: true });
       }
       const bound = new Map(bindings.map(item => [item.id, item.cwd]));
+      if (application === "codex-desktop" && bindings.some(row => !history.some(item => item.id === row.id))) {
+        const visible = new Set(history.map(item => item.id));
+        const combined = await read("list", true).catch(() => []);
+        assertCurrent();
+        for (const item of combined) {
+          if (item.ephemeral || visible.has(item.id) || !bound.has(item.id) || bound.get(item.id) !== item.cwd) continue;
+          if (history.length === 50) {
+            const index = history.findLastIndex(row => !bound.has(row.id));
+            if (index < 0) break;
+            history.splice(index, 1);
+          }
+          history.push(item);
+          visible.add(item.id);
+        }
+      }
       const active = new Map<string, string>();
       if ((keyed || application === "codeai-desktop") && apps.control && permitsCliSessionAction(parent.toolScope, application, "active_list")) {
         const op = parseCliControl({ application, action: "active_list" });

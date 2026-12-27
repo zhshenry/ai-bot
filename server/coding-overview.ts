@@ -2,7 +2,8 @@ import type { SendTurnInput } from "./contracts.ts";
 import type { NativeCliApps } from "./native-cli-apps.ts";
 import type { ChatToolResult } from "./drivers/chat-mcp-tools.ts";
 import { codingSessionEvidence } from "./coding-session-evidence.ts";
-import { parseCliControl, permitsCliSessionRead } from "./native-cli-control.ts";
+import { parseCliControl, permitsCliSessionRead, permitsManagedJob } from "./native-cli-control.ts";
+import { allowsTool } from "../shared/tool-scope.ts";
 import { redactSecretsInText } from "./redact.ts";
 
 const limit = 20;
@@ -19,6 +20,7 @@ type State = keyof ReturnType<typeof emptyCounts>;
 interface Session {
   threadId: string;
   jobId?: string;
+  managedJobId?: string;
   activeTurnId?: string;
   project?: string;
   title?: string;
@@ -113,7 +115,8 @@ async function observe(apps: NativeCliApps, parent: SendTurnInput, signal: Abort
   try {
     const desktop = application.endsWith("-desktop");
     if (desktop) gaps.add("independent-window-unverified");
-    const [sessions, saved]: [Session[], Session[]] = await Promise.all([desktop ? [] : read("runtime"), read("history")]);
+    if (!desktop && scope === "saved-only") gaps.add("runtime:unsupported");
+    const [sessions, saved]: [Session[], Session[]] = await Promise.all([desktop || scope === "saved-only" ? [] : read("runtime"), read("history")]);
     if (profiles.size > 1) return { application, scope, observedAt: new Date().toISOString(), sessions: [], cursors: {}, gaps: ["profile-changed"] };
     for (const thread of saved) {
       const matches = sessions.filter(row => row.evidence === "original-runtime" && row.threadId === thread.threadId && row.project && row.project === thread.project);
@@ -188,12 +191,20 @@ export async function codingOverview(apps: NativeCliApps, parent: SendTurnInput,
     return { ...source, counts, complete: !source.gaps.length };
   });
   if (!sources.length) return denied;
-  const jobs = parent.codingJobs?.active(sources.map(source => source.application)) ?? [];
+  const jobSources = sources.map(source => source.application).filter(id => permitsManagedJob(parent.toolScope, id));
+  const jobs = jobSources.length && allowsTool(parent.toolScope, { kind: "native", name: "coding_threads" })
+    ? parent.codingJobs?.active(jobSources) ?? [] : [];
+  for (const job of jobs) {
+    if (!job.sessionId || !job.project) continue;
+    const source = sources.find(row => row.application === job.application);
+    const matches = source?.sessions.filter(row => row.threadId === job.sessionId && row.project === job.project);
+    if (matches?.length === 1) matches[0]!.managedJobId = job.jobId;
+  }
   const complete = !jobs.length && !overlap && sources.length === ids.length && sources.every(source => source.complete);
   const totals = { running: 0, waitingForApproval: 0, waitingForUser: 0, waiting: 0 };
   for (const row of active.values()) if (row.state !== "unknown" && row.state !== "idle") totals[row.state]++;
   return { ok: true, text: JSON.stringify({
-    ...(jobs.length ? { managedJobs: jobs, managedScope: "This chat only. May overlap native sessions. Do not sum." } : {}),
+    ...(jobs.length ? { managedJobs: jobs, managedScope: "This chat only. Match managedJobId to managedJobs.jobId, never a native jobId. Do not sum. Use coding_threads jobs with application and jobId for results. Confirm writes." } : {}),
     coverage: { complete, limitPerSource: limit, unavailableSources: ids.length - sources.length, possibleOverlap: overlap },
     verdict: !complete ? "incomplete" : active.size ? "activeInQueriedSources" : "idleInQueriedSources",
     totals: jobs.length || overlap || !complete && !active.size ? null : totals, sources,

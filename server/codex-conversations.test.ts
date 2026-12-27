@@ -277,6 +277,42 @@ describe("Codex native conversation management", () => {
     expect(calls().some(call => ["thread/start", "thread/resume", "turn/start"].includes(call.method))).toBe(false);
   });
 
+  it("lists primary Desktop chats by default and keeps subagents available to explicit queries, observation and CLI", async () => {
+    const desktop = { application: "codex-desktop", action: "list" } as const;
+    await readCodexConversations(cli, environment, desktop, signal());
+    await readCodexConversations(cli, environment, { ...desktop, includeSubagents: true, cursor: "1" }, signal());
+    await readCodexConversations(cli, environment, desktop, signal(), true);
+    await query("list");
+    const [main, ...all] = calls().filter(c => c.method === "thread/list").map(c => c.params);
+    expect(main.sourceKinds).toEqual(["cli", "vscode", "exec", "appServer", "unknown"]);
+    expect(all[0].cursor).toBe("1");
+    for (const page of all) expect(page.sourceKinds).toEqual(expect.arrayContaining([...main.sourceKinds, "subAgent", "subAgentThreadSpawn", "subAgentOther"]));
+    expect((await readCodexConversations(cli, environment, { application: desktop.application, action: "read", threadId: "beta" }, signal())).thread.id).toBe("beta");
+  });
+
+  it("retries an oversized read at the same thread and cursor with one turn and keeps the next cursor", async () => {
+    const data = state();
+    data.turns.alpha.push({ id: "newer", status: "completed", items: [] });
+    save({ ...data, oversizedPages: ["full:20"] });
+    const result = await readCodexConversations(cli, environment, { action: "read", threadId: "alpha", cursor: "1" }, signal());
+    expect(result).toMatchObject({ nextCursor: "2", truncated: false, turns: [{ id: "seed-2", messages: [{ text: "seed answer" }] }] });
+    expect(calls().filter(c => c.method === "thread/turns/list").map(c => c.params)).toMatchObject([
+      { threadId: "alpha", cursor: "1", limit: 20, itemsView: "full" },
+      { threadId: "alpha", cursor: "1", limit: 1, itemsView: "full" },
+    ]);
+    expect(calls().some(c => c.params?.includeTurns || c.method === "thread/resume")).toBe(false);
+  });
+
+  it.each([false, true])("marks oversized single-turn content as incomplete (summary too large: %s)", async missing => {
+    save({ ...state(), oversizedPages: missing ? ["full:1", "summary:1"] : ["full:1"] });
+    const page = await readCodexConversations(cli, environment, { action: "read", threadId: "alpha", limit: 1 }, signal());
+    expect(page).toMatchObject({ truncated: true, nextCursor: "1", turns: [{ id: "seed-2", messages: missing ? [] : [{ text: "seed answer" }] }] });
+    expect(page.unavailable).toBe(missing ? "turn-content-too-large" : undefined);
+    const params = calls().filter(c => c.method === "thread/turns/list").map(c => c.params);
+    expect(params.map(p => p.itemsView)).toEqual(missing ? ["full", "summary", "notLoaded"] : ["full", "summary"]);
+    expect(params[1].deferImages).toBe(true);
+  });
+
   it("supports older history readers and reports a truncated legacy page", async () => {
     save({ ...state(), legacy: true });
     expect(await readCodexConversations(cli, environment, { action: "read", threadId: "alpha", limit: 1 }, signal())).toMatchObject({ truncated: true, turns: [{ id: "seed-2" }] });

@@ -41,7 +41,8 @@ import { writeTurnHandoff, type HandoffInput } from "../turn-continuation.ts";
 import type { ApplicationReceipt } from "../../shared/application-task.ts";
 import type { CodexConversationQuery } from "../codex-conversations.ts";
 import { nativeTaskDefaults, nativeProductRoutes } from "../../shared/native-products.ts";
-import { cliControlActions, CODING_SESSION_CONTROL, parseCliControl, permitsCliSessionAction, permitsCliSessionRead, permitsManagedJob } from "../native-cli-control.ts";
+import { CODING_SESSION_CONTROL, parseCliControl, permitsCliSessionAction, permitsCliSessionRead, permitsManagedJob } from "../native-cli-control.ts";
+import { codingActionProfile, sessionRequired, sourceHelp, supportsModelChoice } from "../coding-action-profile.ts";
 import { codingOverview } from "../coding-overview.ts";
 import { nativeApp } from "../../shared/native-cli.ts";
 import { codingSessionEvidence } from "../coding-session-evidence.ts";
@@ -386,12 +387,13 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
           const ids = nativeApps.map(app => app.id);
           const defaults = nativeTaskDefaults(ids);
           const preferred = defaults.length ? `New defaults: ${defaults.join(", ")}. ` : "";
-          const modelFields = nativeApps.some(app => codexApp(app.id) || app.id === "codeai-desktop") ? {
+          const modelFields = nativeApps.some(app => supportsModelChoice(app.id)) ? {
             model: { type: "string", minLength: 1, maxLength: 200, description: "Exact same-provider ID from models." },
             effort: { type: "string", minLength: 1, maxLength: 40, description: "Listed level. May reset on resume." },
           } : {};
           const nativeAskId = (threadId: string, requestId: string) => `native-${threadId}-${requestId}`;
-          registered.push({ name: "run_cli", label: "CLI 应用", description: `${preferred}${routes.size ? "Use auto:product for new tasks unless a source is specified. " : ""}${jobSources.length ? "background on request; persistent only, no prompts. " : ""}Keep source/project/config/grants. Resume threadId or newConversation+existing projectPath, else temporary. Do not ask the person to copy a known ID. Clarify ambiguity.${"model" in modelFields ? " Model/effort on request if new/idle." : ""} Active: use controls. No probes/replays. Report here; Desktop visibility unknown.`,
+          const persistent = ids.filter(sessionRequired);
+          registered.push({ name: "run_cli", label: "CLI 应用", description: `${preferred}${routes.size ? "Use auto:product for new tasks unless a source is specified. " : ""}${jobSources.length ? "background on request for " + jobSources.join(",") + " only, persistent, no prompts. " : ""}Keep source/project/config/grants. Resume threadId or newConversation+existing projectPath, otherwise temporary.${persistent.length ? " Session required for " + persistent.join(",") + "." : ""} Do not ask the person to copy a known ID. Clarify ambiguity.${"model" in modelFields ? " Model/effort on request if new/idle for " + ids.filter(supportsModelChoice).join(",") + "." : ""} Active: use controls. No probes/replays. Report here; Desktop visibility unknown.`,
             parameters: { type: "object", properties: { application: { type: "string", enum: [...ids, ...routes.keys()] }, ...(jobSources.length ? { background: { type: "boolean" } } : {}), task: { type: "string", minLength: 1 }, threadId: { type: "string", minLength: 1 }, newConversation: { type: "boolean" }, projectPath: { type: "string", minLength: 1 }, ...modelFields }, required: ["application", "task"],
               dependencies: {
                 projectPath: { required: ["newConversation"], properties: { newConversation: { const: true } }, not: { required: ["threadId"] } },
@@ -405,8 +407,9 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
               if (args.background && (!jobSources.includes(args.application) || !args.newConversation && !args.threadId))
                 return textResult({ ok: false, text: "Choose a connected CLI and a new or existing session with control permission." });
               const selection = { ...(args.model !== undefined ? { model: args.model } : {}), ...(args.effort !== undefined ? { effort: args.effort } : {}) };
-              if (Object.keys(selection).length && (!codexApp(args.application) && args.application !== "codeai-desktop" || !args.newConversation && !args.threadId)) return textResult({ ok: false, text: "Model and effort require a new or existing Codex or CodeAI conversation." });
+              if (Object.keys(selection).length && (!supportsModelChoice(args.application) || !args.newConversation && !args.threadId)) return textResult({ ok: false, text: "Model and effort require a new or existing Codex or CodeAI conversation." });
               if (args.threadId !== undefined && !args.threadId.trim() || (args.newConversation ? args.threadId !== undefined || !args.projectPath?.trim() : args.projectPath !== undefined)) return textResult({ ok: false, text: "Continue with threadId only. Create with newConversation=true and projectPath only." });
+              if (!args.newConversation && !args.threadId && sessionRequired(args.application)) return textResult({ ok: false, text: "Choose an existing threadId or explicitly create a chat with newConversation=true and its projectPath. Temporary tasks are unavailable here." });
               const sameSource = apps.captureSource?.(args.application);
               const sourceChanged = () => textResult({ ok: false, text: "The selected source changed. Not sent. Check the original connection. Do not resend or switch applications." });
               const reason = await delegatedStorageRefusal(args.task, args.projectPath ?? turn.cwd);
@@ -557,20 +560,21 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
         ]) {
           if (input.cliApps?.conversations && apps.length && !turn.guestConfined && allowsTool(parsed.scope, { kind: "native", name })) {
             const conversations = input.cliApps.conversations.bind(input.cliApps);
-            const targets = (name === "codex_threads" ? ["codex", "codex-desktop"] : ["codex", "codex-desktop", "codeai-desktop", "claude", "grok", "cursor", "hermes", "pi", "deepseek", "workbuddy-desktop", "qoder-cn-desktop", "trae-cn-desktop", "officeace-desktop"])
-              .filter(id => turn.botId && apps.some(app => app.id === id) && cliControlActions[id as keyof typeof cliControlActions].some(action => permitsCliSessionAction(parsed.scope, id, action))) as Array<keyof typeof cliControlActions>;
-            const control = targets.length ? input.cliApps.control?.bind(input.cliApps) : undefined;
-            const historyActions = ["list", "read", "bind", "unbind", "bindings"];
-            const available = apps.map(app => app.id);
-            const sources = turn.botId ? available.filter(id => nativeApp(id) && permitsCliSessionRead(parsed.scope, id)) : [];
             const managed = name === "coding_threads" && jobSources.length > 0 && turn.codingJobs?.hasJobs();
-            if (managed) historyActions.push("jobs", "job_stop", "job_append");
-            if (sources.length) historyActions.push("overview");
-            const canWatch = !!turn.codingWatch && sources.length > 0;
-            if (canWatch) historyActions.push("track", "untrack", "watch_new", "unwatch_new");
+            const profiles = apps.map(app => codingActionProfile(app.id, parsed.scope, {
+              control: !!turn.botId && !!input.cliApps?.control, watch: !!turn.botId && !!turn.codingWatch,
+              jobSources: managed ? jobSources : [],
+            })).filter(profile => profile.actions.length);
+            if (!profiles.length) continue;
+            const targets = profiles.filter(p => p.controls.length).map(p => p.id);
+            const control = targets.length ? input.cliApps.control?.bind(input.cliApps) : undefined;
+            const historyActions = [...new Set(profiles.flatMap(p => p.actions))].filter(action => turn.botId || action !== "overview");
+            const controls = new Set(profiles.flatMap(p => p.controls));
+            const sources = turn.botId ? profiles.filter(p => p.actions.includes("overview")).map(p => p.id) : [];
+            const available = profiles.map(p => p.id);
             if (sources.length > 1) available.push("all");
-            if (apps.some(app => codexApp(app.id) || app.id === "codeai-desktop")) historyActions.push("models");
-            const canRename = targets.some(id => (codexApp(id) || id === "codeai-desktop") && permitsCliSessionAction(parsed.scope, id, "rename"));
+            const canWatch = historyActions.includes("track");
+            const canRename = controls.has("rename");
             const grokControl = targets.some(id => id === "grok" || id === "cursor");
             const hermesControl = targets.includes("hermes");
             const liveControl = targets.some(id => id === "pi" || id === "deepseek");
@@ -582,22 +586,30 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
               ...(targets.includes("claude") ? { jobId: { type: "string" }, jobKey: { type: "string" } } : {}),
               ...(grokControl || hermesControl || liveControl || workbuddyControl || targets.includes("officeace-desktop") ? { sessionKey: { type: "string" }, runtimeKey: { type: "string" }, title: { type: "string", maxLength: 200 } } : {}),
             };
-            const controlHelp = !control ? "" : (targets.includes("codex")
-              ? " Codex active_list: shared service only. Loaded isn't running. queue starts no turn; queue_status by receiptId. Confirm writes; steer/interrupt need verified active turnId." : "")
-              + (targets.some(codexApp) ? " Codex list then status by threadId (no bodies). Separate history, events and live evidence." : "")
-              + (canRename ? " Codex/CodeAI rename: confirm threadId and title. Verify readback; never retry uncertain writes." : "")
-              + (targets.includes("claude") ? " Claude /bg logs/stop: jobId+jobKey." : "")
-              + (grokControl ? " Grok CLI: active_list/status uses its shared leader. status supplies sessionKey and runtimeKey for rename/delete/steer/interrupt. Controls target that session. Confirm writes; never repeat unknown results." : "")
-              + (hermesControl ? " Hermes CLI: active_list/status attaches to its existing local gateway. status supplies sessionKey/runtimeKey for rename/delete/steer/interrupt. Titles use at most 100 characters. Confirm writes; queued is not completed; never repeat unknown results." : "")
-              + (liveControl ? " Pi/DSH: enable_control installs an opt-in native bridge; reload Pi or load its patch in the original DSH Web/Remote Host. active_list/status supply sessionKey/runtimeKey for steer/queue/interrupt/rename. Confirm writes; unknown results must not be replayed. Native approvals remain in the original app." : "")
-              + (targets.includes("officeace-desktop") ? " OfficeAce (果办): use status and its sessionKey for confirmed rename. Use run_cli to continue the selected local chat or create one in a project. Queued or accepted is not completed. Read the chat for later replies. Cloud history may be incomplete. Only on explicit cloud requests use cloud_create with title, then status and its sessionKey/runtimeKey for the available cloudAction: cloud_send with message or cloud_stop for the whole cloud chat. Each needs confirmation. Never use run_cli for cloud. Interrupt only a single verified local agent with fresh status keys and confirmation. Delete only checks impact and is blocked when incomplete. Never replay uncertain writes." : "")
-              + (workbuddyControl ? " Desktop chats: status supplies sessionKey/runtimeKey for rename/delete/interrupt. Confirm writes. run_cli prepares the association for the selected existing chat or explicitly creates one in a registered native project. Native permissions are confirmed in the original app; never replay unknown results." : "");
+            const controlHelp = sourceHelp(profiles)
+              + (targets.some(codexApp) ? " Codex: list then status by threadId. Loaded does not mean running." : "")
+              + (targets.includes("codex") && controls.has("queue") ? " Codex CLI: shared service only. queue starts no turn. Use receiptId for queue_status and active turnId to steer/interrupt." : "")
+              + (canRename ? " Rename with threadId and title. Verify readback." : "")
+              + (targets.includes("claude") ? " Claude /bg: jobId+jobKey." : "")
+              + (grokControl ? " Grok CLI needs its shared leader." : "")
+              + (hermesControl ? " Hermes needs the existing local gateway. Titles max 100 characters." : "")
+              + (liveControl ? " Pi/DSH requires the opt-in bridge in the original process." : "")
+              + (targets.includes("officeace-desktop") && controls.has("cloud_create") ? " OfficeAce: run_cli local only. Cloud only on explicit request. cloud_create needs title, then status for cloudAction. cloud_stop affects the whole cloud chat. Delete only checks impact and is blocked when incomplete." : "")
+              + (grokControl || hermesControl || liveControl || workbuddyControl || targets.includes("officeace-desktop") ? " For supported changes use fresh sessionKey/runtimeKey from status. Native approvals stay in the app." : "")
+              + (control ? " Confirm writes. Accepted or queued does not mean completed. Never replay uncertain writes." : "");
             registered.push({ name, label: name === "codex_threads" ? "Codex 会话" : "Coding Agent 会话", replay: "never",
-              description: (managed ? "jobs lists background work; jobId for result, job_stop or job_append(message). " : "") + (canWatch ? "Explicit only (24h): track current threadId turn or watch_new per source. " : "") + (sources.length ? "overview: live and recent. " : "") + (sources.length > 1 ? "all only for multi-app requests. " : "") + "Reuse IDs. Disambiguate by project/title/time. Read before citing. Bind only bookmarks. Report execution gaps. History is not live. updatedAt means activity. Never switch source." + (historyActions.includes("models") ? " models: Codex/CodeAI; disclose fallback, effort unverified." : "") + controlHelp,
-              parameters: { type: "object", properties: { application: { type: "string", enum: available }, action: { type: "string", enum: control ? [...new Set([...historyActions, ...targets.flatMap(target => cliControlActions[target].filter(action => permitsCliSessionAction(parsed.scope, target, action)))])] : historyActions }, threadId: { type: "string", minLength: 1 }, cursor: { type: "string" }, limit: { type: "integer", minimum: 1, maximum: 50 }, ...controlFields, ...(managed ? { jobId: { type: "string" }, message: { type: "string", maxLength: 4000 } } : {}) }, required: ["application", "action"], additionalProperties: false },
+              description: (managed ? "Use jobs first for delegated work. Match managedJobId to jobId once. Follow actions and appendMode for job_append(message) or job_stop. Do not also send native controls. " : "") + (canWatch ? "Explicit only (24h): track current threadId turn or watch_new per source. " : "") + (sources.length ? "overview: live and recent. " : "") + (sources.length > 1 ? "all only for multi-app requests. " : "") + "Reuse IDs. Disambiguate by project/title/time. Read before citing. Bind only bookmarks. Report execution gaps. History is not live. updatedAt means activity. Never switch source." + (historyActions.includes("models") ? " models: Codex/CodeAI; disclose fallback, effort unverified." : "") + controlHelp,
+              parameters: { type: "object", properties: { application: { type: "string", enum: available }, action: { type: "string", enum: [...new Set([...historyActions, ...controls])] }, threadId: { type: "string", minLength: 1 }, cursor: { type: "string" }, limit: { type: "integer", minimum: 1, maximum: 50 }, ...(available.includes("codex-desktop") ? { includeSubagents: { type: "boolean", description: "Codex Desktop list only. Include child sessions on request. Keep this setting across pages." } } : {}), ...controlFields, ...(managed ? { jobId: { type: "string" }, message: { type: "string", maxLength: 4000 } } : {}) }, required: ["application", "action"], additionalProperties: false },
               execute: async (_id, params) => {
                 const args = params as CodexConversationQuery;
                 const action = (params as { action: string }).action;
+                const profile = profiles.find(p => p.id === args.application);
+                const allowed = args.application === "all" ? sources.length > 1 && (action === "overview" || action === "jobs" && managed)
+                  : profile && (profile.actions.includes(action) || profile.controls.includes(action));
+                if (!allowed || (args.includeSubagents !== undefined && (args.application !== "codex-desktop" || action !== "list")))
+                  return textResult({ ok: false, text: "Choose a supported action for this exact connected source. Never switch sources to retry." });
+                if (["read", "bind", "unbind"].includes(action) && !args.threadId?.trim())
+                  return textResult({ ok: false, text: "Use list to identify the exact original threadId first." });
                 if (managed && turn.codingJobs && ["jobs", "job_stop", "job_append"].includes(action) && available.includes(args.application)
                   && (jobSources.includes(args.application) || args.application === "all" && action === "jobs")) {
                   return textResult(await turn.codingJobs.command(params as { application: string; action: string }, abort.signal,

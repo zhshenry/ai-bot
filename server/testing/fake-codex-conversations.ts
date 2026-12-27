@@ -73,6 +73,7 @@ for await (const line of createInterface({ input: process.stdin })) {
     case "thread/read": if (!thread || stored.hideHistory) missing(); else reply({ thread: { ...thread, turns: params.includeTurns ? stored.turns[thread.id] : [] } }); break;
     case "thread/turns/list":
       if (stored.legacy) send({ id, error: { code: -32601, message: "method not found" } });
+      else if (stored.oversizedPages?.includes(`${params.itemsView}:${params.limit}`)) reply({ data: [{ items: [{ type: "agentMessage", text: "x".repeat(16 * 1024 * 1024) }] }] });
       else if (!thread) missing(); else reply(page([...stored.turns[thread.id]].reverse(), params));
       break;
     case "thread/queue/add": {
