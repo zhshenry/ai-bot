@@ -815,6 +815,7 @@ export class ManagedApps extends AppManagement {
     const browser = await turn.browser(app.browserProfileId);
     try {
       const result = await runWeb({ ...browser, approve, origins: pkg.origins, fileRoots: turn.fileRoots,
+        enhancedWeb: app.host.enhancedWeb,
         grant: () => valid() ? {
           url: pkg.config.url,
           account: grant.account,

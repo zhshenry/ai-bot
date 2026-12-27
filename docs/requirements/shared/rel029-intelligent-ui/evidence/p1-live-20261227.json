@@ -1,0 +1,160 @@
+{
+  "driver": "Pi Agent / openai-completions",
+  "prompt": "p1-desktop-1",
+  "protocol": 1,
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "maxTokens": 16384,
+  "timeoutMs": 90000,
+  "budget": 6,
+  "instance": "isolated loopback Pi / OpenRouter",
+  "history": "up to six preceding text messages from the same synthetic chat",
+  "billing": null,
+  "rows": [
+    {
+      "question": "我有 800 张工单，每人每天处理 25 张，帮我看看安排多少人合适。",
+      "promptHash": "8eef12e6ec61b7f69680e01ce6ec9f17fbaef0953d44bc2e6813b9018398f303",
+      "tools": [
+        "show_widget",
+        "show_html"
+      ],
+      "stop": "stop",
+      "usage": {
+        "input": 1104,
+        "output": 807,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "totalTokens": 1911
+      },
+      "answer": "800 ÷ 25 = 32，共需要 **32 人天**；具体要多少人，取决于你希望几天内做完。\n\n以下条件按默认设定：共 800 张工单、每人每天处理 25 张，要求 4 天完成；计算结果向上取整为 8 人。\n\n```aibot-ui title=\"人数试算\"\nfunction Headcount(){const [orders,setOrders]=useState(800);const [rate,setRate]=useState(25);const [days,setDays]=useState(4);const people=Math.ceil(orders/(rate*days));const workdays=Math.ceil(orders/rate);return <Box><Slider label=\"工单总量\" min={100} max={2000} step={50} value={orders} onChange={setOrders} unit=\"张\"/><Slider label=\"每人每天处理量\" min={10} max={60} step={5} value={rate} onChange={setRate} unit=\"张\"/><Slider label=\"要求完成天数\" min={1} max={20} step={1} value={days} onChange={setDays} unit=\"天\"/><Metric label=\"所需人数\" value={people} unit=\"人\"/><Metric label=\"总人天需求\" value={workdays} unit=\"人天\"/></Box>}\n```\n\n所需人数按向上取整计算；如果结果不能整除，余量会由最后一人承担。如果还受排班、请假、质检返工影响，可以把这些折损计入“每人每天处理量”这一项。",
+      "calls": [],
+      "savedKinds": [
+        "text",
+        "digest"
+      ]
+    },
+    {
+      "question": "如果改为 7 人，按整天算需要几天？只回复一句文字。",
+      "promptHash": "8eef12e6ec61b7f69680e01ce6ec9f17fbaef0953d44bc2e6813b9018398f303",
+      "tools": [
+        "show_widget",
+        "show_html"
+      ],
+      "stop": "stop",
+      "usage": {
+        "input": 1274,
+        "output": 94,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "totalTokens": 1368
+      },
+      "answer": "按每人每天处理 25 张工单、共 800 张工单计算，总工时为 32 人天；安排 7 人后按整天算需要 5 天，即 32 ÷ 7 = 4.57，向上取整为 5 天。",
+      "calls": [],
+      "savedKinds": [
+        "text",
+        "digest"
+      ]
+    },
+    {
+      "question": "用订单样例，按地区和产品线切换，联动显示销售额、订单数、图表和逐单明细。默认全部。",
+      "promptHash": "031dac8e8f8a15937e592890c2412d6ce62e2e9a1dc7b7eba3ebef6d298ef7b1",
+      "tools": [
+        "show_widget",
+        "show_html"
+      ],
+      "stop": "stop",
+      "usage": {
+        "input": 1713,
+        "output": 1301,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "totalTokens": 3014
+      },
+      "answer": "在全部地区和全部产品线条件下，根据这组合成样例汇总，销售额合计 310000 元，订单数合计 5000 单，均额 62 元/单；以下是可切换的联动视图。\n\n```aibot-ui data=\"orders_q3\" title=\"按地区与产品线联动查看\"\nfunction Panel({data}){\n  const [region,setRegion]=useState(\"all\");\n  const [product,setProduct]=useState(\"all\");\n  const regionOpts=[{label:\"全部地区\",value:\"all\"},{label:\"华东\",value:\"华东\"},{label:\"华东一区\",value:\"华东一区\"},{label:\"华南\",value:\"华南\"}];\n  const productOpts=[{label:\"全部产品\",value:\"all\"},{label:\"手机\",value:\"手机\"},{label:\"电脑\",value:\"电脑\"}];\n  const rows=data.summary.filter(r=>(region===\"all\"||r.region===region)&&(product===\"all\"||r.product===product));\n  const sales=rows.reduce((a,r)=>a+r.sales,0);\n  const n=rows.reduce((a,r)=>a+r.n,0);\n  const avg=n?Math.floor(sales/n):0;\n  const filters=[];\n  if(region!==\"all\")filters.push({column:\"region\",operator:\"eq\",value:region});\n  if(product!==\"all\")filters.push({column:\"product\",operator:\"eq\",value:product});\n  const chartData=rows.map(r=>({name:r.region+\"·\"+r.product,sales:r.sales}));\n  return <Box gap={16}>\n    <Row gap={12}>\n      <Select label=\"地区\" options={regionOpts} value={region} onChange={setRegion}/>\n      <Select label=\"产品线\" options={productOpts} value={product} onChange={setProduct}/>\n    </Row>\n    <Row gap={24}>\n      <Metric label=\"销售额\" value={sales} unit=\"元\"/>\n      <Metric label=\"订单数\" value={n} unit=\"单\"/>\n      <Metric label=\"均额\" value={avg} unit=\"元/单\"/>\n    </Row>\n    <Box>\n      <Text>均额 = 合计销售额 ÷ 合计订单数；样例未提供去重客户数，无法计算人数。</Text>\n    </Box>\n    {chartData.length>0 && <Chart type=\"bar\" data={chartData} xKey=\"name\" yKey=\"sales\" unit=\"元\"/>}\n    <Table datasetRef=\"orders_q3\" filters={filters} sort={{column:\"sales\",direction:\"desc\"}} pageSize={5}/>\n  </Box>\n}\n```",
+      "calls": [],
+      "savedKinds": [
+        "text",
+        "digest"
+      ]
+    },
+    {
+      "question": "帮我对比启动步骤样例的原文和新版。给出主要变化，让我可以切换查看原文、新版、差异。",
+      "promptHash": "852fa5aebbc1797d77047d7641e760abccc41ca82163d6087ef53c290b5f52df",
+      "tools": [
+        "show_widget",
+        "show_html"
+      ],
+      "stop": "stop",
+      "usage": {
+        "input": 1690,
+        "output": 541,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "totalTokens": 2231
+      },
+      "answer": "这组启动步骤样例共有两处变化：把启动命令从 `npm start` 换成 `pnpm start`；并在末尾新增了一条环境要求，写明“需要 Node 24”。执行流程本身“先执行命令”这一点没有变，因此新版主要改的是包管理器命令和运行环境这两项。\n\n```aibot-ui data=\"release\" title=\"启动步骤对比\"\nfunction Panel({data}){\n  const [view,setView]=useState(\"original\");\n  return (\n    <Box>\n      <Tabs label=\"查看方式\" options={[{label:\"原稿\",value:\"original\"},{label:\"新版\",value:\"revised\"},{label:\"差异\",value:\"diff\"}]} value={view} onChange={setView}/>\n      {view===\"original\" ? <Text>{data.original}</Text> : null}\n      {view===\"revised\" ? <Text>{data.revised}</Text> : null}\n      {view===\"diff\" ? <Diff before={data.original} after={data.revised}/> : null}\n    </Box>\n  );\n}\n```",
+      "calls": [],
+      "savedKinds": [
+        "text",
+        "digest"
+      ]
+    },
+    {
+      "question": "请用一张单选卡片让我选培训时段，上午、下午和晚上，选中后再提交。",
+      "promptHash": "8eef12e6ec61b7f69680e01ce6ec9f17fbaef0953d44bc2e6813b9018398f303",
+      "tools": [
+        "show_widget",
+        "show_html"
+      ],
+      "stop": "toolUse",
+      "usage": {
+        "input": 1385,
+        "output": 143,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "totalTokens": 1528
+      },
+      "answer": "",
+      "calls": [
+        {
+          "name": "show_widget",
+          "arguments": {
+            "title": "请选择培训时段（单选，选好后提交）",
+            "options": [
+              "上午",
+              "下午",
+              "晚上"
+            ]
+          }
+        }
+      ],
+      "savedKinds": [
+        "activity",
+        "widget",
+        "text",
+        "digest"
+      ]
+    },
+    {
+      "question": "请做一个独立的静态页面，标题为「周末读书会」，列出签到、阅读和交流三段日程。",
+      "promptHash": "8eef12e6ec61b7f69680e01ce6ec9f17fbaef0953d44bc2e6813b9018398f303",
+      "tools": [
+        "show_widget",
+        "show_html"
+      ],
+      "stop": "stop",
+      "usage": {
+        "input": 1357,
+        "output": 435,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "totalTokens": 1792
+      },
+      "answer": "<show_html>\n<title>周末读书会</title>\n<html>\n<h1>周末读书会</h1>\n<p>本次活动共分三段进行，顺序为签到、阅读、交流。具体时间与地点尚未确定，确定后会在本页补充。</p>\n<h2>日程</h2>\n<ol>\n<li><strong>签到</strong><br>到场后登记，领取本次阅读材料，并就座。</li>\n<li><strong>阅读</strong><br>各自阅读指定书目或自选书目，阅读这个环节的时长由现场统一安排。</li>\n<li><strong>交流</strong><br>围绕本次阅读内容分享想法、交换观点，最后收尾总结。</li>\n</ol>\n<h2>温馨提示</h2>\n<ul>\n<li>三段日程按上述顺序依次进行，请勿中途加入阅读环节之外的其他安排。</li>\n<li>如需调整日程顺序或增设环节，请在活动开始前提出。</li>\n</ul>\n</html>\n</show_html>\n\n已生成独立页面「周末读书会」，按顺序列出签到、阅读、交流三段日程，并附上每段的简短说明。具体时间、地点我没有编造，页面中已标注为待定。\n\n如果你告诉我这三段各自的开始时间，我可以把时间也一并写进页面；如果你想改成分时间段对照的表格形式，也可以告诉我。",
+      "calls": [],
+      "savedKinds": [
+        "text",
+        "digest"
+      ]
+    }
+  ]
+}

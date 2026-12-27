@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>智能 UI · BETA 设置方案</title>
+<style>
+:root{color-scheme:light dark;--bg:#e4e7ec;--nav:#f3f4f6;--base:#fafafa;--card:white;--ink:#1d2026;--muted:#61656e;--line:#d6d8dd;--blue:#0867d8;--active:#e3e5e8;--off:#cbced2;--edge:#80858c}
+@media(prefers-color-scheme:dark){:root{--bg:#121315;--nav:#1b1c20;--base:#202125;--card:#292a2e;--ink:#f0f0f1;--muted:#b8bbc1;--line:#45474d;--blue:#8ab9ff;--active:#37393f;--off:#44474f;--edge:#92969e}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Segoe UI","Microsoft YaHei",sans-serif}
+button{font:inherit;cursor:pointer;border:0;background:none;color:var(--blue);padding:0}button:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+header{display:flex;gap:14px;align-items:center;justify-content:center;min-height:72px;padding:12px 8px}
+nav{display:flex;padding:3px;gap:2px;background:var(--active);border-radius:11px;box-shadow:inset 0 0 0 1px var(--line)}
+nav button{font-size:13px;color:var(--muted);padding:6px 14px;border-radius:8px}
+nav [aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 4px #0002}
+main{background:var(--base);max-width:1024px;width:calc(100% - 48px);margin:auto;display:flex;height:min(728px,calc(100dvh - 116px));overflow:hidden;border-radius:22px;box-shadow:0 10px 36px #2f394322,0 0 0 1px #0001}
+aside{background:var(--nav);flex:none;width:232px;border-right:1px solid var(--line);padding:24px 12px;overflow:auto}
+aside b{display:block;font-size:19px;margin:0 8px 18px}
+aside div{display:flex;align-items:center;gap:12px;height:38px;margin:2px 0;padding:0 12px;border-radius:9px}
+.find{background:var(--active);font-size:13px;color:var(--muted);margin-bottom:16px;height:34px}
+[aria-current]{background:var(--active);font-weight:600}
+article{flex:1;overflow:auto;padding:24px 32px 40px}
+h1{font-size:22px;margin:0 0 20px}
+h2{font-size:13px;font-weight:400;line-height:32px;margin:0 0 4px;color:var(--muted)}
+section{margin-bottom:32px}
+.card{background:var(--card);border-radius:14px;box-shadow:inset 0 0 0 .5px var(--edge);padding:0 16px}
+.row,.summary{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:14px 0}
+.row+.row,.demo{border-top:.5px solid var(--line)}
+strong{font-weight:500}
+p{font-size:13px;line-height:20px;margin:3px 0 0;color:var(--muted)}
+small{margin-left:8px;font-size:11px;border-radius:6px;color:var(--muted);background:var(--nav);padding:2px 6px}
+[role=switch],.mock{display:block;flex:none;width:32px;height:20px;border-radius:12px;background:var(--off);box-shadow:inset 0 0 0 1px var(--edge)}
+[role=switch]:after,.mock:after{content:"";display:block;margin:2px;width:16px;height:16px;border-radius:100%;background:white;box-shadow:0 1px 2px #0003;transition:transform .15s}
+[aria-checked=true],.on{background:#1069d9;box-shadow:none}
+[aria-checked=true]:after,.on:after{transform:translateX(12px)}
+.demo{padding:14px 0}.summary{font-size:13px;padding:0 0 10px}.summary b{font-size:16px;color:var(--blue)}
+input{width:100%;accent-color:#1069d9;margin:0}.demo p{display:flex;justify-content:space-between}
+footer{text-align:center;font-size:12px;line-height:18px;padding:12px 10px;color:var(--muted)}
+@media(max-width:767px){main{width:100%;border-radius:18px 18px 0 0;height:calc(100dvh - 121px)}aside,header b{display:none}article{padding:16px}nav button{padding:6px 10px}section{margin-bottom:24px}}
+@media(prefers-reduced-motion:reduce){[role=switch]:after{transition:none}}
+</style>
+</head>
+<body>
+<header><b>智能 UI · 设置评审</b><nav aria-label="方案切换">
+<button data-id="A">A　简洁开关</button><button data-id="B">B　常驻试算</button><button data-id="C">C　展开试算</button>
+</nav></header>
+<main>
+<aside aria-hidden="true">
+<b>设置</b>
+<div class="find"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 15l5 5 M17 10a7 7 0 1 0-14 0 7 7 0 0 0 14 0"/></svg>搜索设置</div>
+<div><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v8m0 4v6m7-18v3m0 4v11m7-18v12m0 4v2 M2 12h6m1-4h6m1 9h6"/></svg>通用</div>
+<div><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 21a9 9 0 1 1 10-9c0 3-2 4-4 4h-2c-3 0 1 5-4 5 M7 10h.5m2-4h.5m5 1h.5m1 4h.5"/></svg>外观</div>
+<div><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16q2 0 2 2v12q0 2-2 2H4q-2 0-2-2V6q0-2 2-2M2 9h20"/></svg>灵动岛</div>
+<div><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h20v14H2ZM5 9h.5m3 0h.5m3 0h.5m3 0h.5m3 0h.5 M5 12h.5m3 0h.5m3 0h.5m3 0h.5m3 0h.5M8 15h8"/></svg>键盘快捷键</div>
+<div><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4Q10 12 2 14Q10 14 10 22Q11 14 18 14Q11 12 10 4ZM19 2v6M16 5h6"/></svg>AI</div>
+<div><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V11m7 10V3m7 18v-7"/></svg>Token 用量</div>
+<div><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V3H9M5 8H19V20H5ZM9 13v2M15 13v2M2 12v4M22 12v4"/></svg>Bot 默认与规则</div>
+<div><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h20v13H2ZM12 17v4M7 21h10"/></svg>运行环境</div>
+<div><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h20v4H2ZM4 8v12h16V8M9 12h6"/></svg>数据与备份</div>
+<div><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h16v11H4ZM7 10V7a5 5 0 0 1 10 0v3M12 14v3"/></svg>保险库</div>
+<div aria-current="page"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2h6M10 2v7L3 19q-1 2 2 2h14q3 0 2-2L14 9V2M7 14h10"/></svg>BETA</div>
+<div><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 8h.1M12 12v4"/></svg>关于</div>
+</aside>
+<article>
+<h1>BETA</h1>
+<section>
+<h2>聊天</h2>
+<div class="card">
+<div class="row">
+<div><strong>智能 UI</strong><small>抢先</small>
+<p><span id="hint">在桌面单聊中，直接调整回答里的参数、筛选数据或对比文稿。</span> <button id="more">了解更多</button></p>
+</div>
+<button role="switch" aria-label="智能 UI" aria-checked="false"></button>
+</div>
+<div class="demo" id="sample" hidden>
+<div class="summary"><span>示例 · 每天工作 <b id="hours">5</b> 小时</span><span>需要 <b id="days">3</b> 天</span></div>
+<input type="range" min="1" max="8" value="5" aria-label="示例每天工作小时数">
+<p><span>1 小时</span><span>总工时 12 小时，按天向上取整</span><span>8 小时</span></p>
+</div>
+</div>
+</section>
+<section>
+<h2>浏览器</h2><div class="card"><div class="row">
+<div><strong>使用 Chrome 控制引擎</strong><small>抢先</small><p>切换 Bot 控制内置浏览器的实现；不创建新的浏览器或账号。</p></div>
+<span class="mock"></span>
+</div></div>
+</section>
+<section>
+<h2>技能学习与共享</h2><div class="card">
+<div class="row"><div><strong>技能编写</strong><small>抢先</small><p>允许机器人创建和修改自己的技能；每次更改都会显示在聊天中，并可撤销。</p></div><span class="mock on"></span></div>
+<div class="row"><div><strong>共享学到的技能</strong><p>机器人学会的技能会进入技能库，同团队的每个机器人都会获得。</p></div><span class="mock"></span></div>
+</div>
+</section>
+</article>
+</main>
+<footer>本地评审预览 · 仅智能 UI 一项可操作，不会更改工作区设置。</footer>
+<script>
+const buttons = [...document.querySelectorAll("nav button")];
+const toggle = document.querySelector("[role=switch]");
+const hint = document.querySelector("#hint"), more = document.querySelector("#more"), sample = document.querySelector("#sample");
+const short = hint.textContent;
+const detail = "默认关闭。打开后，工作区内的桌面单聊可显示交互卡片，例如拖动滑块试算工时。关闭后仍可阅读回答正文。";
+function show() {
+  const choice = buttons.find(item => item.dataset.id === location.hash.slice(1)) || buttons[0];
+  const id = choice.dataset.id;
+  buttons.forEach(item => item.setAttribute("aria-pressed", String(item === choice)));
+  hint.textContent = short;
+  sample.hidden = id !== "B";
+  more.hidden = false;
+  more.textContent = id === "C" ? "试用示例" : "了解更多";
+  more.onclick = () => {
+    if (id === "C") {
+      sample.hidden = !sample.hidden;
+      more.textContent = sample.hidden ? "试用示例" : "收起示例";
+    } else {
+      hint.textContent = detail;
+      more.hidden = true;
+    }
+  };
+}
+buttons.forEach(item => item.onclick = () => location.hash = item.dataset.id);
+toggle.onclick = () => toggle.setAttribute("aria-checked", String(toggle.getAttribute("aria-checked") !== "true"));
+document.querySelector("input").oninput = event => {
+  document.querySelector("#hours").textContent = event.target.value;
+  document.querySelector("#days").textContent = Math.ceil(12 / Number(event.target.value));
+};
+window.addEventListener("hashchange", show);
+show();
+</script>
+</body>
+</html>

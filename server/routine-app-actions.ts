@@ -1,6 +1,7 @@
 import { localConnectorAllows, localConnectorGuard } from "./desktop-apps/connector.ts";
 import { trackConnectorWork } from "./connector-packages/activity.ts";
-import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { activeConnector } from "./connector-packages/runtime.ts";
+import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { allowsTool, canUseMcpServer } from "../shared/tool-scope.ts";
@@ -41,7 +42,15 @@ export class RoutineAppActions {
     const connection = this.deps.connection(id);
     if (!connection.serves(botId)) throw new WorkBuddyError("blocked");
     const target = connection.actionTarget(); if (target.connectionId !== id) throw new WorkBuddyError("changed");
-    return { ...target, kind };
+    const epoch = activeConnector(id)?.checkinEpoch;
+    if (!epoch) return { ...target, kind };
+    // Check-in revisions are UUIDs. Both a new login grant and an explicit reinstall must invalidate pending confirmations.
+    const bytes = createHash("sha256").update(JSON.stringify([target.connectionRevision, epoch])).digest();
+    bytes[6] = (bytes[6] & 0x0f) | 0x80;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    const hex = bytes.toString("hex");
+    const connectionRevision = [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20, 32)].join("-");
+    return { ...target, kind, connectionRevision };
   }
   private signature(routine: GrantedRoutine, action: RoutineAppAction, create: boolean) {
     const file = join(this.deps.dataDir, "routine-action-key");

@@ -1,5 +1,11 @@
 # REL028 · 应用通用能力组合与动态化架构实施清单
 
+## RC2 候选
+
+- [x] 公网单一版本目录、旧客户端兼容清单、续签和撤销，[本地验收记录](evidence/rc2-distribution.md)。
+- [x] BETA 网页增强按浏览器、管理员策略和用户偏好联动，保留原有授权与固定表单。
+- [ ] 验证真实安装包从 0.3.0-rc.6 和 0.4.0-rc.1 覆盖升级，完成生产目录签发、公开回读与线上续签任务切换。
+
 [v0.4.0-rc.1](https://github.com/zhshenry/ai-bot/releases/tag/v0.4.0-rc.1) 已发布 Windows 预发布版，通过[完整回归](https://github.com/zhshenry/ai-bot/actions/runs/52040900992)、[公开安装](https://github.com/zhshenry/ai-bot/actions/runs/52047826701)和两条升级验收。企业部署、连接器分发与厂商账号联调单独验收。
 
 2026-12-27 · **P1 已交接，P2 已通过终审，P3–P5 完成本地实现与隔离验收。P2–P5 各阶段已完成正式交接，详见分项回执。** · 入口：[proposal.md](proposal.md) · 技术规格：[spec.md](spec.md) · P1 验收与交接：[evidence/p1-implementation-verification-20261225.md](evidence/p1-implementation-verification-20261225.md) · P2 验收记录：[evidence/p2-implementation-verification-20261226.md](evidence/p2-implementation-verification-20261226.md) · 高保真原型：[prototype/app-capability-composition/index.html](prototype/app-capability-composition/index.html)
@@ -26,7 +32,7 @@ P0-B 存量迁移验证 → P1 (能力/目录/授权迁移) → P2 (调度/Skill
 | **P1** | 能力声明与老应用兼容 + 三轴状态/可选账号上限 + 公网 6 / 内网 5 目录与续签 + B+ 快照授权与迁移 + 零代码未知应用夹具 | P0-B | **已通过终审并完成 `pnpm release:handoff` 交接（见 [P1 验收与交接](evidence/p1-implementation-verification-20261225.md)）** |
 | **P2** | 完整描述与权限分离 + 确定性调度 + 两步按需加载 + 五元键双层托管 Skill | P1 | **已通过终审（交接按最终快照分项记录，见 [P2 验收记录](evidence/p2-implementation-verification-20261226.md)）** |
 | **P3** | 动态 MCP 统一审批（收编 `managed-apps.ts` + `ApprovalBinding` 冻结）+ 保险库只读标签 + HTTP/HTTPS 域名防线 | P1 | 本地实现，见 [审批验证](evidence/p3-approval-and-origins.md) |
-| **P4** | 开放式 Web（默认关闭，复用现有浏览器按 `Web-A → Web-B → Web-C` 渐进开放 + 固定表单共存） | P0-A + P2 + P3 | [本地双浏览器验证](evidence/p4-web.md) |
+| **P4** | 开放式 Web（RC2 自研 Chrome 下默认开启，按 `Web-A → Web-B → Web-C` 渐进开放 + 固定表单共存） | P0-A + P2 + P3 | [本地双浏览器验证](evidence/p4-web.md) |
 | **P5** | B+ 应用详情与多 Bot 授权（含新增能力确认弹窗）、Bot 技能页、`REL027` 组件更新对齐 | P1 + P2 | [本地界面与接口验证](evidence/p5-apps.md) |
 
 ---
@@ -82,7 +88,7 @@ P0-B 存量迁移验证 → P1 (能力/目录/授权迁移) → P2 (调度/Skill
 
 ---
 
-## P4 · 渐进开放式 Web（默认关闭，仅依赖 P0-A + P2 + P3）
+## P4 · 渐进开放式 Web（仅依赖 P0-A + P2 + P3）
 
 - [x] 保留现有 [server/connector-packages/web.ts](../../../../server/connector-packages/web.ts) 固定表单模式零回归共存；复用现有内置浏览器，不在用户侧暴露任何模式选择按钮（统一称「网页版」）。
 - [x] **`Web-A`（只读查询与基础挂载）**：完成应用注册、浏览器登录态隔离、Skill 挂载、三类域（`business / sso / asset`）校验与物理阻断非白名单写请求的只读查询能力；硬保仅授权查询的 Bot 绝不可经普通审批临时获得提交权。

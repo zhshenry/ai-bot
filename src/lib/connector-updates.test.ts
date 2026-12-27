@@ -188,6 +188,46 @@ describe("summarizeConnectorUpdates", () => {
 });
 
 describe("refreshConnectorUpdates and panel sync", () => {
+  it("separates enterprise connectivity from public outages and verification failures across panel refreshes", () => {
+    const panel = {
+      ready: true, packages: { public: true, enterprise: true }, connections: new Set(["codehub"]), instances: [],
+    };
+    const codex = installedUpdate("1.0.0", "1.0.0");
+    const codehub = installedUpdate("1.0.0", "1.0.0", { offline: true, problem: "dns" });
+    syncConnectorUpdatesFromPanel({ ...panel, versions: { codex, codehub } });
+    expect(getConnectorUpdatesSnapshot()).toMatchObject({ count: 0, offline: true, offlineSource: "enterprise" });
+    for (const problem of ["signature", "integrity", "certificate", "catalogExpired", "catalogRollback"] as const) {
+      syncConnectorUpdatesFromPanel({ ...panel, versions: { codex, codehub: { ...codehub, problem } } });
+      expect(getConnectorUpdatesSnapshot().offlineSource).toBeUndefined();
+      expect(getConnectorUpdatesSnapshot().offline).toBe(true);
+    }
+    syncConnectorUpdatesFromPanel({ ...panel, versions: { codex: { ...codex, offline: true }, codehub } });
+    expect(getConnectorUpdatesSnapshot().offlineSource).toBeUndefined();
+    expect(getConnectorUpdatesSnapshot().offline).toBe(true);
+    syncConnectorUpdatesFromPanel({ ...panel, versions: { codex: installedUpdate("1.0.0", "1.1.0"), codehub } });
+    expect(getConnectorUpdatesSnapshot()).toMatchObject({ count: 1, offline: false });
+    expect(getConnectorUpdatesSnapshot().offlineSource).toBeUndefined();
+  });
+
+  it("keeps checking both sources and distinguishes enterprise timeouts from public failures", async () => {
+    const calls: string[] = [];
+    let unavailable = "enterprise";
+    vi.mocked(api).mockImplementation(async url => {
+      if (url === "/api/mcp/servers") return { connectorPackages: true, enterpriseConnectorPackages: true };
+      if (url === "/api/managed-apps") return { apps: [] };
+      const source = new URL(url, "https://test.invalid").searchParams.get("source")!;
+      calls.push(source);
+      if (source === unavailable) throw new Error("timeout");
+      return { packages: { [source === "public" ? "codex" : "welink"]: { configured: true, offline: false } } };
+    });
+    expect(await refreshConnectorUpdates()).toMatchObject({ offline: true, offlineSource: "enterprise" });
+    unavailable = "public";
+    const next = await refreshConnectorUpdates({ force: true });
+    expect(next.offline).toBe(true);
+    expect(next.offlineSource).toBe("public");
+    expect(calls).toEqual(["public", "enterprise", "public", "enterprise"]);
+  });
+
   it("performs read-only metadata checks only and passes refresh=1 only on manual force", async () => {
     const calls: Array<{ url: string; method: string }> = [];
     vi.mocked(api).mockImplementation(async (url, init) => {

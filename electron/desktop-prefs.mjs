@@ -24,6 +24,9 @@ const approvedHighlights = [{
 }, {
   id: "connectors-background-v1", first: "0.3.0-rc.2", version: "0.3.0", platform: "win32",
   items: ["connectorUpdate", "backgroundTask"],
+}, {
+  id: "architecture-intelligent-ui-v1", first: "0.4.0-rc.2", version: "0.4.0", platform: "win32",
+  items: ["appArchitecture", "intelligentUi"],
 }];
 const releaseVersion = /^\d+\.\d+\.\d+(?:-rc\.[1-9]\d*)?$/;
 
@@ -40,6 +43,7 @@ function replayFor(batches, to) {
   };
   const installed = to.split("-")[0];
   const current = catalog(installed);
+  if (installed === "0.4.0" && current) return { ...current, archive: catalog("0.3.0") };
   if (installed !== "0.3.0") return current;
   const archive = catalog("0.2.4");
   return current ? { ...current, archive } : archive;

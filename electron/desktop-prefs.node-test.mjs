@@ -138,12 +138,46 @@ test("development previews approved local cards without triggering or recording 
   main.prefs.previewHighlights("win32");
   const local = await state("local");
   assert.equal(local.highlights, undefined);
-  assert.deepEqual(local.replay, { version: "0.3.0", items: ["connectorUpdate", "backgroundTask"],
-    archive: { version: "0.2.4", items: ["management", "memory", "routines", "vault", "calendar"] } });
+  assert.deepEqual(local.replay, { version: "0.4.0", items: ["appArchitecture", "intelligentUi"],
+    archive: { version: "0.3.0", items: ["connectorUpdate", "backgroundTask"] } });
   for (const page of ["cloud", "server"]) assert.equal((await state(page)).replay, undefined);
   main.prefs.previewHighlights("darwin");
-  assert.deepEqual((await state("local")).replay, local.replay.archive);
+  assert.deepEqual((await state("local")).replay, { version: "0.2.4", items: ["management", "memory", "routines", "vault", "calendar"] });
   assert.equal(main.saved(), record);
+});
+
+test("Windows 0.4.0 from RC2 shows architecture and Intelligent UI once, keeping 0.3.0 manual only", async () => {
+  const launch = (from, to, record, platform = "win32") => desktopMain({ upgrade: { from, to, platform }, record });
+  const state = (app, page = "local") => app.ask("desktop-notices:state", page);
+  const current = { version: "0.4.0", items: ["appArchitecture", "intelligentUi"] };
+  const due = { ...current, id: "architecture-intelligent-ui-v1", previous: [] };
+  const replay = { ...current, archive: { version: "0.3.0", items: ["connectorUpdate", "backgroundTask"] } };
+  const first = "0.4.0-rc.2";
+  for (const to of [first, "0.4.0-rc.3", "0.4.0"]) {
+    const install = await state(launch(null, to));
+    assert.equal(install.highlights, undefined);
+    assert.deepEqual(install.replay, replay);
+    for (const from of ["0.2.4", "0.3.0-rc.6", "0.4.0-rc.1"]) {
+      const app = launch(from, to);
+      assert.deepEqual((await state(app)).highlights, due);
+      for (const page of ["server", "cloud"]) {
+        const remote = await state(app, page);
+        assert.equal(remote.highlights, undefined);
+        assert.equal(remote.replay, undefined);
+      }
+      const restarted = launch(to, to, app.saved());
+      assert.deepEqual((await state(restarted)).highlights, due);
+      await restarted.ask("desktop-notices:seen", "local", due.id);
+      const seen = await state(launch(to, "0.4.0", restarted.saved()));
+      assert.equal(seen.highlights, undefined);
+      assert.deepEqual(seen.replay, replay);
+    }
+  }
+  for (const app of [launch("0.2.4", "0.4.0-rc.1"), launch("0.2.4", first, undefined, "darwin"), launch("0.2.4", "0.4.1")]) {
+    assert.equal((await state(app)).highlights, undefined);
+    assert.equal((await state(app)).replay, undefined);
+  }
+  assert.equal((await state(launch("0.4.0", first))).highlights, undefined);
 });
 
 test("combines approved releases once, with the latest copy and only explicitly retained older items", () => {

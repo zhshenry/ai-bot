@@ -12,6 +12,10 @@ import { PASS, type RouteHandler } from "./table.ts";
 const id = z.string().trim().min(1).max(512);
 const threadId = z.string().min(1).max(2048).refine(value => value.trim().length > 0 && !/\p{Cc}/u.test(value));
 const selection = z.object({ application: id, botId: id.optional() }).strict();
+const profileChange = selection.extend({
+  application: z.enum(["hermes", "qoder-cn"]), botId: id, action: z.literal("profile"),
+  legacy: z.boolean(), token: z.string().regex(/^[a-f0-9]{64}$/), confirmed: z.literal(true),
+});
 const command = selection.extend({
   botId: id, action: z.enum(["bind", "unbind", "rename", "fork", "compact", "open", "stop"]),
   stopToken: z.string().regex(/^[a-f0-9]{64}$/).optional(),
@@ -53,7 +57,7 @@ export function createLocalAiSessionRoutes(deps: {
     if (!ownerOrAdmin(auth) || fromPairedDevice(req, auth) || isProxied(req) || !isLoopbackHost(req.headers.host))
       return json(res, 403, { error: "Local owner access required." });
     if (method !== "GET" && method !== "POST") return json(res, 405, { error: "Method not allowed." });
-    const parsed = method === "GET" ? selection.safeParse(Object.fromEntries(url.searchParams)) : command.safeParse(await readBody(req, 4096));
+    const parsed = method === "GET" ? selection.safeParse(Object.fromEntries(url.searchParams)) : z.union([command, profileChange]).safeParse(await readBody(req, 4096));
     if (!parsed.success) return json(res, 400, { error: "Invalid session request." });
     const input = parsed.data;
     const { application } = input;
@@ -71,6 +75,13 @@ export function createLocalAiSessionRoutes(deps: {
     const canStop = canBind && keyed && !!apps.control && permitsCliSessionAction(parent.toolScope, application, "interrupt");
     const refused = () => json(res, 409, { error: "Session unavailable. Refresh before trying again." });
     try {
+      const change = profileChange.safeParse(input);
+      if (change.success) {
+        if (!canBind || !apps.historyProfile) return refused();
+        const { legacy, token } = change.data;
+        apps.historyProfile(application, bot.id, { legacy, token });
+        return json(res, 200, { ok: true });
+      }
       const current = apps.captureSource?.(application);
       const assertCurrent = () => {
         signal.throwIfAborted();
@@ -152,8 +163,18 @@ export function createLocalAiSessionRoutes(deps: {
         const result = await apps.conversations({ application, action, threadId }, parent, signal);
         return result.ok ? json(res, 200, { ok: true }) : refused();
       }
-      const history = await read("list");
-      const bound = new Map((await read("bindings")).map(item => [item.id, item.cwd]));
+      const profile = canBind && apps.historyProfile?.(application, bot.id) || undefined;
+      const context = { bots, selectedBotId: bot.id, capabilities: { canBind, canOpenNative }, ...(profile && { profile }) };
+      let history, bindings;
+      try {
+        history = await read("list");
+        bindings = await read("bindings");
+      } catch (error) {
+        if (!profile) throw error;
+        assertCurrent();
+        return json(res, 200, { ...context, threads: [], unavailable: true });
+      }
+      const bound = new Map(bindings.map(item => [item.id, item.cwd]));
       const active = new Map<string, string>();
       if ((keyed || application === "codeai-desktop") && apps.control && permitsCliSessionAction(parent.toolScope, application, "active_list")) {
         const op = parseCliControl({ application, action: "active_list" });
@@ -186,7 +207,7 @@ export function createLocalAiSessionRoutes(deps: {
         });
       }
       assertCurrent();
-      return json(res, 200, { threads, bots, selectedBotId: bot.id, capabilities: { canBind, canOpenNative } });
+      return json(res, 200, { threads, ...context });
     } catch { return refused(); }
   };
 }

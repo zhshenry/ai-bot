@@ -187,6 +187,52 @@ it("resumes the dismissed card across different page orders and resets only on D
   expect(seen).toHaveBeenCalledExactlyOnceWith(highlights.id);
 });
 
+it("shows the approved 0.4.0 app composition and opens the apps list without making changes", async () => {
+  setHighlights(["appArchitecture", "intelligentUi"], [], "0.4.0");
+  await render();
+  expect(tabs()).toEqual(["应用架构", "智能 UI"]);
+  const page = dialog()!.querySelector("section[aria-hidden=false]")!;
+  expect(page.querySelector("h2")?.textContent).toBe("多种连接方式，组成一个应用");
+  expect(page.textContent).toContain("应用示例");
+  expect(page.textContent).not.toContain("文档应用");
+  expect([...page.querySelectorAll("li")].map(el => el.textContent)).toEqual(["MCP 服务搜索文档", "桌面端编辑内容", "命令行批量导出"]);
+  await act(async () => button("管理应用").click());
+  expect(dispatch).toHaveBeenCalledWith({ type: "togglePlugins", open: true, surface: "apps" });
+  expect(seen).toHaveBeenCalledTimes(1);
+});
+
+it("switches local examples without changing cards or enabling Intelligent UI", async () => {
+  setHighlights(["appArchitecture", "intelligentUi"], [], "0.4.0");
+  await render();
+  await act(async () => button("下一项").click());
+  const page = dialog()!.querySelector("section[aria-hidden=false]")!;
+  expect(page.querySelector("h2")?.textContent).toBe("按你的需求，生成不同的界面");
+  expect(page.textContent).toContain("默认关闭");
+  const slider = page.querySelector("input")!;
+  expect(page.querySelector("output")?.textContent).toBe("至少 8 人");
+  await act(async () => {
+    slider.focus();
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(slider, "5");
+    slider.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  expect(page.querySelector("output")?.textContent).toBe("至少 7 人");
+  await key("Home");
+  await key("ArrowLeft");
+  expect(button("智能 UI").getAttribute("aria-selected")).toBe("true");
+  await act(async () => button("各组有多少单？").click());
+  expect(page.querySelector("table")?.getAttribute("aria-hidden")).toBe("false");
+  expect([...page.querySelectorAll("td")].map(cell => cell.textContent)).toEqual(["360", "260", "180", "800"]);
+  await act(async () => button("各组有多少单？").focus());
+  await key("ArrowLeft");
+  expect(button("需要几个人？").getAttribute("aria-pressed")).toBe("true");
+  expect(slider.value).toBe("5");
+  expect(button("智能 UI").getAttribute("aria-selected")).toBe("true");
+  await act(async () => button("前往 BETA 设置").click());
+  expect(dispatch).toHaveBeenCalledWith({ type: "toggleAppSettings", open: true, section: "beta" });
+  expect(api.mock.calls.every(([, init]) => !init?.method || init.method === "GET")).toBe(true);
+  expect(seen).toHaveBeenCalledTimes(1);
+});
+
 it("keeps the archive out of automatic highlights and opens only the chosen destination", async () => {
   setHighlights(["connectorUpdate", "backgroundTask"], [], "0.3.0");
   await render();

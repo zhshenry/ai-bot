@@ -1,0 +1,92 @@
+(function run(factory, data, snapshot, event, convert) {
+  "use strict";
+  const stringify = JSON.stringify, freeze = Object.freeze;
+  for (const k of ["Date", "Intl", "eval", "Function", "WeakRef", "SharedArrayBuffer", "Atomics"]) {
+    Object.defineProperty(globalThis, k, {value: undefined, writable: false, configurable: false});
+  }
+  Object.defineProperty(Math, "random", {value: undefined, writable: false, configurable: false});
+  const deepFreeze = v => {
+    if (v && typeof v === "object") {
+      for (const x of Object.values(v)) deepFreeze(x);
+      freeze(v);
+    }
+    return v;
+  };
+  const setters = new WeakMap(), handlers = new Map(), state = [];
+  const register = setters.set.bind(setters), identify = setters.get.bind(setters);
+  for (const obj of [Object.prototype, Array.prototype, WeakMap.prototype, Map.prototype, Math]) freeze(obj);
+  let writing = false;
+  function useState(initial) {
+    const index = state.length;
+    state.push(snapshot ? snapshot[index] : initial);
+    const set = next => {
+      if (!writing) throw Error("render write");
+      state[index] = typeof next === "function" ? next(state[index]) : next;
+    };
+    register(set, index);
+    return [state[index], set];
+  }
+  const useMemo = fn => fn();
+  const __h = (type, props, ...children) => {
+    props = props || {};
+    if (typeof type === "function") {
+      const result = type({...props, children: children.length === 1 ? children[0] : children});
+      if (props.key != null && result && result.props) result.props.key = props.key;
+      return result;
+    }
+    return {type, props, children};
+  };
+  const components = {};
+  for (const k of ["Box", "Row", "Text", "Metric", "Slider", "Select", "Progress", "Table", "Chart", "Tabs", "Button", "Diff", "RangeBar"]) components[k] = k;
+  const time = freeze({
+    toInstant: (local, zone, choice = "reject") => convert(local, zone, choice),
+    toLocal: (ms, zone) => JSON.parse(convert(ms, zone))
+  });
+  const root = factory({__h, React: {useState, useMemo}, useState, useMemo, time, ...components});
+  function visit(node, path) {
+    if (typeof node === "string" || typeof node === "number") return String(node);
+    let {type, props, children} = node;
+    const {key, className, style, onChange, onClick, ...p} = props;
+    const click = type === "Button";
+    if (click ? onChange !== undefined : onClick !== undefined) throw Error("wrong event");
+    const handle = click ? onClick : onChange;
+    if (Object.values(p).some(v => typeof v === "function")) throw Error("unexpected callback");
+    const native = type === "input";
+    if (type === "div") type = className?.split(/\s+/).includes("flex-row") ? "Row" : "Box";
+    if (type === "span" || type === "p") type = "Text";
+    if (/^h[1-4]$/.test(type)) { type = "Text"; p.variant = "heading"; }
+    if (native) {
+      if (p.type !== "range") throw Error("input type");
+      type = "Slider";
+      p.label = p["aria-label"] ?? p.label ?? "滑块";
+      delete p["aria-label"];
+      delete p.type;
+      p.min = Number(p.min ?? 0);
+      p.max = Number(p.max ?? 100);
+      p.step = Number(p.step ?? 1);
+      p.value = Number(p.value);
+    }
+    let slot;
+    if (handle !== undefined) {
+      if (typeof handle !== "function" || handlers.has(path)) throw Error("event");
+      handlers.set(path, {handle, native, click});
+      if (!native && !click) slot = identify(handle);
+    }
+    const items = children.flat(Infinity).filter(x => x != null && typeof x !== "boolean");
+    return {type, p, path, slot, bound: handle !== undefined,
+      children: items.map((child, i) => visit(child, path + "/" +
+        (child?.props?.key != null ? "k" + encodeURIComponent(child.props.key) : "i" + i)))};
+  }
+  const tree = visit(root({data: deepFreeze(data)}), "root");
+  if (event) {
+    const {handle, native, click} = handlers.get(event.path);
+    const target = freeze({value: String(event.value), valueAsNumber: event.value});
+    writing = true;
+    if (click) handle();
+    else handle(native ? freeze({target, currentTarget: target}) : event.value);
+    writing = false;
+  }
+  const result = stringify(event ? {state} : {tree, state});
+  if (result.length > 65536) throw Error("output limit");
+  return result;
+})

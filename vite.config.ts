@@ -74,6 +74,7 @@ const include = [
 
 export default defineConfig({
   plugins: [react(), tailwindcss(), railPage(), ...((process.env.AI_BOT_DEV_LAUNCH ?? process.env.ONOBOT_DEV_LAUNCH) === "1" ? [aiBotDevReady()] : [])],
+  worker: { format: "es" },
   build: {
     outDir: ".aibot-scratch/build/ui",
     rollupOptions: { input: { index: page("./index.html"), rail: page("./rail.html") } },

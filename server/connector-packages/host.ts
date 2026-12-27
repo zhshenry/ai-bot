@@ -18,7 +18,10 @@ import { previouslyManaged, PublicConnectorStore } from "./store.ts";
 import { builtInEnterprise, configuredConnectorSource, enterpriseConfigPath, enterprisePreset, publicConnectorSource } from "./source.ts";
 
 export function publicSource(version: string, value = configuredConnectorSource()): PublicSource | undefined {
-  if (value) return parseSource(version, JSON.parse(value), "public");
+  if (!value) return;
+  const source = parseSource(version, JSON.parse(value), "public");
+  if (source.base === publicConnectorSource.base && source.keyId === publicConnectorSource.keyId) source.unified = true;
+  return source;
 }
 
 export function enterpriseSource(version: string, file = enterpriseConfigPath(), preset = enterprisePreset()): PublicSource | undefined {
@@ -117,6 +120,7 @@ export class ConnectorHost {
         previouslyManaged(join(this.options.dataDir, "connector-packages"), id);
       next = item?.config && item.enabled && !item.revoked
         ? { config: item.config, instance: item.instance, tools: item.tools, adapter: item.adapter, version: item.version,
+          ...(item.checkinEpoch && { checkinEpoch: item.checkinEpoch }),
           ...((id === "welink" || id === "weclaw") && { stateFile: store.file, sha256: item.sha256 }) }
         : item || retired || store.removed() ? null : undefined;
     } catch {

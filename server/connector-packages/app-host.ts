@@ -53,6 +53,7 @@ import {
 import { CatalogRefresh } from "./catalog-refresh.ts";
 import { CatalogWatermarkStore, type CatalogSchemaVersion } from "./catalog-watermark.ts";
 import { MissingCatalog, readAsset, readLegacyCatalogWithVersion, readPackageAsset } from "./download.ts";
+import { unifiedSource } from "./source.ts";
 import { compareVersions, maxCatalogBytes, verifyCatalog, type PublicSource } from "./format.ts";
 import {
   authorizedMcpTools,
@@ -85,6 +86,7 @@ export class AppHost {
   private readonly watermarks: CatalogWatermarkStore;
   onChange?: () => void;
   private readonly lookupLogin: AppHostOptions["lookupLogin"];
+  readonly enhancedWeb: () => boolean;
   private readonly checkDependency: DependencyChecker;
   private state?: V4StorageState;
   private catalog?: ReturnType<typeof readPair>;
@@ -95,6 +97,7 @@ export class AppHost {
 
   constructor(dir: string, source: PublicSource, options?: AppHostOptions) {
     this.lookupLogin = options?.lookupLogin;
+    this.enhancedWeb = options?.enhancedWeb ?? (() => process.env.AI_BOT_OPEN_WEB === "1");
     this.source = source;
     this.kind = source.kind ?? "public";
     this.path = join(dir, this.kind + "-apps.json");
@@ -129,6 +132,7 @@ export class AppHost {
       throw new ConnectorFailure("catalogRollback", "Catalog revocation rollback");
     }
     const prev = this.catalog;
+    if (prev?.versions && !next.versions) throw new ConnectorFailure("catalogRollback", "Multi-version app catalog missing");
     if (next.expiresAt <= Date.now() || (prev && (next.sequence < prev.sequence
       || prev.revoked.some(hash => !next.revoked.includes(hash))
       || (next.sequence === prev.sequence && catalogVersion === prev.schema && data.apps !== this.state?.pair.apps)))) {
@@ -137,6 +141,7 @@ export class AppHost {
     const history = new Map(this.state?.history.map(entry => [entry.id, entry]));
     for (const entry of next.entries.values()) {
       const old = history.get(entry.id);
+      if (old && next.versions && next.revoked.includes(old.sha256) && compareVersions(entry.version, old.version) < 0) continue;
       if (old && (compareVersions(entry.version, old.version) < 0 || (entry.version === old.version && entry.sha256 !== old.sha256))) {
         throw Error("Immutable version");
       }
@@ -186,9 +191,9 @@ export class AppHost {
         return;
       }
 
-      const readOpt = async (file: string): Promise<string | undefined> => {
+      const readOpt = async (file: string, source = this.source): Promise<string | undefined> => {
         try {
-          return (await readAsset(this.source, file, 262144, signal)).toString("utf8");
+          return (await readAsset(source, file, 262144, signal)).toString("utf8");
         } catch (error) {
           if (error instanceof MissingCatalog) return undefined;
           throw error;
@@ -196,6 +201,17 @@ export class AppHost {
       };
 
       const highest = this.watermarks.highestVersion();
+      const current = unifiedSource(this.source);
+      if (current !== this.source && this.source.unified) {
+        const [apps, catalog] = await Promise.all([readOpt("applications-v4.json", current), readOpt("connectors-v4.json", current)]);
+        if (apps !== undefined || catalog !== undefined || this.catalog?.versions) {
+          if (!apps || !catalog || !readPair({ apps, catalog }, this.source).versions)
+            throw new ConnectorFailure("catalog", "Incomplete unified catalog pair");
+          this.apply({ apps, catalog }, 4);
+          this.problem = undefined;
+          return;
+        }
+      }
       const [appsV4, catalogV4] = await Promise.all([readOpt("applications-v4.json"), readOpt("connectors-v4.json")]);
       if (appsV4 !== undefined && catalogV4 !== undefined) {
         this.apply({ apps: appsV4, catalog: catalogV4 }, 4);
@@ -247,11 +263,13 @@ export class AppHost {
       || ((entry.platform || entry.url) && (entry.platform ?? "win32-x64") !== this.source.platform)
       || compareVersions(this.source.hostVersion.replace(/-rc\.\d+$/, ""), entry.minHost) < 0) return;
     if (this.watermarks.isRevoked(entry.sha256)) return;
+    const prior = this.state?.history.find(item => item.id === id);
+    if (prior && prior.sha256 !== entry.sha256 && compareVersions(entry.version, prior.version) <= 0) return;
     return entry;
   }
 
   private allowed(pkg: DynamicPackage) {
-    if (pkg.type === "web" && pkg.config.network && process.env.AI_BOT_OPEN_WEB !== "1") return false;
+    if (pkg.type === "web" && pkg.config.network && !this.enhancedWeb()) return false;
     return pkg.type === "skill" || permittedPackage(pkg, this.source);
   }
 
@@ -351,7 +369,7 @@ export class AppHost {
     const sha = entry.sha256;
     const cached = this.previews.get(sha);
     if (cached) return cached;
-    const bytes = await readPackageAsset(this.source, id + "/" + id + "-" + entry.version + ".aibot", entry.url, entry.bytes, signal);
+    const bytes = await readPackageAsset(this.catalog?.versions ? unifiedSource(this.source) : this.source, id + "/" + id + "-" + entry.version + ".aibot", entry.url, entry.bytes, signal);
     signal.throwIfAborted();
     this.snapshot?.current();
     if (sha !== this.usable(id)?.sha256) throw Error("Changed during preview");
@@ -380,7 +398,7 @@ export class AppHost {
     this.plans.delete(id);
     const old = this.get(id);
     this.snapshot?.current();
-    const bytes = await readPackageAsset(this.source, id + "/" + id + "-" + entry.version + ".aibot", entry.url, entry.bytes, signal);
+    const bytes = await readPackageAsset(this.catalog?.versions ? unifiedSource(this.source) : this.source, id + "/" + id + "-" + entry.version + ".aibot", entry.url, entry.bytes, signal);
     this.snapshot?.current();
     signal.throwIfAborted();
     const app = this.catalog?.apps.find(app => app.connectors.some(link => link.id === id));

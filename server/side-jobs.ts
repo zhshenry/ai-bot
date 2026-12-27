@@ -40,7 +40,7 @@ export function helperSelection(cfg: HelperConfig, env: Record<string, string | 
 }
 
 /** "representative": a person's assistant answering a teammate's question for them, which must never get tools. */
-export type SideJob = "compaction" | "memory" | "skill-review" | "setup-suggestions" | "representative" | "status-reply";
+export type SideJob = "compaction" | "memory" | "skill-review" | "setup-suggestions" | "representative" | "status-reply" | "interactive-card";
 
 export type SideJobInstance = Pick<ProviderInstance, "instanceId" | "driverKind" | "enabled" | "generateText" | "generateMemoryText" | "models" | "quickModelsUsable" | "openRouter"> & {
   adapter: { capabilities: Pick<ProviderAdapter["capabilities"], "agentsMcp"> };
@@ -89,7 +89,7 @@ export interface SideJobsDeps {
 
 export interface SideJobs {
   /** Null when nobody can write it and the job keeps its fallback. `at.instance`: the conversation's engine, for the summary. */
-  text(job: SideJob, botId: string, at?: { instance?: SideJobInstance }): SideJobText | null;
+  text(job: SideJob, botId: string, at?: { instance?: SideJobInstance; model?: string }): SideJobText | null;
 }
 
 type TextCall = (prompt: string, options?: TextGenerationOptions) => Promise<string>;
@@ -104,7 +104,7 @@ function ownCall(job: SideJob, instance: SideJobInstance): TextCall | undefined 
 }
 
 /** A turn or a person is waiting on these, so they start at once. */
-const NEVER_QUEUED: ReadonlySet<SideJob> = new Set(["compaction", "representative", "status-reply"]);
+const NEVER_QUEUED: ReadonlySet<SideJob> = new Set(["compaction", "representative", "status-reply", "interactive-card"]);
 /** A person sees these soon (a new bot's suggestions card): they wait ahead of memory upkeep and skill review. */
 const SEEN_SOON: ReadonlySet<SideJob> = new Set(["setup-suggestions"]);
 
@@ -281,10 +281,16 @@ export function createSideJobs(deps: SideJobsDeps): SideJobs {
     }, { signal: options.signal, interactive: SEEN_SOON.has(job), onWait: waiting }) }
     : found;
 
-  function find(job: SideJob, botId: string, at: { instance?: SideJobInstance }): SideJobText | null {
+  function find(job: SideJob, botId: string, at: { instance?: SideJobInstance; model?: string }): SideJobText | null {
     const bot = deps.bot(botId);
     const own = at.instance ?? (bot ? deps.instance(bot.modelSelection.instanceId) : null);
     if (!bot || !own || deps.refusal(own)) return null;
+    if (job === "interactive-card") {
+      const model = at.model ?? own.models.default;
+      if (!own.enabled || !own.generateText || !model || deps.modelAllowed?.({ instanceId: own.instanceId, model }) === false) return null;
+      return { via: "engine", generateText: booked(job, bot, own, own.generateText.bind(own), { kind: "bot", botId },
+        () => ({ model, checkModel: actual => { if (actual !== model) throw new Error("Model selection changed"); } })) };
+    }
     const selectedMemory = job === "memory" && bot.memoryModel?.instanceId === own.instanceId ? bot.memoryModel : undefined;
     if (selectedMemory && (!own.openRouter || !own.enabled || !own.generateText)) return null;
     // The review's changes are written with the bot's own skill tools, whoever read the conversation.

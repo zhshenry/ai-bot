@@ -181,6 +181,22 @@ describe("export", () => {
     }
   });
 
+  it("exports only the portable reply even if the server includes interactive blocks", async () => {
+    const previous = messages[LEAD]!;
+    messages[LEAD] = [{ id: "trial", role: "bot", kind: "text", text: "Output is 170 units.",
+      blocks: [{ kind: "interactive", program: { source: "privateProgram", binding: { ref: "privateInput" } } }] }];
+    try {
+      const out = mkdtempSync(join(dir, "trial-"));
+      const { code } = await run(["export", "--thread", LEAD, "--out", out, "--json"]);
+      expect(code).toBe(0);
+      for (const ext of ["json", "md"]) {
+        const content = readFileSync(join(out, "transcripts/conversation-lead-thr." + ext), "utf8");
+        expect(content).toContain("Output is 170 units.");
+        expect(content).not.toMatch(/privateProgram|privateInput|"blocks"/);
+      }
+    } finally { messages[LEAD] = previous; }
+  });
+
   it("keeps later messages readable when the transcript limit cuts a complete code block", async () => {
     const previous = messages[LEAD]!;
     const text = `\`\`\`text\n${"a line of output\n".repeat(4_000)}\`\`\``;

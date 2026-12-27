@@ -83,6 +83,8 @@ const entry = z.strictObject({
   changes: z.string().trim().min(1).max(1024),
 });
 export type PackageEntry = z.infer<typeof entry>;
+const retiredVersion = z.strictObject({ id: z.string().regex(/^[a-z0-9-]{1,128}$/), version, minHost: version, sha256: digest });
+export type RetiredVersion = z.infer<typeof retiredVersion>;
 
 export const catalog = z.strictObject({
   source: z.enum(["public", "enterprise"]),
@@ -91,13 +93,48 @@ export const catalog = z.strictObject({
   issuedAt: z.int().nonnegative(),
   expiresAt: z.int().positive(),
   entries: z.array(entry).max(128),
+  versions: z.array(entry).max(512).optional(),
+  retired: z.array(retiredVersion).max(512).optional(),
   revoked: z.array(digest).max(512),
 }).refine(c => c.issuedAt < c.expiresAt && new Set(c.entries.map(e => e.manifest.id)).size === c.entries.length
   && c.entries.every(e => e.manifest.source === c.source)
-  && !c.entries.some(e => c.revoked.includes(e.sha256)));
+  && !c.entries.some(e => c.revoked.includes(e.sha256))
+  && (!c.retired || (c.versions && c.retired.every(item => c.revoked.includes(item.sha256))))
+  && (!c.versions || (c.source === "public" && validHistory(c.entries, c.versions, c.revoked, e => e.manifest))));
+
+type Versioned = { id: string; version: string; minHost: string };
+
+export function validHistory<T extends { sha256: string }>(heads: T[], history: T[], revoked: string[],
+  metadata: (entry: T) => Versioned & { source?: string }) {
+  const latest = new Map(heads.map(item => [metadata(item).id, metadata(item).version]));
+  const seen = new Set(heads.map(item => item.sha256));
+  const releases = new Set<string>();
+  for (const item of history) {
+    const { id, version, source } = metadata(item);
+    const head = latest.get(id);
+    const key = id + "@" + version;
+    if (!head || (source !== undefined && source !== "public") || compareVersions(version, head) >= 0
+      || releases.has(key) || seen.has(item.sha256) || revoked.includes(item.sha256)) return false;
+    seen.add(item.sha256);
+    releases.add(key);
+  }
+  return true;
+}
+
+export function compatibleRelease<T>(items: readonly T[], id: string, host: string, metadata: (entry: T) => Versioned) {
+  const version = host.replace(/-rc\.\d+$/, "");
+  let best: T | undefined;
+  for (const item of items) {
+    const candidate = metadata(item);
+    if (candidate.id === id && compareVersions(version, candidate.minHost) >= 0
+      && (!best || compareVersions(candidate.version, metadata(best).version) > 0)) best = item;
+  }
+  return best;
+}
 export const signedCatalog = z.strictObject({ body: z.string().max(maxCatalogBytes), signature });
 export type SignedCatalog = z.infer<typeof signedCatalog>;
 export interface PublicSource {
+  unified?: boolean;
   minimumSequence?: number;
   kind?: "public" | "enterprise";
   mode?: "openx";

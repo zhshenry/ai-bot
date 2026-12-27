@@ -1,8 +1,8 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { mkdtempSync, readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { CodeAIApi, CodeAIError } from "./codeai-api.ts";
 import { CodeAIConnection } from "./codeai-connection.ts";
 import type { CodeAIWindow } from "./codeai-window.ts";
@@ -626,6 +626,23 @@ test("MCP offline history reports its coverage, respects the capture lifetime an
   try { expect(await read(0)).toMatchObject({ problem: "offline" }); }
   finally { clock.mockRestore(); }
   expect(f.runtime.start).not.toHaveBeenCalled();
+});
+
+test.each(["1.6.8", "1.6.9", "1.7.0"])("CodeAI upgrades a legacy %s binding in place without changing the revision", async sdk => {
+  const f = await fixture();
+  await f.connection.connect(signal());
+  const file = join(f.dir, "codeai.json");
+  const saved = JSON.parse(readFileSync(file, "utf8"));
+  const stable = saved.identity;
+  const { hostname, authMode } = f.provider.state;
+  saved.identity = createHash("sha256").update(JSON.stringify([f.source.installation, f.source.profile, hostname, sdk, authMode])).digest("hex");
+  if (sdk === "1.7.0") saved.agentSdkVersion = sdk;
+  else delete saved.agentSdkVersion;
+  writeFileSync(file, JSON.stringify(saved));
+  f.provider.state.sdk = "1.7.1";
+  expect(await f.connection.status()).toMatchObject({ connected: true, agentSdkVersion: "1.7.1" });
+  expect(JSON.parse(readFileSync(file, "utf8"))).toMatchObject({ identity: stable, revision: saved.revision, agentSdkVersion: "1.7.1" });
+  expect(await f.connection.status()).toMatchObject({ connected: true });
 });
 
 test("a confirmed runtime identity change discards the old offline copy", async () => {

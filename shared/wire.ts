@@ -530,6 +530,8 @@ export interface WireMessage extends ServerTextLine, HelperIntroField, SetupCard
   /** Which person sent this user message, when the workspace has more than
    * one. Absent reads as the profile name. */
   sender?: ResolvedSender;
+  /** Optional ordered content for a capable client. Text remains the complete portable reply. */
+  blocks?: import("./intelligent-ui.ts").UiAnswer["blocks"];
   /** Provider turn that produced this message. */
   turnId?: string; /** A stopped row where several people use the server: who pressed Stop. */ stoppedBy?: ResolvedSender; /** A bot reply: the `itemId` its words streamed under, so a client swaps the streamed text for this message. */ itemId?: string;
   /** Server-proven originating user message, including supported harness

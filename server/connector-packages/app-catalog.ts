@@ -10,7 +10,7 @@ import {
 } from "../../shared/app-capabilities.ts";
 import { PURE_SKILL_HOST_DEPENDENCIES } from "../../shared/app-skills.ts";
 import { isConnectorId, isEnterpriseConnectorId } from "../../shared/connector-packages.ts";
-import { checkSignature, maxPackageBytes, sha256, signedCatalog, type PublicSource } from "./format.ts";
+import { checkSignature, compatibleRelease, maxPackageBytes, sha256, signedCatalog, validHistory, type PublicSource } from "./format.ts";
 import { deriveLegacyDynamicCapabilities } from "./legacy-capabilities.ts";
 import { signedWebDeclaration } from "./web.ts";
 
@@ -60,7 +60,7 @@ export const appEntry = z.strictObject({
   signature: signedCatalog.shape.signature,
   format: z.enum(["legacy", "dynamic"]),
 });
-const packages = header.extend({ entries: z.array(appEntry).max(128), revoked: z.array(digest).max(512) });
+const packages = header.extend({ entries: z.array(appEntry).max(128), versions: z.array(appEntry).max(512).optional(), revoked: z.array(digest).max(512) });
 export type AppEntry = z.infer<typeof appEntry>;
 export const pair = z.strictObject({ apps: z.string().max(262144), catalog: z.string().max(262144) });
 export type Pair = z.infer<typeof pair>;
@@ -118,7 +118,18 @@ export function readPair(data: Pair, source: PublicSource, now = Date.now()) {
     }
   }
   if (seen.size !== entries.size) throw Error("Unreferenced package");
-  return { ...meta, entries, revoked: catalog.revoked };
+  if (catalog.versions) {
+    if (meta.schema !== 4 || meta.source !== "public"
+      || !validHistory(catalog.entries, catalog.versions, catalog.revoked, item => item)
+      || catalog.versions.some(e => e.url !== undefined || e.platform !== undefined || entries.get(e.id)?.format !== e.format))
+      throw Error("Invalid public application versions");
+    const releases = [...catalog.entries, ...catalog.versions];
+    for (const id of entries.keys()) {
+      const selected = compatibleRelease(releases, id, source.hostVersion, item => item);
+      if (selected) entries.set(id, selected);
+    }
+  }
+  return { ...meta, entries, revoked: catalog.revoked, versions: catalog.versions };
 }
 
 function unescapeJsonPointer(segment: string): string {

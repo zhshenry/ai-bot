@@ -35,6 +35,7 @@ describe("consolidated settings destinations", () => {
     expect(visiblePages(fullContext({ client: true })).some(page => page.id === "usage")).toBe(false);
     expect(visiblePages(fullContext({ team: false, admin: false })).some(page => page.id === "usage")).toBe(false);
     expect(searchSettings("chrome driver", member, entry => en[entry.labelKey], page => en[page.labelKey]).some(hit => hit.entry.id === "browser-engine")).toBe(false);
+    expect(searchSettings("智能 UI", member, entry => en[entry.labelKey], page => en[page.labelKey]).some(hit => hit.entry.id === "intelligent-ui")).toBe(false);
     expect(resolveSettingsTarget("beta", fullContext({ client: true }))).toEqual({ page: "app", missing: "beta" });
   });
   it("offers the island only in the desktop app outside remote-client mode", () => {
@@ -42,6 +43,12 @@ describe("consolidated settings destinations", () => {
       const ctx = fullContext(overrides);
       expect(visiblePages(ctx).some(page => page.id === "island")).toBe(false);
       expect(resolveSettingsTarget("islandSettings", ctx)).toEqual({ page: "app", missing: "island" });
+    }
+  });
+  it("only finds Intelligent UI in a supported personal workspace", () => {
+    for (const overrides of [{ intelligentUi: undefined }, { cloud: true }, { team: true }, { client: true }]) {
+      const hits = searchSettings("intelligent ui", fullContext(overrides), entry => en[entry.labelKey], page => en[page.labelKey]);
+      expect(hits.some(hit => hit.entry.id === "intelligent-ui")).toBe(false);
     }
   });
   it("offers the island only in the desktop app outside remote-client mode", () => {
@@ -69,6 +76,7 @@ describe("consolidated settings destinations", () => {
     ["desktop island", "island"], ["灵动岛", "island"], ["置物架", "island"],
     ["tokens", "usage"], ["总量", "usage"], ["累计", "usage"],
     ["beta", "beta"], ["抢先", "beta"], ["write skills", "beta"], ["自动学习技能", "beta"],
+    ["智能 UI", "beta"], ["交互卡片", "beta"], ["interactive replies", "beta"],
   ])("finds %s in %s", (query, page) => { expect(search(query).some(hit => hit.entry.page === page)).toBe(true); });
   it.each(["微信", "QQ", "飞书", "feishu", "消息渠道"])("redirects %s to messaging apps", query => {
     expect(search(query).some(hit => hit.entry.jump === "messaging")).toBe(true);

@@ -121,12 +121,14 @@ export type RuntimeEvent = RuntimeEventBase &
      * the bus coalesces it and never writes it to the event log; nothing stores it. */
     | Omit<TurnProgressFields, "itemId">
     | { type: "item.completed"; itemType: "tool"; ok: boolean; output?: string; applicationReceipt?: import("./application-task.ts").ApplicationReceipt }
-    | { type: "item.completed"; itemType: "assistant_text"; text: string }
+    | { type: "item.completed"; itemType: "assistant_text"; text: string; uiSnapshot?: import("./intelligent-ui.ts").UiAnswer }
     /** Provider-generated raster bytes, folded into the private attachment
      * store and never forwarded to renderer SSE. `fromTool`: a tool's result
      * returned the image to the engine; the bot did not make or send it. */
     | { type: "item.completed"; itemType: "assistant_image"; data: string; alt?: string; fromTool?: true }
-    | { type: "content.delta"; streamKind: "assistant_text" | "reasoning_text"; delta: string; /** A room reply as it goes out: the member speaking. */ botId?: string }
+    | { type: "content.delta"; streamKind: "assistant_text" | "reasoning_text"; delta: string; /** A room reply as it goes out: the member speaking. */ botId?: string;
+        /** When present, replaces the entire item, including any earlier preview. */
+        uiSnapshot?: import("./intelligent-ui.ts").UiAnswer }
     | {
         type: "request.opened";
         requestType: "permission" | "question";

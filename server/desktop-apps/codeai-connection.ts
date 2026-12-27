@@ -186,7 +186,7 @@ export class CodeAIConnection {
     this.assert(binding);
     const current = await this.api.fingerprint(binding, signal);
     this.assert(binding);
-    if (!current.matches(binding.identity)) {
+    if (!current.matches(binding.identity, binding.agentSdkVersion)) {
       this.history.clear();
       throw new CodeAIError("changed");
     }
@@ -288,7 +288,7 @@ export class CodeAIConnection {
     combined.throwIfAborted();
     if (generation !== this.generation || this.binding()?.revision !== previous?.revision || this.deps.server() !== server || JSON.stringify((this.deps.locate ?? codeAISource)()) !== JSON.stringify(source)) throw new CodeAIError("changed");
     const descriptor = server as { args?: string[]; enabled?: boolean; runsOn?: unknown } | undefined;
-    if (desktop && previous && matches(previous.identity) && previous.host === this.host &&
+    if (desktop && previous && matches(previous.identity, previous.agentSdkVersion) && previous.host === this.host &&
         previous.installation === source.installation && previous.profile === source.profile &&
         descriptor?.enabled === true && descriptor.runsOn === undefined && descriptor.args?.[2] === previous.revision) {
       writeFileAtomic(this.file, JSON.stringify({ ...previous, identity, agentSdkVersion, origin: source.origin }, null, 2));

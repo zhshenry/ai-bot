@@ -10,7 +10,7 @@ import { availableUpdate } from "@/components/ConnectorPackage";
 import { getBatchUpgradeStatus, subscribeBatchUpgrade } from "@/components/BatchUpgrade";
 import { DESKTOP_APPS, type DesktopAppId } from "../../shared/desktop-apps";
 import type { ImChannelId } from "../../shared/im-channels";
-import { isEnterpriseConnectorId, type ConnectorPackageStatus } from "../../shared/connector-packages";
+import { isEnterpriseConnectorId, isPublicConnectorId, type ConnectorPackageStatus } from "../../shared/connector-packages";
 import { isCodeAIServer } from "../../shared/codeai";
 import { DESKTOP_PEERS, isDesktopPeerServer } from "../../shared/desktop-peer";
 import { NATIVE_OFFICE_APPS, nativeOfficeApp, type NativeOfficeApp } from "../../shared/native-office";
@@ -47,6 +47,7 @@ export interface ConnectorUpdatesSnapshot {
   count: number;
   items: readonly ConnectorUpdatePreviewItem[];
   offline: boolean;
+  offlineSource?: "public" | "enterprise";
   checking: boolean;
   supported: boolean;
   checkedAt: number | null;
@@ -77,6 +78,7 @@ export interface SummarizeConnectorUpdatesInput {
   dynamicApps?: readonly DynamicAppUpdateInput[];
   messaging?: boolean;
   fetchFailed?: boolean;
+  failedSources?: ReadonlySet<"public" | "enterprise">;
 }
 
 export interface PendingPluginsIntent {
@@ -132,6 +134,7 @@ function samePreviewItem(a: ConnectorUpdatePreviewItem, b: ConnectorUpdatePrevie
 function sameContent(a: ConnectorUpdatesSnapshot, b: ConnectorUpdatesSnapshot): boolean {
   return a.count === b.count
     && a.offline === b.offline
+    && a.offlineSource === b.offlineSource
     && a.checking === b.checking
     && a.supported === b.supported
     && a.items.length === b.items.length
@@ -166,6 +169,7 @@ export function summarizeConnectorUpdates(input: SummarizeConnectorUpdatesInput)
   count: number;
   items: ConnectorUpdatePreviewItem[];
   offline: boolean;
+  offlineSource?: "public" | "enterprise";
 } {
   const { versions, packages, connections, instances, dynamicApps = [], messaging = false, fetchFailed = false } = input;
   const byProduct = new Map<string, ConnectorUpdatePreviewItem>();
@@ -256,9 +260,26 @@ export function summarizeConnectorUpdates(input: SummarizeConnectorUpdatesInput)
   }
 
   const items = [...byProduct.values()];
-  const hasOfflineStatus = Object.values(versions).some(status => Boolean(status?.offline));
-  const offline = items.length === 0 && (fetchFailed || hasOfflineStatus);
-  return { count: items.length, items, offline };
+  const failed = new Set(input.failedSources);
+  let publicReady = false;
+  let enterpriseNetworkOnly = true;
+  for (const [id, status] of Object.entries(versions)) {
+    if (!status?.offline) {
+      if (status?.configured && isPublicConnectorId(id)) publicReady = true;
+      continue;
+    }
+    if (isEnterpriseConnectorId(id)) {
+      failed.add("enterprise");
+      if (status.problem && !["companyNetwork", "openxOffline", "dns", "timeout", "proxy", "gateway"].includes(status.problem)) {
+        enterpriseNetworkOnly = false;
+      }
+    } else failed.add("public");
+  }
+  const offline = items.length === 0 && (fetchFailed || failed.size > 0);
+  const result = { count: items.length, items, offline };
+  if (!offline || fetchFailed || failed.size !== 1) return result;
+  if (failed.has("public")) return { ...result, offlineSource: "public" };
+  return publicReady && enterpriseNetworkOnly ? { ...result, offlineSource: "enterprise" } : result;
 }
 
 function inferServerConnections(servers: readonly McpServerListing[]): Set<string> {
@@ -321,6 +342,7 @@ export async function refreshConnectorUpdates(options?: {
       if (emailInventory?.services.email?.connected) connections.add("email");
 
       let fetchFailed = false;
+      const failedSources = new Set<"public" | "enterprise">();
       const versions: Record<string, ConnectorPackageStatus> = {};
       const fetches: Promise<void>[] = [];
 
@@ -331,7 +353,9 @@ export async function refreshConnectorUpdates(options?: {
         ).then(result => {
           if (result?.packages) Object.assign(versions, result.packages);
         }).catch(error => {
-          if (!isAuthOrMissingError(error)) fetchFailed = true;
+          if (isAuthOrMissingError(error)) return;
+          if (error instanceof ApiError) fetchFailed = true;
+          else failedSources.add(source);
         });
 
       if (packages.public) fetches.push(readPackages("public"));
@@ -366,11 +390,10 @@ export async function refreshConnectorUpdates(options?: {
         dynamicApps,
         messaging,
         fetchFailed,
+        failedSources,
       });
       emitSnapshot({
-        count: summary.count,
-        items: summary.items,
-        offline: summary.offline,
+        ...summary,
         checking: false,
         supported: true,
         checkedAt: Date.now(),
@@ -403,9 +426,7 @@ export function syncConnectorUpdatesFromPanel(input: SummarizeConnectorUpdatesIn
   const supported = input.packages.public || input.packages.enterprise || Boolean(input.dynamicApps?.length);
   const summary = summarizeConnectorUpdates(input);
   emitSnapshot({
-    count: summary.count,
-    items: summary.items,
-    offline: summary.offline,
+    ...summary,
     checking: false,
     supported,
     checkedAt: Date.now(),

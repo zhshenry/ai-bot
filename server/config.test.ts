@@ -753,6 +753,22 @@ describe("a config.json saved with a byte order mark", () => {
     }
   });
 
+  it("keeps intelligent UI opt-in, persists both choices and preserves other features", () => {
+    const path = join(DATA_DIR, "config.json");
+    mkdirSync(DATA_DIR, { recursive: true });
+    writeFileSync(path, JSON.stringify({ features: { showToolCalls: true } }));
+    try {
+      expect(loadConfig().features?.intelligentUi).toBeUndefined();
+      expect(() => parseConfigPatch({ features: { intelligentUi: "true" } })).toThrow("features.intelligentUi");
+      for (const intelligentUi of [true, false]) {
+        saveConfig(parseConfigPatch({ features: { intelligentUi } }));
+        expect(loadConfig().features).toEqual({ showToolCalls: true, intelligentUi });
+      }
+    } finally {
+      rmSync(path, { force: true });
+    }
+  });
+
   it("keeps the browser's allow-list when the owner flips its local-sites switch", () => {
     const path = join(DATA_DIR, "config.json");
     mkdirSync(DATA_DIR, { recursive: true });

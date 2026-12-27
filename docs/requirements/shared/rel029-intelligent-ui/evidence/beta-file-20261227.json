@@ -1,0 +1,26 @@
+{
+  "completedAt": "2026-12-27T10:09:07.537Z",
+  "source": "User-designated local Adult CSV and JSON pair; no live enterprise system",
+  "rowCount": 32561,
+  "projectedColumns": 3,
+  "normalization": "Trim categorical labels; keep missing marker as literal; parse hours as integers; count distinct hour values.",
+  "scope": "Real data engine, showCard, binding route, compiler, QuickJS runtime, frame validation; injected in-memory metadata store and simulated admin. No external access, model or browser.",
+  "nqueries": 52,
+  "results": [
+    "CSV JSON row-level agreement on three projected fields",
+    "External access and filesystem spilling disabled",
+    "No implicit data binding on unrelated questions",
+    "Large result only exposes column names and total to guest",
+    "all filters, five aggregate operations and sorted pages matched independent JSON reference",
+    "one-exact filters, five aggregate operations and sorted pages matched independent JSON reference",
+    "two-exact filters, five aggregate operations and sorted pages matched independent JSON reference",
+    "prefix-negative filters, five aggregate operations and sorted pages matched independent JSON reference",
+    "literal-placeholder filters, five aggregate operations and sorted pages matched independent JSON reference",
+    "reset filters, five aggregate operations and sorted pages matched independent JSON reference",
+    "Small grouped summary weighted mean equals full-source mean",
+    "Owner, branch, grant, version, page bounds and column rejection",
+    "Truncated result is not granted",
+    "Isolated data folder contains no files"
+  ],
+  "ok": true
+}

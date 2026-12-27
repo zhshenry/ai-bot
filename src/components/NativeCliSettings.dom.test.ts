@@ -8,6 +8,7 @@ import { CLI_DEFAULT_MODEL, NATIVE_APPS } from "../../shared/native-cli";
 
 const fx = vi.hoisted(() => ({ instances: [] as InstanceInfo[], api: vi.fn(), refresh: vi.fn(), readModels: vi.fn(), openFolder: vi.fn(), terminal: vi.fn() }));
 vi.mock("@/state/store", () => ({ api: (path: string, init: RequestInit) => fx.api(path, init) }));
+vi.mock("@/state/api", () => ({ api: async () => ({ supported: false }) }));
 vi.mock("@/state/store-select", () => ({
   useStoreActions: () => ({ refreshInstances: fx.refresh, refreshModels: fx.readModels }),
   useStoreSelector: (select: (state: { instances: InstanceInfo[] }) => unknown) => select({ instances: fx.instances }),
@@ -235,6 +236,22 @@ it.each(["codex", "codex-desktop"])("shows native hook trust for %s without sile
   await act(async () => button(t("nativeCli.activity.remove")).click());
   expect(fx.api).toHaveBeenLastCalledWith(route, { method: "POST", body: JSON.stringify({ action: "remove" }) });
   expect(button(t("nativeCli.activity.install"))).toBeTruthy();
+});
+
+it.each(["codex", "codex-desktop"])("keeps one settings group and the correct source when refreshing connected %s", async instanceId => {
+  const desktop = instanceId === "codex-desktop";
+  fx.api.mockResolvedValue({ state: "enabled" });
+  for (let i = 0; i < 5; i++) {
+    fx.instances = [codex({ instanceId, cliConnected: true })];
+    await draw();
+    expect(cli().querySelectorAll("[data-native-cli-setup]")).toHaveLength(1);
+    expect(cli().querySelectorAll("[data-native-model-count]")).toHaveLength(1);
+    expect(cli().textContent).toContain(t("nativeCli.activity.title"));
+  }
+  expect(cli().textContent).toContain(t(desktop ? "nativeCli.desktopDetected" : "nativeCli.detectedState"));
+  expect(cli().textContent).toContain(t(desktop ? "nativeCli.desktopSignIn" : "nativeCli.signInTerminal"));
+  expect(cli().textContent).toContain(t(desktop ? "nativeCli.followDesktop" : "model.followCli"));
+  expect(cli().textContent).toContain(t(desktop ? "nativeCli.desktopDefault" : "nativeCli.defaultModel"));
 });
 
 it("keeps Desktop programs out of the independent Codex CLI connection", async () => {

@@ -41,6 +41,10 @@ export function createPeerHost(deps: { connections: Record<DesktopPeerId, PeerCo
         return json(res, 405, { error: "Method not allowed" });
       }
       if (method === "GET") { if (localConnectorAllows(id, "checkin")) await use.signin?.status(); return json(res, 200, use.status()); }
+      if (method === "PATCH" && id === "officeace-desktop") {
+        const { onDemand } = z.object({ onDemand: z.boolean() }).strict().parse(await readBody(req));
+        return json(res, 200, use.setOfficeWake(onDemand));
+      }
       if (method === "POST") { const { id, onDemand } = z.object({ id: z.string().uuid(), onDemand: z.boolean().optional() }).strict().parse(await readBody(req)); return json(res, 200, onDemand && use.status().configured ? use.enableOnDemand() : use.start(id, onDemand)); }
       if (method === "DELETE") { const { id } = z.object({ id: z.string().uuid().optional() }).strict().parse(await readBody(req)); return json(res, 200, use.disconnect(id)); }
       return json(res, 405, { error: "Method not allowed" });

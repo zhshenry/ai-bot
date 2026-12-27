@@ -3,8 +3,8 @@ import { getCACertificates } from "node:tls";
 import { lstat, readFile, realpath } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { publicConnectorSource } from "./source.ts";
-import type { PublicSource } from "./format.ts";
+import { publicConnectorSource, unifiedSource } from "./source.ts";
+import { verifyCatalog, type PublicSource } from "./format.ts";
 import { checkDownloadResponse, ConnectorFailure } from "./problem.ts";
 import { remoteFetch, remoteRoute } from "../github/mcp-network.ts";
 
@@ -60,6 +60,16 @@ export async function readLegacyCatalogWithVersion(
   minimumPublicVersion = 0,
 ): Promise<{ bytes: Buffer; catalogVersion: 1 | 2 }> {
   if (source.kind !== "enterprise" && source.base === publicConnectorSource.base) {
+    if (source.unified) {
+      try {
+        const bytes = await readPublicAsset(unifiedSource(source).base, "connectors-v2.json", limit, signal);
+        if (!verifyCatalog(JSON.parse(bytes.toString("utf8")), source).versions)
+          throw new ConnectorFailure("catalog", "Missing signed connector version history");
+        return { bytes, catalogVersion: 2 };
+      } catch (error) {
+        if (!(error instanceof MissingCatalog)) throw error;
+      }
+    }
     try {
       const bytes = await readPublicAsset(source.base, "connectors-v2.json", limit, signal);
       return { bytes, catalogVersion: 2 };

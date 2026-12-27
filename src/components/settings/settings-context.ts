@@ -31,9 +31,10 @@ export function useSettingsContext(): SettingsContext {
   const environments = Boolean(ogb?.environments);
   const installations = workspacesAvailable(config);
   const skills = skillsLibraryEnabled(config), savedSteps = savedStepsHere(config);
+  const intelligentUi = config?.features?.intelligentUi;
   const storage = useStorageReport({ enabled: admin && !client }).status === "ready";
-  return useMemo(() => ({ desktop, here, home, cloud, team, client, admin, places: placesShown, plan, organization, environments, installations, skills, storage, savedSteps }),
-    [desktop, here, home, cloud, team, client, admin, placesShown, plan, organization, environments, installations, skills, false, storage, savedSteps]);
+  return useMemo(() => ({ desktop, here, home, cloud, team, client, admin, places: placesShown, plan, organization, environments, installations, skills, storage, savedSteps, intelligentUi }),
+    [desktop, here, home, cloud, team, client, admin, placesShown, plan, organization, environments, installations, skills, false, storage, savedSteps, intelligentUi]);
 }
 
 /** How many places this app knows (a hidden rail's included), from main's environments list. */

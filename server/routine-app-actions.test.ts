@@ -1,4 +1,8 @@
 import { mkdtempSync, rmSync, readFileSync } from "node:fs";
+import { generateKeyPairSync } from "node:crypto";
+import { buildConnector, signCatalog } from "../scripts/release/connector-package.ts";
+import { readSource } from "../scripts/release/connector-publish.ts";
+import { ConnectorHost } from "./connector-packages/host.ts";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
@@ -58,6 +62,51 @@ function fixture(botReady = false, uncapped = false, probeCheckin?: () => Promis
   const create = () => manager.create(input(), { appActionConfirmed: true, requestId: crypto.randomUUID(), messageId: "message", botId: "bot", threadId: "source", action: "create", fingerprintVersion: 1, fingerprint: "f".repeat(64) });
   return { actions, manager, create, input, target, connection, startTurn, prepareRun, finished, directory, at: (value: number) => { now = value; }, deny: () => { allowed = false; }, changePeriod: (value: string) => { period = value; }, pauseReads: (callback: () => Promise<void>) => { beforeRead = callback; } };
 }
+
+test.each(["workbuddy-desktop", "trae-cn-desktop", "qoder-cn-desktop"] as const)("only a confirmed new check-in grant survives reinstalling %s", async id => {
+  const f = fixture(true, true);
+  const initial = f.create();
+  f.target.connectionId = id;
+  const { privateKey, publicKey } = generateKeyPairSync("ed25519");
+  const source = { hostVersion: "0.4.0-rc.1", keyId: "test", key: publicKey, base: "https://fixture.invalid/", platform: "win32-x64" };
+  const pack = readSource(join("connector-sources", "apps", id.replace(/-desktop$/, ""), "connectors", "desktop"), id);
+  const pkg = buildConnector(pack.files, pack.changes, privateKey);
+  const signed = signCatalog({ source: "public", keyId: "test", sequence: 1, entries: [pkg.item], revoked: [],
+    issuedAt: Date.now() - 1000, expiresAt: Date.now() + 60000 }, privateKey);
+  vi.stubEnv("NO_PROXY", "fixture.invalid");
+  vi.stubGlobal("fetch", async (url: URL) => url.href === source.base + "connectors.json"
+    ? Response.json(signed) : new Response(new Uint8Array(pkg.bytes)));
+  cleanups.push(() => { switchConnector(id, undefined); vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
+  const open = () => new ConnectorHost({ source, dataDir: f.directory, changed: () => {} });
+  const host = open();
+  const install = async () => host.install(id, (await host.prepare(id)).token, new AbortController().signal);
+  const target = () => f.actions.prepare("bot", "bot-checkin", id);
+  const task = { ...initial, appAction: target() };
+  const authorized = f.actions.authorize(task);
+  const before = { ...task, appAction: authorized };
+  const run = { botId: before.botId, routineId: before.id, target: "bot", runOn: "maus", appAction: authorized } as RoutineRun;
+  await host.refresh(true);
+  await install();
+  host.manage(id, "disable");
+  host.manage(id, "enable");
+  expect(target()).toEqual(task.appAction);
+  expect(checkinProblem(f.actions, run, before)).toBeNull();
+  host.manage(id, "uninstall");
+  await install();
+  open();
+  expect(() => f.actions.authorize(task)).toThrow();
+  expect(checkinProblem(f.actions, run, before)).toBe("checkin-review");
+  const approved = f.actions.authorize({ ...task, appAction: target() });
+  expect(approved.authorization).not.toBe(authorized.authorization);
+  expect(checkinProblem(f.actions, { ...run, appAction: approved }, { ...task, appAction: approved })).toBeNull();
+  host.manage(id, "disable");
+  host.manage(id, "enable");
+  open();
+  expect(f.actions.authorize({ ...task, appAction: target() })).toEqual(approved);
+  f.target.connectionRevision = crypto.randomUUID();
+  expect(target().connectionRevision).not.toBe(approved.connectionRevision);
+  expect(f.connection.checkin).not.toHaveBeenCalled();
+});
 
 test("a stale Bot check-in stops before model dispatch and keeps the task for review", async () => {
   const f = fixture(true, true);

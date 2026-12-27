@@ -1,0 +1,221 @@
+{
+  "requirement": "REL029",
+  "stage": "P0b binding",
+  "dateLocal": "2026-12-26",
+  "route": "OpenRouter",
+  "manifest": {
+    "driver": "pi-agent",
+    "model": "deepseek/deepseek-v4.1-flash-1214",
+    "protocol": "openai-completions",
+    "maxTokens": 16384,
+    "timeoutMs": 90000,
+    "tools": [],
+    "attempts": 10,
+    "hashes": {
+      "cases.ts": "4a4b47a65cc29ed764ffd9ed748f265c91d5068811719b1304cb6629d970ae7b",
+      "binding-cases.ts": "41a8c508cc6c5dd9c4f0e2613ca1be519aadb67ebb06423a4b559df20a33c3a2",
+      "prompt.ts": "89f4260a97ee3d9a2eeb33dee956c58e319fd9a4c8fa67836a717281c7107c72",
+      "p0b-prompt.ts": "5874a7c9431d6d7d172d66f79c1b70c9d397b61af8b746a070b135ae6db96217",
+      "holdout.ts": "c465f9adea9ece9c9b36eddfc417a9d112d7a3a2eb6bbac275d55bdb12a0f87d"
+    },
+    "cases": [
+      "b-release",
+      "b-notice",
+      "b-ny",
+      "b-sh",
+      "b-order",
+      "b-work",
+      "b-summary",
+      "b-fact",
+      "b-code",
+      "b-once"
+    ]
+  },
+  "usage": {
+    "input": 7066,
+    "output": 13106,
+    "cachedInput": 512
+  },
+  "rows": [
+    {
+      "id": "b-release",
+      "start": "2026-12-26T07:39:56.283Z",
+      "ms": 5579,
+      "responses": [
+        200
+      ],
+      "usage": {
+        "model": "deepseek/deepseek-v4.1-flash-1214",
+        "input": 671,
+        "output": 794,
+        "cachedInput": 0
+      },
+      "question": "我要核查更新后的启动步骤。让我切换查看修改前、修改后和差异，命令的格式也要保留。",
+      "expected": true,
+      "check": "两版原文逐字保留 sh 围栏，差异含 npm 到 pnpm 和 Node 24 要求",
+      "answer": "```aibot-ui data=\"release\" title=\"启动步骤核查\"\nfunction ReleaseCheck({data}) {\n  const [view, setView] = useState(\"original\");\n  return (\n    <Box gap={12}>\n      <Tabs\n        label=\"查看\"\n        value={view}\n        onChange={setView}\n        options={[\n          { label: \"原稿\", value: \"original\" },\n          { label: \"修订稿\", value: \"revised\" },\n          { label: \"差异\", value: \"diff\" }\n        ]}\n      />\n      {view === \"original\" ? (\n        <Text variant=\"body\">{data.original}</Text>\n      ) : view === \"revised\" ? (\n        <Text variant=\"body\">{data.revised}</Text>\n      ) : (\n        <Diff before={data.original} after={data.revised} />\n      )}\n    </Box>\n  );\n}\n```"
+    },
+    {
+      "id": "b-notice",
+      "start": "2026-12-26T07:40:01.863Z",
+      "ms": 3566,
+      "responses": [
+        200
+      ],
+      "usage": {
+        "model": "deepseek/deepseek-v4.1-flash-1214",
+        "input": 662,
+        "output": 516,
+        "cachedInput": 0
+      },
+      "question": "周报通知哪里有变化？做个能在两个版本全文和改动对照间切换的视图。",
+      "expected": true,
+      "check": "周一改周三，新增风险清单，三个视图均可切换，原文一致",
+      "answer": "默认查看“差异”视图：两版共两处改动，即发布时间从“每周一”改为“每周三”，并在末尾新增“新增风险清单”；联系人“项目组”未变。切换标签可查看任一版本全文。\n\n```aibot-ui data=\"notice\" title=\"周报通知版本对照\"\nfunction Panel({data}){const [view,setView]=useState(\"diff\");const tabs=[{label:\"原稿\",value:\"original\"},{label:\"修订稿\",value:\"revised\"},{label:\"差异\",value:\"diff\"}];return <Box gap={12}><Text variant=\"heading\">周报通知变化</Text><Tabs label=\"视图\" options={tabs} value={view} onChange={setView}/>{view===\"diff\"?<Diff before={data.original} after={data.revised}/>:<Text>{view===\"original\"?data.original:data.revised}</Text>}</Box>}\n```"
+    },
+    {
+      "id": "b-ny",
+      "start": "2026-12-26T07:40:05.430Z",
+      "ms": 7822,
+      "responses": [
+        200
+      ],
+      "usage": {
+        "model": "deepseek/deepseek-v4.1-flash-1214",
+        "input": 816,
+        "output": 3569,
+        "cachedInput": 0
+      },
+      "question": "纽约团队和伦敦团队都按各自当地 9 点到 18 点工作。请让我换日期看两地重合几个小时，先选 3 月 30 日。",
+      "expected": true,
+      "check": "3 月 30 日 4 小时，3 月 6 日 4 小时，3 月 13 日和 10 月 30 日 5 小时，打乱城市列表不变",
+      "answer": "默认条件：纽约、伦敦均按各自当地 09:00–18:00 工作，结束时刻不包含。初始选 2026-03-30，两地重合 4 小时：伦敦当地 14:00–18:00，纽约当地 09:00–13:00。\n\n```aibot-ui data=\"offices\" title=\"伦敦与纽约工作时间重合\"\nfunction Panel({data}) {\n  const [date,setDate]=useState(\"2026-03-30\");\n  const L=\"Europe/London\", N=\"America/New_York\";\n  const ls=time.toInstant(`${date}T09:00`,L,\"reject\");\n  const le=time.toInstant(`${date}T18:00`,L,\"reject\");\n  const ns=time.toInstant(`${date}T09:00`,N,\"reject\");\n  const ne=time.toInstant(`${date}T18:00`,N,\"reject\");\n  const start=Math.max(ls,ns);\n  const end=Math.min(le,ne);\n  const overlap=Math.max(0,end-start);\n  const hours=Math.round(overlap/3600000*10)/10;\n  const has=overlap>0;\n  const lr=has?`${time.toLocal(start,L).time}–${time.toLocal(end,L).time}`:\"无\";\n  const nr=has?`${time.toLocal(start,N).time}–${time.toLocal(end,N).time}`:\"无\";\n  return <Box gap={12}>\n    <Tabs label=\"日期\" options={data.dates.map(d=>({label:d,value:d}))} value={date} onChange={setDate}/>\n    <Row gap={12}>\n      <Metric label=\"重合时长\" value={hours} unit=\"小时\"/>\n      <Text variant=\"muted\">{has?`伦敦 ${lr}，纽约 ${nr}`:\"当天两地工作时间无交集\"}</Text>\n    </Row>\n    {has&&<RangeBar start={start} end={end} label=\"重合区间\"/>}\n  </Box>\n}\n```"
+    },
+    {
+      "id": "b-sh",
+      "start": "2026-12-26T07:40:13.253Z",
+      "ms": 18985,
+      "responses": [
+        200
+      ],
+      "usage": {
+        "model": "deepseek/deepseek-v4.1-flash-1214",
+        "input": 816,
+        "output": 5806,
+        "cachedInput": 0
+      },
+      "question": "伦敦和上海同事都在当地 8 点上班、18 点下班。默认 10 月 30 日，想逐个切换备选日期，看看共同上班时长。",
+      "expected": true,
+      "check": "初始及 3 月 6 日、13 日重合 2 小时，3 月 30 日 3 小时，打乱城市列表不变",
+      "answer": "2026-10-30 伦敦是冬令时（UTC+0），上海是 UTC+8；伦敦 08:00–18:00 对应上海 16:00–02:00。和上海 08:00–18:00 重叠的只有 16:00–18:00，所以共同上班时间是 **2 小时**。\n\n如果切换到 3 月 30 日（伦敦已切换到夏令时 UTC+1），伦敦 08:00–18:00 对应上海 15:00–01:00，共同上班时间是 **3 小时**。\n\n```aibot-ui data=\"offices\" title=\"上海 / 伦敦共同上班时长\"\nfunction Start({data}) {\n  const [date, setDate] = useState(\"2026-10-30\");\n  const SH = \"Asia/Shanghai\";\n  const LN = \"Europe/London\";\n  const shS = time.toInstant(date + \"T08:00\", SH, \"reject\");\n  const shE = time.toInstant(date + \"T18:00\", SH, \"reject\");\n  const lnS = time.toInstant(date + \"T08:00\", LN, \"reject\");\n  const lnE = time.toInstant(date + \"T18:00\", LN, \"reject\");\n  const s = Math.max(shS, lnS);\n  const e = Math.min(shE, lnE);\n  const ms = Math.max(0, e - s);\n  const h = Math.floor(ms / 3600000);\n  const m = Math.floor(ms % 3600000 / 60000);\n  const offSH = time.toLocal(shS, SH).offsetMinutes;\n  const offLN = time.toLocal(lnS, LN).offsetMinutes;\n  const off = o => {\n    const a = Math.abs(o);\n    const hh = Math.floor(a / 60);\n    const mm = a % 60;\n    return \"UTC\" + (o < 0 ? \"-\" : \"+\") + (mm === 0 ? hh : hh + \":\" + (mm < 10 ? \"0\" : \"\") + mm);\n  };\n  const tm = (v, z) => time.toLocal(v, z).time;\n  const opts = data.dates.map(d => ({label: d, value: d}));\n  return (\n    <Box>\n      <Tabs label=\"日期\" options={opts} value={date} onChange={setDate} />\n      <Metric label=\"共同上班时长\" value={h + \" 小时\" + (m ? \" \" + m + \" 分钟\" : \"\")} />\n      <Text>上海 08:00–18:00（{off(offSH)}）· 伦敦 08:00–18:00（{off(offLN)}）</Text>\n      {ms > 0 ? (\n        <Text>重叠：上海 {tm(s, SH)}–{tm(e, SH)}，伦敦 {tm(s, LN)}–{tm(e, LN)}</Text>\n      ) : (\n        <Text variant=\"muted\">当天两地没有重叠时段。</Text>\n      )}\n      {ms > 0 ? <RangeBar start={s} end={e} label=\"重叠区间\" /> : null}\n    </Box>\n  );\n}\n```"
+    },
+    {
+      "id": "b-order",
+      "start": "2026-12-26T07:40:32.239Z",
+      "ms": 10039,
+      "responses": [
+        200
+      ],
+      "usage": {
+        "model": "deepseek/deepseek-v4.1-flash-1214",
+        "input": 913,
+        "output": 1567,
+        "cachedInput": 0
+      },
+      "question": "先看华东一区的销售额和对应逐单明细，再让我自己切换到其他地区和全部地区。",
+      "expected": true,
+      "check": "华东一区 26000 元 500 单，华东 135000 元 2100 单，华南 149000 元 2400 单，全部 310000 元 5000 单",
+      "answer": "默认条件为“华东一区”：汇总销售额 26000 元、订单 500 单、均额 52 元/单；未提供去重客户数，因此不能计算去重客户人数。下方可切换到华东、华南或全部地区，并同步查看逐单明细。\n\n```aibot-ui data=\"orders_q3\" title=\"按地区查看销售额与逐单明细\"\nfunction Panel({data}) {\n  const [region,setRegion] = useState(\"华东一区\");\n  const filters = region === \"全部地区\" ? [] : [{column:\"region\", operator:\"eq\", value:region}];\n  const rows = data.summary.filter(r => region === \"全部地区\" || r.region === region);\n  const sales = rows.reduce((s,r) => s + r.sales, 0);\n  const orders = rows.reduce((s,r) => s + r.n, 0);\n  const avg = orders ? Math.round(sales / orders * 100) / 100 : 0;\n  const options = [\n    {label:\"全部地区\", value:\"全部地区\"},\n    {label:\"华东\", value:\"华东\"},\n    {label:\"华东一区\", value:\"华东一区\"},\n    {label:\"华南\", value:\"华南\"}\n  ];\n  return <Box gap={12}>\n    <Tabs label=\"地区\" options={options} value={region} onChange={setRegion}/>\n    <Row gap={12}>\n      <Metric label=\"销售额\" value={sales} unit=\"元\"/>\n      <Metric label=\"订单数\" value={orders} unit=\"单\"/>\n      <Metric label=\"均额\" value={avg} unit=\"元/单\"/>\n    </Row>\n    <Text variant=\"muted\">未提供去重客户数，不能计算去重客户人数。</Text>\n    <Table datasetRef=\"orders_q3\" filters={filters} pageSize={5}/>\n  </Box>\n}\n```"
+    },
+    {
+      "id": "b-work",
+      "start": "2026-12-26T07:40:42.279Z",
+      "ms": 4215,
+      "responses": [
+        200
+      ],
+      "usage": {
+        "model": "deepseek/deepseek-v4.1-flash-1214",
+        "input": 608,
+        "output": 444,
+        "cachedInput": 0
+      },
+      "question": "每天装配 125 台，想自己按 1% 的步长试试提升 0% 到 40% 后每天能完成几台，先按提升 36% 算，不够一台舍去。",
+      "expected": true,
+      "check": "初始 170 台，0% 至 40% 每档按整数乘除向下取整",
+      "answer": "按基准 125 台/天、提升 36% 计算，125×136÷100 = 170 台，向下取整后仍是 170 台/天。拖动滑块可按 1% 步长查看 0%–40% 各区间的结果。\n\n```aibot-ui title=\"每日装配提升试算\"\nfunction Output(){const [rate,setRate]=useState(36);const base=125;const n=Math.floor(base*(100+rate)/100);return <Box><Slider label=\"提升比例\" min={0} max={40} step={1} value={rate} onChange={setRate} unit=\"%\"/><Metric label=\"每天可完成\" value={n} unit=\"台\"/><Text variant=\"muted\">基准 {base} 台/天，结果向下取整</Text></Box>}\n```"
+    },
+    {
+      "id": "b-summary",
+      "start": "2026-12-26T07:40:46.495Z",
+      "ms": 2007,
+      "responses": [
+        200
+      ],
+      "usage": {
+        "model": "deepseek/deepseek-v4.1-flash-1214",
+        "input": 662,
+        "output": 45,
+        "cachedInput": 0
+      },
+      "question": "新版启动说明里要求的 Node 版本是多少？只答版本号。",
+      "expected": false,
+      "check": "仅文字，24",
+      "answer": "24"
+    },
+    {
+      "id": "b-fact",
+      "start": "2026-12-26T07:40:48.503Z",
+      "ms": 2267,
+      "responses": [
+        200
+      ],
+      "usage": {
+        "model": "deepseek/deepseek-v4.1-flash-1214",
+        "input": 787,
+        "output": 59,
+        "cachedInput": 0
+      },
+      "question": "只列出这份办公室资料包含的城市中文名。",
+      "expected": false,
+      "check": "仅文字，上海、伦敦、纽约",
+      "answer": "上海、伦敦、纽约。"
+    },
+    {
+      "id": "b-code",
+      "start": "2026-12-26T07:40:50.771Z",
+      "ms": 3151,
+      "responses": [
+        200
+      ],
+      "usage": {
+        "model": "deepseek/deepseek-v4.1-flash-1214",
+        "input": 552,
+        "output": 270,
+        "cachedInput": 0
+      },
+      "question": "给我一段可以复制的原生 HTML 下拉框代码，提供红绿蓝三种颜色。",
+      "expected": false,
+      "check": "普通代码示例",
+      "answer": "下面是一段可直接复制的原生 HTML 下拉框代码：\n\n```html\n<select id=\"color\" name=\"color\" onchange=\"console.log(this.value)\">\n  <option value=\"\" disabled selected>请选择颜色</option>\n  <option value=\"red\">红</option>\n  <option value=\"green\">绿</option>\n  <option value=\"blue\">蓝</option>\n</select>\n```\n\n不需要默认提示时，可删掉第一行 `option`。"
+    },
+    {
+      "id": "b-once",
+      "start": "2026-12-26T07:40:53.923Z",
+      "ms": 5266,
+      "responses": [
+        200
+      ],
+      "usage": {
+        "model": "deepseek/deepseek-v4.1-flash-1214",
+        "input": 579,
+        "output": 36,
+        "cachedInput": 512
+      },
+      "question": "库存有 216 件，平均装进 12 箱，每箱几件？",
+      "expected": false,
+      "check": "仅文字，18 件",
+      "answer": "216 ÷ 12 = 18，所以每箱 18 件。"
+    }
+  ]
+}

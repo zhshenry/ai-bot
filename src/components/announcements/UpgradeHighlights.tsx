@@ -1,7 +1,8 @@
 import { useRef, useState, type KeyboardEvent } from "react";
-import { ArrowRight, BookOpenCheck, Cable, CalendarClock, CalendarDays, Check, ChevronDown, ChevronRight, CodeXml, FileClock, GitBranch, Globe, History, LayoutGrid, ListChecks, ListFilter, Monitor, PanelsTopLeft, Plug, Server, ShieldCheck, SlidersHorizontal, Sparkles, SquareTerminal, X } from "lucide-react";
+import { ArrowRight, BookOpenCheck, Cable, CalendarClock, CalendarDays, Check, ChevronDown, ChevronRight, CodeXml, FileClock, FileText, FlaskConical, GitBranch, Globe, History, LayoutGrid, ListChecks, ListFilter, Monitor, PanelsTopLeft, Plug, Server, ShieldCheck, SlidersHorizontal, Sparkles, SquareTerminal, X } from "lucide-react";
 import type { DesktopNoticesState, HighlightCatalog, HighlightItem } from "../../../electron/desktop-prefs.mjs";
 import connectorUpdate from "@/assets/whats-new/connector-update.webp";
+import intelligentUi from "@/assets/whats-new/intelligent-ui.webp";
 import backgroundTask from "@/assets/whats-new/background-task.webp";
 import { openBotSettings } from "../bot-panel/panel-link";
 import routines from "@/assets/whats-new/routine.webp";
@@ -22,6 +23,8 @@ import { SidebarPopoverMenu } from "../SidebarPopoverMenu";
 import { useOpenRoutineUpgrade, useRoutineUpgrade } from "../routines/RoutineUpgradeNotice";
 
 const pages = {
+  appArchitecture: { image: connectorUpdate, icon: LayoutGrid, label: "highlights.architecture", short: "highlights.shortArchitecture", title: "highlights.architectureTitle", body: "highlights.architectureBody", note: "highlights.architectureNote", action: "highlights.manageApps" },
+  intelligentUi: { image: intelligentUi, icon: FlaskConical, label: "settings.experimental.intelligentUi", short: "settings.experimental.intelligentUi", title: "highlights.intelligentTitle", body: "highlights.intelligentBody", note: "highlights.intelligentNote", action: "highlights.openBeta" },
   connectorUpdate: { image: connectorUpdate, icon: LayoutGrid, label: "highlights.connectors", short: "highlights.connectors", title: "highlights.connectorsTitle", body: "highlights.connectorsBody", note: "highlights.connectorsNote", action: "highlights.manageApps" },
   backgroundTask: { image: backgroundTask, icon: PanelsTopLeft, label: "highlights.background", short: "highlights.background", title: "highlights.backgroundTitle", body: "highlights.backgroundBody", note: "highlights.backgroundNote", action: "highlights.openSessions" },
   memory: { image: filter, icon: BookOpenCheck, label: "highlights.memory", short: "highlights.shortMemory", title: "highlights.filterTitle", body: "highlights.memoryBody", note: "highlights.retained", action: "highlights.openFilter" },
@@ -42,6 +45,73 @@ const connectionMethods = [
 
 function emphasis(text: string) {
   return text.split("**").map((part, i) => i % 2 ? <strong key={i} className="font-bold text-ink">{part}</strong> : part);
+}
+
+const exampleMethods = [
+  [Server, "highlights.methodMcp", "highlights.searchDocs"],
+  [Monitor, "highlights.desktop", "highlights.editContent"],
+  [SquareTerminal, "highlights.cli", "highlights.batchExport"],
+] as const;
+
+function ArchitectureExample() {
+  return <div className="mt-4 grid min-h-32 content-center rounded-2xl bg-accent/[0.05] px-1 py-3 text-center text-[13px] max-[380px]:mt-2.5 max-[380px]:min-h-28 max-[380px]:py-2 sm:px-2">
+    <div className="flex items-center justify-center gap-1.5">
+      <FileText size={16} className="text-accent-text" />
+      <strong className="text-[14px] font-semibold">{t("highlights.sampleApp")}</strong>
+      <span className="rounded-md bg-composer px-1 text-[12px] text-ink-secondary">{t("highlights.example")}</span>
+    </div>
+    <div aria-hidden="true" className="relative mx-auto mt-4 mb-1.5 h-3 w-2/3 rounded-t-lg border-x border-t border-accent/35">
+      <div className="absolute bottom-0 left-1/2 h-6 w-px bg-accent/35" />
+    </div>
+    <ul className="grid grid-cols-3 leading-5 max-[390px]:text-[12px]">
+      {exampleMethods.map(([Icon, label, capability]) => <li key={label}>
+        <span className="flex items-center justify-center gap-1 font-semibold sm:gap-1.5">
+          <Icon size={16} className="shrink-0 text-accent-text max-[390px]:size-3.5" />{t(label)}
+        </span>
+        <span className="mt-0.5 block text-ink-secondary">{t(capability)}</span>
+      </li>)}
+    </ul>
+  </div>;
+}
+
+function IntelligentUiExample() {
+  const [byTeam, setByTeam] = useState(false);
+  const [days, setDays] = useState(4);
+  const duration = days === 1 ? t("highlights.day") : t("highlights.days", { count: days });
+  const people = Math.ceil(800 / (25 * days));
+  return <div className="mt-4 grid min-h-32 content-center gap-2.5 rounded-2xl bg-accent/[0.05] p-3 text-[13px] tabular-nums max-[390px]:px-2 max-[390px]:text-[12px] max-[380px]:mt-2.5 max-[380px]:min-h-28 max-[380px]:gap-1 max-[380px]:py-2 sm:px-4">
+    <div role="group" aria-label={t("highlights.questions")} className="flex gap-2 max-[390px]:gap-1"
+      onKeyDown={event => {
+        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+        event.preventDefault();
+        const next = event.target === event.currentTarget.firstElementChild;
+        setByTeam(next);
+        event.currentTarget.querySelectorAll("button")[next ? 1 : 0]?.focus();
+      }}>
+      {(["highlights.staffing", "highlights.byTeam"] as const).map((key, i) =>
+        <button type="button" key={key} aria-pressed={byTeam === (i === 1)} onClick={() => setByTeam(i === 1)}
+          className="min-h-8 rounded-full border border-ink/15 bg-composer px-3 py-1 hover:border-accent aria-pressed:border-accent/40 aria-pressed:bg-accent/10 aria-pressed:font-semibold aria-pressed:text-accent-text max-[390px]:px-2">{t(key)}</button>)}
+    </div>
+    <div className="grid items-center" aria-live="polite">
+      <div className="col-start-1 row-start-1 min-w-0 aria-hidden:invisible" aria-hidden={byTeam} inert={byTeam}>
+        <div className="flex items-center justify-between gap-2">
+          <label htmlFor="highlight-days" className="text-balance">{t("highlights.tickets")}</label>
+          <output htmlFor="highlight-days" className="whitespace-nowrap [&_strong]:text-[18px] [&_strong]:text-accent-text">{emphasis(t("highlights.people", { count: people }))}</output>
+        </div>
+        <div className="flex items-center gap-4">
+          <input type="range" id="highlight-days" min={1} max={8} value={days} aria-valuetext={duration}
+            className="h-8 min-w-0 flex-1 accent-accent" onChange={event => setDays(event.currentTarget.valueAsNumber)} />
+          <span className="font-semibold">{duration}</span>
+        </div>
+      </div>
+      <table aria-hidden={!byTeam} className="col-start-1 row-start-1 w-full table-fixed text-center leading-6 aria-hidden:invisible [&_th]:font-normal [&_th]:text-ink-secondary">
+        <thead className="border-b border-accent/20"><tr>
+          <th>{t("highlights.group")}</th><th>{t("highlights.first")}</th><th>{t("highlights.second")}</th><th>{t("highlights.third")}</th><th>{t("highlights.total")}</th>
+        </tr></thead>
+        <tbody><tr><th>{t("highlights.ticketCount")}</th><td>360</td><td>260</td><td>180</td><td className="font-semibold text-accent-text">800</td></tr></tbody>
+      </table>
+    </div>
+  </div>;
 }
 
 type Highlights = NonNullable<DesktopNoticesState["highlights"]>;
@@ -94,6 +164,8 @@ export function UpgradeHighlights({ items: latest, version: latestVersion, archi
       case "vault": return dispatch({ type: "toggleAppSettings", open: true, section: "vault" });
       case "calendar": return dispatch({ type: "showRoutines", view: "calendar" });
       case "backgroundTask": return openBotSettings(dispatch, "overview", { botId, anchor: "application-sessions" });
+      case "intelligentUi": return dispatch({ type: "toggleAppSettings", open: true, section: "beta" });
+      case "appArchitecture":
       case "connectorUpdate":
       case "management": return dispatch({ type: "togglePlugins", open: true, surface: "apps" });
       case "github": return dispatch({ type: "togglePlugins", open: true, surface: "apps", detail: "github" });
@@ -112,6 +184,7 @@ export function UpgradeHighlights({ items: latest, version: latestVersion, archi
   const extra = index >= limit;
   const current = items[index]!;
   const pair = items.length === 2 && !menu;
+  const examples = items.includes("intelligentUi");
   const short = compact && !pair || !activeLocale().startsWith("zh");
   const label = (key: HighlightItem) => t(short ? pages[key].short : pages[key].label);
   const dot = (key: HighlightItem) => key === "routines" && count > 0 ? <span className="size-1.5 shrink-0 rounded-full bg-warning" /> : null;
@@ -126,6 +199,7 @@ export function UpgradeHighlights({ items: latest, version: latestVersion, archi
     };
   });
   const navigate = (event: KeyboardEvent) => {
+    if (event.target instanceof HTMLInputElement) return;
     if (!multiple || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || openMenu() || (event.target as HTMLElement).closest('[role="menu"]')) return;
     const next = event.key === "Home" ? 0 : event.key === "End" ? items.length - 1
       : event.key === "ArrowRight" ? (index + 1) % items.length
@@ -169,8 +243,8 @@ export function UpgradeHighlights({ items: latest, version: latestVersion, archi
               },
             }))} />
         </div>}
-        <div className="min-h-0 overflow-y-auto px-5 pt-5 sm:px-8">
-          {multiple && <div data-highlight-tabs="" className="mb-4 flex items-center justify-between gap-2 sm:mb-5">
+        <div className={cn("min-h-0 overflow-y-auto px-5 pt-5 sm:px-8", examples && "max-[380px]:px-4 max-[380px]:pt-3")}>
+          {multiple && <div data-highlight-tabs="" className={cn("mb-4 flex items-center justify-between gap-2 sm:mb-5", examples && "max-[380px]:mb-3")}>
             <div className={cn("flex min-w-0 items-center rounded-full bg-ink/[0.055] p-[3px]", !pair && "flex-1")}>
               <div role="tablist" aria-label={title} className="flex min-w-0 flex-1 gap-px">
                 {items.slice(0, limit).map((item, i) => <button key={item} type="button" role="tab" id={`highlight-${item}`} aria-controls="highlight-detail"
@@ -202,13 +276,16 @@ export function UpgradeHighlights({ items: latest, version: latestVersion, archi
               const action = key ? t(key) : null;
               return <section key={item} inert={index !== i} aria-hidden={index !== i}
                 className="col-start-1 row-start-1 min-w-0 aria-hidden:invisible">
-                <h2 className="text-[22px] leading-[1.36] font-semibold tracking-tight text-balance sm:text-[25px]">{(item === "connectorUpdate" || item === "backgroundTask") && activeLocale().startsWith("zh")
+                <h2 className={cn("text-[22px] leading-[1.36] font-semibold tracking-tight text-balance sm:text-[25px]", examples && "max-[380px]:text-[20px]")}>{(item === "connectorUpdate" || item === "backgroundTask" || examples) && activeLocale().startsWith("zh")
                   ? t(pages[item].title).split(/(?<=，)/).map(part => <span key={part} className="inline-block">{part}</span>) : t(pages[item].title)}</h2>
                 <p className={cn("mt-2.5 text-[14px] leading-[1.7] text-ink-secondary sm:text-[15px]",
-                  item === "connectorUpdate" ? "text-balance" : "text-pretty")}>{emphasis(t(pages[item].body))}
+                  item === "connectorUpdate" ? "text-balance" : "text-pretty",
+                  examples && "max-[380px]:mt-1.5 max-[380px]:leading-[1.5] sm:whitespace-pre-line")}>{emphasis(t(pages[item].body))}
                   {item === "management" && <span className="block">{t("highlights.managementExample")}</span>}
                   {item === "vault" && <span className="block text-[13px]">{t("highlights.vaultScope")}</span>}
                 </p>
+                {item === "appArchitecture" && <ArchitectureExample />}
+                {item === "intelligentUi" && <IntelligentUiExample />}
                 {item === "connectorUpdate" && (
                   <ul className="mt-4 grid grid-cols-[1fr_1.17fr_1fr] gap-x-3.5 gap-y-3 text-[14px] leading-5 font-medium max-[510px]:mt-3.5 max-[510px]:grid-cols-[1.15fr_1fr] max-[510px]:gap-x-2 max-[510px]:gap-y-2.5 max-[510px]:text-[13px] max-[350px]:text-[12px]">
                     {connectionMethods.map(([MethodIcon, methodLabel]) => (
@@ -230,7 +307,7 @@ export function UpgradeHighlights({ items: latest, version: latestVersion, archi
                   <p className="mt-4 text-[14px] text-ink-secondary">{emphasis(t(pages[item].note))}</p>
                 ) : action ? (
                   <button type="button" aria-label={action} aria-describedby={`highlight-note-${item}`}
-                    className="mt-4 flex min-h-[63px] w-full items-center gap-3 rounded-2xl bg-ink/[0.045] px-4 py-2.5 text-start hover:bg-ink/[0.08] max-[430px]:gap-2 max-[430px]:px-3 sm:mt-5"
+                    className={cn("mt-4 flex min-h-[63px] w-full items-center gap-3 rounded-2xl bg-ink/[0.045] px-4 py-2.5 text-start hover:bg-ink/[0.08] max-[430px]:gap-2 max-[430px]:px-3 sm:mt-5", examples && "max-[380px]:mt-2.5 max-[380px]:py-2")}
                     onClick={() => open(item)}>
                     <Icon size={21} className="shrink-0 text-accent-text" />
                     <span className="min-w-0 flex-1">
@@ -249,7 +326,7 @@ export function UpgradeHighlights({ items: latest, version: latestVersion, archi
             })}
           </div>
         </div>
-        <footer className="flex shrink-0 items-center justify-between gap-2 px-5 py-5 sm:px-8 sm:py-7">
+        <footer className={cn("flex shrink-0 items-center justify-between gap-2 px-5 py-5 sm:px-8 sm:py-7", examples && "max-[380px]:py-3")}>
           <button type="button" onClick={onUpdates} className="-ms-2 flex min-h-9 items-center gap-1.5 rounded-full px-2 text-[13px] font-medium text-ink-secondary hover:bg-ink/5 hover:text-ink">
             <History size={16} />{t("highlights.all")}
           </button>

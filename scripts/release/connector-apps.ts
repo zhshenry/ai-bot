@@ -235,6 +235,7 @@ export function stageAppsV4(options: {
   releaseUrls?: Readonly<Record<string, string>>;
   v3ReleaseUrls?: Readonly<Record<string, string>>;
   previousV3?: Pair;
+  history?: readonly AppEntry[];
 }) {
   const { output, key, legacy, apps } = options;
   const source = legacy.source;
@@ -447,7 +448,11 @@ export function stageAppsV4(options: {
   const v3AppsText = signed({ ...commonV3, catalogSha256: sha256(Buffer.from(v3CatalogText)), apps: v3Apps });
   readPair({ apps: v3AppsText, catalog: v3CatalogText }, trust, issuedAt);
 
-  const v4CatalogText = signed({ ...commonV4, entries: [...v4Entries.values()], revoked });
+  const versions = options.history?.filter(item => {
+    const head = v4Entries.get(item.id);
+    return head && head.sha256 !== item.sha256 && !revoked.includes(item.sha256);
+  });
+  const v4CatalogText = signed({ ...commonV4, entries: [...v4Entries.values()], versions, revoked });
   const v4AppsText = signed({ ...commonV4, catalogSha256: sha256(Buffer.from(v4CatalogText)), apps: v4Apps });
   readPair({ apps: v4AppsText, catalog: v4CatalogText }, trust, issuedAt);
 
@@ -554,6 +559,8 @@ export function stagePublicAppsV4(
       }
       const bytes = gzipSync(Buffer.from(JSON.stringify(pkg)));
       const sha = sha256(bytes);
+      if (legacy.retired?.some(item => item.id === link.id && compareVersions(pkg.version, item.version) <= 0))
+        throw Error("Retired application version is immutable");
       for (const prev of [prevV4Entry, prevV3Entry]) {
         if (prev && compareVersions(pkg.version, prev.version) <= 0 && sha !== prev.sha256) {
           throw Error("Immutable application version");
@@ -598,5 +605,15 @@ export function stagePublicAppsV4(
     }
   }
 
-  return stageAppsV4({ output, key, legacy, apps: v4AppInputs, allowAnyOrigin: true }).files;
+  const history: AppEntry[] | undefined = legacy.versions?.map(({ manifest: { id, version, minHost }, ...item }) =>
+    ({ ...item, id, version, minHost, format: "legacy" }));
+  if (history && oldV4) {
+    for (const entry of [...oldV4.entries.values(), ...oldV4.versions ?? []]) {
+      if (entry.format === "dynamic" && !legacy.revoked.includes(entry.sha256)) {
+        unpack(readFileSync(join(output, entry.id, `${entry.id}-${entry.version}.aibot`)), entry, trust);
+        history.push(entry);
+      }
+    }
+  }
+  return stageAppsV4({ output, key, legacy, apps: v4AppInputs, allowAnyOrigin: true, history }).files;
 }

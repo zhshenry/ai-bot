@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Grid2X2Plus, LoaderCircle } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
+import { useNetworkEnvironment } from "@/lib/use-network-environment";
 import { useStore } from "@/state/store";
 import {
   clearPendingPluginsIntent,
@@ -36,7 +37,7 @@ export function SidebarConnectApps({ circle = false, rail = false }: { circle?: 
   const pointerInitiatedRef = useRef(false);
   const suppressNextFocusOpenRef = useRef(false);
   const lastPointerTypeRef = useRef<string>("mouse");
-  const [popoverOpen, setPopoverOpen] = useState(false);
+  const [previewRequested, setPreviewRequested] = useState(false);
 
   const messaging = !state.config?.team && (typeof window === "undefined" || window.ogb?.remoteClient?.active !== true);
   useConnectorUpdatesMonitor({
@@ -48,6 +49,9 @@ export function SidebarConnectApps({ circle = false, rail = false }: { circle?: 
   const isUpgrading = batchStatus.running;
   const hasUpdates = !isUpgrading && snapshot.count > 0;
   const canShowPopover = circle && (isUpgrading || hasUpdates || snapshot.offline || snapshot.supported);
+  const needsNetwork = !isUpgrading && !hasUpdates && snapshot.offlineSource === "enterprise";
+  const network = useNetworkEnvironment(previewRequested && needsNetwork);
+  const popoverOpen = previewRequested && (!needsNetwork || network === "intranet");
   const badgeText = snapshot.count > 9 ? "9+" : String(snapshot.count);
 
   const clearTimers = useCallback(() => {
@@ -63,7 +67,7 @@ export function SidebarConnectApps({ circle = false, rail = false }: { circle?: 
 
   const closePopover = useCallback((returnFocus = false) => {
     clearTimers();
-    setPopoverOpen(false);
+    setPreviewRequested(false);
     if (returnFocus) {
       suppressNextFocusOpenRef.current = true;
       triggerRef.current?.focus();
@@ -75,7 +79,7 @@ export function SidebarConnectApps({ circle = false, rail = false }: { circle?: 
     clearTimers();
     openTimerRef.current = window.setTimeout(() => {
       openTimerRef.current = null;
-      setPopoverOpen(true);
+      setPreviewRequested(true);
     }, HOVER_OPEN_DELAY_MS);
   }, [canShowPopover, clearTimers]);
 
@@ -83,7 +87,7 @@ export function SidebarConnectApps({ circle = false, rail = false }: { circle?: 
     clearTimers();
     closeTimerRef.current = window.setTimeout(() => {
       closeTimerRef.current = null;
-      setPopoverOpen(false);
+      setPreviewRequested(false);
     }, HOVER_CLOSE_DELAY_MS);
   }, [clearTimers]);
 
@@ -91,7 +95,7 @@ export function SidebarConnectApps({ circle = false, rail = false }: { circle?: 
   useEffect(() => {
     if (state.pluginsOpen || !canShowPopover) {
       clearTimers();
-      setPopoverOpen(false);
+      setPreviewRequested(false);
     }
   }, [state.pluginsOpen, canShowPopover, clearTimers]);
 
@@ -174,7 +178,7 @@ export function SidebarConnectApps({ circle = false, rail = false }: { circle?: 
           }
           if (!canShowPopover || pointerInitiatedRef.current) return;
           clearTimers();
-          setPopoverOpen(true);
+          setPreviewRequested(true);
         }}
         onBlur={(event) => {
           const next = event.relatedTarget as Node | null;

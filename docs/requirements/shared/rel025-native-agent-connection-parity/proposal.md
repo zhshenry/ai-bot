@@ -6,6 +6,8 @@
 
 [本机应用与连接器升级验收](evidence/rc04.md)记录了各组结果与当前限制。
 
+RC1 后的[存量兼容复核](evidence/compatibility-review.md)覆盖 Hermes、Qoder CN、CodeAI、果办和三款签到应用。主程序修复已在本地隔离验证，待后续候选验收。后续先逐个评审 11 组编程助手，再分批检查其余 15 个连接器。
+
 ## 业务目标与范围
 
 AI Bot 的主聊天坚持使用 Pi 运行时与「AI」页模型连接，每个 Bot 固定一条持续主聊天；Claude Code、Codex、Grok Build、DeepSeek Harness (DSH)、Pi CLI、Hermes、Qoder CN、WorkBuddy / WorkBuddy Code、TRAE CN、CodeAI、OfficeAce（果办）等本机 AI 应用继续定位为可授权工具。但对照同类开源工具 Orca（`stablyai/orca`，MIT License）及各家官方最新协议文档后，现有本机 AI 应用连接在原生能力完整度、审批链路简洁度、订阅额度可见性与原生会话快捷调度上存在明显差距。

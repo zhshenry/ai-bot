@@ -1,5 +1,9 @@
 # 跨界面与服务需求
 
+REL006 · [Codex 连接详情刷新](rel006-native-cli-and-desktop-connections/qa.md#codex-连接详情刷新)已完成隔离回归。
+
+REL028 · [RC2 公网多版本分发与网页版增强](rel028-app-capability-composition/evidence/rc2-distribution.md)已本地实现，公开发布和安装包升级单独验收。
+
 [v0.4.0-rc.1](https://github.com/zhshenry/ai-bot/releases/tag/v0.4.0-rc.1) 已发布 Windows 预发布版，通过[完整回归](https://github.com/zhshenry/ai-bot/actions/runs/52040900992)、[公开安装](https://github.com/zhshenry/ai-bot/actions/runs/52047826701)和两条升级验收。企业部署、连接器分发与厂商账号联调单独验收。
 
 [需求总表与写法](../README.md) · [文档入口](../../README.md)
@@ -21,8 +25,9 @@
 | REL019 | [工具审批与文件保护](rel019-tool-approval-and-file-protection/proposal.md)，专项通过；按用户要求保留 CLI 原系统执行，已撤除新增进程隔离；未发布 |
 | REL021 | [逐模型上下文预算](rel021-model-context-budget/proposal.md)，会话统一跟随模型、自动128K；本地实现及专项／实窗／构建／服务包验收通过，未发布 |
 | REL023 | [CodeHub 应用连接与合并请求检视](rel023-codehub-app-connection/proposal.md) |
-| REL025 | [本机 AI 应用连接能力对标与调度体验升级](rel025-native-agent-connection-parity/proposal.md) 11 组均已有本地实现和隔离验证，18 个本机连接器包已在暂存目录验证。主程序已交接，厂商实机联调另验。 [隔离验收](rel025-native-agent-connection-parity/evidence/rc04.md) · [v0.4.0-rc.1 已发布](https://github.com/zhshenry/ai-bot/releases/tag/v0.4.0-rc.1) |
+| REL025 | [本机 AI 应用连接能力对标与调度体验升级](rel025-native-agent-connection-parity/proposal.md) 11 组均已有本地实现和隔离验证，18 个本机连接器包已在暂存目录验证。[RC1 后存量兼容复核](rel025-native-agent-connection-parity/evidence/compatibility-review.md)已做本地隔离验证，待后续候选和厂商实机验收。 [隔离验收](rel025-native-agent-connection-parity/evidence/rc04.md) · [v0.4.0-rc.1 已发布](https://github.com/zhshenry/ai-bot/releases/tag/v0.4.0-rc.1) |
 | REL028 | [应用通用能力组合与动态化架构升级](rel028-app-capability-composition/proposal.md)（P1 已交接，[P2 终审](rel028-app-capability-composition/evidence/p2-implementation-verification-20261226.md)已通过；含[技术规格](rel028-app-capability-composition/spec.md)、[实施清单](rel028-app-capability-composition/tasks.md)、[P1 验收记录](rel028-app-capability-composition/evidence/p1-implementation-verification-20261225.md)、[P0-B 证据](rel028-app-capability-composition/evidence/p0b-migration-spike-20261225.md)、[P0-A 证据](rel028-app-capability-composition/evidence/p0a-browser-spike-20261225.md)与[离线高保真原型](rel028-app-capability-composition/prototype/app-capability-composition/index.html)；[P3 审批](rel028-app-capability-composition/evidence/p3-approval-and-origins.md)、[P4 网页](rel028-app-capability-composition/evidence/p4-web.md)、[P5 应用授权](rel028-app-capability-composition/evidence/p5-apps.md)已本地验证，交接见分项回执，主程序已发布 RC） · [v0.4.0-rc.1 已发布](https://github.com/zhshenry/ai-bot/releases/tag/v0.4.0-rc.1) |
+| REL029 | [智能交互回答（Intelligent UI）](rel029-intelligent-ui/proposal.md)（[第四版方案](rel029-intelligent-ui/spec.md)已定稿，[P0.0 真实模型评测](rel029-intelligent-ui/evidence/p0-generation-20261226.md)已完成，[P0b 原型](rel029-intelligent-ui/prototype/)已验证 13 个组件，[新题 4/6 达成交互要求](rel029-intelligent-ui/evidence/p0b-20261226.md)，[P0a 记录](rel029-intelligent-ui/evidence/p0a-20261226.md)可查，[绑定复测、P1 完整问句回放、重试与白底卡片](rel029-intelligent-ui/evidence/p0b-binding-p1-20261226.md)已验证，[P1 实时试用](rel029-intelligent-ui/evidence/p1-live-20261227.md)6 题中独立页面未按预期调用，[单聊 Beta](rel029-intelligent-ui/beta.md)默认关闭，[首次验证](rel029-intelligent-ui/evidence/beta-20261227.md)，[手动重新生成、两模型与文件验证](rel029-intelligent-ui/evidence/beta-next-20261227.md)，未发布，[图表交互待评估](rel029-intelligent-ui/proposal.md#待评估的图表交互)，含[任务清单](rel029-intelligent-ui/tasks.md)与[合成测试记录](rel029-intelligent-ui/evidence/quickjs-worker-20261226.md)） |
 
 REL015 基础优化随 RC1、文字精简随 RC5 发布。12-08 第 2 步数据工具按需发现已实现，新会话主助手约 9.29K、普通 Bot 约 8.86K、30 技能约 9.95K，入口 26 → 24；均为字节粗估，首次数据脚本累计输入约增加 19.5%。本次尚未发布，第 3 步尚未实施；任务与实际验收见[数据工具按需发现](rel015-prompt-and-tool-context-budget/data-discovery-20261208.md)，原阶段见[验收记录](rel015-prompt-and-tool-context-budget/qa.md)。
 

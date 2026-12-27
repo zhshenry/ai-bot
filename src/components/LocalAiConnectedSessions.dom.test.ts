@@ -30,6 +30,23 @@ beforeEach(() => {
 });
 afterEach(async () => { await act(async () => root.unmount()); host.remove(); });
 
+it("confirms a scoped restore and refreshes the selected Bot without starting a task", async () => {
+  const token = "a".repeat(64);
+  read.mockResolvedValueOnce({ ...response, profile: { token, legacy: false }, unavailable: true })
+    .mockResolvedValueOnce({ ok: true }).mockResolvedValueOnce({ ...response, profile: { token: "new", legacy: true } });
+  await show("qoder-cn");
+  expect(host.textContent).toContain(t("localAi.sessions.loadError"));
+  await click("[data-profile-switch]");
+  expect(read).toHaveBeenCalledTimes(1);
+  expect(document.querySelector('[role="alertdialog"]')?.textContent).toContain("Developer");
+  await click('[role="alertdialog"] button:last-child');
+  expect(JSON.parse(String(read.mock.calls[1][1]?.body))).toEqual({
+    application: "qoder-cn", botId: "dev", action: "profile", legacy: true, token, confirmed: true,
+  });
+  expect(host.textContent).toContain(t("localAi.sessions.currentProfile"));
+  expect(host.querySelector("[data-native-session-row=one]")).not.toBeNull();
+});
+
 it("shows exact controls only, confirms a snapshot-bound stop and reads back its state", async () => {
   read.mockResolvedValueOnce(response).mockResolvedValueOnce({ ok: true, status: "stop-requested" }).mockResolvedValueOnce(response);
   await show();

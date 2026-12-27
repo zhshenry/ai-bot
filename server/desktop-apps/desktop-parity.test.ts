@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { randomUUID } from "node:crypto";
@@ -143,6 +143,40 @@ test("only exact repeated non-command reads can reuse an explicit session approv
   expect(answer).toHaveBeenCalledTimes(2);
   for (let n = 0; n < 2; n++) await desktopPermission(answer, base, "Bash", { command: "git status" }, options);
   expect(answer).toHaveBeenCalledTimes(4);
+});
+
+test("OfficeAce never opts a legacy user into automatic launch and remembers the switch across reconnects", async () => {
+  const dataDir = mkdtempSync(join(tmpdir(), "office-wake-")), id = "officeace-desktop";
+  let server: unknown;
+  const save = (_: string, spec: unknown) => { server = spec; return { body: {} }; };
+  const connect = vi.fn(async () => ({ identity: { account: "owner", version: "1.11.0" },
+    bridge: { alive: true, dispose() {} } })) as any;
+  const open = () => createPeerConnection({ id, dataDir, supported: true, server: () => server, connect,
+    discover: () => ({ id, executable: "fixture", version: "1.11.0" }), config: { add: save, replace: save } as any });
+  const file = join(dataDir, id + ".json");
+  let use = open();
+  try {
+    use.start(randomUUID());
+    await vi.waitFor(() => expect(use.status().connected).toBe(true));
+    use.close();
+    const saved = JSON.parse(readFileSync(file, "utf8"));
+    delete saved.onDemand;
+    writeFileSync(file, JSON.stringify(saved));
+    use = open();
+    expect(use.status().onDemand).toBeFalsy();
+    await expect(use.ensure(new AbortController().signal, () => {})).rejects.toThrow();
+    expect(connect).toHaveBeenCalledTimes(1);
+    use.start(randomUUID());
+    await vi.waitFor(() => expect(use.status().connected).toBe(true));
+    expect(use.status().onDemand).toBeFalsy();
+    expect(use.setOfficeWake(true).onDemand).toBe(true);
+    expect(use.setOfficeWake(false).connected).toBe(true);
+    use.close();
+    use = open();
+    use.start(randomUUID());
+    await vi.waitFor(() => expect(use.status().connected).toBe(true));
+    expect(JSON.parse(readFileSync(file, "utf8"))).toMatchObject({ onDemand: false, revision: saved.revision });
+  } finally { use.close(); rmSync(dataDir, { recursive: true, force: true }); }
 });
 
 test("OfficeAce wakes on a same-installation upgrade, preserves revision and stops retrying after an account switch", async () => {

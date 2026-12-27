@@ -6,7 +6,10 @@ export type NetworkStatus = NetworkEnvironmentKind | "checking";
 export function useNetworkEnvironment(enabled: boolean): NetworkStatus | null {
   const [status, setStatus] = useState<NetworkStatus>("checking");
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled) {
+      setStatus("checking");
+      return;
+    }
     const bridge = window.ogb?.networkEnvironment;
     if (!bridge) { setStatus("unknown"); return; }
     let alive = true, latest = 0;

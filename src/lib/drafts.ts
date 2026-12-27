@@ -319,6 +319,10 @@ export function appendComposerDraft(id: string, text: string): void {
   replaceComposerText(id, current ? `${current}\n\n${text}` : text);
 }
 
+export function appendComposerDraftOnce(id: string, line: string): void {
+  if (!getDraft(getStore(), id).split(/\r?\n/).includes(line)) appendComposerDraft(id, line);
+}
+
 export function prependComposerDraft(id: string, text: string): void {
   const current = getDraft(getStore(), id);
   replaceComposerText(id, current.trim() ? `${text}\n\n${current}` : text);

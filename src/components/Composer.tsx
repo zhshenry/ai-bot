@@ -829,6 +829,7 @@ export function Composer({
           )}
           <MentionTextarea
           data-composer-draft={draftId}
+          data-composer-thread={!group && !islandComposer ? threadId : undefined}
           wrapperClassName={separateInput ? "order-first basis-full" : stacked ? "basis-full" : undefined}
           inputRef={inputRef}
           peers={[...(group ? members ?? [] : bots.filter((member) => member.id !== bot?.id)), ...teammates.peers]}

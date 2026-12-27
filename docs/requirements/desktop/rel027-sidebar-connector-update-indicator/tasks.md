@@ -9,6 +9,7 @@
 ---
 
 ## 1. 数据层：轻量连接器更新摘要与后台进度同步
+- [x] [按网络区分更新提示](qa.md#按网络区分更新提示)。分别验证公网、内网和网络切换，以及已安装企业连接器、目录校验失败和有可用更新的场景。RC1 后本地修复，待发版。
 - [x] 抽离或复用跨界面共享的连接器更新摘要状态（合并公网/企业内网 `availableUpdate(status, !!connected)` 与动态托管应用 `source.update`，按产品去重严格对齐 `PluginsPanel` 顶栏 `可更新 N`，并汇总前三项元数据：`id`、`product`、`name`、`installed`、`available`、`changes`、`inUse`、`addedPermissions`、`reauthorize`），不将未安装且未连接应用计入提醒（[connector-updates.ts](../../../../src/lib/connector-updates.ts)）。
 - [x] 后台检查复用既有 `server/connector-packages/catalog-refresh.ts` 指数退避、`packages.discovery`（内网 OpenX 发现重试）与 `preloadConnectedApps` 连接清单（绝不静默下载或安装）；直接订阅 `BatchUpgrade.tsx` 既有的全局 `batch`（`useSyncExternalStore`）状态以实时驱动底栏旋转微章与进度条，单项/批量完成后立即扣减计数，离线或检查失败时清零误报并保留离线错误态。
 - [x] 通过轻量 `pendingPluginsIntent` 意图桥扩展应用面板直达路由（未增大 `store.tsx` 行数），支持从侧边栏一键打开「应用」弹窗并自动落到「可更新」筛选、直达指定应用详情，或直接唤起 `BatchUpgrade` 批量更新确认弹窗。

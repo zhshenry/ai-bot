@@ -29,6 +29,7 @@ export interface SettingsContext {
   environments: boolean;
   installations: boolean;
   skills: boolean;
+  intelligentUi?: boolean;
   /** this place's server answers with a storage report (a Cloud home), read only by an owner or admin */
   storage?: boolean;
 
@@ -49,6 +50,7 @@ const notClient = (ctx: SettingsContext) => !ctx.client;
 const browserAdmin = (ctx: SettingsContext) => !ctx.desktop && ctx.admin;
 /** What only an admin can use: a team's member isn't offered it at all (the installation's AI, desktops, data). */
 const adminPage = (ctx: SettingsContext) => !ctx.client && !(ctx.team && !ctx.admin);
+export const canConfigureIntelligentUi = (ctx: SettingsContext) => !ctx.client && !ctx.team && !ctx.cloud && ctx.intelligentUi !== undefined;
 
 export const SETTINGS_PAGES: readonly SettingsPage[] = [
   { id: "app", owner: "app", labelKey: "settings.page.general", icon: Sliders, when: () => true,
@@ -139,7 +141,7 @@ export function resolveSettingsTarget(requested: AppSettingsSection, ctx: Settin
 /** A context with every page showing (Advanced mode), for tests and previews to narrow down. */
 export const fullContext = (over: Partial<SettingsContext> = {}): SettingsContext => ({
   desktop: true, here: true, home: true, cloud: false, team: false, client: false, admin: true, places: false, plan: true,
-  organization: false, environments: true, installations: false, skills: false, savedSteps: true, ...over,
+  organization: false, environments: true, installations: false, skills: false, savedSteps: true, intelligentUi: false, ...over,
 });
 
 /** One row, section or page search can open. `label` beats `labelKey` where the name is not a string of the app's. */
@@ -195,7 +197,9 @@ export const SETTINGS_INDEX: readonly SettingsIndexEntry[] = [
   { id: "share-learned-skills", page: "beta", anchor: "early", labelKey: "settings.experimental.shareSkills", when: (ctx) => ctx.skills, synonyms: ["share learned skills", "共享技能", "共享学到的技能"] },
   { id: "browser", page: "desktops", anchor: "browser", labelKey: "settings.experimental.browser", synonyms: ["browser", "profiles", "browser profiles", "open sites", "new browser"] },
   { id: "browser-proxy", page: "desktops", anchor: "browser-proxy", labelKey: "settings.browser.proxy", synonyms: ["socks5", "proxy", "代理", "SOCKS5 代理"] },
+  { id: "intelligent-ui", page: "beta", anchor: "intelligent-ui", labelKey: "settings.experimental.intelligentUi", sectionKey: "settings.experimental.chatSection", when: canConfigureIntelligentUi, synonyms: ["intelligent ui", "interactive cards", "interactive replies", "智能 ui", "智能ui", "智能交互", "交互卡片"] },
   { id: "browser-engine", page: "beta", anchor: "new-browser", labelKey: "settings.experimental.newBrowser", when: adminPage, synonyms: ["chrome driver", "browser engine", "agent-browser", "浏览器控制引擎"] },
+  { id: "enhanced-web", page: "beta", anchor: "new-browser", labelKey: "settings.experimental.enhancedWeb", when: adminPage, synonyms: ["web connector", "网页版", "开放式 Web"] },
   { id: "desktop-kinds", page: "desktops", anchor: "desktops", labelKey: "settings.desktops.title", topFor: ["private desktop", "sandbox", "docker", "podman", "container", "vps", "own server"], synonyms: ["cloud desktops", "desktop", "vm"] },
   { id: "saved-steps", page: "desktops", anchor: "automation", labelKey: "settings.savedSteps.title", when: (ctx) => ctx.savedSteps === true, synonyms: ["repeat", "saved steps", "without ai"] },
   { id: "vault", page: "vault", labelKey: "settings.section.vault", topFor: ["password", "passwords", "login", "logins"], synonyms: ["secrets", "2fa", "totp"] },

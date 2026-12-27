@@ -16,6 +16,7 @@ import { acpEdit, managePiHistory, nativeHistoryActions, type AcpHistoryQuery } 
 import { readNativeFiles } from "./native-conversation-files.ts";
 import { nativeCliConfig } from "./native-cli-config.ts";
 import { nativeCliEnvironment } from "./native-cli-environment.ts";
+import { historyProfile, type HistoryProfile } from "./native-history-profile.ts";
 import { controlGrokCli } from "./grok-cli-control.ts";
 import { controlHermesCli } from "./hermes-cli-control.ts";
 import { assertDshHostNotAttached, controlLiveCli } from "./native-live-control.ts";
@@ -38,6 +39,7 @@ export interface NativeCliAppsOptions {
 export const nativeWarmOptions = { warmDrivers: new Set<string>(NATIVE_APPS.map(app => app.driverKind)), warmIdleMs: 60_000 };
 
 export interface NativeCliApps {
+  historyProfile?(id: string, botId: string, choice?: HistoryProfile): HistoryProfile | undefined;
   openChat?(application: string, botId: string, threadId: string, signal: AbortSignal): Promise<boolean>;
   historyAction?(id: string, threadId: string, action: "fork" | "compact" | "rename", parent: SendTurnInput, signal: AbortSignal, title?: string): Promise<{ status: string; threadId: string }>;
   captureSource?(id: string): (() => boolean) | undefined;
@@ -73,7 +75,7 @@ export function createNativeCliApps(
   const offConnectionChange = onLocalConnectionChange((changedId) => {
     void warmPool.evictInstance(changedId);
   });
-  const connected = (id: string) => {
+  const connected = (id: string, botId?: string) => {
     const definition = NATIVE_APPS.find(cli => cli.instanceId === id);
     if (!definition) throw new Error("Choose a registered CLI application and provide its task.");
     const entry = configs()[id], driver = entry && driverFor(entry.driver);
@@ -81,9 +83,10 @@ export function createNativeCliApps(
     const input = { instanceId: id, displayName: definition.name, environment: entry.environment ?? {}, enabled: true,
       nativeConfig: true, config: driver.decodeConfig(entry.config) } as DriverCreateInput<{ cli: string }>;
     input.config = { ...input.config, cli: nativeAppPrograms(definition, input.config.cli, input.environment)[0] ?? "" };
+    if (botId) input.environment = historyProfile(id, botId, input.config.cli, input.environment)?.environment() ?? input.environment;
     return { definition, driver, input };
   };
-  const capture = (id: string, input: DriverCreateInput<{ cli: string }>) => {
+  const capture = (id: string, input: DriverCreateInput<{ cli: string }>, botId?: string) => {
     const valid = localConnectorGuard(id, "session");
     const environment = JSON.stringify(input.environment);
     const program = input.config.cli;
@@ -92,7 +95,7 @@ export function createNativeCliApps(
       if (revoked || !valid()) return false;
       if (eventType === "content.delta") return true;
       try {
-        const current = connected(id).input;
+        const current = connected(id, botId).input;
         revoked = current.config.cli !== program || JSON.stringify(current.environment) !== environment;
       } catch { revoked = true; }
       return !revoked;
@@ -106,7 +109,7 @@ export function createNativeCliApps(
   };
   const native = async (id: string, parent: SendTurnInput, signal: AbortSignal, query?: NativeConversationQuery) => {
     if (parent.guestConfined || !parent.botId) throw new Error("Native conversations require a local Bot identity outside a confined guest turn.");
-    const { definition, driver, input } = connected(id);
+    const { definition, driver, input } = connected(id, parent.botId);
     const instance = await createNativeCliInstance(input, driver, driverFor);
     try {
       const home = instance.nativeConfig?.().directory;
@@ -136,6 +139,11 @@ export function createNativeCliApps(
     } finally { await instance.dispose(); }
   };
   const apps: Required<NativeCliApps> = {
+    historyProfile(id, botId, choice) {
+      if (id !== "hermes" && id !== "qoder-cn") return;
+      const { input } = connected(id);
+      return historyProfile(id, botId, input.config.cli, input.environment)?.select(choice);
+    },
     async openChat(id, botId, threadId, signal) {
       const desktop = desktopApps?.();
       const valid = localConnectorGuard(id, "session");
@@ -147,8 +155,8 @@ export function createNativeCliApps(
           (id==="pi" ? !isAbsolute(threadId) || !threadId.endsWith(".jsonl") : ["grok","hermes","workbuddy-code","trae-cn"].includes(id) ?
             !/^[a-z0-9_.:@/-]{1,512}$/i.test(threadId) : !/^[a-z0-9_-]{1,128}$/i.test(threadId))) throw new Error("Conversation action unavailable.");
       if (["pi","grok","hermes","workbuddy-code","trae-cn"].includes(id)) {
-        const {driver,input}=connected(id);
-        const valid=capture(id,input);
+        const {driver,input}=connected(id,parent.botId);
+        const valid=capture(id,input,parent.botId);
         const instance=await createNativeCliInstance(input,driver,driverFor);
         try {
           const home=instance.nativeConfig?.().directory;
@@ -232,12 +240,12 @@ export function createNativeCliApps(
       if (parent.guestConfined || !parent.botId || !permitsCliSessionAction(parent.toolScope, query.application, query.action)) throw new Error("This Bot does not have permission for this session action.");
       const desktop = desktopApps?.();
       if (desktop?.list().some(app => app.id === query.application) && desktop.control) return desktop.control(query, parent, signal, approve);
-      const { input } = connected(query.application);
+      const { input } = connected(query.application, parent.botId);
       if (!input.config.cli) throw new Error("The connected CLI executable could not be found.");
       const current = () => {
         signal.throwIfAborted();
         if (!valid()) throw new Error("The selected connection changed before dispatch.");
-        const connection = connected(query.application).input;
+        const connection = connected(query.application, parent.botId).input;
         if (input.config.cli !== connection.config.cli || JSON.stringify(input.environment) !== JSON.stringify(connection.environment)) throw new Error("The CLI connection changed. Select the target again.");
         return connection.environment;
       };
@@ -291,7 +299,7 @@ export function createNativeCliApps(
           const source = nativeConversationSource(home);
           const assertCurrent = () => {
             if (nativeConversationSource(nativeCliConfig(kind, nativeCliEnvironment(current())).directory) !== source
-              || JSON.stringify(input.environment) !== JSON.stringify(connected(query.application).input.environment)) throw new Error("The CLI connection or profile changed. Read the original source again.");
+              || JSON.stringify(input.environment) !== JSON.stringify(connected(query.application, parent.botId).input.environment)) throw new Error("The CLI connection or profile changed. Read the original source again.");
           };
           result = await (query.application === "pi" || query.application === "deepseek" ? controlLiveCli({ ...base, home, assertCurrent }, query, approve)
             : query.application === "hermes" ? controlHermesCli({ ...base, home, assertCurrent }, query, approve)
@@ -384,8 +392,8 @@ export function createNativeCliApps(
       if (desktop?.list().some(app => app.id === id)) return desktop.run(id, task, parent, signal, answer, settled, activity, conversation);
       if (parent.guestConfined) throw new Error("CLI applications cannot run in a confined guest turn.");
       if (!task.trim()) throw new Error("Choose a registered CLI application and provide its task.");
-      const { definition, driver, input } = connected(id);
-      const valid = capture(id, input);
+      const { definition, driver, input } = connected(id, parent.botId);
+      const valid = capture(id, input, parent.botId);
       const creating = conversation?.create === true;
       if (creating && conversation.threadId || conversation?.projectPath && !creating) throw new Error("Choose either a new native conversation or a bound existing conversation.");
       let project: string | undefined;
@@ -546,7 +554,7 @@ export function createNativeCliApps(
           }
         });
         signal.addEventListener("abort", abort, { once: true });
-        const current = connected(id);
+        const current = connected(id, parent.botId);
         if (current.input.config.cli !== input.config.cli || (nativeThread && codexConversationSource(current.input.environment) !== nativeSource)) throw new Error("The CLI connection changed before dispatch. Check the selected source and try again.");
         if ((otherThread || creating) && JSON.stringify(current.input.environment) !== environmentBefore) throw new Error("The native connection environment changed before continuation.");
         if (otherThread && (!instance.nativeConfig || nativeConversationSource(instance.nativeConfig().directory) !== nativeSource)) throw new Error("The native history source changed before continuation.");
@@ -602,7 +610,7 @@ export function createNativeCliApps(
         const stillSameConfig = (() => {
           if (!useWarm || !keepWarm || !valid()) return false;
           try {
-            const after = connected(id).input;
+            const after = connected(id, parent.botId).input;
             return after.config.cli === input.config.cli && JSON.stringify(after.environment) === environmentBefore;
           } catch { return false; }
         })();

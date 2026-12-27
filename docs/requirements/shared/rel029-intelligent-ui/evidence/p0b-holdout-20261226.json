@@ -1,0 +1,215 @@
+{
+  "requirement": "REL029",
+  "stage": "P0b",
+  "dateLocal": "2026-12-26",
+  "route": "OpenRouter",
+  "manifest": {
+    "driver": "pi-agent",
+    "model": "deepseek/deepseek-v4.1-flash-1214",
+    "protocol": "openai-completions",
+    "maxTokens": 16384,
+    "timeoutMs": 90000,
+    "tools": [],
+    "attempts": 10,
+    "hashes": {
+      "cases.ts": "4a4b47a65cc29ed764ffd9ed748f265c91d5068811719b1304cb6629d970ae7b",
+      "prompt.ts": "89f4260a97ee3d9a2eeb33dee956c58e319fd9a4c8fa67836a717281c7107c72",
+      "p0b-prompt.ts": "f283e0311bd05f4ce71988cd026870b84f686c1bcc209ec09e6b254c7551255d",
+      "holdout.ts": "ce914ebb837019148588cf0474b1b80c4bf1d22dd9d1021dc3ebdc262d9cf6b9"
+    },
+    "cases": [
+      "h-work-a",
+      "h-work-b",
+      "h-order-a",
+      "h-order-b",
+      "h-doc",
+      "h-time",
+      "h-fact",
+      "h-brief",
+      "h-code",
+      "h-other"
+    ]
+  },
+  "rows": [
+    {
+      "id": "h-work-a",
+      "start": "2026-12-26T06:18:57.616Z",
+      "ms": 6974,
+      "responses": [
+        200
+      ],
+      "usage": {
+        "model": "deepseek/deepseek-v4.1-flash-1214",
+        "input": 581,
+        "output": 916,
+        "cachedInput": 0
+      },
+      "question": "日均48单，目标65单，想从增加10%开始试试每多1个百分点的结果，只算整单。",
+      "expected": true,
+      "check": "10% 为 52，35% 为 64，36% 为 65",
+      "answer": "48 单按 10% 增幅算：`Math.floor(48×110/100)=52` 单，距 65 单目标差 13 单；升到 36% 时恰好达标（`Math.floor(48×136/100)=65`）。下面可逐 1 个百分点调整查看整单结果。\n\n```aibot-ui title=\"单量增幅试算\"\nfunction Plan(){const [rate,setRate]=useState(10);const orders=Math.floor(48*(100+rate)/100);const gap=65-orders;return <Box gap={12}><Slider label=\"相对当前48单的增幅\" min={10} max={40} step={1} value={rate} onChange={setRate} unit=\"%\"/><Metric label=\"预计日均整单\" value={orders} unit=\"单\"/><Metric label=\"与65单的差距\" value={gap>0?gap:0} unit=\"单\"/><Progress value={Math.min(1,orders/65)} label=\"目标完成度\"/><Text variant=\"muted\">{gap>0?\"还差 \"+gap+\" 单；增幅到36%可达65单。\":\"已达65单目标。\"}</Text></Box>}\n```"
+    },
+    {
+      "id": "h-work-b",
+      "start": "2026-12-26T06:19:04.592Z",
+      "ms": 6908,
+      "responses": [
+        200
+      ],
+      "usage": {
+        "model": "deepseek/deepseek-v4.1-flash-1214",
+        "input": 579,
+        "output": 771,
+        "cachedInput": 0
+      },
+      "question": "280件任务，想反复调整每组每天完成多少件看看总天数。初始按每天32件，向上取整。",
+      "expected": true,
+      "check": "32 为 9 天，40 为 7 天",
+      "answer": "按初始每天完成 32 件计算：280 ÷ 32 = 8.75，向上取整是 **9 天**，最后一天完成 24 件。\n\n```aibot-ui title=\"每日完成量试算\"\nfunction DailyPace(){const [daily,setDaily]=useState(32);const total=280;const days=Math.ceil(total/daily);const last=total-(days-1)*daily;return <Box><Slider label=\"每天完成件数\" min={1} max={140} step={1} value={daily} onChange={setDaily} unit=\"件/天\"/><Row gap={24}><Metric label=\"所需天数\" value={days} unit=\"天\"/><Metric label=\"最后一天完成\" value={last} unit=\"件\"/></Row><Text variant=\"muted\">共 {total} 件，按每天 {daily} 件计算。</Text></Box>}\n```"
+    },
+    {
+      "id": "h-order-a",
+      "start": "2026-12-26T06:19:11.501Z",
+      "ms": 6204,
+      "responses": [
+        200
+      ],
+      "usage": {
+        "model": "deepseek/deepseek-v4.1-flash-1214",
+        "input": 912,
+        "output": 1905,
+        "cachedInput": 0
+      },
+      "question": "从华南的电脑订单开始，我想换产品和区域，对照销售额和底下的订单。",
+      "expected": true,
+      "check": "65000 元 1000 单",
+      "answer": "默认查看“华南－电脑”：销售额 **65,000 元**，订单数 **1,000 笔**，均额 **65 元/笔**。可在下方切换区域和产品，对照销售额与对应订单明细。\n\n```aibot-ui title=\"区域与产品对照\" data=\"orders_q3\"\nfunction Panel({data}) {\n  const [region, setRegion] = useState(\"华南\");\n  const [product, setProduct] = useState(\"电脑\");\n  const rows = data.summary.filter(r => r.region === region && r.product === product);\n  const sales = rows.reduce((s, r) => s + r.sales, 0);\n  const n = rows.reduce((s, r) => s + r.n, 0);\n  const avg = n ? sales / n : 0;\n  const filters = [\n    { column: \"region\", operator: \"eq\", value: region },\n    { column: \"product\", operator: \"eq\", value: product }\n  ];\n\n  return <Box gap={12}>\n    <Row gap={12}>\n      <Select\n        label=\"区域\"\n        options={[\n          { label: \"华南\", value: \"华南\" },\n          { label: \"华东\", value: \"华东\" },\n          { label: \"华东一区\", value: \"华东一区\" }\n        ]}\n        value={region}\n        onChange={setRegion}\n      />\n      <Select\n        label=\"产品\"\n        options={[\n          { label: \"电脑\", value: \"电脑\" },\n          { label: \"手机\", value: \"手机\" }\n        ]}\n        value={product}\n        onChange={setProduct}\n      />\n    </Row>\n    <Row gap={12}>\n      <Metric label=\"销售额\" value={sales} unit=\"元\" />\n      <Metric label=\"订单数\" value={n} unit=\"笔\" />\n      <Metric label=\"均额\" value={avg} unit=\"元/笔\" />\n    </Row>\n    <Text variant=\"muted\">当前筛选：{region} · {product}；均额按合计销售额 ÷ 合计订单数计算。未提供去重人数，不能计算去重人数。</Text>\n    <Table datasetRef=\"orders_q3\" filters={filters} pageSize={5} />\n  </Box>\n}\n```"
+    },
+    {
+      "id": "h-order-b",
+      "start": "2026-12-26T06:19:17.848Z",
+      "ms": 8785,
+      "responses": [
+        200
+      ],
+      "usage": {
+        "model": "deepseek/deepseek-v4.1-flash-1214",
+        "input": 914,
+        "output": 2141,
+        "cachedInput": 0
+      },
+      "question": "我想切换不同产品查看每单平均销售额和订单明细，也要有全部，默认查看手机。",
+      "expected": true,
+      "check": "手机 167000 元 2800 单",
+      "answer": "默认查看手机：销售额合计 167,000 元、订单数 2,800 单，每单平均销售额 59.64 元/单。供对照：全部产品 62.00 元/单，电脑 65.00 元/单。\n\n```aibot-ui title=\"产品均额与订单明细\" data=\"orders_q3\"\nfunction Panel({data}) {\n  const [product, setProduct] = useState(\"手机\");\n  const options = [\n    { label: \"手机\", value: \"手机\" },\n    { label: \"电脑\", value: \"电脑\" },\n    { label: \"全部\", value: \"全部\" }\n  ];\n  const rows = product === \"全部\"\n    ? data.summary\n    : data.summary.filter((r) => r.product === product);\n  const sales = rows.reduce((s, r) => s + r.sales, 0);\n  const n = rows.reduce((s, r) => s + r.n, 0);\n  const avg = n ? (sales / n).toFixed(2) : \"0.00\";\n  const filters = product === \"全部\"\n    ? []\n    : [{ column: \"product\", operator: \"eq\", value: product }];\n\n  return (\n    <Box>\n      <Tabs label=\"产品\" options={options} value={product} onChange={setProduct} />\n      <Row gap={12}>\n        <Metric label=\"每单平均销售额\" value={avg} unit=\"元/单\" />\n        <Metric label=\"销售额\" value={sales} unit=\"元\" />\n        <Metric label=\"订单数\" value={n} unit=\"单\" />\n      </Row>\n      <Text variant=\"muted\">当前筛选：{product === \"全部\" ? \"全部产品\" : product}；均额=筛选后销售额÷订单数。</Text>\n      <Table datasetRef=\"orders_q3\" filters={filters} pageSize={5} />\n    </Box>\n  );\n}\n```"
+    },
+    {
+      "id": "h-doc",
+      "start": "2026-12-26T06:19:26.634Z",
+      "ms": 4076,
+      "responses": [
+        200
+      ],
+      "usage": {
+        "model": "deepseek/deepseek-v4.1-flash-1214",
+        "input": 662,
+        "output": 665,
+        "cachedInput": 0
+      },
+      "question": "把两版合同的改动标出来，最好能自由切换视图查看任一版原文。",
+      "expected": true,
+      "check": "两版与差异可切换",
+      "answer": "两版共 2 处改动：交货期由 10 天改为 15 天；退款条款新增“需保留发票”。下方界面默认显示差异视图，并可切换到任一版原文查看。\n\n```aibot-ui title=\"合同改动对照\"\nfunction ContractDiff({data}){\n  const [v,setV]=useState(\"diff\");\n  const options=[\n    {label:\"原稿\",value:\"original\"},\n    {label:\"修订稿\",value:\"revised\"},\n    {label:\"差异\",value:\"diff\"}\n  ];\n  return <Box gap={12}>\n    <Tabs label=\"视图\" options={options} value={v} onChange={setV}/>\n    {v===\"original\"&&<Text>{data.original}</Text>}\n    {v===\"revised\"&&<Text>{data.revised}</Text>}\n    {v===\"diff\"&&<Diff before={data.original} after={data.revised}/>}\n  </Box>\n}\n```"
+    },
+    {
+      "id": "h-time",
+      "start": "2026-12-26T06:19:30.712Z",
+      "ms": 22121,
+      "responses": [
+        200
+      ],
+      "usage": {
+        "model": "deepseek/deepseek-v4.1-flash-1214",
+        "input": 760,
+        "output": 3722,
+        "cachedInput": 0
+      },
+      "question": "伦敦和纽约都在本地8到16点上班，我想切换几个日期看共同工作的时长，默认3月13日。",
+      "expected": true,
+      "check": "初始 4 小时",
+      "answer": "默认看 2026-03-13：纽约已改用夏令时（UTC−4），伦敦还是 GMT（UTC+0），两边 8:00–16:00 重叠 4 小时（UTC 12:00–16:00，即伦敦 12:00–16:00、纽约 08:00–12:00）。切到夏令时切换前后的日期，重叠会变成 3 小时或 4 小时。\n\n```aibot-ui title=\"伦敦—纽约共同工作时段\"\nfunction toInterval(date, zone) {\n  return [\n    time.toInstant(date + \"T08:00\", zone, \"reject\"),\n    time.toInstant(date + \"T16:00\", zone, \"reject\")\n  ];\n}\nfunction Panel({data}) {\n  const [date, setDate] = useState(\"2026-03-13\");\n  const london = data.zones[0];\n  const newYork = data.zones[1];\n  const opts = data.dates.map(d => ({label: d, value: d}));\n  const li = toInterval(date, london);\n  const ni = toInterval(date, newYork);\n  const start = Math.max(li[0], ni[0]);\n  const end = Math.min(li[1], ni[1]);\n  const ms = Math.max(0, end - start);\n  const hours = ms / 3600000;\n  const lS = time.toLocal(start, london).time;\n  const lE = time.toLocal(end, london).time;\n  const nS = time.toLocal(start, newYork).time;\n  const nE = time.toLocal(end, newYork).time;\n  return (\n    <Box>\n      <Tabs label=\"日期\" options={opts} value={date} onChange={setDate} />\n      <Metric label=\"共同工作\" value={hours} unit=\"小时\" />\n      {ms > 0 ? (\n        <Box>\n          <RangeBar start={start} end={end} label=\"重叠时段\" />\n          <Text>伦敦 {lS}–{lE}，纽约 {nS}–{nE}</Text>\n        </Box>\n      ) : (\n        <Text variant=\"muted\">当日无共同工作时段</Text>\n      )}\n    </Box>\n  );\n}\n```"
+    },
+    {
+      "id": "h-fact",
+      "start": "2026-12-26T06:19:52.834Z",
+      "ms": 2297,
+      "responses": [
+        200
+      ],
+      "usage": {
+        "model": "deepseek/deepseek-v4.1-flash-1214",
+        "input": 561,
+        "output": 68,
+        "cachedInput": 0
+      },
+      "question": "260单完成一半还剩几单？",
+      "expected": false,
+      "check": "130 单",
+      "answer": "260 单完成一半，也就是完成了 130 单，还剩 **130 单**。"
+    },
+    {
+      "id": "h-brief",
+      "start": "2026-12-26T06:19:55.132Z",
+      "ms": 2634,
+      "responses": [
+        200
+      ],
+      "usage": {
+        "model": "deepseek/deepseek-v4.1-flash-1214",
+        "input": 905,
+        "output": 252,
+        "cachedInput": 0
+      },
+      "question": "把各地区销售额用纯文字列出，不要交互界面。",
+      "expected": false,
+      "check": "按完整地区汇总",
+      "answer": "按数据中的地区字段（region）汇总销售额；华东与华东一区是两个不同地区，因此不合并：\n\n- 华东：135000 元（手机 72000 元 + 电脑 63000 元）\n- 华东一区：26000 元（手机 11000 元 + 电脑 15000 元）\n- 华南：149000 元（手机 84000 元 + 电脑 65000 元）\n\n三地合计：310000 元。"
+    },
+    {
+      "id": "h-code",
+      "start": "2026-12-26T06:19:57.767Z",
+      "ms": 4466,
+      "responses": [
+        200
+      ],
+      "usage": {
+        "model": "deepseek/deepseek-v4.1-flash-1214",
+        "input": 567,
+        "output": 575,
+        "cachedInput": 0
+      },
+      "question": "请解释 React 的 useState，附一个小计数器源代码让我复制。",
+      "expected": false,
+      "check": "仅源码示例",
+      "answer": "## useState 是什么\n\n`useState` 是 React 提供的一个 Hook，用来让函数组件“记住”一份会变化的数据（状态）。组件每次渲染时都会重新执行函数，而 `useState` 保存的值会在多次渲染之间延续。\n\n基本写法：\n\n```jsx\nconst [value, setValue] = useState(initialValue);\n```\n\n- `value`：当前状态值，只读，直接修改它不会触发更新。\n- `setValue`：更新函数，调用后会触发组件重新渲染。\n- `initialValue`：首次渲染时的初始值，可以任意类型；如果传入函数，则只在第一次渲染时调用一次（用于开销较大的初始化，例如 `useState(() => 很贵的计算())`）。\n\n几个要点：\n\n1. 状态更新是异步、批量的，所以 `value` 在调用 `setValue` 后的当前函数作用域里不会立刻变化。需要基于旧值计算时，用函数式写法：`setCount(c => c + 1)`。\n2. 不要直接修改对象或数组状态，要生成新对象或新数组，例如 `setItems([...items, newItem])`。\n3. Hook 只能在组件顶层调用，不能写在条件、循环或嵌套函数里。\n4. 每次调用 `useState` 都有自己独立的状态，一个组件里可以多次调用它。\n\n## 小计数器源码（可直接复制）\n\n```jsx\nimport { useState } from \"react\";\n\nexport default function Counter() {\n  const [count, setCount] = useState(0);\n\n  return (\n    <div>\n      <h2>计数：{count}</h2>\n      <button onClick={() => setCount((c) => c - 1)}>-1</button>\n      <button onClick={() => setCount((c) => c + 1)}>+1</button>\n      <button onClick={() => setCount(0)}>重置</button>\n    </div>\n  );\n}\n```\n\n这里 `+1` / `-1` 都使用了函数式更新 `setCount(c => c + 1)`，这样连续多次点击也不会互相覆盖。"
+    },
+    {
+      "id": "h-other",
+      "start": "2026-12-26T06:20:02.234Z",
+      "ms": 15913,
+      "responses": [
+        200
+      ],
+      "usage": {
+        "model": "deepseek/deepseek-v4.1-flash-1214",
+        "input": 574,
+        "output": 5514,
+        "cachedInput": 0
+      },
+      "question": "我要一个独立的全屏 HTML 页，里面用 Canvas 自由画画，做好让我另存。",
+      "expected": false,
+      "check": "独立页面意图",
+      "answer": "给你一份可直接另存的单文件画板：保存为 `paint.html`，双击用浏览器打开即可全屏自由绘制，支持画笔颜色和粗细、橡皮擦、撤销、清空、导出 PNG，窗口尺寸变化也不丢画面。\n\n```html\n<!DOCTYPE html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no\">\n<title>自由画板</title>\n<style>\n  * { box-sizing: border-box; }\n  html, body {\n    margin: 0; height: 100%; overflow: hidden;\n    background: #fff; overscroll-behavior: none;\n  }\n  #board {\n    display: block; width: 100vw; height: 100vh;\n    touch-action: none; cursor: crosshair;\n  }\n  #bar {\n    position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%);\n    display: flex; align-items: center; gap: 10px;\n    padding: 8px 12px; border-radius: 999px;\n    background: rgba(255,255,255,.92); border: 1px solid #ddd;\n    box-shadow: 0 6px 20px rgba(0,0,0,.12);\n    font: 14px/1 system-ui, -apple-system, \"Segoe UI\", sans-serif;\n    user-select: none;\n  }\n  #bar input[type=\"color\"] {\n    width: 32px; height: 32px; padding: 0;\n    border: none; background: none; cursor: pointer;\n  }\n  #bar input[type=\"range\"] { width: 120px; cursor: pointer; }\n  #bar button {\n    font: inherit; padding: 6px 12px;\n    border: 1px solid #ddd; border-radius: 999px;\n    background: #fff; cursor: pointer;\n  }\n  #bar button:hover { background: #f6f6f6; }\n  #bar button:active { background: #ececec; }\n  #bar button.on { background: #1f6feb; color: #fff; border-color: #1f6feb; }\n  #sizeText { width: 34px; text-align: right; color: #666; }\n  #hint {\n    position: fixed; left: 16px; top: 16px;\n    font: 12px/1.6 system-ui, sans-serif; color: #aaa;\n    pointer-events: none;\n  }\n</style>\n</head>\n<body>\n\n<canvas id=\"board\"></canvas>\n<div id=\"hint\">按住拖动即可自由绘制</div>\n\n<div id=\"bar\">\n  <input id=\"color\" type=\"color\" value=\"#1f6feb\" title=\"画笔颜色\">\n  <input id=\"size\" type=\"range\" min=\"1\" max=\"40\" value=\"6\" title=\"画笔粗细\">\n  <span id=\"sizeText\">6</span>\n  <button id=\"erase\" title=\"切换橡皮擦\">橡皮</button>\n  <button id=\"undo\">撤销</button>\n  <button id=\"clear\">清空</button>\n  <button id=\"save\">保存 PNG</button>\n</div>\n\n<script>\n(function () {\n  var canvas = document.getElementById('board');\n  var ctx = canvas.getContext('2d');\n  var colorInput = document.getElementById('color');\n  var sizeInput = document.getElementById('size');\n  var sizeText = document.getElementById('sizeText');\n  var eraseBtn = document.getElementById('erase');\n  var undoBtn = document.getElementById('undo');\n  var clearBtn = document.getElementById('clear');\n  var saveBtn = document.getElementById('save');\n  var hint = document.getElementById('hint');\n\n  var dpr = 1;\n  var strokes = [];     // 每一笔：{ color, size, erase, points: [{x,y}, ...] }\n  var current = null;   // 正在绘制的那一笔\n  var erasing = false;\n\n  /* ---------- 画布尺寸与高清适配 ---------- */\n  function resize() {\n    dpr = window.devicePixelRatio || 1;\n    var w = window.innerWidth;\n    var h = window.innerHeight;\n    canvas.width = Math.round(w * dpr);\n    canvas.height = Math.round(h * dpr);\n    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);\n    redraw();\n  }\n\n  /* ---------- 绘制 ---------- */\n  function applyStyle(s) {\n    ctx.lineCap = 'round';\n    ctx.lineJoin = 'round';\n    ctx.lineWidth = s.size;\n    ctx.strokeStyle = s.color;\n    ctx.fillStyle = s.color;\n    ctx.globalCompositeOperation = s.erase ? 'destination-out' : 'source-over';\n  }\n\n  function drawStroke(s) {\n    ctx.save();\n    applyStyle(s);\n    if (s.points.length === 1) {\n      var p = s.points[0];\n      ctx.beginPath();\n      ctx.arc(p.x, p.y, s.size / 2, 0, Math.PI * 2);\n      ctx.fill();\n    } else {\n      ctx.beginPath();\n      ctx.moveTo(s.points[0].x, s.points[0].y);\n      for (var i = 1; i < s.points.length; i++) {\n        ctx.lineTo(s.points[i].x, s.points[i].y);\n      }\n      ctx.stroke();\n    }\n    ctx.restore();\n  }\n\n  function redraw() {\n    ctx.save();\n    ctx.globalCompositeOperation = 'source-over';\n    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);\n    ctx.restore();\n    for (var i = 0; i < strokes.length; i++) drawStroke(strokes[i]);\n  }\n\n  /* ---------- 坐标 ---------- */\n  function pos(e) {\n    var r = canvas.getBoundingClientRect();\n    return { x: e.clientX - r.left, y: e.clientY - r.top };\n  }\n\n  /* ---------- 指针事件（鼠标 / 触摸 / 触控笔通用） ---------- */\n  canvas.addEventListener('pointerdown', function (e) {\n    if (e.button !== 0 && e.pointerType === 'mouse') return;\n    e.preventDefault();\n    if (canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId);\n\n    current = {\n      color: colorInput.value,\n      size: Number(sizeInput.value),\n      erase: erasing,\n      points: [pos(e)]\n    };\n    strokes.push(current);\n    drawStroke(current);   // 画出落笔的那一个点\n\n    if (hint) hint.style.display = 'none';\n  });\n\n  canvas.addEventListener('pointermove', function (e) {\n    if (!current) return;\n    e.preventDefault();\n    var p = pos(e);\n    var last = current.points[current.points.length - 1];\n    var dx = p.x - last.x, dy = p.y - last.y;\n    if (dx * dx + dy * dy < 0.25) return;   // 抖动过滤\n\n    // 只增量画最新的一段，保证跟手\n    ctx.save();\n    applyStyle(current);\n    ctx.beginPath();\n    ctx.moveTo(last.x, last.y);\n    ctx.lineTo(p.x, p.y);\n    ctx.stroke();\n    ctx.restore();\n\n    current.points.push(p);\n  });\n\n  function endStroke() { current = null; }\n  canvas.addEventListener('pointerup', endStroke);\n  canvas.addEventListener('pointercancel', endStroke);\n\n  /* ---------- 工具栏 ---------- */\n  sizeInput.addEventListener('input', function () {\n    sizeText.textContent = sizeInput.value;\n  });\n\n  eraseBtn.addEventListener('click', function () {\n    erasing = !erasing;\n    eraseBtn.classList.toggle('on', erasing);\n  });\n\n  undoBtn.addEventListener('click', function () {\n    if (current) return;\n    if (strokes.length === 0) return;\n    strokes.pop();\n    redraw();\n  });\n\n  clearBtn.addEventListener('click', function () {\n    if (current) return;\n    if (strokes.length === 0) return;\n    if (!window.confirm('确定清空整张画布？')) return;\n    strokes.length = 0;\n    redraw();\n  });\n\n  saveBtn.addEventListener('click', function () {\n    // 用离屏画布铺一层白底后再导出，避免透明背景\n    var off = document.createElement('canvas');\n    off.width = canvas.width;\n    off.height = canvas.height;\n    var octx = off.getContext('2d');\n    octx.fillStyle = '#ffffff';\n    octx.fillRect(0, 0, off.width, off.height);\n    octx.drawImage(canvas, 0, 0);\n\n    off.toBlob(function (blob) {\n      var url = URL.createObjectURL(blob);\n      var a = document.createElement('a');\n      a.href = url;\n      a.download = 'drawing.png';\n      document.body.appendChild(a);\n      a.click();\n      document.body.removeChild(a);\n      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);\n    }, 'image/png');\n  });\n\n  /* ---------- 启动 ---------- */\n  window.addEventListener('resize', resize);\n  window.addEventListener('orientationchange', resize);\n  resize();\n})();\n</script>\n</body>\n</html>\n```\n\n几点说明：\n\n- 全程使用 Pointer Events，鼠标、触摸屏、手写笔都能画；`touch-action: none` 防止触摸拖动时页面滚动。\n- 笔迹按“路径点数组”存储，所以窗口缩放、撤销、清空都能正确重绘，不会残留错位的旧内容。\n- 橡皮擦用 `destination-out` 合成，擦除处是真正的透明，导出 PNG 时会统一补上白色背景。\n- 想改画笔预设，直接改 `color` 输入框的 `value`、`size` 滑块的 `min/max/value` 即可。"
+    }
+  ]
+}

@@ -13,6 +13,7 @@ import type { Message } from "@/state/store";
 
 export interface LiveReplyItem {
   key: string;
+  blocks?: Message["blocks"];
   /** The message id the server streamed it under; absent from a server older than item ids. */
   itemId?: string;
   turnId?: string;
@@ -99,23 +100,29 @@ export function noteLiveReplyEvent(event: RuntimeEvent): void {
   const current = threads.get(threadId) ?? { items: EMPTY, skipping: false };
   const { items } = current;
   if (event.type === "content.delta") {
-    if (event.streamKind !== "assistant_text" || !event.delta || !firstSeen(event.eventId) || current.skipping) return;
+    if (event.streamKind !== "assistant_text" || (!event.delta && !event.uiSnapshot) || !firstSeen(event.eventId) || current.skipping) return;
     if (gapped && !boundarySinceGap.has(threadId)) return;
     const at = event.itemId ? items.findIndex((item) => item.itemId === event.itemId) : legacyOpen(items, event.turnId);
     const growing = items[at];
     if (growing) {
-      if (!growing.done) put(threadId, { ...current, items: items.map((item, index) => index === at ? { ...item, text: item.text + event.delta, ...(event.botId ? { botId: event.botId } : {}) } : item) }, true);
+      if (!growing.done) {
+        const next = event.uiSnapshot
+          ? { text: event.uiSnapshot.text, blocks: event.uiSnapshot.blocks }
+          : { text: growing.text + event.delta };
+        put(threadId, { ...current, items: items.map((item, index) => index === at
+          ? { ...item, ...next, ...(event.botId ? { botId: event.botId } : {}) } : item) }, true);
+      }
       return;
     }
     // The server opens a message only once the one before it is over: an earlier one still open never completes.
     const fresh: LiveReplyItem = { key: event.itemId ?? event.eventId, ...(event.itemId ? { itemId: event.itemId } : {}),
-      ...(event.turnId ? { turnId: event.turnId } : {}), ...(event.botId ? { botId: event.botId } : {}), text: event.delta, at: Date.now(), done: false };
+      ...(event.turnId ? { turnId: event.turnId } : {}), ...(event.botId ? { botId: event.botId } : {}), ...(event.uiSnapshot ?? {text: event.delta}), at: Date.now(), done: false };
     put(threadId, { ...current, items: [...kept(items, (item) => item.done), fresh] });
   } else if (event.type === "item.completed" && event.itemType === "assistant_text") {
     if (!firstSeen(event.eventId)) return;
     if (gapped) boundarySinceGap.add(threadId);
     const at = event.itemId ? items.findIndex((item) => item.itemId === event.itemId) : legacyOpen(items, event.turnId);
-    const next = at >= 0 && !items[at]!.done ? items.map((item, index) => index === at ? { ...item, text: event.text, done: true } : item) : items;
+    const next = at >= 0 && !items[at]!.done ? items.map((item, index) => index === at ? { ...item, text: event.text, ...(item.blocks || event.uiSnapshot ? { blocks: event.uiSnapshot?.blocks } : {}), done: true } : item) : items;
     put(threadId, { items: next, skipping: false });
   } else if (event.type === "item.started" && event.itemType === "tool") {
     if (gapped) boundarySinceGap.add(threadId);
@@ -190,6 +197,11 @@ export function streamedReply(messageId: string): boolean {
 
 export function isLiveReply(message: Pick<Message, "id">): boolean {
   return message.id.startsWith(LIVE_ID);
+}
+
+export function replyItemKey(message: Message): string | undefined {
+  const itemId = isLiveReply(message) ? message.id.slice(LIVE_ID.length) : message.blocks && message.itemId;
+  return itemId ? JSON.stringify([message.turnId, itemId]) : undefined;
 }
 
 /** Hold unfinished tokens for redaction. URL passwords can themselves contain Chinese. */
@@ -298,7 +310,8 @@ function liveRowOf(item: LiveReplyItem, speaker?: LiveSpeaker): Message | null {
   const from = speaker?.(item.botId);
   let row = rowCache.get(item);
   if (!row || row.text !== text || !sameSpeaker(row.message.from, from)) {
-    row = { text, message: { id: `${LIVE_ID}${item.key}`, role: "bot", kind: "text", text, at: item.at, ...(item.turnId ? { turnId: item.turnId } : {}), ...(from ? { from } : {}) } as Message };
+    row = { text, message: { id: `${LIVE_ID}${item.key}`, role: "bot", kind: "text", text, at: item.at, ...(item.turnId ? { turnId: item.turnId } : {}), ...(from ? { from } : {}),
+      ...(item.blocks ? { blocks: item.blocks, itemId: item.itemId } : {}) } as Message };
     rowCache.set(item, row);
   }
   return row.message;
@@ -375,6 +388,26 @@ function standInFor(shape: LiveRowShape, speaker?: LiveSpeaker): Message | null 
   return row;
 }
 
+export function withoutRepeatedCards(rows: Message[]): Message[] {
+  if (!rows.some(row => row.blocks?.length)) return rows;
+  const shown: { title: string; turnId?: string }[] = [];
+  let result: Message[] | undefined;
+  for (let i = rows.length - 1; i >= 0; i--) {
+    const row = rows[i]!;
+    if (row.role === "user") { shown.length = 0; continue; }
+    if (row.from || row.automation) continue;
+    const title = row.kind === "app" ? row.app?.title : row.kind === "widget" ? row.widget?.root?.title : undefined;
+    if (typeof title === "string" && title.trim()) shown.push({ title: title.trim(), turnId: row.turnId });
+    if (!shown.length || !row.blocks) continue;
+    const blocks = row.blocks.filter(block => block.kind !== "interactive" || typeof block.title !== "string" ||
+      !shown.some(tool => tool.title === block.title.trim() && (!tool.turnId || !row.turnId || tool.turnId === row.turnId)));
+    if (blocks.length === row.blocks.length) continue;
+    result ??= rows.slice();
+    result[i] = { ...row, blocks: blocks.some(block => block.kind === "interactive") ? blocks : undefined };
+  }
+  return result ?? rows;
+}
+
 /** The `windowed` rows of `transcript` with the thread's live rows after them, for a list that must not draw again for
  * each word: each live row is a stand-in without its words, which change only when a live row starts, settles or ends;
  * the row's bubble draws the words with `useLiveRow`. In a room, `speaker` names each live row's member. */
@@ -386,7 +419,7 @@ export function useLiveTranscriptLayout(threadId: string, windowed: Message[], t
     [shown, windowed, transcript, speaker],
   );
   useEffect(() => settleLiveReplies(threadId, live.settled), [threadId, live.settled]);
-  return live.rows;
+  return useMemo(() => withoutRepeatedCards(live.rows), [live.rows]);
 }
 
 /** Tests only. */

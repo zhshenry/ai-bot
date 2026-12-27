@@ -674,6 +674,7 @@ export type DependencyChecker = (
 ) => DependencyCheckResult | undefined;
 
 export interface AppHostOptions {
+  enhancedWeb?: () => boolean;
   lookupLogin?: (id: string) => import("../../shared/logins.ts").LoginSummary | undefined;
   checkDependency?: DependencyChecker;
 }

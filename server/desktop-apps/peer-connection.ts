@@ -28,9 +28,7 @@ export function createPeerConnection(deps: { id: DesktopPeerId; supported: boole
   const cancelled = new Set<string>();
   const binding = () => {
     if (!existsSync(file)) return;
-    const saved = bindingSchema.parse(JSON.parse(readFileSync(file, "utf8")));
-    if (deps.id === "officeace-desktop" && saved.source?.id === deps.id && saved.onDemand === undefined) saved.onDemand = true;
-    return saved;
+    return bindingSchema.parse(JSON.parse(readFileSync(file, "utf8")));
   };
   let cloudAvailable: boolean | undefined;
   const failed = (reason: DesktopPeerStatus["problem"], revision?: string) => {
@@ -85,11 +83,21 @@ export function createPeerConnection(deps: { id: DesktopPeerId; supported: boole
     return { ...base, state: saved ? "unavailable" : "disconnected", ...(saved || problem ? { problem: problem ?? (changed ? "changed" : "offline") } : {}) };
   };
   const enableOnDemand = () => {
+    if (deps.id === "officeace-desktop") return setOfficeWake(true);
     const saved = registered();
     if (!signin?.configured() && !saved.source) throw new Error("Connect the account first.");
     source();
     writeFileAtomic(file, JSON.stringify({ ...saved, onDemand: true }));
     problem = undefined;
+    return status();
+  };
+  const setOfficeWake = (enabled: boolean) => {
+    if (deps.id !== "officeace-desktop" || pending) throw new Error("OfficeAce connection unavailable.");
+    const saved = registered();
+    if (enabled && (!saved.source || saved.source.id !== deps.id || saved.source.executable !== source().executable || problem === "account" || problem === "login"))
+      throw new Error("Reconnect OfficeAce before enabling automatic launch.");
+    writeFileAtomic(file, JSON.stringify({ ...saved, onDemand: enabled }));
+    if (enabled && problem === "offline") problem = undefined;
     return status();
   };
   const desktopAvailable = () => { const state = status(); return state.connected || state.onDemand === true; };
@@ -109,7 +117,9 @@ export function createPeerConnection(deps: { id: DesktopPeerId; supported: boole
         const previous = binding();
         if (expectedRevision && (registered().revision !== expectedRevision || !previous?.onDemand)) throw new Error("Desktop permission changed.");
         if (previous && previous.account !== value.identity.account) throw new PeerBridgeError("account");
-        const saved = { revision: previous?.revision ?? randomUUID(), host, account: value.identity.account, source: selected, ...(deps.id === "officeace-desktop" || onDemand || previous?.onDemand && previous.host === host ? { onDemand: true } : {}) };
+        const wake = deps.id === "officeace-desktop" ? !previous || previous.host === host && previous.onDemand === true
+          : onDemand || previous?.onDemand && previous.host === host || undefined;
+        const saved = { revision: previous?.revision ?? randomUUID(), host, account: value.identity.account, source: selected, onDemand: wake };
         const old = existsSync(file) ? readFileSync(file) : undefined;
         mkdirSync(deps.dataDir, { recursive: true }); writeFileAtomic(file, JSON.stringify(saved));
         if (!expectedRevision) try {
@@ -182,7 +192,7 @@ export function createPeerConnection(deps: { id: DesktopPeerId; supported: boole
     if (!signin) throw new Error("Connect independent check-in in Apps first.");
     return signin.checkin(period, signal, check);
   };
-  return { id: deps.id, status, start, enableOnDemand, ensure, disconnect, revision, access, checkin, signin,
+  return { id: deps.id, status, start, enableOnDemand, setOfficeWake, ensure, disconnect, revision, access, checkin, signin,
     disconnectSignin: () => { signin?.disconnect(); if (!binding()?.source && !binding()?.onDemand) { if (deps.server() && (!isDesktopPeerServer(deps.server(), deps.id) || !("body" in deps.config.remove(deps.id)))) throw new Error("Connection configuration changed."); if (existsSync(file)) unlinkSync(file); } return signin?.current(); },
     available: (tool: string) => tool.startsWith("APP_CHECKIN_") ? signin?.configured() === true : desktopAvailable(),
     serves: (botId: string) => !!deps.server() && mcpServerServes(deps.server() as { bot?: string }, botId),

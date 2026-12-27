@@ -6,6 +6,13 @@
 
 见[本机应用与连接器升级验收](evidence/rc04.md)。下方复合验收项包含外部客户端、交接或发行要求，只有整项验证后才勾选。
 
+## RC1 后的存量兼容与评审顺序
+
+- [x] 完成[存量兼容复核](evidence/compatibility-review.md)的本地实现与隔离回归。验证原配置恢复、CodeAI 旧身份、果办唤醒偏好、签到任务升级与重装。
+- [ ] 下一候选执行 Windows 全量回归、安装升级和厂商实机验收。
+- [ ] 与用户逐个评审 11 组编程助手的 18 个包，逐组确认能力、工具、授权和技能后实施。
+- [ ] 其余 15 个连接器分批评估，先检查员工助手 WeClaw，企业发布留在内网。
+
 入口：[proposal.md](proposal.md) · 全 11 站技术规格：[spec.md](spec.md) · 高保真原型：[本机 AI 应用订阅额度与原生会话](prototype/local-ai-apps-quota-and-sessions/index.html)
 
 ---

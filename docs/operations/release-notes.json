@@ -1,1582 +1,367 @@
 {
-  "version": "0.4.0-rc.1",
-  "date": "2026-12-27",
-  "tag": "v0.2.4",
-  "base": "a5b7893f6466be42f06633af78807b0b006a3cfe",
+  "version": "0.4.0-rc.2",
+  "date": "2026-12-28",
+  "tag": "v0.4.0-rc.1",
+  "base": "9185e7b062eb1af83a7ebe9154c4ed102df90e61",
   "stable": "v0.2.4",
   "handoffs": [
     {
-      "requirement": "REL028",
-      "scope": "REL028 P1: 能力声明与老应用兼容、三轴状态与账号权限上限、公网6/内网5签名目录防降级与统一自动续签、多Bot按能力B+快照授权与持久化迁移、多账号浏览器分区隔离，以及零主程序代码未知应用(acme-travel)夹具与P0/五轮终审自动化回归",
-      "receiptSha256": "a3fde6606aa3375fd64d7887f8b2f88cf1bc9acaef84786f59afe73d181b5f91",
-      "files": [
-        "docs/standards/connectors.md",
-        "docs/requirements/shared/rel028-app-capability-composition/proposal.md",
-        "docs/requirements/shared/rel028-app-capability-composition/spec.md",
-        "docs/requirements/shared/rel028-app-capability-composition/tasks.md",
-        "docs/requirements/shared/rel028-app-capability-composition/evidence/p0a-browser-spike-20261225.md",
-        "docs/requirements/shared/rel028-app-capability-composition/evidence/p0b-migration-spike-20261225.md",
-        "docs/requirements/shared/rel028-app-capability-composition/evidence/p1-implementation-verification-20261225.md",
-        "docs/requirements/shared/rel028-app-capability-composition/prototype/app-capability-composition/index.html",
-        "shared/app-capabilities.ts",
-        "server/connector-packages/legacy-capabilities.ts",
-        "server/connector-packages/catalog-watermark.ts",
-        "server/connector-packages/app-catalog.ts",
-        "server/connector-packages/download.ts",
-        "server/connector-packages/openx.ts",
-        "server/connector-packages/host.ts",
-        "server/connector-packages/app-host-state.ts",
-        "server/connector-packages/app-host.ts",
-        "server/connector-packages/managed-apps.ts",
-        "server/connector-packages/web.ts",
-        "server/host/browser.ts",
-        "server/index.ts",
-        "scripts/release/connector-apps.ts",
-        "scripts/release/connector-catalog-remote.ts",
-        "scripts/release/connector-catalog-renew.ts",
-        "scripts/release/connector-publish.ts",
-        "scripts/release/preflight.mjs",
-        "server/connector-packages/testing/unknown-app-fixture.ts",
-        "server/connector-packages/p1-capabilities-availability.test.ts",
-        "server/connector-packages/p1-migration-persistence.test.ts",
-        "server/connector-packages/p1-catalog-v4-renewal.test.ts",
-        "server/connector-packages/p1-unknown-app-e2e.test.ts",
-        "server/connector-packages/p1-review-regressions.test.ts",
-        "server/connector-packages/p1-review-round2.test.ts",
-        "server/connector-packages/p1-review-round3.test.ts",
-        "server/connector-packages/p1-review-round4.test.ts",
-        "server/connector-packages/p1-review-round5.test.ts",
-        "server/browser/cdp/p0a-open-web-isolation.test.ts"
-      ],
-      "releaseNotes": {
-        "items": [
-          {
-            "category": "重要调整",
-            "text": "应用连接架构升级。现在可以为每个 Bot 分别选择应用账号和允许的操作。",
-            "impact": "保留原有连接和仍有效的授权。新增或扩大权限的操作需要你确认后才能使用。"
-          }
-        ]
-      }
-    },
-    {
-      "requirement": "REL028",
-      "scope": "REL028 P2 应用能力调度、账号会话锁定、按需加载与托管技能。包含未提交到 HEAD 的 REL028 P1 运行依赖与测试。共享文件仅涉及本需求的调用、界面文档和预检选测，其他需求各自交接。 P2 终审后共用文件含 P3 至 P5，独立验收记录保留，当前按同一工作区源码分项交接。",
-      "receiptSha256": "3f9a1c9c9332bbcde9bf397807d3a9e5f246273e0dd94b7121d20533b58e3b16",
-      "files": [
-        "server/index.ts",
-        "server/connector-packages/app-router.ts",
-        "server/connector-packages/managed-apps.ts",
-        "server/connector-packages/app-fallback.ts",
-        "server/connector-packages/managed-skills.ts",
-        "server/connector-packages/app-mcp.ts",
-        "server/connector-packages/app-catalog.ts",
-        "server/drivers/agents-catalog.ts",
-        "server/connector-packages/p2-review-round3.test.ts",
-        "server/connector-packages/testing/unknown-app-fixture.ts",
-        "scripts/release/connector-apps.ts",
-        "shared/app-skills.ts",
-        "server/connector-packages/legacy-capabilities.ts",
-        "server/connector-packages/app-host-state.ts",
-        "server/system-prompt.ts",
-        "server/connector-packages/p2-managed-skills.test.ts",
-        "server/connector-packages/p2-routing-two-step.test.ts",
-        "server/connector-packages/p2-review-regressions.test.ts",
-        "server/connector-packages/p2-review-round2.test.ts",
-        "scripts/release/preflight.mjs",
-        "server/connector-packages/p2-review-round4.test.ts",
-        "docs/requirements/shared/rel028-app-capability-composition/evidence/p2-implementation-verification-20261226.md",
-        "docs/requirements/shared/rel028-app-capability-composition/tasks.md",
-        "server/connector-packages/app-host.ts",
-        "shared/app-capabilities.ts",
-        "server/connector-packages/catalog-watermark.ts",
-        "server/connector-packages/download.ts",
-        "server/connector-packages/openx.ts",
-        "server/connector-packages/host.ts",
-        "server/connector-packages/web.ts",
-        "server/host/browser.ts",
-        "scripts/release/connector-catalog-remote.ts",
-        "scripts/release/connector-catalog-renew.ts",
-        "scripts/release/connector-publish.ts",
-        "server/connector-packages/p1-capabilities-availability.test.ts",
-        "server/connector-packages/p1-migration-persistence.test.ts",
-        "server/connector-packages/p1-catalog-v4-renewal.test.ts",
-        "server/connector-packages/p1-unknown-app-e2e.test.ts",
-        "server/connector-packages/p1-review-regressions.test.ts",
-        "server/connector-packages/p1-review-round2.test.ts",
-        "server/connector-packages/p1-review-round3.test.ts",
-        "server/connector-packages/p1-review-round4.test.ts",
-        "server/connector-packages/p1-review-round5.test.ts",
-        "server/browser/cdp/p0a-open-web-isolation.test.ts",
-        "docs/requirements/shared/rel028-app-capability-composition/proposal.md",
-        "docs/requirements/README.md",
-        "docs/requirements/shared/README.md"
-      ],
-      "releaseNotes": {
-        "items": [
-          {
-            "category": "体验优化",
-            "text": "使用已授权的应用时，Bot 按当前任务选择连接方式，续聊会保留原账号。"
-          }
-        ]
-      }
-    },
-    {
-      "requirement": "REL028",
-      "scope": "REL028 P3 动态 MCP 统一审批、12 字段绑定、来源限制及保险库只读上限。 依赖本批其余阶段，主程序共用文件仅交接本需求对应改动。",
-      "receiptSha256": "d00978a15325703bf870e97a14e3a0f3a632fe692eba8fe9b2d337c542e273e9",
-      "files": [
-        "server/index.ts",
-        "server/vault-store.ts",
-        "server/routes/logins.ts",
-        "shared/logins.ts",
-        "scripts/release/preflight.mjs",
-        "server/connector-packages/app-management.ts",
-        "server/connector-packages/app-approval.ts",
-        "server/connector-packages/app-approval.test.ts",
-        "server/connector-packages/app-origin.ts",
-        "server/connector-packages/app-origin.test.ts",
-        "server/connector-packages/app-host.ts",
-        "server/connector-packages/app-host-state.ts",
-        "server/connector-packages/app-catalog.ts",
-        "server/connector-packages/app-mcp.ts",
-        "server/connector-packages/managed-apps.ts",
-        "server/connector-packages/source.ts",
-        "server/connector-packages/web.ts",
-        "docs/requirements/README.md",
-        "docs/requirements/shared/README.md",
-        "docs/requirements/shared/rel028-app-capability-composition/tasks.md",
-        "docs/requirements/shared/rel028-app-capability-composition/proposal.md",
-        "docs/requirements/shared/rel028-app-capability-composition/evidence/p3-approval-and-origins.md"
-      ],
-      "releaseNotes": {
-        "items": [
-          {
-            "category": "体验优化",
-            "text": "应用在执行关键操作前会请求确认。账号、操作内容或权限发生变化时，原确认自动失效。"
-          }
-        ]
-      }
-    },
-    {
-      "requirement": "REL028",
-      "scope": "REL028 P4 开放式 Web 按站点声明控制请求，上传限定于用户授权的文件。 依赖本批其余阶段，主程序共用文件仅交接本需求对应改动。",
-      "receiptSha256": "f3b30ade7df3ec79203d1d7eac1db13a710d5d7ad13cf2d5c3da7f138867c114",
-      "files": [
-        "server/index.ts",
-        "scripts/release/preflight.mjs",
-        "server/connector-packages/app-host.ts",
-        "server/connector-packages/app-host-state.ts",
-        "server/connector-packages/app-catalog.ts",
-        "server/connector-packages/managed-apps.ts",
-        "server/connector-packages/web.ts",
-        "server/connector-packages/web-step.ts",
-        "server/connector-packages/web-attachment.ts",
-        "server/connector-packages/web-access.e2e.test.ts",
-        "server/connector-packages/app-router.ts",
-        "server/browser/backends.ts",
-        "server/browser/cdp/auth.ts",
-        "server/browser/cdp/browser.ts",
-        "server/browser/cdp/page.ts",
-        "server/browser/cdp/policy.ts",
-        "server/browser/cdp/targets.ts",
-        "server/browser/cdp/fetch-coordinator.ts",
-        "server/browser/cdp/fetch-coordinator.test.ts",
-        "server/browser/cdp/graphql-read.ts",
-        "server/browser/pane/backend.ts",
-        "server/browser/pane/endpoint.ts",
-        "server/browser/pane/managed-web.e2e.test.ts",
-        "server/browser/pane/testing/managed-web-electron.mjs",
-        "docs/requirements/README.md",
-        "docs/requirements/shared/README.md",
-        "docs/requirements/shared/rel028-app-capability-composition/tasks.md",
-        "docs/requirements/shared/rel028-app-capability-composition/proposal.md",
-        "docs/requirements/shared/rel028-app-capability-composition/evidence/p4-web.md"
-      ],
-      "releaseNotes": {
-        "items": [
-          {
-            "category": "体验优化",
-            "text": "对已适配的网页操作，Bot 在提交前核对站点、账号和操作范围。"
-          }
-        ]
-      }
-    },
-    {
-      "requirement": "REL028",
-      "scope": "REL028 P5 授权目标含应用、方式、账号实例、Bot、能力，新增默认关闭。 依赖本批其余阶段，主程序共用文件仅交接本需求对应改动。",
-      "receiptSha256": "0b5d4c14c330b811d5a7add4671b52d5cff5d768de31302d613925dd9e38cf7b",
-      "files": [
-        "scripts/release/preflight.mjs",
-        "server/connector-packages/app-management.ts",
-        "server/connector-packages/app-presentation.ts",
-        "server/connector-packages/app-presentation.test.ts",
-        "server/connector-packages/app-host.ts",
-        "src/components/bot-settings/AppSkills.tsx",
-        "src/components/bot-settings/SkillsSection.tsx",
-        "src/components/bot-panel/pages.tsx",
-        "src/components/LoginForm.tsx",
-        "src/components/VaultSettings.tsx",
-        "src/components/ManagedPermissions.tsx",
-        "src/components/ConfirmDialog.tsx",
-        "src/components/DynamicApps.tsx",
-        "src/components/BatchUpgrade.tsx",
-        "src/components/PluginsPanel.tsx",
-        "src/lib/managed-permissions.ts",
-        "src/lib/connector-updates.ts",
-        "src/lib/logins.ts",
-        "src/locales/en.json",
-        "src/locales/zh.json",
-        "src/locales/source-hashes.json",
-        "src/lib/connector-updates.test.ts",
-        "src/components/ManagedPermissions.dom.test.ts",
-        "docs/requirements/README.md",
-        "docs/requirements/shared/README.md",
-        "docs/requirements/shared/rel028-app-capability-composition/tasks.md",
-        "docs/requirements/shared/rel028-app-capability-composition/proposal.md",
-        "docs/requirements/shared/rel028-app-capability-composition/evidence/p5-apps.md",
-        "docs/requirements/shared/rel028-app-capability-composition/evidence/p5-light.png",
-        "docs/requirements/shared/rel028-app-capability-composition/evidence/p5-night.png",
-        "docs/requirements/shared/rel028-app-capability-composition/evidence/p5-review.png",
-        "docs/requirements/shared/rel028-app-capability-composition/evidence/p5-narrow-en.png"
-      ],
-      "releaseNotes": {
-        "items": [
-          {
-            "category": "体验优化",
-            "text": "可分别管理每个 Bot 使用的应用账号、操作权限和技能副本，也可按应用一次更新多个组件。"
-          }
-        ]
-      }
-    },
-    {
-      "requirement": "REL026",
-      "scope": "应用详情「当前连接状态」重排：多种连接方式同页并列且各块独立折叠，行取代嵌套，连接器的更新和菜单移到所属方式的块头，行内按钮新增 22px 一档",
-      "receiptSha256": "212c6d4bae614b7ad92a6929d4387cd7b8d3798226e75dace7fb7efc47a274c1",
-      "files": [
-        "DESIGN.md",
-        "docs/requirements/README.md",
-        "docs/requirements/desktop/README.md",
-        "docs/verification/README.md",
-        "src/components/AppDetailSection.tsx",
-        "src/components/CheckinRecovery.tsx",
-        "src/components/CodeAICard.dom.test.ts",
-        "src/components/CodeAICard.tsx",
-        "src/components/CodeHub.dom.test.ts",
-        "src/components/CodeHub.tsx",
-        "src/components/CompanyCliControls.tsx",
-        "src/components/ConnectorPackage.tsx",
-        "src/components/DesktopAppCard.tsx",
-        "src/components/DesktopConnectionScope.tsx",
-        "src/components/DesktopConnections.tsx",
-        "src/components/DesktopPeerCard.dom.test.ts",
-        "src/components/DesktopPeerCard.tsx",
-        "src/components/EmailCard.dom.test.ts",
-        "src/components/EmailCard.tsx",
-        "src/components/EnterpriseConnectorPackage.dom.test.ts",
-        "src/components/FeishuTables.tsx",
-        "src/components/ImChannelCard.tsx",
-        "src/components/McpAppDetails.tsx",
-        "src/components/McpServersPanel.hosted.test.ts",
-        "src/components/NativeCliAppCard.tsx",
-        "src/components/NativeCliSettings.dom.test.ts",
-        "src/components/NativeCliSettings.tsx",
-        "src/components/NativeOfficeCard.tsx",
-        "src/components/PluginsPanel.native.test.ts",
-        "src/components/PluginsPanel.tsx",
-        "src/components/ProductSources.tsx",
-        "src/components/WorkBuddyCard.dom.test.ts",
-        "src/components/WorkBuddyCard.tsx",
-        "src/lib/control-scale.test.ts",
-        "src/locales/en.json",
-        "src/locales/source-hashes.json",
-        "src/locales/zh.json",
-        "src/styles.css",
-        "docs/requirements/desktop/rel026-app-detail-connection-status/evidence/01-workbuddy.png",
-        "docs/requirements/desktop/rel026-app-detail-connection-status/evidence/02-workbuddy-connector.png",
-        "docs/requirements/desktop/rel026-app-detail-connection-status/evidence/03-workbuddy-fold.png",
-        "docs/requirements/desktop/rel026-app-detail-connection-status/evidence/04-workbuddy-row-open.png",
-        "docs/requirements/desktop/rel026-app-detail-connection-status/evidence/05-trae-cn.png",
-        "docs/requirements/desktop/rel026-app-detail-connection-status/evidence/06-claude-code.png",
-        "docs/requirements/desktop/rel026-app-detail-connection-status/evidence/07-grok-build.png",
-        "docs/requirements/desktop/rel026-app-detail-connection-status/evidence/08-weixin.png",
-        "docs/requirements/desktop/rel026-app-detail-connection-status/evidence/09-weixin-qr.png",
-        "docs/requirements/desktop/rel026-app-detail-connection-status/evidence/10-qq.png",
-        "docs/requirements/desktop/rel026-app-detail-connection-status/evidence/11-feishu.png",
-        "docs/requirements/desktop/rel026-app-detail-connection-status/evidence/12-feishu-manual.png",
-        "docs/requirements/desktop/rel026-app-detail-connection-status/evidence/13-welink.png",
-        "docs/requirements/desktop/rel026-app-detail-connection-status/evidence/14-codehub.png",
-        "docs/requirements/desktop/rel026-app-detail-connection-status/evidence/15-email.png",
-        "docs/requirements/desktop/rel026-app-detail-connection-status/evidence/16-github.png",
-        "docs/requirements/desktop/rel026-app-detail-connection-status/evidence/17-officeace.png",
-        "docs/requirements/desktop/rel026-app-detail-connection-status/evidence/18-codeai.png",
-        "docs/requirements/desktop/rel026-app-detail-connection-status/evidence/20-workbuddy-narrow.png",
-        "docs/requirements/desktop/rel026-app-detail-connection-status/evidence/21-trae-cn-narrow.png",
-        "docs/requirements/desktop/rel026-app-detail-connection-status/evidence/22-feishu-manual-narrow.png",
-        "docs/requirements/desktop/rel026-app-detail-connection-status/evidence/23-weixin-qr-narrow.png",
-        "docs/requirements/desktop/rel026-app-detail-connection-status/evidence/30-workbuddy-midnight.png",
-        "docs/requirements/desktop/rel026-app-detail-connection-status/evidence/31-trae-cn-midnight.png",
-        "docs/requirements/desktop/rel026-app-detail-connection-status/evidence/32-weixin-midnight.png",
-        "docs/requirements/desktop/rel026-app-detail-connection-status/evidence/40-workbuddy-en.png",
-        "docs/requirements/desktop/rel026-app-detail-connection-status/evidence/50-update-confirm.png",
-        "docs/requirements/desktop/rel026-app-detail-connection-status/evidence/51-connector-menu.png",
-        "docs/requirements/desktop/rel026-app-detail-connection-status/evidence/60-list-zh.png",
-        "docs/requirements/desktop/rel026-app-detail-connection-status/evidence/README.md",
-        "docs/requirements/desktop/rel026-app-detail-connection-status/proposal.md",
-        "docs/requirements/desktop/rel026-app-detail-connection-status/prototype/README.md",
-        "docs/requirements/desktop/rel026-app-detail-connection-status/prototype/feishu.png",
-        "docs/requirements/desktop/rel026-app-detail-connection-status/prototype/index.html",
-        "docs/requirements/desktop/rel026-app-detail-connection-status/prototype/qq.png",
-        "docs/requirements/desktop/rel026-app-detail-connection-status/prototype/shots/01-default-clean.png",
-        "docs/requirements/desktop/rel026-app-detail-connection-status/prototype/shots/02-independent-collapse.png",
-        "docs/requirements/desktop/rel026-app-detail-connection-status/prototype/shots/03-hover-block-header.png",
-        "docs/requirements/desktop/rel026-app-detail-connection-status/prototype/shots/04-hover-row-annotated.png",
-        "docs/requirements/desktop/rel026-app-detail-connection-status/prototype/shots/05-cli-ready.png",
-        "docs/requirements/desktop/rel026-app-detail-connection-status/prototype/shots/06-narrow-430.png",
-        "docs/requirements/desktop/rel026-app-detail-connection-status/prototype/shots/07-midnight.png",
-        "docs/requirements/desktop/rel026-app-detail-connection-status/prototype/shots/08-annotated-card.png",
-        "docs/requirements/desktop/rel026-app-detail-connection-status/prototype/shots/09-annotated-top.png",
-        "docs/requirements/desktop/rel026-app-detail-connection-status/prototype/shots/11-workbuddy-a-clean.png",
-        "docs/requirements/desktop/rel026-app-detail-connection-status/prototype/shots/13-claude-a.png",
-        "docs/requirements/desktop/rel026-app-detail-connection-status/prototype/shots/15-trae-a.png",
-        "docs/requirements/desktop/rel026-app-detail-connection-status/prototype/shots/17-welink-a.png",
-        "docs/requirements/desktop/rel026-app-detail-connection-status/prototype/shots/18-welink-b.png",
-        "docs/requirements/desktop/rel026-app-detail-connection-status/prototype/shots/19-codehub-a.png",
-        "docs/requirements/desktop/rel026-app-detail-connection-status/prototype/shots/25-weixin-a.png",
-        "docs/requirements/desktop/rel026-app-detail-connection-status/prototype/shots/27-qq-a.png",
-        "docs/requirements/desktop/rel026-app-detail-connection-status/prototype/shots/29-feishu-a.png",
-        "docs/requirements/desktop/rel026-app-detail-connection-status/prototype/shots/30-feishu-b.png",
-        "docs/requirements/desktop/rel026-app-detail-connection-status/prototype/shots/36-flow-updates-all.png",
-        "docs/requirements/desktop/rel026-app-detail-connection-status/prototype/shots/52-update-confirm.png",
-        "docs/requirements/desktop/rel026-app-detail-connection-status/prototype/trae-cn.png",
-        "docs/requirements/desktop/rel026-app-detail-connection-status/prototype/weixin.png",
-        "docs/requirements/desktop/rel026-app-detail-connection-status/prototype/workbuddy.png",
-        "docs/requirements/desktop/rel026-app-detail-connection-status/qa.md",
-        "docs/requirements/desktop/rel026-app-detail-connection-status/tasks.md"
-      ],
-      "releaseNotes": {
-        "items": [
-          {
-            "category": "体验优化",
-            "text": "应用详情里一个产品的多种连接方式同页并列，各块可独立收起，悬停底色铺满整行并带引导线。"
-          },
-          {
-            "category": "体验优化",
-            "text": "连接器的更新和管理菜单移到所属连接方式的块头，副标题直接显示连接器版本和可用更新。"
-          },
-          {
-            "category": "重要调整",
-            "text": "应用详情去掉「连接范围」选择和「登录与配置」折叠层，状态、路径、登录、模型逐行显示和操作。",
-            "impact": "TRAE CN、Qoder CN 改为在「每日签到」「桌面会话」各行直接连接，点的入口决定授权范围，原有连接不受影响。"
-          },
-          {
-            "category": "体验优化",
-            "text": "微信、QQ、飞书的连接表单按行排列，CodeHub 详情拆成「CodeHub CLI」和「已保存的站点」。"
-          },
-          {
-            "category": "体验优化",
-            "text": "应用详情在窄窗口下把操作换到下一行，英文等语言的标签列加宽，不再截断。"
-          }
-        ]
-      }
-    },
-    {
       "requirement": "REL025",
-      "scope": "REL025 前置 0A：底层连接与交互轻骨架（流式工具进度透传、6 类统一内联 Elicitation/计划审批穿透、短时热进程复用管理器、ACP 通用 session/fork 与 core.ts 修补）",
-      "receiptSha256": "7b7894d3b1c7eabccd703263086701dde5e0bc1860ec1a69198dc0efb53696d3",
+      "scope": "存量应用升级兼容，原生 CLI 历史来源、CodeAI 登录识别、果办按需启动偏好和三款签到应用的重装授权",
+      "receiptSha256": "cd6c21671e00a9d00c32737b5d9aae5be75f6874c13cc334020a6a1a5b930944",
       "files": [
-        "shared/ask-question.ts",
-        "shared/runtime-events.ts",
-        "server/native-cli-warm-pool.ts",
-        "server/native-cli-warm-pool.test.ts",
-        "server/native-cli-apps.ts",
-        "server/drivers/elicitation.ts",
-        "server/drivers/elicitation.test.ts",
-        "server/drivers/acp/fork.ts",
-        "server/drivers/acp/fork.test.ts",
-        "server/drivers/acp/core.ts",
-        "server/drivers/acp/turn-state.ts",
-        "server/drivers/acp/driver-hooks.ts",
-        "server/drivers/acp/question-requests.ts",
-        "server/drivers/chat-tool-approval.ts",
-        "server/drivers/pi-agent.ts",
-        "server/drivers/pi-agent.test.ts",
-        "server/auto-approve.ts",
-        "server/request-card.ts",
-        "server/request-card.test.ts",
-        "src/components/QuestionCard.tsx",
-        "src/components/QuestionCard.elicitation.dom.test.ts",
-        "third_party/orca/README.md"
-      ],
-      "releaseNotes": {
-        "items": [
-          {
-            "category": "体验优化",
-            "text": "本机应用执行任务时，聊天里会显示工具进度和提问来源。"
-          }
-        ]
-      }
-    },
-    {
-      "requirement": "REL025",
-      "scope": "REL025 前置 0B：「应用」页顶栏订阅额度快览弹窗、目录行预警圆点、4 类诚实详情摘要卡与「本机原生会话」轻调度台组件槽位",
-      "receiptSha256": "d4071cf74e04395a38a5497a3e096289b976cad7745968732e1dda8259f60a0b",
-      "files": [
-        "shared/local-ai-apps.ts",
-        "shared/local-ai-apps.test.ts",
-        "src/lib/local-ai-apps.ts",
-        "src/components/LocalAiQuotaPopover.tsx",
-        "src/components/LocalAiSummaryBlock.tsx",
-        "src/components/LocalAiNewSessionModal.tsx",
-        "src/components/LocalAiSessionsDesk.tsx",
-        "src/components/LocalAiAppSlots.tsx",
-        "src/components/LocalAiSlots.dom.test.ts",
-        "src/components/AppCatalogRow.tsx",
-        "src/components/AppDetailSection.tsx",
-        "src/components/PluginsPanel.tsx",
-        "src/locales/en.json",
-        "src/locales/zh.json",
-        "src/locales/source-hashes.json",
-        "dev/previews/local-ai-slots.html",
-        "dev/previews/local-ai-slots.tsx",
-        "dev/previews/README.md"
-      ],
-      "releaseNotes": {
-        "items": [
-          {
-            "category": "新增功能",
-            "text": "在「应用」顶部查看已连接的本机应用额度。服务未提供额度时，显示实际可用的状态信息。"
-          }
-        ]
-      }
-    },
-    {
-      "requirement": "REL027",
-      "scope": "REL027：侧边栏应用按钮蓝环更新提示 + 悬浮快览卡片与单点/后台批量升级联动（方案 B）",
-      "receiptSha256": "51c08d67608df682450db3753e8e8585d6c86fa8a0a5ee06ee655cc35e5ea199",
-      "files": [
-        "src/lib/connector-updates.ts",
-        "src/lib/connector-updates.test.ts",
-        "src/components/SidebarConnectorUpdatePopover.tsx",
-        "src/components/SidebarConnectApps.tsx",
-        "src/components/SidebarConnectApps.updates.dom.test.ts",
-        "src/components/SidebarSimpleRail.tsx",
-        "src/components/BatchUpgrade.tsx",
-        "src/components/ProductSources.tsx",
-        "src/components/PluginsPanel.tsx",
-        "src/components/PluginsPanel.updates-intent.dom.test.ts",
-        "src/locales/en.json",
-        "src/locales/zh.json",
-        "src/locales/source-hashes.json",
-        "dev/previews/sidebar-connector-updates.html",
-        "dev/previews/sidebar-connector-updates.tsx",
-        "dev/previews/README.md",
-        "docs/requirements/desktop/rel027-sidebar-connector-update-indicator/proposal.md",
-        "docs/requirements/desktop/rel027-sidebar-connector-update-indicator/tasks.md",
-        "docs/requirements/desktop/rel027-sidebar-connector-update-indicator/qa.md",
-        "docs/requirements/README.md",
-        "DESIGN.md"
-      ],
-      "releaseNotes": {
-        "items": [
-          {
-            "category": "新增功能",
-            "text": "侧栏「应用」出现蓝色提示时，悬停可查看前三项更新。点击后可选择要升级的连接方式。"
-          }
-        ]
-      }
-    },
-    {
-      "requirement": "REL025",
-      "scope": "单元 1 codex 连接器 1.1.0 及本机驱动。Codex 新建与续聊沿用对应的本机配置，压缩会话时等待实际完成后再报告结果。",
-      "receiptSha256": "cdd82fe8536578a609f00971fe6cc154a91347ad6bb4847b7ac3faddb48cd894",
-      "files": [
-        "connector-sources/apps/codex/connectors/cli/adapter.js",
-        "connector-sources/apps/codex/connectors/cli/package.json",
-        "connector-sources/apps/codex/connectors/desktop/adapter.js",
-        "connector-sources/apps/codex/connectors/desktop/package.json",
-        "server/codex-conversations.test.ts",
-        "server/codex-conversations.ts",
-        "server/drivers/codex-questions.ts",
-        "server/drivers/codex.ts",
-        "server/testing/fake-codex-conversations.ts",
-        "server/drivers/codex-native-log.ts",
-        "server/full-access-default.e2e.test.ts"
-      ],
-      "releaseNotes": {
-        "items": [
-          {
-            "category": "体验优化",
-            "text": "Codex 新建与续聊沿用对应的本机配置，压缩会话时等待实际完成后再报告结果。"
-          }
-        ]
-      }
-    },
-    {
-      "requirement": "REL025",
-      "scope": "单元 2 claude 连接器 1.1.0 及本机驱动。Claude Code 原生会话接入官方 SDK，继续对话时会核对原会话，临时委派不保存新会话。",
-      "receiptSha256": "1cd12f7bd571820e001ac1003878d7107ae4b698090db27501e2c55b5cbefba0",
-      "files": [
-        "connector-sources/apps/claude/connectors/cli/adapter.js",
-        "connector-sources/apps/claude/connectors/cli/package.json",
-        "connector-sources/apps/claude/connectors/desktop/adapter.js",
-        "connector-sources/apps/claude/connectors/desktop/package.json",
-        "package.json",
-        "pnpm-lock.yaml",
-        "server/drivers/claude-native-sdk.test.ts",
-        "server/drivers/claude-native-sdk.ts",
-        "server/native-conversations.test.ts"
-      ],
-      "releaseNotes": {
-        "items": [
-          {
-            "category": "体验优化",
-            "text": "Claude Code 原生会话接入官方 SDK，继续对话时会核对原会话，临时委派不保存新会话。"
-          }
-        ]
-      }
-    },
-    {
-      "requirement": "REL025",
-      "scope": "单元 3 grok 连接器 1.1.0 及本机驱动。Grok Build 按当前 CLI 提供的模型和选项展示推理设置，支持按任务停止。",
-      "receiptSha256": "4b4f4ac1ef04c77071d235faf54bad77b59038219f9a2f526521b8de553f9861",
-      "files": [
-        "connector-sources/apps/grok/connectors/cli/adapter.js",
-        "connector-sources/apps/grok/connectors/cli/package.json",
-        "connector-sources/apps/grok/connectors/desktop/adapter.js",
-        "connector-sources/apps/grok/connectors/desktop/package.json",
-        "server/drivers/acp/custom-model-catalog.ts",
-        "server/drivers/acp/grok.ts",
-        "server/drivers/acp/grok-native.test.ts",
-        "server/drivers/acp/grok-native.ts",
-        "server/drivers/acp/grok-task-control.test.ts",
-        "server/drivers/acp/grok-task-control.ts"
-      ],
-      "releaseNotes": {
-        "items": [
-          {
-            "category": "体验优化",
-            "text": "Grok Build 按当前 CLI 提供的模型和选项展示推理设置，支持按任务停止。"
-          }
-        ]
-      }
-    },
-    {
-      "requirement": "REL025",
-      "scope": "单元 4 trae-cn 连接器 1.1.0 及本机驱动。修复 TRAE CN 命令行工具启动参数错误，支持在聊天中回答工具的提问。",
-      "receiptSha256": "aa839db8091cd3cd6dd7e434629cb85bdfa57252e74b1975792ef40391bed33f",
-      "files": [
-        "connector-sources/apps/trae-cn/connectors/cli/adapter.js",
-        "connector-sources/apps/trae-cn/connectors/cli/package.json",
-        "connector-sources/apps/trae-cn/connectors/desktop/package.json",
-        "server/drivers/acp/trae-cn.ts",
-        "server/coding-jobs.e2e.test.ts"
-      ],
-      "releaseNotes": {
-        "items": [
-          {
-            "category": "体验优化",
-            "text": "修复 TRAE CN 命令行工具启动参数错误，支持在聊天中回答工具的提问。"
-          }
-        ]
-      }
-    },
-    {
-      "requirement": "REL025",
-      "scope": "单元 5 qoder-cn 连接器 1.1.0 及本机驱动。Qoder CN 可识别新版和旧版命令入口，并读取本地会话记录。",
-      "receiptSha256": "aff08a317c8d5c259c1a9322a76084c47437b42d1181e4d2e9a88c8e5ec2993d",
-      "files": [
-        "connector-sources/apps/qoder-cn/connectors/cli/adapter.js",
-        "connector-sources/apps/qoder-cn/connectors/cli/package.json",
-        "connector-sources/apps/qoder-cn/connectors/desktop/adapter.js",
-        "connector-sources/apps/qoder-cn/connectors/desktop/package.json",
-        "server/drivers/acp/qoder-cn.ts"
-      ],
-      "releaseNotes": {
-        "items": [
-          {
-            "category": "体验优化",
-            "text": "Qoder CN 可识别新版和旧版命令入口，并读取本地会话记录。"
-          }
-        ]
-      }
-    },
-    {
-      "requirement": "REL025",
-      "scope": "单元 6 workbuddy 连接器 1.1.0 及本机驱动。WorkBuddy 桌面客户端与 WorkBuddy Code 命令行工具分开管理，原有签到授权保留。",
-      "receiptSha256": "7016ac5dc4f5b31ed4c25c7d68ee571cfc1de147fa1621adcf199007500f0e76",
-      "files": [
-        "connector-sources/apps/workbuddy/app.json",
-        "connector-sources/apps/workbuddy/connectors/cli/adapter.js",
-        "connector-sources/apps/workbuddy/connectors/cli/package.json",
-        "connector-sources/apps/workbuddy/connectors/desktop/package.json",
-        "server/desktop-apps/workbuddy-bridge.ts",
-        "server/desktop-apps/workbuddy-chat.test.ts",
-        "server/desktop-apps/workbuddy-chat.ts",
-        "server/desktop-apps/workbuddy-coding.ts",
-        "server/desktop-apps/workbuddy-control-query.ts",
-        "server/desktop-apps/workbuddy-renderer.ts",
-        "server/drivers/acp/product-cli.ts",
-        "shared/native-products.ts",
-        "src/lib/native-products.test.ts",
-        "src/lib/native-products.ts",
-        "connector-sources/apps/workbuddy-code/app.json",
-        "connector-sources/apps/workbuddy-code/connectors/cli/adapter.js",
-        "connector-sources/apps/workbuddy-code/connectors/cli/package.json",
-        "server/drivers/acp/codebuddy-dialect.ts",
-        "server/drivers/acp/codebuddy.ts",
-        "server/drivers/acp/native-products.test.ts"
-      ],
-      "releaseNotes": {
-        "items": [
-          {
-            "category": "体验优化",
-            "text": "WorkBuddy 桌面客户端与 WorkBuddy Code 命令行工具分开管理，原有签到授权保留。"
-          }
-        ]
-      }
-    },
-    {
-      "requirement": "REL025",
-      "scope": "单元 7 deepseek 连接器 1.1.0 及本机驱动。DeepSeek 支持读取本地历史。配置对应 API 密钥后可按服务返回查看余额。",
-      "receiptSha256": "df6e40eb1132da1086961177e943d72b2121a5ca4ff498eaccde01e88588b241",
-      "files": [
-        "connector-sources/apps/deepseek/connectors/cli/adapter.js",
-        "connector-sources/apps/deepseek/connectors/cli/package.json",
-        "connector-sources/apps/deepseek/connectors/desktop/adapter.js",
-        "connector-sources/apps/deepseek/connectors/desktop/package.json",
-        "server/drivers/acp/deepseek.test.ts",
-        "server/drivers/acp/deepseek.ts",
-        "server/dsh-conversations.test.ts",
-        "server/dsh-history-worker.ts",
-        "server/testing/dsh-history-fixture.ts",
-        "server/deepseek-credentials.ts",
-        "server/deepseek-usage.test.ts",
-        "server/deepseek-usage.ts",
-        "server/dsh-session-transcript.ts"
-      ],
-      "releaseNotes": {
-        "items": [
-          {
-            "category": "体验优化",
-            "text": "DeepSeek 支持读取本地历史。配置对应 API 密钥后可按服务返回查看余额。"
-          }
-        ]
-      }
-    },
-    {
-      "requirement": "REL025",
-      "scope": "单元 8 pi 连接器 1.1.0 及本机驱动。Pi 命令行工具使用本机配置，临时任务不写入会话历史。",
-      "receiptSha256": "498d57a70c000a3b815b6616c0cf5eb9e7b8e2e29071134cfd4e15712a76b991",
-      "files": [
-        "connector-sources/apps/pi/connectors/cli/adapter.js",
-        "connector-sources/apps/pi/connectors/cli/package.json",
-        "server/drivers/pi-agent.test.ts",
-        "server/drivers/pi-agent.ts",
-        "server/drivers/pi-catalog.ts",
-        "server/drivers/pi-mcp-extension.test.ts",
-        "server/drivers/pi-mcp-extension.ts",
-        "server/drivers/pi-rpc.ts",
-        "server/drivers/pi-session.ts",
-        "server/drivers/pi.ts",
-        "server/drivers/pi-transient.ts"
-      ],
-      "releaseNotes": {
-        "items": [
-          {
-            "category": "体验优化",
-            "text": "Pi 命令行工具使用本机配置，临时任务不写入会话历史。"
-          }
-        ]
-      }
-    },
-    {
-      "requirement": "REL025",
-      "scope": "单元 9 hermes 连接器 1.1.0 及本机驱动。Hermes 根据当前配置目录读取会话，并区分未登录和未配置服务的状态。",
-      "receiptSha256": "6dd661727613d5faafd235d56d4b61b1cfb688ea89507c31146fbd7c407e8eae",
-      "files": [
-        "connector-sources/apps/hermes/connectors/cli/adapter.js",
-        "connector-sources/apps/hermes/connectors/cli/package.json",
-        "server/drivers/acp/hermes.ts",
-        "server/drivers/acp/hermes-dialect.ts",
-        "server/hermes-conversations.ts",
-        "server/drivers/acp/hermes.test.ts"
-      ],
-      "releaseNotes": {
-        "items": [
-          {
-            "category": "体验优化",
-            "text": "Hermes 根据当前配置目录读取会话，并区分未登录和未配置服务的状态。"
-          }
-        ]
-      }
-    },
-    {
-      "requirement": "REL025",
-      "scope": "单元 10 codeai 连接器 1.1.0 及本机驱动。CodeAI 桌面端升级引擎后，原连接可在身份一致时继续使用。",
-      "receiptSha256": "0db4acd94522f9a888e29c512697c404f25e2db46218c5159c16361dbc89ee4f",
-      "files": [
-        "connector-sources/apps/codeai/connectors/desktop/package.json",
+        "server/connector-packages/runtime.ts",
         "server/desktop-apps/codeai-api.ts",
-        "server/desktop-apps/codeai-chat.ts",
-        "server/desktop-apps/codeai-coding.ts",
         "server/desktop-apps/codeai-connection.ts",
-        "server/desktop-apps/codeai-models.ts",
         "server/desktop-apps/codeai.test.ts",
-        "shared/codeai.ts"
-      ],
-      "releaseNotes": {
-        "items": [
-          {
-            "category": "体验优化",
-            "text": "CodeAI 桌面端升级引擎后，原连接可在身份一致时继续使用。"
-          }
-        ]
-      }
-    },
-    {
-      "requirement": "REL025",
-      "scope": "单元 11 officeace 连接器 1.1.0 及本机驱动。改进果办、TRAE CN 和 Qoder CN 桌面会话的进度、取消和结果展示。",
-      "receiptSha256": "ad0a4717297eef4aaa2a01ad4f526bf58a5b5aa4b1106bddf10a8d242ffff0e7",
-      "files": [
-        "connector-sources/apps/officeace/connectors/desktop/package.json",
-        "server/desktop-apps/officeace-renderer.ts",
-        "server/desktop-apps/officeace.test.ts",
-        "server/desktop-apps/peer-bridge.test.ts",
-        "server/desktop-apps/peer-bridge.ts",
-        "server/desktop-apps/peer-coding.ts",
-        "server/desktop-apps/peer-connection.ts",
-        "server/desktop-apps/peer-control-query.ts",
-        "server/desktop-apps/peer-protocol.ts",
-        "server/desktop-apps/qoder-renderer.ts",
-        "server/desktop-apps/trae-renderer.ts",
         "server/desktop-apps/desktop-parity.test.ts",
-        "server/desktop-apps/desktop-permission.ts"
-      ],
-      "releaseNotes": {
-        "items": [
-          {
-            "category": "体验优化",
-            "text": "改进果办、TRAE CN 和 Qoder CN 桌面会话的进度、取消和结果展示。"
-          }
-        ]
-      }
-    },
-    {
-      "requirement": "REL028",
-      "scope": "双轨分发、旧宿主兼容与应用升级联动",
-      "receiptSha256": "9f8886037f11f367952305df5791556643b73c0c9e0be918f22220ab3b211d7e",
-      "files": [
-        "server/connector-packages/app-catalog.test.ts",
-        "server/connector-packages/managed-apps.test.ts",
-        "server/connector-packages/openx.test.ts",
-        "server/connector-packages/runtime.ts"
-      ],
-      "releaseNotes": {
-        "items": [
-          {
-            "category": "体验优化",
-            "text": "更新检查只读取目录，查看升级内容时再按需读取连接器包。旧版客户端仍使用兼容目录。"
-          }
-        ]
-      }
-    },
-    {
-      "requirement": "REL027",
-      "scope": "侧栏更新入口的多语言、窄屏与原型证据",
-      "receiptSha256": "abae925ac9e69430129aa190386af5a5effff942ec659ead41f384c727869968",
-      "files": [
-        "docs/requirements/desktop/rel027-sidebar-connector-update-indicator/evidence/daylight-en-offline.png",
-        "docs/requirements/desktop/rel027-sidebar-connector-update-indicator/evidence/daylight-en-updates.png",
-        "docs/requirements/desktop/rel027-sidebar-connector-update-indicator/evidence/daylight-zh-rail.png",
-        "docs/requirements/desktop/rel027-sidebar-connector-update-indicator/evidence/daylight-zh-updates-main.png",
-        "docs/requirements/desktop/rel027-sidebar-connector-update-indicator/evidence/midnight-zh-9plus.png",
-        "docs/requirements/desktop/rel027-sidebar-connector-update-indicator/evidence/onosan-zh-updating.png",
-        "docs/requirements/desktop/rel027-sidebar-connector-update-indicator/prototype/README.md",
-        "docs/requirements/desktop/rel027-sidebar-connector-update-indicator/prototype/index.html"
-      ],
-      "releaseNotes": {
-        "internalReason": "补齐侧边栏方案与隔离截图。"
-      }
-    },
-    {
-      "requirement": "REL025",
-      "scope": "本机运行时安装及验证、账户额度、会话管理与共享适配",
-      "receiptSha256": "7f22332934810c0997ea725dd2e80e954d4300d573b3fce6a27df32c66425825",
-      "files": [
-        "docs/operations/release.md",
-        "electron/github-mcp-network.mjs",
-        "scripts/release/handoff.mjs",
-        "scripts/release/readiness.node-test.mjs",
-        "server/contracts.ts",
-        "server/data-format-released.json",
-        "server/desktop-apps/discovery.ts",
-        "server/drivers/acp/background-text.ts",
-        "server/drivers/acp/config-options.ts",
-        "server/drivers/acp/conversations.ts",
-        "server/drivers/acp/steer.ts",
-        "server/drivers/builtIn.ts",
-        "server/engine-install.ts",
-        "server/engine-updates-host.ts",
-        "server/engine-updates.ts",
-        "server/engine-versions.ts",
-        "server/env-path.test.ts",
-        "server/env-path.ts",
-        "server/harness/registry.ts",
-        "server/host/local-apps.ts",
-        "server/native-apps.ts",
-        "server/native-cli-config.ts",
-        "server/native-cli-control.ts",
-        "server/native-cli-provider.ts",
-        "server/native-conversation-files.ts",
-        "server/native-conversations.e2e.test.ts",
-        "server/plan-usage.ts",
-        "server/procs.ts",
-        "server/routes/status.ts",
-        "server/testing/fake-native-conversations.ts",
-        "shared/desktop-apps.ts",
-        "shared/desktop-peer.ts",
-        "src/components/BatchUpgrade.dom.test.ts",
-        "src/components/DesktopAppCard.dom.test.ts",
-        "docs/requirements/shared/rel025-native-agent-connection-parity/evidence/cli-b-implementation.md",
-        "docs/requirements/shared/rel025-native-agent-connection-parity/evidence/desktop-and-grok.md",
-        "docs/requirements/shared/rel025-native-agent-connection-parity/evidence/rc04.md",
-        "docs/requirements/shared/rel025-native-agent-connection-parity/evidence/runtime-and-ui.md",
-        "docs/requirements/shared/rel025-native-agent-connection-parity/evidence/runtime-install-narrow.png",
-        "docs/requirements/shared/rel025-native-agent-connection-parity/evidence/runtime-install.png",
-        "docs/requirements/shared/rel025-native-agent-connection-parity/evidence/runtime-option-b.png",
-        "docs/requirements/shared/rel025-native-agent-connection-parity/evidence/runtime-option-c.png",
-        "docs/requirements/shared/rel025-native-agent-connection-parity/proposal.md",
-        "docs/requirements/shared/rel025-native-agent-connection-parity/prototype/local-ai-apps-quota-and-sessions/README.md",
-        "docs/requirements/shared/rel025-native-agent-connection-parity/prototype/local-ai-apps-quota-and-sessions/index.html",
-        "docs/requirements/shared/rel025-native-agent-connection-parity/spec.md",
-        "docs/requirements/shared/rel025-native-agent-connection-parity/tasks.md",
-        "server/drivers/acp/native-bridges.test.ts",
-        "server/drivers/acp/native-launch.ts",
-        "server/managed-runtime-archive.ts",
-        "server/managed-runtime-release.ts",
-        "server/managed-runtime.test.ts",
-        "server/managed-runtime.ts",
+        "server/desktop-apps/peer-connection.ts",
+        "server/desktop-apps/peer-host.ts",
         "server/native-cli-account.ts",
-        "server/native-cli-warm-acp.test.ts",
-        "server/native-history-actions.test.ts",
-        "server/native-history-actions.ts",
-        "server/plan-usage-runtime.test.ts",
-        "server/plan-usage-runtime.ts",
-        "server/plan-usage-types.ts",
-        "server/routes/local-ai-runtime.test.ts",
-        "server/routes/local-ai-runtime.ts",
+        "server/native-cli-apps.test.ts",
+        "server/native-cli-apps.ts",
+        "server/native-history-profile.ts",
         "server/routes/local-ai-sessions.test.ts",
         "server/routes/local-ai-sessions.ts",
+        "server/routine-app-actions.test.ts",
+        "server/routine-app-actions.ts",
+        "src/components/DesktopAppCard.dom.test.ts",
+        "src/components/DesktopPeerCard.tsx",
         "src/components/LocalAiConnectedSessions.dom.test.ts",
         "src/components/LocalAiConnectedSessions.tsx",
-        "src/components/ManagedRuntime.dom.test.ts",
-        "src/components/ManagedRuntime.tsx"
+        "docs/requirements/shared/rel025-native-agent-connection-parity/proposal.md",
+        "docs/requirements/shared/rel025-native-agent-connection-parity/tasks.md",
+        "docs/requirements/shared/rel025-native-agent-connection-parity/evidence/compatibility-review.md"
       ],
       "releaseNotes": {
         "items": [
           {
-            "category": "新增功能",
-            "text": "部分命令行工具支持从应用详情按需安装，安装前可查看来源，下载后校验文件。"
+            "category": "问题修复",
+            "text": "Hermes 和 Qoder CN 切换配置后，可以在应用详情中找回原配置绑定的会话。CodeAI 升级 SDK 后保留已核实的旧连接。"
+          },
+          {
+            "category": "体验优化",
+            "text": "果办原连接没有按需启动设置时，升级后保持关闭。新连接默认开启，可在桌面客户端详情中关闭。"
+          },
+          {
+            "category": "重要调整",
+            "text": "WorkBuddy、TRAE CN 和 Qoder CN 正常更新保留有效签到授权。主动卸载再装后，自动领取需重新确认，原任务和记录保留。",
+            "impact": "卸载后重新安装的用户需要在应用详情中确认原任务的自动签到授权。"
           }
         ]
       }
     },
     {
-      "requirement": "REL007",
-      "scope": "复验自 0.2.4 起 REL007 在 0.3.0 系列已发布并保留的改动",
-      "receiptSha256": "761f971a17bd98cd9d791c2a0c57e62d6e4bbb7346dd296f48e39d99c8212e17",
+      "requirement": "REL027",
+      "scope": "桌面侧栏按软件源和当前网络区分连接器检查失败，避免公网误报企业源离线",
+      "receiptSha256": "afc94e93d0b4e810ab9a5744af0531b627d547fa4216979f4bef818cb2ed1551",
       "files": [
-        "scripts/control-ai-bot.ts",
-        "scripts/release/preflight.test.ts",
-        "server/config.ts",
-        "server/connector-capabilities.ts",
-        "server/desktop-apps/codeai-host.ts",
-        "server/desktop-apps/peer-host.ts",
-        "server/desktop-apps/workbuddy-host.ts",
-        "server/desktop-apps/workbuddy-local.test.ts",
-        "server/desktop-apps/workbuddy-local.ts",
-        "server/email/client.ts",
-        "server/email/host.test.ts",
-        "server/email/host.ts",
-        "server/email/instructions.ts",
-        "server/email/send-turn-lifetime.test.ts",
-        "server/host/mcp-config.ts",
-        "server/im-channels/feishu-transport.ts",
-        "server/im-channels/private-channel.ts",
-        "server/im-channels/qq-content.ts",
-        "server/im-channels/qq-progress.ts",
-        "server/im-channels/transport.ts",
-        "server/im-channels/weixin.ts",
-        "server/mcp-http.ts",
-        "server/mcp-registry.ts",
-        "server/mcp-remote-proxy.ts",
-        "server/native-cli-apps.test.ts",
-        "server/native-office-mcp.ts",
-        "server/native-office/tmeet-connection.ts",
-        "server/native-office/tmeet.e2e.test.ts",
-        "server/native-office/tmeet.ts",
-        "server/ride-mcp.test.ts",
-        "server/routes/codeai.ts",
-        "server/routes/im-channels.ts",
-        "server/routes/instances.ts",
-        "server/routes/mcp-servers.ts",
-        "server/routes/workbuddy.ts",
-        "server/routine-app-actions.test.ts",
-        "server/routine-app-actions.ts",
-        "src/components/McpServersPanel.tsx",
-        "src/components/mcp-draft.ts",
+        "src/lib/connector-updates.ts",
+        "src/lib/use-network-environment.ts",
+        "src/components/SidebarConnectApps.tsx",
+        "src/lib/connector-updates.test.ts",
+        "src/components/SidebarConnectApps.updates.dom.test.ts",
+        "src/components/SidebarConnectorUpdatePopover.tsx",
+        "docs/requirements/desktop/README.md",
+        "docs/requirements/desktop/rel027-sidebar-connector-update-indicator/proposal.md",
+        "docs/requirements/desktop/rel027-sidebar-connector-update-indicator/tasks.md",
+        "docs/requirements/desktop/rel027-sidebar-connector-update-indicator/qa.md"
+      ],
+      "releaseNotes": {
+        "items": [
+          {
+            "category": "问题修复",
+            "text": "在公网检查连接器更新时，企业目录暂时不可达不会再触发侧栏离线提示。单个软件源连接失败时，提示会标明受影响的来源。"
+          }
+        ]
+      }
+    },
+    {
+      "requirement": "REL028",
+      "scope": "统一连接器目录按主程序兼容性选择制品，保留旧版目录、续签和撤销",
+      "receiptSha256": "12529474abbab5f6abe2fe56dd7ab3d683d951786b288f8c979c12bd9c91f1f9",
+      "files": [
+        "scripts/release/connector-distribution.ts",
+        "server/connector-packages/unified-catalog.test.ts",
+        "scripts/release/connector-apps.ts",
+        "scripts/release/connector-catalog-renew.ts",
         "scripts/release/connector-catalog.ts",
-        "scripts/release/connector-package.ts",
-        "server/connector-packages/distribution.test.ts",
+        "scripts/release/connector-publish.ts",
+        "server/connector-packages/app-catalog.test.ts",
+        "server/connector-packages/app-catalog.ts",
+        "server/connector-packages/app-host-state.ts",
+        "server/connector-packages/app-host.ts",
+        "server/connector-packages/download.ts",
         "server/connector-packages/format.ts",
-        "server/connector-packages/github.ts",
-        "server/connector-packages/hosted.test.ts",
-        "server/connector-packages/meeting.ts",
-        "server/connector-packages/packages.e2e.test.ts",
-        "server/connector-packages/store.test.ts",
+        "server/connector-packages/host.ts",
+        "server/connector-packages/source.ts",
         "server/connector-packages/store.ts",
-        "server/desktop-apps/connector.test.ts",
-        "server/desktop-apps/connector.ts",
-        "server/im-channels/connector-switch.test.ts",
-        "server/native-office/tmeet-download.test.ts",
-        "server/native-office/tmeet-download.ts",
-        "server/routes/connector-packages.ts",
-        "shared/connector-packages.ts",
-        "src/components/ConnectorPackage.dom.test.ts",
-        "src/components/HostedConnector.tsx",
-        "src/lib/connector-inventory.test.ts",
+        "docs/requirements/shared/rel028-app-capability-composition/evidence/rc2-distribution.md",
+        "docs/requirements/shared/rel028-app-capability-composition/proposal.md",
+        "docs/requirements/shared/rel028-app-capability-composition/spec.md",
+        "docs/requirements/shared/rel028-app-capability-composition/tasks.md"
+      ],
+      "releaseNotes": {
+        "items": [
+          {
+            "category": "体验优化",
+            "text": "检查连接器更新时，自动选择当前 AI Bot 版本支持的最新连接器。安装前仍需确认。"
+          }
+        ]
+      }
+    },
+    {
+      "requirement": "REL028",
+      "scope": "BETA 网页版应用增强开关与 Chrome 控制引擎联动",
+      "receiptSha256": "6822de28b41c5b93520cda4183ccd4bb77158dd4390d4fc16047c0e508bb326e",
+      "files": [
+        "server/browser/config.ts",
+        "src/components/BrowserSettingsRows.tsx",
+        "src/components/settings/settings-index.ts",
+        "src/components/settings/pages/BetaPage.dom.test.ts",
+        "src/state/config-status.ts",
+        "server/index.ts",
+        "server/connector-packages/managed-apps.ts",
+        "server/connector-packages/web.ts",
+        "server/connector-packages/web-access.e2e.test.ts"
+      ],
+      "releaseNotes": {
+        "items": [
+          {
+            "category": "重要调整",
+            "text": "BETA 新增网页版应用增强设置。启用 Chrome 控制引擎时默认开启，支持已适配应用的多页操作。",
+            "impact": "保留原浏览器选择和账号权限。可在 BETA 关闭，未授权的操作仍不可用。"
+          }
+        ]
+      }
+    },
+    {
+      "requirement": "REL029",
+      "scope": "REL029 个人工作区智能 UI Beta，含开关、只读试算、数据与文稿、追问草稿、手动重新生成、打包首张卡片修正、协议验证及文档。共享文件仅纳入 REL029 的修改。",
+      "receiptSha256": "f25161050c208dcc9d7c66ca8adf3cb561ae8644c44e0b35faba1f52f69581b6",
+      "files": [
+        "docs/requirements/shared/rel029-intelligent-ui/beta.md",
+        "docs/requirements/shared/rel029-intelligent-ui/evidence/beta-20261227-diff.png",
+        "docs/requirements/shared/rel029-intelligent-ui/evidence/beta-20261227-disabled.png",
+        "docs/requirements/shared/rel029-intelligent-ui/evidence/beta-20261227-filtered.png",
+        "docs/requirements/shared/rel029-intelligent-ui/evidence/beta-20261227-followup.png",
+        "docs/requirements/shared/rel029-intelligent-ui/evidence/beta-20261227-late-widget.png",
+        "docs/requirements/shared/rel029-intelligent-ui/evidence/beta-20261227-revoked.png",
+        "docs/requirements/shared/rel029-intelligent-ui/evidence/beta-20261227-settings-on.png",
+        "docs/requirements/shared/rel029-intelligent-ui/evidence/beta-20261227.md",
+        "docs/requirements/shared/rel029-intelligent-ui/evidence/beta-file-20261227.json",
+        "docs/requirements/shared/rel029-intelligent-ui/evidence/beta-live-20261227.json",
+        "docs/requirements/shared/rel029-intelligent-ui/evidence/beta-next-20261227.md",
+        "docs/requirements/shared/rel029-intelligent-ui/evidence/beta-protocols-20261227.json",
+        "docs/requirements/shared/rel029-intelligent-ui/evidence/beta-regenerated-20261227.png",
+        "docs/requirements/shared/rel029-intelligent-ui/evidence/beta-retry-20261227.png",
+        "docs/requirements/shared/rel029-intelligent-ui/evidence/p0-generation-20261226.json",
+        "docs/requirements/shared/rel029-intelligent-ui/evidence/p0-generation-20261226.md",
+        "docs/requirements/shared/rel029-intelligent-ui/evidence/p0a-20261226.md",
+        "docs/requirements/shared/rel029-intelligent-ui/evidence/p0b-20261226.md",
+        "docs/requirements/shared/rel029-intelligent-ui/evidence/p0b-binding-20261226.json",
+        "docs/requirements/shared/rel029-intelligent-ui/evidence/p0b-binding-p1-20261226.md",
+        "docs/requirements/shared/rel029-intelligent-ui/evidence/p0b-holdout-20261226.json",
+        "docs/requirements/shared/rel029-intelligent-ui/evidence/p1-card-before-20261226.png",
+        "docs/requirements/shared/rel029-intelligent-ui/evidence/p1-card-white-20261226.png",
+        "docs/requirements/shared/rel029-intelligent-ui/evidence/p1-focus-20261226.png",
+        "docs/requirements/shared/rel029-intelligent-ui/evidence/p1-hours-20261226.png",
+        "docs/requirements/shared/rel029-intelligent-ui/evidence/p1-live-20261227.json",
+        "docs/requirements/shared/rel029-intelligent-ui/evidence/p1-live-20261227.md",
+        "docs/requirements/shared/rel029-intelligent-ui/evidence/p1-live-orders-20261227.png",
+        "docs/requirements/shared/rel029-intelligent-ui/evidence/p1-live-page-failure-20261227.png",
+        "docs/requirements/shared/rel029-intelligent-ui/evidence/p1-live-widget-20261227.png",
+        "docs/requirements/shared/rel029-intelligent-ui/evidence/p1-live-work-20261227.png",
+        "docs/requirements/shared/rel029-intelligent-ui/evidence/p1-phrase-retry-20261226.png",
+        "docs/requirements/shared/rel029-intelligent-ui/evidence/quickjs-worker-20261226.md",
+        "docs/requirements/shared/rel029-intelligent-ui/proposal.md",
+        "docs/requirements/shared/rel029-intelligent-ui/prototype/app.tsx",
+        "docs/requirements/shared/rel029-intelligent-ui/prototype/beta-preview.mjs",
+        "docs/requirements/shared/rel029-intelligent-ui/prototype/beta.verify.mjs",
+        "docs/requirements/shared/rel029-intelligent-ui/prototype/card.tsx",
+        "docs/requirements/shared/rel029-intelligent-ui/prototype/compile.ts",
+        "docs/requirements/shared/rel029-intelligent-ui/prototype/data.ts",
+        "docs/requirements/shared/rel029-intelligent-ui/prototype/decisions-followup/README.md",
+        "docs/requirements/shared/rel029-intelligent-ui/prototype/decisions-followup/index.html",
+        "docs/requirements/shared/rel029-intelligent-ui/prototype/decisions-retry/README.md",
+        "docs/requirements/shared/rel029-intelligent-ui/prototype/decisions-retry/index.html",
+        "docs/requirements/shared/rel029-intelligent-ui/prototype/decisions-settings/README.md",
+        "docs/requirements/shared/rel029-intelligent-ui/prototype/decisions-settings/index.html",
+        "docs/requirements/shared/rel029-intelligent-ui/prototype/desktop-cases.ts",
+        "docs/requirements/shared/rel029-intelligent-ui/prototype/desktop-live.ts",
+        "docs/requirements/shared/rel029-intelligent-ui/prototype/desktop-live.verify.mjs",
+        "docs/requirements/shared/rel029-intelligent-ui/prototype/desktop-prompt.ts",
+        "docs/requirements/shared/rel029-intelligent-ui/prototype/desktop-server.ts",
+        "docs/requirements/shared/rel029-intelligent-ui/prototype/desktop-ui.tsx",
+        "docs/requirements/shared/rel029-intelligent-ui/prototype/desktop.ts",
+        "docs/requirements/shared/rel029-intelligent-ui/prototype/desktop.verify.mjs",
+        "docs/requirements/shared/rel029-intelligent-ui/prototype/guest.txt",
+        "docs/requirements/shared/rel029-intelligent-ui/prototype/index.html",
+        "docs/requirements/shared/rel029-intelligent-ui/prototype/live.ts",
+        "docs/requirements/shared/rel029-intelligent-ui/prototype/presentation.ts",
+        "docs/requirements/shared/rel029-intelligent-ui/prototype/runtime.ts",
+        "docs/requirements/shared/rel029-intelligent-ui/prototype/samples.ts",
+        "docs/requirements/shared/rel029-intelligent-ui/prototype/serve.ts",
+        "docs/requirements/shared/rel029-intelligent-ui/prototype/session.ts",
+        "docs/requirements/shared/rel029-intelligent-ui/prototype/start-beta.cmd",
+        "docs/requirements/shared/rel029-intelligent-ui/prototype/start-desktop.cmd",
+        "docs/requirements/shared/rel029-intelligent-ui/prototype/start-live-desktop.cmd",
+        "docs/requirements/shared/rel029-intelligent-ui/prototype/start.cmd",
+        "docs/requirements/shared/rel029-intelligent-ui/prototype/style.css",
+        "docs/requirements/shared/rel029-intelligent-ui/prototype/time.ts",
+        "docs/requirements/shared/rel029-intelligent-ui/prototype/tsconfig.json",
+        "docs/requirements/shared/rel029-intelligent-ui/prototype/validate.ts",
+        "docs/requirements/shared/rel029-intelligent-ui/prototype/verify.mjs",
+        "docs/requirements/shared/rel029-intelligent-ui/prototype/visuals.tsx",
+        "docs/requirements/shared/rel029-intelligent-ui/prototype/worker.ts",
+        "docs/requirements/shared/rel029-intelligent-ui/spec.md",
+        "docs/requirements/shared/rel029-intelligent-ui/tasks.md",
         "scripts/bundle-server.mjs",
-        "scripts/release/connector-key.ts",
-        "server/connector-adapter.worker.ts",
-        "server/connector-packages/adapter.ts",
-        "server/connector-packages/adapter.test.ts",
-        "server/connector-packages/publisher.test.ts",
-        "server/desktop-apps/codeai-history.ts",
-        "server/desktop-apps/workbuddy-history.ts",
-        "server/email/pagination.test.ts",
-        "server/im-channels/adapter.ts",
-        "server/native-office/tmeet.test.ts",
-        "electron/network-environment.mjs",
-        "electron/network-environment.d.mts",
-        "electron/network-environment.node-test.mjs",
-        "scripts/release/connector-enterprise.ts",
-        "server/drivers/chat-mcp-tools.ts",
-        "server/native-office/cli.ts",
-        "server/native-office/connections.ts",
-        "server/native-office/connections.test.ts",
-        "server/native-office/enterprise.ts",
-        "server/native-office/enterprise-chat.ts",
-        "server/native-office/tools.ts",
-        "server/native-office/welink-message-data.ts",
-        "server/native-office/welink-mail-data.ts",
-        "server/native-office/welink-mail-data.test.ts",
-        "server/native-office/weclaw-agent.ts",
-        "server/native-office/weclaw-sessions.ts",
-        "server/native-office/weclaw-sessions.test.ts",
-        "server/codehub/cli.ts",
-        "server/codehub/read.ts",
-        "server/codehub/routes.ts",
-        "server/codehub/adapter.ts",
-        "server/codehub/adapter.test.ts",
-        "server/connector-packages/enterprise.test.ts",
-        "server/connector-packages/download.test.ts",
-        "scripts/start-ai-bot.mjs",
-        "scripts/start-ai-bot.test.ts",
-        "server/agents-turn.ts",
-        "server/bot-box/env.ts",
-        "server/drivers/agents-call.ts",
-        "server/drivers/agents-catalog-profile.ts",
-        "server/drivers/agents-mcp-env.ts",
-        "server/drivers/agents-tool-groups.test.ts",
-        "server/drivers/agents-tool-groups.ts",
-        "src/components/AppCatalogToolbar.tsx",
-        "connector-sources/apps/amap-ride/app.json",
-        "connector-sources/apps/amap-ride/connectors/mcp/package.json",
-        "connector-sources/apps/amap/app.json",
-        "connector-sources/apps/amap/connectors/mcp/package.json",
-        "connector-sources/apps/claude/app.json",
-        "connector-sources/apps/codeai/app.json",
-        "connector-sources/apps/codeai/connectors/desktop/adapter.js",
-        "connector-sources/apps/codex/app.json",
-        "connector-sources/apps/deepseek/app.json",
-        "connector-sources/apps/didi/app.json",
-        "connector-sources/apps/didi/connectors/mcp/package.json",
-        "connector-sources/apps/email/app.json",
-        "connector-sources/apps/email/connectors/local/adapter.js",
-        "connector-sources/apps/email/connectors/local/package.json",
-        "connector-sources/apps/feishu/app.json",
-        "connector-sources/apps/feishu/connectors/api/adapter.js",
-        "connector-sources/apps/feishu/connectors/api/package.json",
-        "connector-sources/apps/github/app.json",
-        "connector-sources/apps/github/connectors/mcp/package.json",
-        "connector-sources/apps/gmail/app.json",
-        "connector-sources/apps/gmail/connectors/mcp/package.json",
-        "connector-sources/apps/grok/app.json",
-        "connector-sources/apps/hermes/app.json",
-        "connector-sources/apps/luckin/app.json",
-        "connector-sources/apps/luckin/connectors/mcp/package.json",
-        "connector-sources/apps/mcd/app.json",
-        "connector-sources/apps/mcd/connectors/mcp/package.json",
-        "connector-sources/apps/officeace/app.json",
-        "connector-sources/apps/officeace/connectors/desktop/adapter.js",
-        "connector-sources/apps/pi/app.json",
-        "connector-sources/apps/qoder-cn/app.json",
-        "connector-sources/apps/qq/app.json",
-        "connector-sources/apps/qq/connectors/api/adapter.js",
-        "connector-sources/apps/qq/connectors/api/package.json",
-        "connector-sources/apps/tmeet/app.json",
-        "connector-sources/apps/tmeet/connectors/cli/adapter.js",
-        "connector-sources/apps/tmeet/connectors/cli/package.json",
-        "connector-sources/apps/trae-cn/app.json",
-        "connector-sources/apps/trae-cn/connectors/desktop/adapter.js",
-        "connector-sources/apps/weixin/app.json",
-        "connector-sources/apps/weixin/connectors/api/adapter.js",
-        "connector-sources/apps/weixin/connectors/api/package.json",
-        "connector-sources/apps/workbuddy/connectors/desktop/adapter.js",
-        "server/connector-packages/app-mcp.test.ts",
-        "server/connector-packages/web.e2e.test.ts",
-        "server/connector-packages/web.test.ts",
-        "server/connector-packages/problem.ts",
-        "server/connector-packages/problem.test.ts",
-        "server/connector-packages/activity.ts",
-        "src/components/LegacyConnections.tsx",
-        "AGENTS.md",
-        "electron/main.mjs",
-        "electron/server-child-launch.mjs",
-        "electron/server-child-launch.node-test.mjs",
-        "server/connector-packages/catalog-refresh.ts",
-        "server/connector-packages/openx-url.ts"
+        "scripts/control-ai-bot.ts",
+        "scripts/server-bundle-banner.mjs",
+        "scripts/testing/packaged-intelligent-ui.test.ts",
+        "scripts/testing/pi-fixture.ts",
+        "server/config.test.ts",
+        "server/config.ts",
+        "server/harness/public-reply.ts",
+        "server/headless/export.test.ts",
+        "server/headless/export.ts",
+        "server/index.test.ts",
+        "server/intelligent-ui/binding.test.ts",
+        "server/intelligent-ui/binding.ts",
+        "server/intelligent-ui/compile.test.ts",
+        "server/intelligent-ui/compile.ts",
+        "server/intelligent-ui/reply.test.ts",
+        "server/intelligent-ui/reply.ts",
+        "server/intelligent-ui/retry.test.ts",
+        "server/intelligent-ui/retry.ts",
+        "server/routes/config-engine-effect.test.ts",
+        "server/routes/config-engine-effect.ts",
+        "server/routes/threads.ts",
+        "server/side-jobs.ts",
+        "shared/intelligent-ui-data.ts",
+        "shared/intelligent-ui.ts",
+        "shared/runtime-events.ts",
+        "shared/settings-places.ts",
+        "shared/wire.ts",
+        "src/components/ChatView.tsx",
+        "src/components/Composer.tsx",
+        "src/components/interactive-reply.ts",
+        "src/components/settings/pages/BetaPage.tsx",
+        "src/components/settings/settings-context.ts",
+        "src/components/settings/settings-index.test.ts",
+        "src/components/settings/settings-places.ts",
+        "src/intelligent-ui/ContinueDraft.test.ts",
+        "src/intelligent-ui/ContinueDraft.tsx",
+        "src/intelligent-ui/Inline.tsx",
+        "src/intelligent-ui/card.css",
+        "src/intelligent-ui/card.tsx",
+        "src/intelligent-ui/data.ts",
+        "src/intelligent-ui/guest.txt",
+        "src/intelligent-ui/runtime.test.ts",
+        "src/intelligent-ui/runtime.ts",
+        "src/intelligent-ui/session.ts",
+        "src/intelligent-ui/time.ts",
+        "src/intelligent-ui/validate.ts",
+        "src/intelligent-ui/visuals.tsx",
+        "src/intelligent-ui/worker.ts",
+        "src/lib/drafts.ts",
+        "src/state/live-reply.test.ts",
+        "src/state/live-reply.ts",
+        "src/state/store.tsx",
+        "tests/evals/intelligent-ui/beta.ts",
+        "tests/evals/intelligent-ui/binding-cases.ts",
+        "tests/evals/intelligent-ui/cases.ts",
+        "tests/evals/intelligent-ui/holdout.ts",
+        "tests/evals/intelligent-ui/p0b-prompt.ts",
+        "tests/evals/intelligent-ui/prompt.ts",
+        "tests/evals/intelligent-ui/run.ts",
+        "tests/evals/intelligent-ui/score.test.ts",
+        "tests/evals/intelligent-ui/score.ts",
+        "vite.config.ts"
       ],
       "releaseNotes": {
         "items": [
           {
             "category": "新增功能",
-            "text": "连接器有新版本时，可在应用详情里单独更新，无需重装 AI Bot。"
-          },
-          {
-            "category": "体验优化",
-            "text": "已有连接可以继续使用。关联到新连接器时可沿用原有配置。"
-          },
-          {
-            "category": "重要调整",
-            "text": "在应用详情里停用或卸载连接器后，依赖它的任务可能暂停。",
-            "impact": "账号、历史记录和本机应用都会保留。恢复使用后，请检查相关任务和授权。"
-          },
-          {
-            "category": "体验优化",
-            "text": "打开应用详情时，即使更新列表还没加载完，也能直接连接已安装的连接器。"
-          },
-          {
-            "category": "新增功能",
-            "text": "企业完成内网软件源部署后，可在应用详情中安装、更新或停用企业连接器，已有连接保留。"
-          },
-          {
-            "category": "问题修复",
-            "text": "修复 Windows 桌面版在仅配置系统代理时可能无法下载公网连接器，以及腾讯会议组件经桌面代理下载时无法续传的问题。"
-          },
-          {
-            "category": "体验优化",
-            "text": "应用详情在当前连接状态中显示本机连接器版本，后台检查更新。可在顶部连接、确认更新或通过更多菜单管理连接器。"
-          },
-          {
-            "category": "新增功能",
-            "text": "管理员配置受信任的应用目录后，你可以直接安装目录里的网页应用，无需升级 AI Bot。"
-          },
-          {
-            "category": "新增功能",
-            "text": "受信任的应用目录也可以提供只读 MCP 服务。连接后，你可以为指定的 Bot 单独授权。"
-          },
-          {
-            "category": "体验优化",
-            "text": "在「应用」里筛选「可更新」时，同一个应用有多种连接方式可以更新，也只计一次。"
-          },
-          {
-            "category": "体验优化",
-            "text": "WorkBuddy 桌面端的签到、读取会话和控制权限可分别管理。仅开启签到时，应用会显示部分连接。"
-          },
-          {
-            "category": "体验优化",
-            "text": "连接器下载失败时，应用详情和安装弹窗会提示可识别的网络、代理认证、证书或文件校验问题，并告诉你下一步怎么做。"
-          },
-          {
-            "category": "新增功能",
-            "text": "应用首页支持一键升级。可分别选择要更新的连接方式，确认后下载，失败时可单独重试。"
-          },
-          {
-            "category": "体验优化",
-            "text": "旧连接会显示内置版本，可直接升级为独立连接器。检查更新时可查看进度、检查结果和失败原因。"
-          },
-          {
-            "category": "重要调整",
-            "text": "企业连接器启用新的签名。",
-            "impact": "使用旧生产签名安装的连接器需要重新确认安装。原有账号和任务保留。"
-          },
-          {
-            "category": "问题修复",
-            "text": "修复 Windows 重启后企业连接器无法加载，以及已在企业网络中却无法检查更新的问题。"
+            "text": "个人工作区可在设置的 BETA 页开启智能 UI，试算、对比文稿、筛选已有表格或按当前条件追问。生成失败时可以只重新生成该卡片。"
           }
         ]
       }
     },
     {
       "requirement": "REL002",
-      "scope": "复验自 0.2.4 起 REL002 在 0.3.0 系列已发布并保留的改动",
-      "receiptSha256": "81c02741c2215b4b26b15469edf80f93d814157ed5ffcf48e7ff91d746d1a656",
+      "scope": "RC2 共享语言资源、需求总表和关联回归选测",
+      "receiptSha256": "0ef484df51f5f2d42264ce51158513090b7dd852e6c25ffd233c303e833a809f",
       "files": [
-        ".github/workflows/ai-bot-cloud-rc.yml",
-        "scripts/release/cloud-run.mjs",
-        "scripts/release/cloud-dispatch.mjs",
-        "scripts/release/cloud-checkpoint.mjs",
-        "scripts/release/cloud.node-test.mjs",
-        "scripts/release/run-actions.mjs",
-        "scripts/release/run-release.mjs",
-        "scripts/release/run-release.node-test.mjs",
-        "scripts/release/handoff-reuse.mjs",
-        "electron/cua.mjs",
-        "electron/main.mjs",
-        "electron/update-stage.mjs",
-        "electron/update-work.mjs",
-        "electron/cua-windows-isolation.test.mjs",
-        "electron/update-stage.test.mjs",
-        "electron/update-locks.node-test.mjs",
+        "scripts/release/preflight.mjs",
+        "scripts/release/preflight.test.ts",
+        "docs/requirements/README.md",
+        "docs/requirements/shared/README.md",
+        "src/locales/zh.json",
+        "src/locales/en.json",
+        "src/locales/source-hashes.json"
+      ],
+      "releaseNotes": {
+        "internalReason": "合并 RC2 各项的共享文件和预检选测，用户变化见独立交接。"
+      }
+    },
+    {
+      "requirement": "REL006",
+      "scope": "Codex 桌面端与 CLI 连接详情刷新去重、内置引擎文案和窄屏模型显示",
+      "receiptSha256": "581c85eead01a8e838e5a0ac06c7c7fe88f1a7950e4856bf393ea706a6e8384a",
+      "files": [
+        "src/components/NativeCliSettings.tsx",
+        "src/components/NativeCliAppCard.tsx",
+        "src/components/NativeCliSettings.dom.test.ts",
+        "docs/requirements/shared/rel006-native-cli-and-desktop-connections/proposal.md",
+        "docs/requirements/shared/rel006-native-cli-and-desktop-connections/qa.md"
+      ],
+      "releaseNotes": {
+        "items": [
+          {
+            "category": "问题修复",
+            "text": "修复 Codex 连接详情刷新后重复显示多组设置的问题。桌面端会标明使用内置引擎，窄窗口中模型名和状态可分行显示。"
+          }
+        ]
+      }
+    },
+    {
+      "requirement": "REL002",
+      "scope": "Windows 0.4.0 从 RC2 起展示应用架构、智能 UI 两张更新亮点及本地示例，支持手动回看和跳转",
+      "receiptSha256": "50e45cefa8b5122a5c48f251d6c0950b944a476da6a071fe228fced9cf72a730",
+      "files": [
         "electron/desktop-prefs.mjs",
         "electron/desktop-prefs.d.mts",
         "electron/desktop-prefs.node-test.mjs",
         "src/components/announcements/UpgradeHighlights.tsx",
         "src/components/announcements/UpgradeHighlights.dom.test.ts",
-        "src/components/ApplicationSessions.tsx",
-        "src/components/bot-panel/PanelShell.tsx",
-        "src/assets/whats-new/connector-update.webp",
-        "src/assets/whats-new/background-task.webp",
-        "src/components/SidebarProfileMenu.tsx",
-        "src/components/SidebarProfileMenu.test.ts",
-        "scripts/release/preflight.test.ts",
-        "server/host/transcript-mentions.ts",
-        "server/host/transcript-mentions.test.ts",
-        "server/native-desktop-electron.test.ts",
-        "server/cloud-computer-auto-sleep.e2e.test.ts",
-        "scripts/release/notes.mjs",
-        "scripts/release/notes.node-test.mjs"
-      ],
-      "releaseNotes": {
-        "items": [
-          {
-            "category": "问题修复",
-            "text": "修复 Windows 重启更新时可能被 AI Bot 自己的电脑控制程序阻止的问题。其他应用仍占用目录时会保留安装包并提示重试。"
-          },
-          {
-            "category": "体验优化",
-            "text": "在个人菜单的「更新亮点」里查看连接器更新和后台任务介绍，也能切换到 0.2.4。"
-          },
-          {
-            "category": "体验优化",
-            "text": "回看 0.2.4 时，记忆筛选和整理合到同一页。中途关闭后，下次可接着看。"
-          },
-          {
-            "category": "体验优化",
-            "text": "「更新亮点」中的「应用管理」介绍六种连接方式。点击「管理应用」可打开应用列表，选择要单独管理或更新的连接方式。"
-          }
-        ]
-      }
-    },
-    {
-      "requirement": "REL006",
-      "scope": "复验自 0.2.4 起 REL006 在 0.3.0 系列已发布并保留的改动",
-      "receiptSha256": "01c245a99d12a4bd36f9c90e9cc6b27bc7333b9d66f6d9403c4f8460cb70247a",
-      "files": [
-        "src/components/ApplicationSessions.tsx",
-        "src/components/ApplicationSessions.dom.test.ts",
-        "src/components/CodingSessionControls.tsx",
-        "src/components/use-row-menu.tsx",
-        "src/lib/application-sessions.ts",
-        "src/lib/application-sessions.test.ts",
-        "server/coding-overview.ts",
-        "server/coding-overview.test.ts",
-        "server/desktop-apps/connector.ts",
-        "server/coding-observation.ts",
-        "server/coding-sessions.ts",
-        "server/coding-sessions.test.ts",
-        "server/coding-sessions.e2e.test.ts",
-        "server/coding-watches.ts",
-        "server/coding-watches.test.ts",
-        "shared/coding-sessions.ts",
-        "shared/native-cli.ts",
-        "shared/connector-packages.ts",
-        "shared/application-task.ts",
-        "server/coding-jobs.ts",
-        "server/coding-jobs.test.ts",
-        "server/native-cli-config.test.ts",
-        "server/testing/native-app-fixture.ts",
-        "scripts/release/connector-catalog.ts",
-        "server/connector-packages/store.test.ts",
-        "server/connector-packages/packages.e2e.test.ts",
-        "src/lib/connector-inventory.test.ts",
-        "server/native-cli-apps.test.ts",
-        "server/routes/vault.test.ts",
-        "server/routes/instances.ts",
-        "server/routes/instances.test.ts",
-        "server/runtime/capabilities.ts",
-        "server/runtime/capabilities.test.ts",
-        "shared/tool-scope-support.ts",
-        "server/drivers/tool-scope-coverage.test.ts",
-        "server/native-cli-drivers.test.ts",
-        "server/built-in-instances.test.ts",
-        "src/components/settings/PlaceStatusRows.dom.test.ts"
-      ],
-      "releaseNotes": {
-        "items": [
-          {
-            "category": "新增功能",
-            "text": "在 Bot 的「动态」里筛选执行中和待处理的编程会话。原应用支持时，可确认后追加指令、排队或停止任务。"
-          },
-          {
-            "category": "新增功能",
-            "text": "在聊天中查询已连接编程应用的后台任务与近期会话。原应用没有提供实时状态时会说明查询范围。"
-          },
-          {
-            "category": "体验优化",
-            "text": "pi CLI 和 Hermes CLI 与其他本机 AI 应用在同一列表连续排列。"
-          },
-          {
-            "category": "新增功能",
-            "text": "在原聊天里让 Bot 跟踪某个编程任务或新发现的会话，状态变化时可以收到提醒。"
-          },
-          {
-            "category": "体验优化",
-            "text": "Codex、Claude Code、Grok Build 和 DeepSeek Harness 可按产品选择已连接的桌面引擎或命令行来源。"
-          },
-          {
-            "category": "新增功能",
-            "text": "在和 Bot 的私聊中，可把编程任务交给支持后台执行的本机应用，随后在原聊天查询进度或请求停止。"
-          },
-          {
-            "category": "问题修复",
-            "text": "重新连接编程应用后，旧的审批不再生效。"
-          },
-          {
-            "category": "问题修复",
-            "text": "续聊前会核对原项目，避免把指令发给其他项目。"
-          },
-          {
-            "category": "问题修复",
-            "text": "停用或更新连接器后，聊天中不再显示旧连接迟到的任务输出。"
-          }
-        ]
-      }
-    },
-    {
-      "requirement": "REL020",
-      "scope": "复验自 0.2.4 起 REL020 在 0.3.0 系列已发布并保留的改动",
-      "receiptSha256": "01c3cf61e01348731134e75208a75d9cb752f86ae0b02ef311b37e769f069401",
-      "files": [
-        "server/desktop-apps/peer-checkin-api.ts",
-        "server/desktop-apps/peer-checkin-connection.ts",
-        "server/desktop-apps/peer-checkin-device.ts",
-        "server/desktop-apps/peer-checkin-device.test.ts",
-        "server/desktop-apps/peer-checkin-http.ts",
-        "server/desktop-apps/peer-checkin-http.test.ts",
-        "server/desktop-apps/peer-checkin.test.ts",
-        "shared/workbuddy.ts"
-      ],
-      "releaseNotes": {
-        "items": [
-          {
-            "category": "问题修复",
-            "text": "修复 TRAE CN 启动日志为空时签到连接误报设备异常的问题，并区分本机设备识别失败、登录失效和平台拒绝。"
-          }
-        ]
-      }
-    },
-    {
-      "requirement": "REL021",
-      "scope": "复验自 0.2.4 起 REL021 在 0.3.0 系列已发布并保留的改动",
-      "receiptSha256": "fd18c12acc569dcae8ba225f3a671c300259ad6d151df0a445109d1dd9cb123a",
-      "files": [
-        "server/drivers/pi-visible-reply.ts",
-        "server/drivers/pi-visible-reply.test.ts"
-      ],
-      "releaseNotes": {
-        "items": [
-          {
-            "category": "问题修复",
-            "text": "减少浏览网页时在对话中显示操作草稿的情况。"
-          }
-        ]
-      }
-    },
-    {
-      "requirement": "REL005",
-      "scope": "复验自 0.2.4 起 REL005 在 0.3.0 系列已发布并保留的改动",
-      "receiptSha256": "86780050fcde561181c0a3406cfad19a7ad75e0c8bf3d2e96806f52bc826f9a5",
-      "files": [
-        "src/state/live-reply.ts",
-        "src/state/live-reply.test.ts",
-        "src/components/ChatView.tsx",
-        "src/components/GroupView.tsx",
-        "src/hooks/use-transcript-viewport.ts",
-        "src/hooks/use-transcript-viewport.test.ts",
-        "src/components/ToolActivity.tsx",
-        "src/components/ToolActivity.full.test.ts",
-        "src/components/TurnPresence.tsx",
-        "src/components/ChatMarkdown.tsx",
-        "src/components/ChatMarkdown.stream-fade.test.ts",
-        "src/lib/stream-text-fade.ts"
+        "docs/requirements/shared/rel002-release-and-issue-workflow/proposal.md",
+        "src/assets/whats-new/intelligent-ui.webp",
+        "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/highlights-040-20261228/desktop-app.png",
+        "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/highlights-040-20261228/desktop-ui.png",
+        "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/highlights-040-20261228/desktop-table.png",
+        "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/highlights-040-20261228/dark-ui.png",
+        "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/highlights-040-20261228/small-app.png",
+        "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/highlights-040-20261228/en-small-table.png"
       ],
       "releaseNotes": {
         "items": [
           {
             "category": "体验优化",
-            "text": "中文回复会随生成进度逐渐显示，工具步骤和思考状态切换更平滑，上翻查看前文时保持阅读位置。"
+            "text": "Windows 个人工作区升级后，可在「更新亮点」查看应用的组成，切换示例问题体验智能 UI。关闭后可从左下角个人菜单回看。"
           }
         ]
-      }
-    },
-    {
-      "requirement": "REL003",
-      "scope": "复验自 0.2.4 起 REL003 在 0.3.0 系列已发布并保留的改动",
-      "receiptSha256": "70f9f065dc7d8f5e74635ec9eec830df79d3a353a5708a64a430bb97da65d5be",
-      "files": [
-        "electron/feedback-ipc.mjs",
-        "electron/feedback-service.mjs",
-        "electron/feedback.node-test.mjs",
-        "electron/preload.cjs",
-        "shared/feedback.d.mts",
-        "src/components/feedback/FeedbackDialog.dom.test.ts",
-        "src/components/feedback/FeedbackDialog.tsx",
-        "src/components/feedback/feedback.css",
-        "electron/network-environment.d.mts",
-        "electron/network-environment.mjs",
-        "electron/network-environment.node-test.mjs"
-      ],
-      "releaseNotes": {
-        "items": [
-          {
-            "category": "新增功能",
-            "text": "在「发送反馈」的历史记录中，可以单独删除一条本地记录，已保存的反馈文件会保留。"
-          },
-          {
-            "category": "体验优化",
-            "text": "检测企业网络时，减少一次向外部服务提交本机网络地址的请求。"
-          }
-        ]
-      }
-    },
-    {
-      "requirement": "REL018",
-      "scope": "复验自 0.2.4 起 REL018 在 0.3.0 系列已发布并保留的改动",
-      "receiptSha256": "c690afd86c6b2a044ed1ec75aa5e7079161487e7759502a0d1a9158977608a83",
-      "files": [
-        "server/memory-navigation.test.ts",
-        "server/memory-navigation.ts",
-        "server/memory-read.ts",
-        "server/memory-store.ts",
-        "server/memory-write-policy.ts",
-        "server/memory-topics.ts",
-        "server/message-db.ts",
-        "server/message-db-memory-index.ts",
-        "server/recall.ts",
-        "server/workspace.ts",
-        "server/memory-internal-read.e2e.test.ts"
-      ],
-      "releaseNotes": {
-        "items": [
-          {
-            "category": "问题修复",
-            "text": "改善 Bot 回忆长期偏好和查找历史对话的效果，减少一次性签到结果干扰。"
-          }
-        ]
-      }
-    },
-    {
-      "requirement": "REL009",
-      "scope": "复验自 0.2.4 起 REL009 在 0.3.0 系列已发布并保留的改动",
-      "receiptSha256": "5b49978a004f9a54ba66237861538e5894c13af353d9517e101db48bbf4384b1",
-      "files": [
-        "src/components/use-receipt-details.tsx",
-        "src/components/OperationReceiptCard.tsx",
-        "src/components/ChangeReceiptCard.tsx",
-        "src/components/SkillReceiptCard.tsx",
-        "src/components/OperationReceiptCard.dom.test.ts"
-      ],
-      "releaseNotes": {
-        "items": [
-          {
-            "category": "体验优化",
-            "text": "聊天中展开或收起操作回执的详情时，内容和箭头同步平滑过渡。"
-          }
-        ]
-      }
-    },
-    {
-      "requirement": "REL019",
-      "scope": "复验自 0.2.4 起 REL019 在 0.3.0 系列已发布并保留的改动",
-      "receiptSha256": "a2946195862b3650a9c7a3d176a049c80dac4243bb2e8029880c35569c289e18",
-      "files": [
-        "server/browser-engine.ts",
-        "server/browser-engine.test.ts",
-        "scripts/testing/BrowserTerminals.cs",
-        "scripts/testing/browser-startup.ts",
-        "scripts/testing/browser-startup.test.ts",
-        "scripts/testing/control-ai-bot-ui.ts",
-        "scripts/testing/browser-input.e2e.test.ts",
-        "scripts/testing/browser-recovery-smoke.ts",
-        "scripts/verify-mcp-sign-in.ts",
-        "scripts/smoke-browser-bundle.mjs",
-        "server/browser/engines.ts",
-        "server/browser/engines.test.ts",
-        "server/browser/form-recovery.ts",
-        "server/browser/form-observation.ts",
-        "server/browser/form-workflow.ts",
-        "server/browser/form-workflow.test.ts",
-        "server/browser/dispatch.ts",
-        "server/browser/service.ts",
-        "server/browser/checklist.e2e.test.ts",
-        "server/browser/prompt.ts"
-      ],
-      "releaseNotes": {
-        "items": [
-          {
-            "category": "问题修复",
-            "text": "修复 Windows 上显式使用内置浏览器时可能弹出终端窗口的问题，并减少图形初始化错误。"
-          },
-          {
-            "category": "体验优化",
-            "text": "浏览器连续两次未能安全定位目标时暂停并邀请你接管，交还后重新核对页面。"
-          },
-          {
-            "category": "问题修复",
-            "text": "修复部分列表新建入口被拦截的问题，明确说明未执行操作的具体原因。"
-          }
-        ]
-      }
-    },
-    {
-      "requirement": "REL022",
-      "scope": "复验自 0.2.4 起 REL022 在 0.3.0 系列已发布并保留的改动",
-      "receiptSha256": "b01c4b891bdb032f0bc07aa14dce948d363af7d6f21fa64ad78a0756aeea1b3f",
-      "files": [
-        "server/drivers/chat-mcp-tools.ts",
-        "server/drivers/chat-mcp-tools.test.ts",
-        "server/drivers/github-read-plan.ts",
-        "server/drivers/github-read-plan.test.ts",
-        "server/drivers/remote-tool-review.ts",
-        "server/drivers/pi-tool-review.test.ts",
-        "server/github/mcp-network.ts",
-        "server/mcp-http.ts",
-        "server/mcp-http.test.ts",
-        "server/github/repository-queries.e2e.test.ts",
-        "server/testing/github-transport.mjs",
-        "server/host/application-task.test.ts",
-        "server/native-office/weclaw-desktop.test.ts",
-        "server/native-office/weclaw-events.ts",
-        "server/native-office/weclaw-events.test.ts",
-        "server/native-office/weclaw-profile.test.ts",
-        "server/native-office/weclaw-sessions.ts",
-        "server/native-office/weclaw-sessions.test.ts",
-        "shared/application-task.ts",
-        "src/components/ApplicationSessions.dom.test.ts",
-        "src/components/ApplicationSessions.tsx",
-        "src/components/ChatRows.tsx",
-        "src/lib/activity-runs.ts",
-        "src/lib/application-sessions.test.ts",
-        "src/lib/application-sessions.ts",
-        "server/checkin-recovery.ts",
-        "server/desktop-apps/peer-checkin-connection.ts",
-        "server/desktop-apps/peer-checkin.test.ts",
-        "server/routine-app-actions.ts",
-        "server/routine-app-actions.test.ts",
-        "server/routine-app-actions.e2e.test.ts",
-        "server/routine-manager-options.ts",
-        "server/routine-action-text.ts",
-        "server/routines.ts",
-        "server/credential-scope.ts",
-        "shared/routine-app-action.ts",
-        "src/components/CheckinRecovery.dom.test.ts",
-        "scripts/release/preflight.test.ts",
-        "server/routine-change.e2e.test.ts",
-        "server/routine-requests.ts",
-        "server/routine-decision.ts",
-        "src/components/ApprovalCard.tsx",
-        "src/components/RoutineChangeCard.tsx",
-        "src/components/OptionsCardRow.tsx",
-        "src/components/TriggerCard.test.ts"
-      ],
-      "releaseNotes": {
-        "items": [
-          {
-            "category": "问题修复",
-            "text": "修复 GitHub 查询因读取工具说明超时而断开并重复请求授权的问题。会话过期时可自动重新连接，写操作不会自动重试。"
-          },
-          {
-            "category": "问题修复",
-            "text": "修复员工助手新建会话时第一条消息可能发不出去的问题。"
-          },
-          {
-            "category": "问题修复",
-            "text": "改善员工助手的空闲状态判断和停止后的状态回查。"
-          },
-          {
-            "category": "问题修复",
-            "text": "修复员工助手部分历史消息无法读取的问题。"
-          },
-          {
-            "category": "问题修复",
-            "text": "重新连接 WorkBuddy、TRAE CN 或 Qoder CN 后，可在「每日签到」下确认恢复原任务授权。需要重新授权时，任务会提前提醒并跳过模型调用。"
-          },
-          {
-            "category": "问题修复",
-            "text": "自动签到任务的授权保存失败后，确认卡片会说明处理方法，可继续聊天。"
-          }
-        ]
-      }
-    },
-    {
-      "requirement": "REL023",
-      "scope": "复验自 0.2.4 起 REL023 在 0.3.0 系列已发布并保留的改动",
-      "receiptSha256": "72cdbe00c27b970f36b74ef443f0c48d2c487f4c41720fbb5c1a6a049f561598",
-      "files": [
-        "server/codehub/cli.ts",
-        "server/codehub/read.ts",
-        "server/codehub/routes.ts",
-        "server/codehub/component.test.ts",
-        "server/codehub/connection.e2e.test.ts",
-        "shared/codehub.ts"
-      ],
-      "releaseNotes": {
-        "items": [
-          {
-            "category": "问题修复",
-            "text": "CodeHub 需要多因素验证时，应用会提示在官方命令行窗口登录，核对原账号后再恢复连接。"
-          }
-        ]
-      }
-    },
-    {
-      "requirement": "REL007",
-      "scope": "仅复验员工助手拒绝后未发出请求，隔离手工触发与定时调度的测试数据",
-      "receiptSha256": "b8c7391926ca2f24e6f1a5f06135cbf4513bceab10e783ffee245bd2d35175f7",
-      "files": [
-        "server/native-office/weclaw-permissions.e2e.test.ts"
-      ],
-      "releaseNotes": {
-        "internalReason": "只修正 Windows 回归夹具的调度条件和预期，不改变用户的权限或定时任务。"
-      }
-    },
-    {
-      "requirement": "REL012",
-      "scope": "仅复验群聊和任务容量，隔离手动触发与定时调度的测试数据",
-      "receiptSha256": "b82ac167898135afe956912c5e6bb6dc6dad0d1f9d26d8e1277214de9db48aa0",
-      "files": [
-        "server/thread-capacity-api.test.ts"
-      ],
-      "releaseNotes": {
-        "internalReason": "只修正 Windows 回归夹具的调度条件和预期，不改变用户的权限或定时任务。"
       }
     }
   ],
+  "previous": [
+    "应用架构已升级，各 Bot 可分别选择账号和允许的操作。已有连接与有效授权保留，新增权限需要确认。",
+    "应用详情可按连接方式安装、检查和更新连接器，部分命令行工具支持按需安装。"
+  ],
   "excludedRequirements": {
-    "REL016": "此前候选只更新上下文压缩验收记录，未新增用户侧变动。"
+    "REL026": "RC1 发布后仅归档应用详情的文档与安装验证，未改变本次候选代码。"
   },
-  "cumulativeSha256": "22484232ba376aebcc79c3bed235c276ba565a78c62704e13a3ba9c339c89988",
-  "reviewed": "cd7fa7280c6a2004e384fab83e3dd95fbde01a80e6e866a4a4f2b81d9e84442d"
+  "cumulativeSha256": "39fd55504bd988f9fd66069cebfb4423d9037aadcd1afa2c1d47530b14e5a777",
+  "reviewed": "a0c7cf78334f76d9b7322af4ca607177cb7fe33e7c1deb74fe8cba83392812d9"
 }

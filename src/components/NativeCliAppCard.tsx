@@ -123,7 +123,7 @@ export function NativeCliAppCard({ definition, instance: initialInstance, source
       caption={desktopSource ? t("hub.desktop") : undefined}
       data-native-cli={definition.driverKind} data-native-source={definition.source} data-cli-connected={connected} />;
   }
-  const plugin = connected && nativeCli(definition.driverKind)!.instanceId === "codex" && !onHost && instance && <CodexStatusPlugin key={instance.instanceId} instanceId={instance.instanceId} />;
+  const plugin = connected && nativeCli(definition.driverKind)!.instanceId === "codex" && !onHost && instance && <CodexStatusPlugin key={"status-" + instance.instanceId} instanceId={instance.instanceId} />;
   const needsSetup = !!instance && (!instance.snapshot.version || instance.snapshot.notEngineCli || instance.nativeConfig?.state !== "detected");
   const actionLabel = t(busy ? "common.checking" : connected ? "connectors.disconnect" : "connectors.action.connect");
   const actionProps = { disabled: busy || !instance, "aria-busy": busy || undefined,

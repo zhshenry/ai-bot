@@ -1,0 +1,7 @@
+{
+  "extends": "../../../../../tsconfig.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "../../../../../.aibot-scratch/tsbuild/rel029-ui.tsbuildinfo"
+  },
+  "include": ["*.ts", "*.tsx", "../../../../../src/types/ogb.d.ts"]
+}

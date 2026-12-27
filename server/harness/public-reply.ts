@@ -4,6 +4,14 @@
 import type { RuntimeEvent } from "../contracts.ts";
 import { redactSecretsInText } from "../redact.ts";
 import { visibleCoordinatorText } from "../group-goal-run.ts";
+import type { UiAnswer } from "../../shared/intelligent-ui.ts";
+
+export type InteractiveTurn = {
+  prompt: string;
+  project: (itemId: string, text: string, final: boolean, alreadyShown: boolean) => UiAnswer | undefined;
+};
+
+export const interactiveReplies: { begin?: (question: string) => InteractiveTurn | undefined } = {};
 
 /** A finished reply as its saved message holds it. */
 export function savedReplyText(text: string): string {

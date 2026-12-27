@@ -8,7 +8,7 @@ export interface SettingsPlace {
   only?: string;
 }
 
-export const SETTINGS_HOW_TO_OPEN = "Open Settings from the profile menu or Ctrl+,. The sections are General, Appearance, Desktop island (desktop app only), Keyboard shortcuts, AI, Token usage, Bot defaults and rules, Runtime environments, Data and backups, Vault, BETA, and About. BETA contains early-access browser and skill features. Token usage shows recorded workspace totals to the owner or admins. Owners or admins in personal workspaces manage WeChat, QQ and Feishu in Apps → Messaging. The right Bot panel uses Details for Bot settings, Activity for capabilities and records, Library for outputs, and Computer for its environment.";
+export const SETTINGS_HOW_TO_OPEN = "Open Settings from the profile menu or Ctrl+,. The sections are General, Appearance, Desktop island (desktop app only), Keyboard shortcuts, AI, Token usage, Bot defaults and rules, Runtime environments, Data and backups, Vault, BETA, and About. BETA contains early-access chat, browser and skill features. Token usage shows recorded workspace totals to the owner or admins. Owners or admins in personal workspaces manage WeChat, QQ and Feishu in Apps → Messaging. The right Bot panel uses Details for Bot settings, Activity for capabilities and records, Library for outputs, and Computer for its environment.";
 
 export const SETTINGS_PLACES = [
   {"id":"page:app","path":"Settings → General","words":["general","profile","language","notifications","typing","startup","通用","个人资料","语言","通知"]},
@@ -52,7 +52,9 @@ export const SETTINGS_PLACES = [
   {"id":"share-learned-skills","path":"Settings → BETA → Share learned skills with the team","words":["share learned skills","共享技能","共享学到的技能"],"only":"a place with the skills library on"},
   {"id":"browser","path":"Settings → Runtime environments → Built-in browser","words":["browser","profiles","browser profiles","open sites","new browser"]},
   {"id":"browser-proxy","path":"Settings → Runtime environments → SOCKS5 proxy","words":["socks5","proxy","代理","SOCKS5 代理"]},
+  {"id":"intelligent-ui","path":"Settings → BETA → Chat → Intelligent UI","words":["intelligent ui","interactive cards","interactive replies","智能 ui","智能ui","智能交互","交互卡片"],"only":"the desktop app"},
   {"id":"browser-engine","path":"Settings → BETA → Use the Chrome control engine","words":["chrome driver","browser engine","agent-browser","浏览器控制引擎"]},
+  {"id":"enhanced-web","path":"Settings → BETA → Enable enhanced web apps","words":["web connector","网页版","开放式 Web"]},
   {"id":"desktop-kinds","path":"Settings → Runtime environments → Desktops","words":["private desktop","sandbox","docker","podman","container","vps","own server","cloud desktops","desktop","vm"]},
   {"id":"saved-steps","path":"Settings → Runtime environments → Repeat computer tasks without AI","words":["repeat","saved steps","without ai"]},
   {"id":"vault","path":"Settings → Vault","words":["password","passwords","login","logins","secrets","2fa","totp"]},

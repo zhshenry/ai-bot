@@ -296,7 +296,7 @@ export async function launchVerificationServer(
   /** A stand-in enterprise layer (the folder shape core loads) and the key
    * it should accept, so a recipe can prove entitled behaviour offline. */
   enterprise?: { dir: string; licenseKey: string },
-  room?: Pick<Parameters<typeof startPiFixture>[0], "scripted" | "generateText" | "models">,
+  room?: Pick<Parameters<typeof startPiFixture>[0], "scripted" | "generateText" | "models" | "generatePlan">,
   /** Optional repository-owned fake providers for multi-engine setup checks. */
   extraProviders: Array<"pi" | "codex" | "cline" | "copilot" | "customAcp" | "opencode" | "kimi" | "grok"> = [],
   /** Programmatic tests only: an owned loopback Boat provider, never a live account. */
@@ -337,7 +337,7 @@ export async function launchVerificationServer(
   const logPath = join(evidenceDir, `server-${Date.now()}-${process.pid}.log`);
   const models = room?.models?.length ? room.models : ["fixture-model"];
   const piFixture = await startPiFixture({ dataDir, harnessOrigin: url, ownerToken: parentEnv.AI_BOT_TEST_DESKTOP_OWNER_TOKEN,
-    scripted: room?.scripted === true, generateText: room?.generateText, models });
+    scripted: room?.scripted === true, generateText: room?.generateText, generatePlan: room?.generatePlan, models });
   mkdirSync(join(dataDir, ".claude"), { recursive: true });
   writeFileSync(join(dataDir, ".claude", "settings.json"), JSON.stringify({ model: "fixture-model" }));
   const imageApi = parentEnv.AI_BOT_FAKE_IMAGE_API_URL?.trim() ?? "";
@@ -426,7 +426,12 @@ export async function launchVerificationServer(
   });
   if (boatFixtureApi) childEnv.AI_BOT_BOAT_API = boatFixtureApi;
   if (staticDir) childEnv.AI_BOT_STATIC_DIR = staticDir;
-  const child = spawn(process.execPath, verificationServerArgs(childEnv), {
+  const args = verificationServerArgs(childEnv);
+  if (room?.scripted && staticDir && parentEnv.AI_BOT_TEST_INTELLIGENT_UI === "1") {
+    if (room.generatePlan) childEnv.AI_BOT_TEST_UI_GENERATION = "1";
+    args.splice(-1, 0, "--import", new URL("../docs/requirements/shared/rel029-intelligent-ui/prototype/desktop-server.ts", import.meta.url).href);
+  }
+  const child = spawn(process.execPath, args, {
     cwd: ROOT,
     env: childEnv,
     stdio: ["ignore", log, log, "ipc"],

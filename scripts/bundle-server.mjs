@@ -6,6 +6,7 @@ import { copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync, rmSync, w
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { serverLocalePlugin } from "./server-locale-plugin.mjs";
+import { NODE_REQUIRE } from "./server-bundle-banner.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const server = join(root, "server");
@@ -22,14 +23,6 @@ const yamlEsmPlugin = {
       path: join(root, "node_modules", "yaml", "browser", "index.js"),
     }));
   },
-};
-
-// ws is CommonJS and requires Node's own modules, which an ESM bundle reaches
-// only through a require of its own (esbuild otherwise throws "Dynamic require
-// of "events" is not supported" when it loads).
-// @larksuiteoapi/node-sdk 1.77.0 also reads __dirname when detecting its package version.
-const NODE_REQUIRE = {
-  js: 'import { createRequire as __aibotCreateRequire } from "node:module";\nconst require = __aibotCreateRequire(import.meta.url);\nconst __dirname = import.meta.dirname;',
 };
 
 // Every file run as its own process.

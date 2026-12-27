@@ -1,7 +1,7 @@
 
 
 import { composerDraftKey, isIslandChat } from "@/lib/composer-surface";
-import { memo, use, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { memo, Suspense, use, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
 import { PHONE_LAYOUT, useMediaQuery } from "@/lib/use-media-query";
 import { useOwnerOrAdmin } from "@/lib/use-owner-or-admin";
@@ -46,8 +46,9 @@ import { peerLine, peerPreview, peerRequest } from "@/lib/peer-message"; import 
 import { lastRequests } from "@/lib/automation-note"; import { automationNoteRow } from "./AutomationNoteRow";
 import { showWorkingDots } from "@/lib/turn-tail";
 import { lastNonReceipt } from "@/lib/receipts";
-import { useTurnLive } from "@/state/turn-status"; import { isLiveReply, StreamingReplyContext, streamedReply, useHasLiveReply, useLiveRow, useLiveTranscriptLayout } from "@/state/live-reply"; import { useTurnNow } from "./NowCard"; import { useThreadRoutineRun } from "@/state/older-routine-runs";
+import { useTurnLive } from "@/state/turn-status"; import { isLiveReply, replyItemKey, StreamingReplyContext, streamedReply, useHasLiveReply, useLiveRow, useLiveTranscriptLayout } from "@/state/live-reply"; import { useTurnNow } from "./NowCard"; import { useThreadRoutineRun } from "@/state/older-routine-runs";
 import { ChatMarkdown } from "./ChatMarkdown";
+import { IntelligentCard, interactiveReply } from "./interactive-reply";
 import { LiveToolsContext, useLiveToolIds } from "@/hooks/use-live-tool-ids";
 import { VoiceNoteBubble, type VoiceNoteAttachment } from "./VoiceNoteBubble";
 import { RawMarkdownView, RawToggleAction } from "./RawMarkdownToggle";
@@ -342,10 +343,13 @@ const Bubble = memo(function Bubble({
   );
   const join: BubbleJoin = { above: joinAbove, below: joinBelow };
   const reply = useReplySegments(conversational && !user && !peer && !viewRaw && !replyTarget && message.kind === "text", text, message.at, openedAt, message.id);
-  const split = reply.segments.length > 1;
+  const beta = useStoreSelector(s => s.config?.features?.intelligentUi === true), InlineCard = interactiveReply.Card ?? (beta && !phone ? IntelligentCard : undefined);
+  const ordered = InlineCard && !user && !message.from && !peer && !viewRaw && !isIslandChat() && message.kind === "text" &&
+    message.blocks?.some(b => b.kind === "interactive") ? message.blocks : undefined;
+  const split = !ordered && reply.segments.length > 1;
   // Simple mode draws each table of a reply as its own card between the reply's prose bubbles.
   const blocks = useMemo(() => simple && !user && !peer && !viewRaw && !split && text ? splitReplyBlocks(text) : null, [simple, user, peer, viewRaw, split, text]);
-  const tabled = Boolean(blocks?.some((block) => block.kind === "table"));
+  const tabled = !ordered && Boolean(blocks?.some((block) => block.kind === "table"));
   const formatted = !simple && !user && !split && isFormattedReply(text);
   const webhookView = user ? webhookMessageView(text) : null;
   const cited = user && !webhookView ? splitTranscriptCitations(text) : null;
@@ -409,12 +413,12 @@ const Bubble = memo(function Bubble({
         <div
           data-chat-bubble={simple ? "simple" : ""} data-look={user ? "user-bubble" : "bot-bubble"}
           className={cn(
-            tabled ? "w-full" : "w-fit",
-            simple ? !tabled && SIMPLE_BUBBLE_MAX : "max-w-[min(var(--chat-bubble-max),var(--chat-bubble-pct))] rounded-2xl text-[15px] leading-relaxed",
+            tabled || ordered ? "w-full" : "w-fit",
+            simple ? !tabled && !ordered && SIMPLE_BUBBLE_MAX : "max-w-[min(var(--chat-bubble-max),var(--chat-bubble-pct))] rounded-2xl text-[15px] leading-relaxed",
             emerging && !streamedReply(message.id) && "turn-answer",
             user && webhookView
               ? cn("overflow-hidden border border-accent/25 bg-card text-ink", simple ? cn("rounded-[18px]", SIMPLE_BUBBLE_TEXT) : "shadow-[0_10px_30px_rgba(0,0,0,0.18)]")
-              : attachmentsOnly || split || tabled || separateFiles
+              : attachmentsOnly || split || tabled || ordered || separateFiles
                 ? cn("text-ink", simple && SIMPLE_BUBBLE_TEXT)
                 : user
                   ? cn("whitespace-pre-wrap [overflow-wrap:anywhere] text-ink", simple ? SIMPLE_USER_BUBBLE : "bg-bubble-user px-4 py-2.5", ownBubbleStyle && "user-bubble-colored", simple && ownBubbleStyle && "antialiased")
@@ -496,7 +500,13 @@ const Bubble = memo(function Bubble({
                 </div>
               )}
               {!group && generatedPaths.length + linkedFiles.length > 0 && <AttachmentGallery generated images={generatedPaths} files={linkedFiles} originals={attached.originals} message={{ threadId, messageId: message.id }} className={text ? undefined : "mb-0"} eager={eagerAttachments} />}
-              {split ? (
+              {ordered && InlineCard ? (
+                <div className="grid min-w-0 gap-3" data-citation-source={message.id} data-citation-owner-type="bot" data-citation-owner={botId} data-citation-thread={threadId}>
+                  {ordered.map((part, index) => part.kind === "markdown"
+                    ? <ChatMarkdown key={index} text={stripLeakedSystemHarnessMessages(part.text)} mentionPeers={mentionPeers} mentionPerson={mentionPerson} message={{ threadId, messageId: message.id }} delivered={group?.delivered} originals={group?.originals} />
+                    : <Suspense key={part.blockId} fallback={null}><InlineCard threadId={threadId} messageId={message.id} canContinue={canReact && !!onRegenerate && !busy && !editing} block={part} identity={JSON.stringify([threadId, message.turnId, message.itemId ?? message.id, part.blockId])} /></Suspense>)}
+                </div>
+              ) : split ? (
                 <ConversationalReply simple={simple} join={join} segments={reply.segments} firstNew={reply.firstNew} citation={{ messageId: message.id, botId, threadId }}
                   renderSegment={(segment) => <ChatMarkdown text={segment} mentionPeers={mentionPeers} mentionPerson={mentionPerson} message={{ threadId, messageId: message.id }} delivered={group?.delivered} originals={group?.originals} />} />
               ) : tabled && blocks ? (
@@ -591,7 +601,7 @@ const MessagesList = memo(function MessagesList({
   onReply: (message: Message) => void;
 }) {
   const { botId, threadId, botName, botColor, bots, hasMore, focus, showToolCalls, locale, simple = false } = useChatRows(), busy = use(ChatBusyContext);
-  const liveMessages = useLiveTranscriptLayout(threadId, saved, transcript), forked = useForkedMessages("bot", botId, threadId);
+  const liveMessages = useLiveTranscriptLayout(threadId, saved, transcript), forked = useForkedMessages("bot", botId, threadId), beta = useStoreSelector(s => s.config?.features?.intelligentUi === true);
   const messages = useMemo(() => liveMessages.filter((message) => !botExecutionLine(message)), [liveMessages]);
   const exchanges = useMemo(() => groupBotExchanges(messages, { id: botId, name: botName, color: botColor, threadId }, bots), [messages, botId, botName, botColor, threadId, bots]);
   const receipts = useMemo(() => groupOperationReceipts(messages, threadId, showToolCalls, [drawFrom, unreadDividerId], liveMessages), [messages, threadId, showToolCalls, drawFrom, unreadDividerId, liveMessages]);
@@ -721,7 +731,7 @@ const MessagesList = memo(function MessagesList({
                   versions={lookups.editVersions(m)}
                   onCancelEdit={onCancelEdit}
                   onSubmitEdit={onSubmitEdit}
-                  onRegenerate={m.id === lastBotTextId && !m.automation && canRetryLast ? onRegenerate : undefined}
+                  onRegenerate={m.id === lastBotTextId && !m.automation && canRetryLast && (!m.blocks || m.requestMessageId === newestUserMessageId) ? onRegenerate : undefined}
                   replyTarget={lookups.replyTarget(m)}
                   onReply={onReply} forked={forked.has(m.id)}
                 />
@@ -730,9 +740,10 @@ const MessagesList = memo(function MessagesList({
           }
         })();
         if (!row) return divider && <div key={m.id} className="contents">{divider}</div>;
-        const content = isLiveReply(m) ? <StreamingReplyContext value>{row}</StreamingReplyContext> : row;
+        const interactiveKey = interactiveReply.Card || beta ? replyItemKey(m) : undefined;
+        const content = isLiveReply(m) || interactiveKey ? <StreamingReplyContext value={isLiveReply(m)}>{row}</StreamingReplyContext> : row;
         return (
-          <div key={tools ? `run:${tools[0]!.id}` : m.role === "user" && m.sendId ? `send:${m.sendId}` : m.id} className="contents" data-mid={m.id} data-tuck={layout?.tucks[i] ? "" : undefined}>
+          <div key={tools ? `run:${tools[0]!.id}` : m.role === "user" && m.sendId ? `send:${m.sendId}` : interactiveKey ?? m.id} className="contents" data-mid={m.id} data-tuck={layout?.tucks[i] ? "" : undefined}>
             {newDay && <DaySeparator at={m.at} today={today} simple={simple} />}
             {divider}
             {m.inbox && <InboxCaption message={m} />}

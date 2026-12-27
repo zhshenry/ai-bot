@@ -74,6 +74,7 @@ export interface RenewalConfig {
   expectedCatalogs?: readonly string[];
   ttlDays?: number;
   renewAfterDays?: number;
+  minimumSequence?: number;
   alertBeforeExpiryDays?: number;
   now?: number;
   force?: boolean;
@@ -296,7 +297,7 @@ function loadVerifiedLocalBatch(config: RenewalConfig): VerifiedLocalBatch {
   const verifiedPackages = new Set<string>();
   const versionsByConnector: Record<string, string> = {};
   for (const legacyCat of [primaryLegacy, ...(v1Legacy ? [v1Legacy] : [])]) {
-    for (const item of legacyCat.entries) {
+    for (const item of [...legacyCat.entries, ...legacyCat.versions ?? []]) {
       recordHigherVersion(versionsByConnector, item.manifest.id, item.manifest.version);
       const rel = packagePath(item);
       if (verifiedPackages.has(rel)) continue;
@@ -311,7 +312,7 @@ function loadVerifiedLocalBatch(config: RenewalConfig): VerifiedLocalBatch {
   }
   for (const pair of [v3Pair, v4Pair]) {
     if (!pair) continue;
-    for (const entry of pair.entries.values()) {
+    for (const entry of [...pair.entries.values(), ...pair.versions ?? []]) {
       recordHigherVersion(versionsByConnector, entry.id, entry.version);
       if (entry.format !== "dynamic") continue;
       const rel = `${entry.id}/${entry.id}-${entry.version}.aibot`;
@@ -387,7 +388,7 @@ function commitRenewedBatch(loaded: VerifiedLocalBatch, config: RenewalConfig): 
     v4Pair?.sequence ?? 0,
   );
   // Public dual catalogs increment by 2 so V1 (seq - 1) and V2 (seq) both stay strictly increasing.
-  const nextSequence = maxPrevSeq + (hasV2 ? 2 : 1);
+  const nextSequence = Math.max(maxPrevSeq + (hasV2 ? 2 : 1), config.minimumSequence ?? 1);
   const issuedAt = now;
   const expiresAt = now + ttlDays * DAY_MS;
 
@@ -395,7 +396,7 @@ function commitRenewedBatch(loaded: VerifiedLocalBatch, config: RenewalConfig): 
   if (hasV2) {
     const nextV2 = signCatalog({
       source: config.source, keyId: config.keyId, sequence: nextSequence, issuedAt, expiresAt,
-      entries: primaryLegacy.entries, revoked,
+      entries: primaryLegacy.entries, versions: primaryLegacy.versions, retired: primaryLegacy.retired, revoked,
     }, config.key);
     verifyCatalog(nextV2, trust);
     staged.set("connectors-v2.json", JSON.stringify(nextV2));
@@ -425,7 +426,7 @@ function commitRenewedBatch(loaded: VerifiedLocalBatch, config: RenewalConfig): 
   }
   if (v4Pair) {
     const common = { schema: 4 as const, source: config.source, keyId: config.keyId, sequence: nextSequence, issuedAt, expiresAt };
-    const catText = seal({ ...common, entries: [...v4Pair.entries.values()], revoked }, config.key);
+    const catText = seal({ ...common, entries: [...v4Pair.entries.values()], versions: v4Pair.versions, revoked }, config.key);
     const appsText = seal({ ...common, catalogSha256: sha256(Buffer.from(catText)), apps: v4Pair.apps }, config.key);
     readPair({ apps: appsText, catalog: catText }, trust, now);
     staged.set("connectors-v4.json", catText);

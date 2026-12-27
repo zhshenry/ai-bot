@@ -130,6 +130,8 @@ import { chosenPlace, pickComputer } from "./computer-selection.ts";
 import * as boat from "./boat.ts"; import { keyHint, keyStatus, nestedKeyStatus, withoutKeyHints } from "./key-hint.ts";
 import { cloudComputerRpc } from "./cloud-computer-tools.ts"; import { createBoatRecovery } from "./boat-recovery.ts"; import { CLOUD_COMPUTER_PERSON_LINES, CLOUD_COMPUTER_REPLACING, CLOUD_COMPUTER_RESTARTING, CLOUD_COMPUTER_RESTORING, CLOUD_COMPUTER_WAKING, RUN_COMPUTER_LINES } from "../shared/cloud-computer-recovery.ts"; import { boatReadiness } from "./boat-ready.ts"; import { createRunComputerGate } from "./host/cloud-computer-run-gate.ts"; import { cloudComputerDisk } from "./cloud-computer-disk.ts"; import { runComputerMemory } from "./host/cloud-computer-run-memory.ts";
 import { chartRenderer, dataEngine } from "./data/deps.ts";
+import { createUiData, supportsInteractiveAnswer } from "./intelligent-ui/binding.ts";
+import { createCardRetry } from "./intelligent-ui/retry.ts";
 import { DATA_INTERNAL_MCP_PATH, dataRpc } from "./data/rpc.ts";
 import { removeRetiredAppFiles } from "./retired-apps.ts"; import { createEmailRoutes } from "./routes/email.ts"; import { createEmailHost, EMAIL_INTERNAL_MCP_PATH, emailAccess } from "./email/host.ts"; import { createEmailService } from "./email/service.ts";
 
@@ -223,7 +225,7 @@ import { admit, roomTurnHolds } from "./admission.ts";
 import { drainSteeredMessages, hasQueuedPersonMessage, hasQueuedSteeredMessages, isSteeredMessageQueued, onSteeredQueueChange, queuedSteerSnapshot, queuedSteeredMessage, queuedThreadPosition, queueSteeredMessage, restoreSteeredMessages, takeStartupSteers } from "./steer-queue.ts"; import { createDoneNotice } from "./done-notice.ts";
 import { drainChannelMessages, restoreChannelMessages, type ChannelQueueItem } from "./channel-queue.ts"; import { copyRoomPick, pointedResponders, roomPickBots, takeRoomPick, undeliveredPickBots, type RoomPick } from "./room-pointed.ts";
 import { acceptedSendMatch, sendFingerprint, SendSequencer } from "./send-idempotency.ts";
-import { EventBus } from "./harness/bus.ts"; import { publicReplyEvent } from "./harness/public-reply.ts";
+import { EventBus } from "./harness/bus.ts"; import { interactiveReplies, publicReplyEvent, type InteractiveTurn } from "./harness/public-reply.ts";
 import { ENGINE_LIST_REUSE_MS, engineMemory, enginesByUse, ProviderRegistry } from "./harness/registry.ts"; import { afterFirstEngineRead, holdUntilFirstEngineRead } from "./first-engine-read.ts"; import { HANDOFF_BROWSER_NOTE, HANDOFF_BROWSER_ONLY, handoffSurface, StoppedHandoffs, stoppedHandoffResult } from "./host/handoff-browser.ts";
 import { ManagedDesktopProviders } from "./managed-desktop.ts";
 import { mainThread, mainThreadToKeep, wasOldestThread } from "./main-thread.ts"; import { reachThreads } from "./conversation-history.ts"; import { directCapture, memoryLearningAllowed } from "./memory-learning.ts";
@@ -474,6 +476,7 @@ import { unlockDesktopVault, workspaceVaultKey } from "./vault-key.ts";
 import { createMcpServerRoutes } from "./routes/mcp-servers.ts";
 import { ManagedApps } from "./connector-packages/managed-apps.ts";
 import { chromeTarget } from "./browser/engines.ts";
+import { enhancedWebEnabled } from "./browser/config.ts";
 import { connectorRoutes } from "./routes/connector-packages.ts";
 import { teamAdminSummary } from "./cloud-team-admin.ts"; import { createConnectionHealthHost } from "./host/connection-health-host.ts"; import { teamVaultReport } from "./host/team-vault-report.ts";
 import { createSetupImportRoutes } from "./routes/setup-import.ts";
@@ -1696,6 +1699,7 @@ const directTurnDispatchClaims = createDispatchClaims<DirectTurnDispatchClaim>()
 const directTurnGenerationByThread = new Map<string, string>();
 // Latest direct request per thread, kept past Stop until completion or failure cleanup; unknown continuations deliberately lose proof.
 const directRequestOwners = new Map<string, {
+  interactive?: InteractiveTurn;
   acceptingStartupSteers?: boolean;
   generation: string; messageId?: string; generations: Set<string>; turnId: string | null; stopped?: boolean;
   automation?: RoutineRunTrigger; automationRunId?: string;
@@ -6054,10 +6058,26 @@ bus.subscribe((event: RuntimeEvent) => {
     broadcast({ kind: "runtime", event: publicAssistantEvent });
   }
   const privateImageEvent = event.type === "item.completed" && event.itemType === "assistant_image";
+  let uiSnapshot: import("../shared/intelligent-ui.ts").UiAnswer | undefined;
   if (!privateImageEvent) {
     // Exact executable input is internal; the bus's persistence redactor does not scrub the live event.
     const publicEvent = event.type === "request.opened" ? { ...event, command: undefined, commandLine: undefined, reads: undefined } : publicReplyEvent(event, groupSpeakers.get(event.threadId)?.botId);
-    broadcast({ kind: "runtime", event: publicEvent });
+    const owner = directRequestOwners.get(event.threadId);
+    if (owner?.interactive && owner.messageId && owner.generation === directTurnGenerationByThread.get(event.threadId)
+        && publicEvent.turnId && publicEvent.turnId === owner.turnId && publicEvent.itemId && !publicEvent.synthetic &&
+        ((publicEvent.type === "content.delta" && publicEvent.streamKind === "assistant_text") ||
+        (publicEvent.type === "item.completed" && publicEvent.itemType === "assistant_text"))) {
+      const messages = store.messagesFor(event.threadId);
+      const since = messages.findLastIndex(m => m.id === owner.messageId);
+      const shown = since < 0 || messages.slice(since + 1).some(m => m.kind === "app" || m.kind === "widget");
+      uiSnapshot = owner.interactive.project(publicEvent.itemId, publicEvent.type === "content.delta" ? publicEvent.delta : publicEvent.text,
+        publicEvent.type === "item.completed", shown || owner.stopped === true);
+    }
+    if (uiSnapshot && publicEvent.type === "content.delta") {
+      broadcast({ kind: "runtime", event: { ...publicEvent, raw: undefined, delta: "", uiSnapshot } });
+    } else if (uiSnapshot && publicEvent.type === "item.completed" && publicEvent.itemType === "assistant_text") {
+      broadcast({ kind: "runtime", event: { ...publicEvent, raw: undefined, text: uiSnapshot.text, uiSnapshot } });
+    } else broadcast({ kind: "runtime", event: publicEvent });
   }
   if (event.type === "turn.completed") { const note = runComputers.turnEnded(event.threadId, event.ok); if (note) store.appendMessage(event.threadId, { role: "bot", kind: "activity", tool: { name: `recovery: ${note}`, ok: true } }); } const routineRun = privateImageEvent ? null : (routines?.handleRuntimeEvent(event) ?? null);
   const replayed = savedSteps.dispatch.answering(event); limitClock.noteRuntimeEvent(replayed ? undefined : runningTurnEngines.get(event.threadId)?.instanceId, event);
@@ -6093,8 +6113,10 @@ bus.subscribe((event: RuntimeEvent) => {
       pushStoppedTurn(turnId);
       return;
     }
-    pushMessage({ role: "bot", kind: "text", text: spoken.text, turnId, ...(event.type === "item.completed" && event.itemId ? { itemId: event.itemId } : {}) });
-    lastReply.set(event.threadId, spoken.text);
+    const visible = uiSnapshot?.text ?? spoken.text;
+    pushMessage({ role: "bot", kind: "text", text: visible, ...(uiSnapshot?.blocks ? { blocks: uiSnapshot.blocks } : {}),
+      turnId, ...(event.type === "item.completed" && event.itemId ? { itemId: event.itemId } : {}) });
+    lastReply.set(event.threadId, visible);
   };
   const landParkedFiles = () => {
     const { files, strays } = takeParkedFiles(turnAttachmentsByTurn, event.threadId, event.turnId);
@@ -7468,6 +7490,23 @@ async function beginTurn(
         await engineRead; setup.lap("engineRead");
         if (!directTurnClaimIsCurrent(bot.id, dispatchClaimId, threadId)) throw new DirectTurnSetupCancelled("turn stopped while the engine was read");
       }
+      let interactive: InteractiveTurn | undefined;
+      const question = userMessage.text ?? "";
+      if ((interactiveReplies.begin || (intelligentUiEnabled() && supportsInteractiveAnswer(question))) &&
+          instance.driverKind === PI_AGENT_DRIVER && !automated && !guestConfined && !opts?.app && !opts?.unattended &&
+          !userMessage.via && !userMessage.relayed && !userMessage.automated && !userMessage.fromApp && requestMessageId &&
+          !store.groupByThread(threadId) && (personLine || (opts?.editedMessageId && store.messagesFor(threadId).some(s =>
+            s.id === opts.editedMessageId && s.role === "user" && s.kind === "text" && !s.via && !s.automated &&
+            !s.relayed && !s.peerAsk && !s.aside && !s.fromApp)))) {
+        if (interactiveReplies.begin) interactive = interactiveReplies.begin(question);
+        else {
+          const { beginReply } = await import("./intelligent-ui/reply.ts");
+          if (intelligentUiEnabled()) interactive = beginReply(uiData.grant(threadId, question, requestMessageId), intelligentUiEnabled);
+        }
+        const active = directRequestOwners.get(threadId);
+        if (!active || active.generation !== dispatchClaimId || active.stopped) throw new DirectTurnSetupCancelled("turn stopped while preparing the reply");
+        active.interactive = interactive;
+      }
       if (opts?.runOn === "cloud") {
         const readiness = await cloudRoutineReadiness(botId, threadId); setup.lap("cloudReady");
         if (!directTurnClaimIsCurrent(bot.id, dispatchClaimId, threadId)) {
@@ -8048,6 +8087,7 @@ async function beginTurn(
         { id: "managed-apps", label: "Managed apps", text: !apiFenced && !confined ? managedApps.promptOverview(managedBot(liveBot ?? bot)) : "" },
         { id: "browser", label: "Browser", text: integrations.browser ? browserPromptFor(bot, Boolean(integrations.agents)) : "" },
         { id: "data", label: "Data", text: integrations.data ? dataPrompt(bot.id, threadId, providerText) : "" },
+        ...(interactive ? [{ id: "intelligent-ui", label: "Interactive reply", text: interactive.prompt }] : []),
         { id: "email", label: "Email", text: instance.adapter.capabilities.emailMcp === true ? emailHost.prompt(liveBot ?? bot) : "" }, { id: "meetings", label: "Meetings", text: meetingsUnavailablePrompt({ agentsTools: Boolean(integrations.agents), cloudComputer: boat.boatConfigured(cfg) }) }, toolsOffPart(liveBot ?? bot),
         
         { id: "coordination", label: "Team and who is speaking", text: PROVENANCE_PROMPT + (coordinationPrompt && !apiFenced ? ` ${coordinationPrompt}` : "") }, teamRosterPart(coordinationPrompt && !apiFenced ? teamPrompt.roster : ""),
@@ -11436,6 +11476,7 @@ function configStatus() {
       skillsLibrary: skillsLibraryEnabled(cfg),
       shareLearnedSkills: skillsHost.mode(),
       showToolCalls: showToolCallsEnabled(cfg),
+      intelligentUi: intelligentUiAvailable() ? cfg.features?.intelligentUi === true : undefined,
       browser: builtInBrowserEnabled(cfg),
       sharedComputers: sharedComputersEnabled(cfg),
       claudeUserMcp: claudeUserMcpEnabled(cfg),
@@ -11452,7 +11493,11 @@ function configStatus() {
       hintsSeen: cfg.onboarding?.hintsSeen ?? [],
       ...(cfg.onboarding?.firstTurnAt ? { firstTurnAt: cfg.onboarding.firstTurnAt } : {}),
     },
-    browserEngine: browserEngineSummary(),
+    browserEngine: {
+      ...browserEngineSummary(),
+      enhancedWeb: enhancedWebEnabled(cfg),
+      enhancedWebBlocked: process.env.AI_BOT_OPEN_WEB !== undefined && process.env.AI_BOT_OPEN_WEB !== "1",
+    },
     // partitionId is read-only routing metadata: config PATCH rejects callers that try to choose it.
     browserProfiles: cfg.browserProfiles ?? [],
     signIn: { admins: cfg.signIn?.admins ?? [], members: cfg.signIn?.members ?? [] },
@@ -11800,7 +11845,11 @@ function managedBot(bot: BotRecord) {
   return { id: bot.id, name: bot.name, profile: bot.browser === false || bot.computer === "off" || !builtInBrowserEnabled(cfg)
     || bot.browserProfile === "guest" || usesMyChrome(bot.browserProfile) ? "" : currentBrowserSession(bot.id, bot.browserProfile) };
 }
-const managedApps = new ManagedApps(DATA_DIR, serverVersion(), () => store.bots.map(managedBot), { lookupLogin: id => logins.list().find(l => l.id === id) });
+const managedApps = new ManagedApps(DATA_DIR, serverVersion(), () => store.bots.map(managedBot), {
+  lookupLogin: id => logins.list().find(l => l.id === id),
+  enhancedWeb: () => enhancedWebEnabled(cfg) && builtInBrowserEnabled(cfg),
+});
+onConfigSaved(() => queueMicrotask(() => managedApps.approvals.recheck()));
 ROUTES.push(managedApps.route, connectorRoutes({ dataDir: DATA_DIR, version: serverVersion(), channels: { feishu: feishuChannel, weixin: weixinChannel, qq: qqChannel }, logins: { feishu: feishuLogin, weixin: weixinLogin },
   bots: () => store.bots, routines: () => routines?.listRoutines() ?? [], servers: () => cfg.mcpServers }), createImChannelRoutes(feishuChannel, "feishu", feishuLogin), createImChannelRoutes(weixinChannel, "weixin", weixinLogin), createImChannelRoutes(qqChannel, "qq"));
 for (const channel of [feishuChannel, weixinChannel, qqChannel]) void channel.start();
@@ -11815,6 +11864,26 @@ ROUTES.push(createBotPresetRoutes({ presets: presetStore, orgStatuses: orgInstal
 ROUTES.push(createSharedComputerRoutes({ enabled: (auth) => lendingEnabled() || (ownerLends() && ownHome.owner(auth)), computers: sharedComputers, sessionLive: (id) => sessions.isLive(id), environmentId: ENVIRONMENT_ID,
   cloudHomeLender: CLOUD_HOME ? CLOUD_HOME_LENDER : null, principal: sessionLendingPrincipal, personKey: (session) => lendingPersonKey(session, ownHome.ownServer()), power: () => cloudPower, links: CLOUD_HOME ? deviceLinks : null, upgrades, asks: computerAsks?.asks ?? null, answerer: cardAnswererFor }));
 // `routines` is assigned at boot, so it is read per request.
+function intelligentUiAvailable() { return !CLOUD_HOME && !HOSTED_WORKSPACE && !sharedMembership(); }
+const intelligentUiEnabled = () => cfg.features?.intelligentUi === true && intelligentUiAvailable();
+const uiData = createUiData({
+  store, engine: dataEngine, sheets: dataSheets, documentEnabled: intelligentUiEnabled,
+  enabled: id => intelligentUiEnabled() && !serverTurnedOff(store.bot(id)?.toolsOff, "data") && dataEngine.unavailable() === null,
+  canRead: (auth, id) => intelligentUiEnabled() && auth.scopes.includes("admin") &&
+    (auth.kind !== "session" || sessions.isLive(auth.session.id)) && visibleTo(viewerFor(auth)).thread(id),
+});
+ROUTES.push(uiData.route);
+ROUTES.push(createCardRetry(store, uiData, threadId => {
+  const owner = store.botByThread(threadId);
+  if (!owner || threadBusy(owner.id, threadId) || store.groupByThread(threadId)) return;
+  const selection = botForThread(owner.id, threadId)?.modelSelection;
+  if (!selection) return;
+  const instance = registry.get(selection.instanceId);
+  if (!instance || instance.driverKind !== PI_AGENT_DRIVER) return;
+  const model = selection.model ?? instance.models.default;
+  const job = sideJobs.text("interactive-card", owner.id, { instance, model });
+  if (job) return { instance, model, generate: job.generateText };
+}));
 ROUTES.push(createBotMessageRoutes({
   store, registry, handoffs, liveTurn: (threadId) => liveTurns.running(threadId), directTurnDispatchClaims, groupSpeakers,
   routines: () => routines,

@@ -5,18 +5,21 @@ import { z } from "zod";
 import { writeFileAtomic } from "../atomic.ts";
 import { isEnterpriseConnectorId, type ConnectorId } from "../../shared/connector-packages.ts";
 import { readOpenX, type OpenXSnapshot } from "./openx.ts";
-import { readAsset, readPackageAsset } from "./download.ts";
+import { readLegacyCatalogWithVersion, readPackageAsset } from "./download.ts";
+import { unifiedSource } from "./source.ts";
 import { validateAdapter } from "./adapter.ts";
 import { ConnectorFailure } from "./problem.ts";
 import {
-  checkCompatibility, compareVersions, maxCatalogBytes, maxPackageBytes, packagePath, sha256,
+  checkCompatibility, compareVersions, compatibleRelease, maxCatalogBytes, maxPackageBytes, packagePath, sha256,
   signedCatalog, verifyCatalog, verifyPackage, type GithubRead, type PublicSource, type SignedCatalog,
 } from "./format.ts";
 
 const stored = z.strictObject({
   latest: signedCatalog,
   lastOffer: signedCatalog.optional(),
+  lastOfferHash: z.string().regex(/^[0-9a-f]{64}$/).optional(),
   removed: z.boolean().optional(),
+  checkinEpoch: z.uuid().optional(),
   approved: z.array(z.string()).optional(),
   installed: z.strictObject({
     receipt: signedCatalog,
@@ -63,7 +66,12 @@ export class PublicConnectorStore {
     this.source = { ...source };
   }
 
-  private find(list: ReturnType<typeof verifyCatalog>) {
+  private find(list: ReturnType<typeof verifyCatalog>, hash?: string) {
+    if (list.versions) {
+      const all = [...list.entries, ...list.versions];
+      if (hash) return all.find(e => e.manifest.id === this.id && e.sha256 === hash);
+      return compatibleRelease(all, this.id, this.source.hostVersion, e => e.manifest);
+    }
     return list.entries.find(entry => entry.manifest.id === this.id);
   }
 
@@ -88,6 +96,8 @@ export class PublicConnectorStore {
     const state = this.read();
     if (!state) return;
     const item = this.find(currentOffer(state.latest, this.source));
+    const prior = state.lastOffer && this.find(verifyCatalog(state.lastOffer, this.source), state.lastOfferHash);
+    if (item && prior && item.sha256 !== prior.sha256 && compareVersions(item.manifest.version, prior.manifest.version) <= 0) return;
     if (item) checkCompatibility(item, this.source);
     return item;
   }
@@ -115,7 +125,7 @@ export class PublicConnectorStore {
       save();
       return;
     }
-    const raw = await readAsset(this.source, "connectors.json", maxCatalogBytes * 2, signal);
+    const { bytes: raw } = await readLegacyCatalogWithVersion(this.source, maxCatalogBytes * 2, signal);
     signal.throwIfAborted();
     this.acceptCatalog(JSON.parse(raw.toString("utf8")));
   }
@@ -133,31 +143,36 @@ export class PublicConnectorStore {
     };
     const next = currentOffer(latest, this.source);
     const old = this.read();
-    if (old) {
+    const unchanged = old?.latest.body === latest.body;
+    if (old && !unchanged) {
       const previous = verifyCatalog(old.latest, this.source);
-      if (previous.sequence === next.sequence && old.latest.body === latest.body) return accept;
+      if (previous.versions && !next.versions) throw new ConnectorFailure("catalogRollback", "Multi-version catalog missing");
       if (next.sequence <= previous.sequence || previous.revoked.some(hash => !next.revoked.includes(hash))) {
         throw new Error("Connector catalog rollback");
       }
     }
-    const before = old?.lastOffer && this.find(verifyCatalog(old.lastOffer, this.source));
-    const after = this.find(next);
+    const before = old?.lastOffer && this.find(verifyCatalog(old.lastOffer, this.source), old.lastOfferHash);
+    let after = this.find(next);
+    if (unchanged && (!next.versions || !after || before?.sha256 === after.sha256)) return accept;
     if (before && after) {
       const order = compareVersions(after.manifest.version, before.manifest.version);
-      if (order < 0 || (!order && after.sha256 !== before.sha256)) throw new Error("Connector version conflict");
+      if (order < 0 && next.versions && next.revoked.includes(before.sha256)) after = undefined;
+      else if (order < 0 || (!order && after.sha256 !== before.sha256)) throw new Error("Connector version conflict");
     }
-    return () => { this.save({ ...old, latest, lastOffer: after ? latest : old?.lastOffer }); accept(); };
+    return () => { this.save({ ...old, latest, lastOffer: after ? latest : old?.lastOffer,
+      lastOfferHash: after?.sha256 ?? old?.lastOfferHash }); accept(); };
   }
 
   private inspect(state: State) {
     const installed = state.installed;
     if (!installed) return;
-    const item = this.find(verifyCatalog(installed.receipt, this.source));
+    const installedBytes = Buffer.from(installed.bytes, "base64");
+    const item = this.find(verifyCatalog(installed.receipt, this.source), sha256(installedBytes));
     if (!item) throw new Error("Missing installation receipt");
     const revoked = verifyCatalog(state.latest, this.source).revoked.includes(item.sha256);
-    const files = revoked ? undefined : verifyPackage(Buffer.from(installed.bytes, "base64"), item, this.source);
+    const files = revoked ? undefined : verifyPackage(installedBytes, item, this.source);
     const tools = item.manifest.tools.filter(tool => !state.approved || state.approved.includes(tool));
-    return { instance: installed.instance, version: item.manifest.version, tools,
+    return { instance: installed.instance, version: item.manifest.version, tools, checkinEpoch: state.checkinEpoch,
       enabled: installed.enabled, revoked, config: files?.["connector.json"], adapter: files?.["adapter.js"], sha256: item.sha256 };
   }
 
@@ -210,11 +225,12 @@ export class PublicConnectorStore {
     this.download = download;
     try {
       const state = recheck();
-      const item = this.find(currentOffer(state.latest, this.source));
+      const catalog = currentOffer(state.latest, this.source);
+      const item = this.offer();
       if (!item) throw new Error("Connector no longer offered");
       const bytes = plan.reuse && state.installed
         ? Buffer.from(state.installed.bytes, "base64")
-        : await readPackageAsset(this.source, packagePath(item), snapshot?.entries.get(this.id)?.url, item.bytes, combined, progress);
+        : await readPackageAsset(catalog.versions ? unifiedSource(this.source) : this.source, packagePath(item), snapshot?.entries.get(this.id)?.url, item.bytes, combined, progress);
       recheck();
       currentOffer(state.latest, this.source);
       const adapter = verifyPackage(bytes, item, this.source)["adapter.js"];
@@ -224,7 +240,9 @@ export class PublicConnectorStore {
       currentOffer(state.latest, this.source);
       const previous = state.approved ?? this.inspect(state)?.tools;
       const approved = item.manifest.tools.filter(tool => !previous || approveAdded || previous.includes(tool));
-      this.save({ ...state, approved, removed: false, installed: { receipt: state.latest, bytes: bytes.toString("base64"),
+      if (state.removed && ["workbuddy-desktop", "trae-cn-desktop", "qoder-cn-desktop"].includes(this.id)) state.checkinEpoch = randomUUID();
+      this.save({ ...state, approved, lastOffer: state.latest, lastOfferHash: item.sha256, removed: false,
+        installed: { receipt: state.latest, bytes: bytes.toString("base64"),
         enabled: state.installed?.enabled ?? true, instance: randomUUID() } });
     } finally {
       this.download = undefined;

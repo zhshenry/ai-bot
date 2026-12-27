@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { expect, it, vi } from "vitest";
 import { sources, stageApps } from "../../scripts/release/connector-apps.ts";
 import { stageCatalog } from "../../scripts/release/connector-catalog.ts";
-import { publicCatalogChannel, publicConnectorSource } from "./source.ts";
+import { publicCatalogChannel, publicConnectorSource, unifiedChannel } from "./source.ts";
 import { renewCatalogDirectory } from "../../scripts/release/connector-catalog-renew.ts";
 import { readSource, stagePublicDistribution } from "../../scripts/release/connector-publish.ts";
 import { legacyPublicConnectorIds, publicConnectorIds } from "../../shared/connector-packages.ts";
@@ -184,10 +184,19 @@ it("keeps all older public installs available while 0.4 independently renews six
     expect(replacement.manifest.tools).toEqual(entry.manifest.tools);
     verifyPackage(readFileSync(join(channel, packagePath(replacement))), replacement, { ...source, hostVersion: "0.4.0-rc.1" });
   }
-  expect(result.files.filter(path => path.endsWith(".json"))).toHaveLength(8);
+  const indexes = result.files.filter(path => path.endsWith(".json"));
+  expect(indexes.filter(path => !path.startsWith(unifiedChannel + "/"))).toHaveLength(8);
+  expect(indexes.filter(path => path.startsWith(unifiedChannel + "/"))).toHaveLength(6);
+  const unified = join(staging, unifiedChannel);
+  const releases = parse(unified);
+  expect(releases.versions).toHaveLength(18);
+  expect(releases.entries).toEqual(current.entries);
+  expect(releases.sequence).toBeGreaterThan(current.sequence);
   const renew = (directory: string) => renewCatalogDirectory({ directory, key, keyId: source.keyId, source: "public", force: true });
   expect(renew(staging).catalogsVerified).toHaveLength(2);
   expect(renew(channel).catalogsVerified).toHaveLength(6);
+  expect(renew(unified).catalogsVerified).toHaveLength(6);
+  expect(parse(unified).versions).toEqual(releases.versions);
   expect(parse(channel).sequence).toBeGreaterThan(parse(staging).sequence);
   const revoked = current.entries.find(e => e.manifest.id === "codex")!.sha256;
   const again = join(root, "revoked");
@@ -195,4 +204,5 @@ it("keeps all older public installs available while 0.4 independently renews six
   for (const directory of [again, join(again, publicCatalogChannel)]) expect(parse(directory).revoked).toContain(revoked);
   expect(parse(again).entries.some(e => e.manifest.id === "codex")).toBe(true);
   expect(parse(join(again, publicCatalogChannel)).entries.some(e => e.manifest.id === "codex")).toBe(false);
+  expect(parse(join(again, unifiedChannel)).revoked).toContain(revoked);
 });

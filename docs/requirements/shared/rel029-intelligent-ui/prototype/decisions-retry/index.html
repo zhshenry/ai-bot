@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Bot · 卡片生成失败后的处理</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f5f6f8;--paper:#fff;--ink:#202226;--muted:#606670;--line:#e2e5e9;--blue:#1469d8;--track:#e7eaf0;--hover:#f0f5fd;--shadow:0 1px 3px #16274708,0 5px 12px #16274705}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:824px;margin:auto;padding:22px 20px}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button,textarea,input{color:inherit;font:inherit}
+button{border:0;border-radius:9px;display:inline-flex;gap:6px;padding:6px 10px;align-items:center;justify-content:center;background:none;color:var(--blue);cursor:pointer;font-size:14px}
+button:hover{background:var(--hover)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+header,.between,nav,.compose,.choice{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{flex-wrap:wrap}
+header b{font-size:17px}
+header span,.note{font-size:13px;color:var(--muted)}
+nav{background:var(--track);padding:4px;border-radius:12px;gap:2px}
+nav button{color:var(--muted);font-size:13px}
+nav button[aria-pressed=true]{background:var(--paper);color:var(--ink);box-shadow:var(--shadow);font-weight:600}
+.note{display:block;padding:12px 0 16px}
+.chat{background:color-mix(in srgb,var(--paper) 73%,var(--bg));border:1px solid var(--line);border-radius:21px;padding:22px 26px 20px}
+.user{margin:0 0 18px auto;max-width:95%;width:fit-content;border-radius:19px 19px 5px 19px;padding:8px 15px;color:#fff;background:#246ed3}
+.agent{display:flex;gap:15px}
+.avatar{width:34px;height:34px;flex:none;background:linear-gradient(145deg,#94c0ff,#336de9 73%);border-radius:50%;display:grid;place-items:center}
+.avatar svg{width:25px;height:25px;color:white}
+.response{flex:1;min-width:0}
+.name{font-weight:600;line-height:30px}
+p{margin:6px 0 12px}
+article{background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:16px 18px 12px}
+h1{font-size:16px;display:flex;gap:10px;align-items:center;margin:0}
+h1 svg{color:var(--blue);width:23px;height:23px;stroke-width:2.4}
+#reset{margin-right:-6px}
+label{margin-top:13px;font-size:14px}
+output{font-size:20px;color:var(--blue);font-weight:650}
+input{display:block;width:100%;margin:14px 0;cursor:pointer;appearance:none;border-radius:9px;background:linear-gradient(to right,var(--blue) 0 var(--pct),var(--track) var(--pct) 100%);height:7px}
+input::-webkit-slider-thumb{appearance:none;border:2px solid var(--blue);width:19px;height:19px;background:var(--paper);border-radius:50%;box-shadow:var(--shadow)}
+small,.metrics span{display:block;font-size:13px;color:var(--muted)}
+.metrics{display:grid;grid-template-columns:1fr 1fr;margin:16px 0 8px;padding-top:15px;border-top:1px solid var(--line)}
+.metrics div+div{padding-left:20px;border-left:1px solid var(--line)}
+.metrics strong{display:block;font-size:24px;line-height:1.4;margin-top:5px}
+.metrics i{font-style:normal;font-weight:600;font-size:18px;margin-left:5px}
+#sent{white-space:pre-wrap;overflow-wrap:anywhere}#sent:empty{display:none}
+.compose{padding:9px 11px 9px 14px;border-radius:24px;border:1px solid var(--line);box-shadow:var(--shadow);background:var(--paper)}
+.compose:focus-within{border-color:var(--blue)}
+textarea{min-height:44px;resize:none;display:block;width:100%;border:0;padding:0;background:none;font-size:14px;outline:0!important}
+.compose>svg{color:var(--muted)}
+#send{background:#246ed3;color:white;border-radius:50%;padding:8px}
+#send:disabled{opacity:.45}
+#footer{margin:10px 0 0;font-size:12px;color:var(--muted);text-align:center}
+[hidden]{display:none!important}
+@media(max-width:610px){main{padding:12px 10px}.chat{padding:15px 11px}.avatar{display:none}nav{width:100%}nav button{flex:1;padding:6px 1px;white-space:nowrap}article{padding:12px}.user{font-size:14px}header{gap:8px}.note{padding:8px 0}.compose{gap:7px}.metrics strong{font-size:21px}}
+@media(prefers-color-scheme:dark){:root{--bg:#18191b;--paper:#24262a;--ink:#f4f5f8;--line:#40434b;--muted:#bec4ce;--blue:#83b9ff;--track:#353943;--hover:#293443}}
+.failure{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;padding:11px 14px;background:var(--bg);border-radius:13px;margin-top:14px}
+.reason{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500}
+.reason svg{color:var(--muted);width:16px;height:16px}
+#help{margin-top:3px}
+#act{min-height:34px;background:var(--paper);box-shadow:0 0 0 1px var(--line);font-weight:500}
+#act:enabled:hover{background:var(--hover)}
+#act:disabled{cursor:wait}
+#act svg{width:16px;height:16px}
+#act[aria-busy=true] svg{animation:spin 1.1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#act[aria-busy=true] svg{animation:none}}
+#confirm{width:100%;padding-top:9px;border-top:1px solid var(--line);font-size:14px}
+#confirm p{margin:2px 0 10px}
+#cancel{color:var(--muted)}
+#whole{background:#246ed3;color:white}
+#version{margin-left:10px;color:var(--muted);font-size:12px;font-weight:400}
+#after{margin:14px 0 0}
+#feedback{margin:5px 0 14px;min-height:20px;font-size:13px;color:var(--muted)}
+#replay{font-size:12px;padding:2px 5px}
+@media(max-width:610px){.failure{padding:12px;gap:9px}#act{min-height:36px}#footer{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}.note{min-height:56px}.reason{font-size:14px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><b>重新生成卡片</b>　<span>AI Bot · 方案预览</span></div>
+<nav aria-label="切换方案">
+<button data-mode="A">A　只重试卡片</button>
+<button data-mode="B">B　写入草稿</button>
+<button data-mode="C">C　整轮重试</button>
+</nav>
+</header>
+<div class="note" id="note"></div>
+<div class="chat">
+<div class="user">420 张工单，每小时处理 35 张。每天工作 5 小时，需要几天？能调一下工时吗？</div>
+<div class="agent">
+<div class="avatar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="7" fill="white"/><path d="M9 11v3m6-3v3" stroke="#2e68cd" stroke-width="2.6"/></svg></div>
+<div class="response">
+<div class="name">AI Bot<span id="version"></span></div>
+<p id="before">按每天 <b>5 小时</b> 计算，需要 <b>3 天</b>，最后一天工作 2 小时。</p>
+<div class="failure" id="failure">
+<div>
+<div class="reason">
+<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5m0 4v.1"/></svg>
+<span id="status" role="status">未能显示这张卡片</span>
+</div>
+<small id="help"></small>
+</div>
+<button id="act" aria-describedby="help"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="glyph"/></svg><span id="action"></span></button>
+<div id="confirm" role="group" aria-label="确认重新生成整条回复" hidden>
+<p>这会重新处理原问题，可能再次调用工具并改变文字结论。</p>
+<button id="cancel">取消</button>
+<button id="whole">继续重新生成</button>
+</div>
+</div>
+<article hidden id="result" aria-label="工时与天数">
+<div class="between">
+<h1><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 17 7-7 4 4 9-9m-7 0h7v7"/></svg>工时与天数</h1>
+<button id="reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 1 2 6M3 4v8h8"/></svg>重置</button>
+</div>
+<label class="between" for="hours">每天工作<output id="value"></output></label>
+<input id="hours" type="range" value="5" min="1" max="8">
+<small class="between"><span>1 小时</span><span>4.5 小时</span><span>8 小时</span></small>
+<div class="metrics" aria-live="polite">
+<div><span>所需天数</span><strong><b id="days"></b><i>天</i></strong></div>
+<div><span>最后一天工作</span><strong><b id="last"></b><i>小时</i></strong></div>
+</div>
+</article>
+<p id="after">如果每天工作 <b>6 小时</b>，就能在 <b>2 天</b>内完成。</p>
+<p id="feedback" role="status"></p>
+</div>
+</div>
+<div class="user" id="sent"></div>
+<div class="compose">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>
+<textarea id="draft" rows="3" aria-label="草稿" placeholder="给 AI Bot 发消息"></textarea>
+<button id="send" aria-label="模拟发送"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4M5 11l7-7 7 7" stroke-width="2.5"/></svg></button>
+</div>
+<p id="footer">本页仅模拟操作，不发送请求，不消耗模型额度。 <button id="replay">重新演示</button></p>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const refresh="M3 11a9 9 0 0 1 15.3-5.3L21 8.5M21 3v5.5h-5.5M21 13a9 9 0 0 1-15.3 5.3L3 15.5M3 21v-5.5h5.5";
+const options={
+  A:["推荐。保留原回答，只更新失败的卡片。不会再次运行工具。","重新生成卡片","仅重新生成此卡片，会使用模型额度。",refresh],
+  B:["先写入追问草稿。可以补充要求，发送后会形成新的一轮对话。","写入草稿","保留已有草稿，确认发送前不会使用模型额度。","M13 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M11 16l-4 1 1-4L18 3a2 2 0 0 1 3 3L11 16Z"],
+  C:["重新处理原问题。正文和卡片都可能改变，也可能再次调用工具。","重新生成整条回复","这会使用模型额度，并可能重新运行工具。",refresh]
+};
+const hours=$("hours"),draft=$("draft"),act=$("act");
+const before=$("before").innerHTML,after=$("after").innerHTML;
+const request="请根据上面的工单数量和处理速度，重新生成可以调节每日工时的试算卡片。";
+let mode,timer;
+function calculate(){
+  const h=Number(hours.value),days=Math.ceil(12/h);
+  hours.style.setProperty("--pct",((h-1)/7*100)+"%");
+  $("value").textContent=h+" 小时";
+  $("days").textContent=days;
+  $("last").textContent=12-h*(days-1);
+}
+function reset(){
+  clearTimeout(timer);
+  mode=["A","B","C"].find(k=>location.hash==="#"+k)||"A";
+  document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===mode)));
+  const [note,label,help,path]=options[mode];
+  $("note").textContent=note;
+  $("action").textContent=label;
+  $("help").textContent=help;
+  $("glyph").setAttribute("d",path);
+  $("status").textContent="未能显示这张卡片";
+  $("version").textContent=$("feedback").textContent=$("sent").textContent="";
+  $("before").innerHTML=before;
+  $("after").innerHTML=after;
+  $("failure").hidden=false;
+  $("result").hidden=$("confirm").hidden=true;
+  act.disabled=false;
+  act.setAttribute("aria-busy","false");
+  draft.value="如果改成两个人一起处理呢？";
+  draft.rows=3;
+  $("send").disabled=false;
+  hours.value=5;
+  calculate();
+}
+function retry(){
+  if(act.disabled)return;
+  $("confirm").hidden=true;
+  act.disabled=true;
+  act.setAttribute("aria-busy","true");
+  $("action").textContent="生成中…";
+  $("status").textContent=mode==="A"?"正在重新生成卡片…":"正在重新生成整条回复…";
+  $("send").disabled=true;
+  timer=setTimeout(()=>{
+    if(mode==="C"){
+      $("version").textContent="第 2 版 · 模拟";
+      $("before").textContent="全部工单需要 12 小时。每天工作 5 小时，第三天再工作 2 小时即可完成。";
+      $("after").textContent="把每日工时调到 6 小时，就能减少 1 个工作日。";
+    }
+    $("failure").hidden=true;
+    act.setAttribute("aria-busy","false");
+    act.disabled=false;
+    $("result").hidden=false;
+    $("feedback").textContent=mode==="A"?"卡片已恢复。":"已模拟重新生成整条回复。";
+    $("send").disabled=!draft.value.trim();
+    if(document.activeElement===document.body||$("failure").contains(document.activeElement))hours.focus({preventScroll:true});
+  },1250);
+}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{location.hash=b.dataset.mode});
+window.onhashchange=reset;
+$("replay").onclick=reset;
+hours.oninput=calculate;
+$("reset").onclick=()=>{hours.value=5;calculate()};
+act.onclick=()=>{
+  if(mode==="A")retry();
+  if(mode==="B"){
+    if(!draft.value.split("\n").includes(request))draft.value+=(draft.value?"\n\n":"")+request;
+    draft.rows=5;
+    $("send").disabled=false;
+    $("feedback").textContent="已写入草稿，可编辑后再发送。";
+    draft.focus();
+    draft.setSelectionRange(draft.value.length,draft.value.length);
+    draft.scrollTop=draft.scrollHeight;
+  }
+  if(mode==="C"){
+    $("confirm").hidden=false;
+    $("cancel").focus();
+  }
+};
+$("cancel").onclick=()=>{$("confirm").hidden=true;act.focus()};
+$("whole").onclick=retry;
+draft.oninput=()=>{$("send").disabled=(!draft.value.trim()||(!$("failure").hidden&&act.disabled))};
+$("send").onclick=()=>{
+  if(!draft.value.trim())return;
+  $("sent").textContent=draft.value;
+  draft.value="";
+  draft.rows=3;
+  $("send").disabled=true;
+  $("feedback").textContent="仅模拟发送，未调用模型。";
+};
+reset();
+</script>
+</body>
+</html>

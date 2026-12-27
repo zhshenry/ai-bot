@@ -5,10 +5,13 @@ import type {
 import { t } from "@/lib/i18n";
 import { api } from "@/state/api";
 import { AppDetailSection } from "./AppDetailSection";
+import { ConfirmDialog } from "./ConfirmDialog";
 import { LocalAiSessionsDesk } from "./LocalAiSessionsDesk";
 import { Select } from "./Select";
 
 type Sessions = {
+  profile?: { legacy: boolean; token: string };
+  unavailable?: boolean;
   threads: LocalAiNativeSession[];
   selectedBotId: string;
   bots: (LocalAiAuthorizedBot & { canBind: boolean })[];
@@ -38,11 +41,13 @@ function SourceSessions({ application, appName, onContinue }: {
   application: string; appName: string; onContinue(botId: string): void;
 }) {
   const [data, setData] = useState<Sessions>();
+  const [switching, setSwitching] = useState(false);
   const [notice, setNotice] = useState<"loadError" | "actionError" | "focused" | "stopRequested" | "compacted" | "compactSkipped" | "compactStarted">();
   const selection = useRef<string | undefined>(undefined);
   const [loading, setLoading] = useState(true);
   const current = useRef<AbortController | null>(null);
-  async function request(botId = selection.current, operation?: { action: Action; threadId: string; title?: string; stopToken?: string }) {
+  async function request(botId = selection.current, operation?: { action: Action; threadId: string; title?: string; stopToken?: string }
+    | { action: "profile"; legacy: boolean; token: string }) {
     if (current.current) return;
     const controller = new AbortController();
     const options = { signal: controller.signal, timeoutMs: 35_000 };
@@ -104,6 +109,7 @@ function SourceSessions({ application, appName, onContinue }: {
       if (session.boundBotId && session.boundBotId === data?.selectedBotId) onContinue(session.boundBotId);
     },
   };
+  const switchLabel = t(data?.profile?.legacy ? "localAi.sessions.currentProfile" : "localAi.sessions.previousProfile");
   return <>
     {notice && <p role={data ? "status" : "alert"} className="text-[13px]">
       {t(`localAi.sessions.${notice}`)}
@@ -115,10 +121,20 @@ function SourceSessions({ application, appName, onContinue }: {
         aria-label={t("localAi.newSession.botLabel")} onChange={event => void request(event.currentTarget.value)}>
         {data.bots.map(bot => <option key={bot.id} value={bot.id}>{bot.name}</option>)}
       </Select>}
-      <div inert={loading} aria-busy={loading}>
+      {data.profile && <div className="flex flex-wrap items-center gap-2 text-[13px]">
+        <span>{t(data.profile.legacy ? "localAi.sessions.usingPrevious" : "localAi.sessions.foundPrevious")}</span>
+        <button type="button" data-profile-switch className="text-accent-text" disabled={loading} onClick={() => setSwitching(true)}>{switchLabel}</button>
+        <ConfirmDialog open={switching} layer="z-[70]" tone="neutral" title={switchLabel} confirmLabel={switchLabel}
+          body={t("localAi.sessions.profileScope", { bot: data.bots.find(bot => bot.id === data.selectedBotId)!.name, app: appName })}
+          onCancel={() => setSwitching(false)} onConfirm={() => {
+            setSwitching(false);
+            if (data.profile) void request(data.selectedBotId, { action: "profile", legacy: !data.profile.legacy, token: data.profile.token });
+          }} />
+      </div>}
+      {data.unavailable ? <p role="status">{t("localAi.sessions.loadError")}</p> : <div inert={loading} aria-busy={loading}>
         <LocalAiSessionsDesk key={data.selectedBotId} appName={appName} sessions={data.threads}
           capabilities={data.capabilities} bots={data.bots.filter(bot => bot.canBind)} loading={loading} actions={actions} />
-      </div>
+      </div>}
     </>}
   </>;
 }

@@ -66,6 +66,15 @@
 
 ## 升级后的更新亮点
 
+### 应用架构与智能 UI
+
+2026-12-28 · 已获准纳入 Windows 0.4.0-rc.2。本机个人版从较早版本升级到 RC2 至 0.4.0 正式版时，按下列顺序合并展示一次。沿用前台空闲条件，整组记为已看。重启、后续 RC 和转正不重复展示。新装、降级、远程、团队、云端与自定义品牌不自动展示。个人菜单支持手动回看本版和 0.3.0，旧卡不补弹。
+
+- [x] [应用架构](evidence/highlights-040-20261228/desktop-app.png)对应 [REL028](../rel028-app-capability-composition/proposal.md)。示例顶层为「应用」，说明 MCP 服务、桌面端和命令行怎样组成同一应用。「管理应用」打开应用列表，不安装、更新或授权。
+- [x] [智能 UI](evidence/highlights-040-20261228/desktop-ui.png)对应 [REL029](../rel029-intelligent-ui/beta.md)。同一批示例工单按问题切换试算卡和[分组表格](evidence/highlights-040-20261228/desktop-table.png)。试算只做本地计算，按键调整滑块不会翻页。前往 BETA 设置只打开页面，开关默认关闭，由用户决定是否启用。
+- [x] 候选副本生产构建、临时数据与模拟 Electron 桥接，使用实际版本清单在 Chrome 验证自动展示、关闭续看、切换历史、应用列表、BETA 开关状态、键盘、刷新去重及[深色](evidence/highlights-040-20261228/dark-ui.png)、[中文窄窗](evidence/highlights-040-20261228/small-app.png)、[英文窄窗](evidence/highlights-040-20261228/en-small-table.png)。示例无模型请求，不修改应用配置。
+- [ ] 合并 RC2 共享文件后核对最终候选，完整 Windows 门禁和真实安装升级另验。
+
 ### 应用管理与六种连接方式
 
 2026-12-22 · 已确认高保真。Windows 本机个人版 0.3.0 的第一张卡由「连接器更新」改为「应用管理」，第二张仍为「后台任务」。已在 dev 接入，已发布的 RC2 保留原卡。

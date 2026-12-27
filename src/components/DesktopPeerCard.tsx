@@ -50,14 +50,18 @@ export function DesktopPeerCard({ id, icon, onOpen, cliConnected, onConnection, 
       ownedLogin.current = undefined;
     };
   }, [endpoint, detail, refreshKey]);
-  async function change(forceDisconnect = false, onDemand = false, all = false) {
+  async function change({ forceDisconnect = false, onDemand = false, all = false, wake }: {
+    forceDisconnect?: boolean; onDemand?: boolean; all?: boolean; wake?: boolean;
+  } = {}) {
     const controller = active.current; if (!controller || pending.current) return;
     pending.current = true; generation.current++; setBusy(true); setFailed(false);
     const requestId = randomUuid(), cancel = !forceDisconnect && status?.state === "connecting", disconnect = forceDisconnect || !onDemand && status?.connected === true;
-    if (!cancel && !disconnect) connecting.current = requestId;
+    if (wake === undefined && !cancel && !disconnect) connecting.current = requestId;
     try {
       if (all && status?.checkin?.configured) await api(endpoint + "/checkin", { method: "DELETE", signal: controller.signal });
-      const value = await api<DesktopPeerStatus>(endpoint, { method: cancel || disconnect ? "DELETE" : "POST", body: JSON.stringify(cancel ? { id: status.requestId } : disconnect ? {} : { id: requestId, ...(onDemand ? { onDemand } : {}) }), signal: controller.signal });
+      const value = await api<DesktopPeerStatus>(endpoint, wake !== undefined
+        ? { method: "PATCH", body: JSON.stringify({ onDemand: wake }), signal: controller.signal }
+        : { method: cancel || disconnect ? "DELETE" : "POST", body: JSON.stringify(cancel ? { id: status.requestId } : disconnect ? {} : { id: requestId, ...(onDemand ? { onDemand } : {}) }), signal: controller.signal });
       if (!controller.signal.aborted) { setStatus(value); if (value.requestId !== connecting.current) connecting.current = undefined; report.current?.(value.connected || !!value.onDemand || value.checkin?.connected === true); }
     } catch { if (!controller.signal.aborted) setFailed(true); }
     finally { if (active.current === controller) { pending.current = false; if (!controller.signal.aborted) setBusy(false); } }
@@ -86,7 +90,7 @@ export function DesktopPeerCard({ id, icon, onOpen, cliConnected, onConnection, 
   useEffect(() => { if (status) onActivity?.(id, desktop, signin); }, [id, status, desktop, signin, onActivity]);
   const connectingNow = status?.state === "connecting";
   const disconnectAll = !officeAce && !!configured && !signinWaiting && !connectingNow;
-  const removeAll = () => status?.desktopConfigured || desktop || status?.configured && !signin?.configured ? change(true, false, true) : changeSignin(true);
+  const removeAll = () => status?.desktopConfigured || desktop || status?.configured && !signin?.configured ? change({ forceDisconnect: true, all: true }) : changeSignin(true);
   const problem = !!(status?.problem || signin?.problem);
   const peerConnected = desktop || !!signin?.connected;
   const peerPartial = desktop !== !!signin?.connected;
@@ -112,6 +116,11 @@ export function DesktopPeerCard({ id, icon, onOpen, cliConnected, onConnection, 
     actions={multi ? <RowAction primary={primary && !configured && !connectingNow} quiet={!!configured && !connectingNow} disabled={actionDisabled} aria-label={actionLabel} onClick={runAction}>{actionLabel}</RowAction> : undefined}>
     {status?.supported ? <>
       <ConnectionValue label={t("appDetails.account")} mono={!!status.account} sub={status.version ? `v${status.version}` : undefined}>{status.account ?? t("nativeCli.unset")}</ConnectionValue>
+      {(status.configured || status.connected) && <label className="flex min-h-10 items-center gap-2 pe-3 ps-[var(--connection-inset)] text-[13px]">
+        <input type="checkbox" data-office-wake className="shrink-0 accent-accent" checked={!!status.onDemand} disabled={busy || connectingNow || !!status.problem && !status.onDemand && status.problem !== "offline"}
+          onChange={event => void change({ wake: event.target.checked })} />
+        {t("officeAce.wake")}
+      </label>}
     </> : <p role="status" className="connection-value-body">{t(status ? "nativeOffice.windowsOnly" : "desktopApps.checking")}</p>}
   </ConnectionBlock>;
   const peerBlock = <ConnectionBlock kind="desktop-peer" id={id} icon={Monitor} title={t("hub.sourceDesktop")} sub={wayName} connector
@@ -120,19 +129,19 @@ export function DesktopPeerCard({ id, icon, onOpen, cliConnected, onConnection, 
       aria-label={actionLabel} onClick={runAction}>{actionLabel}</RowAction> : undefined}
     notice={failed ? <p role="alert" className="text-danger">{t("desktopPeer.error")}</p> : undefined}>
     {status?.supported ? <PeerConnections id={qoder ? "qoder-cn-desktop" : "trae-cn-desktop"} protocol={qoder ? "0.6.9" : "3.4.25 / 3.4.33"} status={status} busy={busy} loginLink={loginLink} onCheckin={() => signinWaiting ? void changeSignin() : connector.connect(() => void changeSignin(), !!configured)}
-      onDesktop={onDemand => connectingNow ? void change() : connector.connect(() => void change(false, onDemand), !!configured)} onDisconnect={setDisconnectTarget} />
+      onDesktop={onDemand => connectingNow ? void change() : connector.connect(() => void change({ onDemand }), !!configured)} onDisconnect={setDisconnectTarget} />
       : <p role="status" className="connection-value-body">{t(status ? "nativeOffice.windowsOnly" : "desktopApps.checking")}</p>}
   </ConnectionBlock>;
   const block = officeAce ? officeBlock : peerBlock;
   const dialogs = <>
     {officeAce && disconnectTarget && <AppDisconnect name={name} disabled={busy || !status?.supported || connectingNow || !(configured || desktop)}
-      onCancel={() => setDisconnectTarget(null)} onConfirm={() => { setDisconnectTarget(null); void change(true); }} />}
+      onCancel={() => setDisconnectTarget(null)} onConfirm={() => { setDisconnectTarget(null); void change({ forceDisconnect: true }); }} />}
     {!officeAce && disconnectTarget && <DisconnectDialog name={name} target={disconnectTarget} disabled={busy || !status?.supported || signinWaiting || connectingNow || !configured}
       onCancel={() => setDisconnectTarget(null)} onConfirm={() => {
         setDisconnectTarget(null);
         if (disconnectTarget === "all") void removeAll();
         else if (disconnectTarget === "checkin") void changeSignin(true);
-        else void change(true);
+        else void change({ forceDisconnect: true });
       }} />}
   </>;
   if (multi) return <>{block}{dialogs}</>;

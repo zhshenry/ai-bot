@@ -11,6 +11,8 @@ type Tool = { function: { name: string } };
 type CompletionRequest = { messages: Message[]; tools?: Tool[]; model: string };
 type CompletionUsage = { prompt_tokens: number; completion_tokens: number; total_tokens: number; prompt_tokens_details?: { cached_tokens: number } };
 type GeneratedText = string | { text: string; usage: CompletionUsage | null };
+export type GeneratePiPlan = (turn: { botId: string; threadId: string; systemPrompt: string; prompt: unknown; tools: string[] },
+  delta: (text: string) => void, signal: AbortSignal) => Promise<PiPlan>;
 type Bot = { id: string; name: string; cwd?: string; tasks?: Array<{ busy?: boolean; cwd?: string | null }> };
 type Turn = { bot: Bot; index: number; step: number; initialMessages: number; plan: PiPlan; delegate: boolean; issued?: PiStep; captured: Record<string, string> };
 
@@ -48,6 +50,7 @@ export function piFixtureToolCall(action: PiStep, tools: readonly Tool[]): { nam
 
 export async function startPiFixture(options: { dataDir: string; harnessOrigin: string; ownerToken?: string; scripted: boolean;
   models?: string[]; defaultPlan?: PiPlan | ((model: string) => PiPlan); generateText?: (prompt: string, request: CompletionRequest) => GeneratedText | Promise<GeneratedText>;
+  generatePlan?: GeneratePiPlan;
   listBots?: () => Promise<Bot[]> }) {
   const turns = new Map<string, number>(), pending = new Map<string, Turn>(), sdkTurns = new Map<string, Turn>(), responses = new Set<ServerResponse>();
   const requestFile = join(options.dataDir, "fake-pi-requests.jsonl");
@@ -99,7 +102,20 @@ export async function startPiFixture(options: { dataDir: string; harnessOrigin: 
         const index = turns.get(bot.id) ?? 0;
         turns.set(bot.id, index + 1);
         const fallback = typeof options.defaultPlan === "function" ? options.defaultPlan(body.model) : options.defaultPlan;
-        turn = { bot, index, step: 0, initialMessages: body.messages.length, plan: selectPiPlan(options.dataDir, bot.id, system, index, fallback, text(body.messages.findLast(message => message.role === "user")?.content), trace), delegate: !options.scripted, captured: {} };
+        let plan: PiPlan;
+        if (options.scripted && options.generatePlan && trace) {
+          const controller = new AbortController();
+          res.once("close", () => controller.abort());
+          plan = await options.generatePlan({ botId: bot.id, threadId: trace.threadId, systemPrompt: trace.systemPrompt,
+            prompt: trace.prompt, tools: trace.tools }, content => {
+            if (closed || !content) return;
+            if (!res.headersSent) res.writeHead(200, { "content-type": "text/event-stream" });
+            res.write(`data: ${JSON.stringify(frame({ content }, null))}\n\n`);
+          }, controller.signal);
+        } else {
+          plan = selectPiPlan(options.dataDir, bot.id, system, index, fallback, text(body.messages.findLast(message => message.role === "user")?.content), trace);
+        }
+        turn = { bot, index, step: 0, initialMessages: body.messages.length, plan, delegate: !options.scripted, captured: {} };
         if (typeof turnKey === "string") sdkTurns.set(turnKey, turn);
       }
       if (closed) return;

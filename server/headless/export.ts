@@ -216,7 +216,7 @@ export async function exportJob(client: HeadlessClient, options: ExportOptions, 
       continue;
     }
     const all: Rec[] = Array.isArray(transcript.messages) ? transcript.messages : [];
-    const kept = all.slice(-TRANSCRIPT_MESSAGES).map((message) => typeof message.text === "string" && message.text.length > MESSAGE_TEXT_MAX
+    const kept = all.slice(-TRANSCRIPT_MESSAGES).map(({ blocks: _blocks, ...message }) => typeof message.text === "string" && message.text.length > MESSAGE_TEXT_MAX
       ? { ...message, text: `${message.text.slice(0, MESSAGE_TEXT_MAX)}…` } : message);
     const redacted = redactDeep({ name: transcript.name, threadId, label, ...(all.length > kept.length ? { truncated: all.length - kept.length } : {}), messages: kept });
     writeFileSync(join(out, "transcripts", `${name}.json`), `${JSON.stringify(redacted, null, 2)}\n`, { mode: 0o600 });

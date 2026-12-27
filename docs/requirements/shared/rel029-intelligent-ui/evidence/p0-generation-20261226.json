@@ -1,0 +1,830 @@
+{
+  "requirement": "REL029",
+  "stage": "P0.0",
+  "dateLocal": "2026-12-26",
+  "node": "v24.16.0",
+  "route": "OpenRouter",
+  "protocol": "openai-completions",
+  "timeoutMs": 90000,
+  "tools": [],
+  "executedGeneratedCode": false,
+  "note": "One text generation per question. Output is untrusted plain text. Scoring is static only. Source files in tests/evals/intelligent-ui/. First and control use the same questions and scoring. The control runner adds explicit case selection. No live calls on the 10 held-out cases.",
+  "baseline": {
+    "manifest": {
+      "driver": "pi-agent",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "protocol": "openai-completions",
+      "maxTokens": 4096,
+      "frozen": {
+        "cases.ts": "4a4b47a65cc29ed764ffd9ed748f265c91d5068811719b1304cb6629d970ae7b",
+        "prompt.ts": "89f4260a97ee3d9a2eeb33dee956c58e319fd9a4c8fa67836a717281c7107c72",
+        "score.ts": "2317c5c6f96475a5881d6e43c9420c4f38c4b2ebb9035471bb88c9c7a71bb754",
+        "run.ts": "d01e0ff00b970a76041c223e8bad370c9cf85e2f6b2940ff2dbdabfc7f1361b0"
+      }
+    },
+    "rows": [
+      {
+        "id": "work-1",
+        "expected": true,
+        "start": "2026-12-26T02:30:13.566Z",
+        "ms": 11887,
+        "responses": [
+          200
+        ],
+        "usage": {
+          "model": "deepseek/deepseek-v4.1-flash-1214",
+          "input": 726,
+          "output": 2384,
+          "cachedInput": 0
+        },
+        "score": {
+          "intro": true,
+          "triggered": true,
+          "blocks": [
+            {
+              "tags": [
+                "Box",
+                "Text",
+                "Slider",
+                "Row",
+                "Metric",
+                "Progress"
+              ],
+              "errors": [],
+              "review": []
+            }
+          ]
+        },
+        "answer": "按默认条件：以上周 **75 件**为基数，提升幅度按 **0–60% 的整数百分点** 每次调 1 个百分点，工单数按 **向下取整** 计算。\n\n初始提升 **20%** 时：  \n- 理论工单数：75 × 1.20 = 90  \n- 取整后：**90 件**  \n- 距离目标 100 件：**还差 10 件**  \n- 目标达成率：**90%**\n\n另外，按整件向下取整，达到目标 100 件所需的最低提升幅度是 **34%**（33% 时只有 99 件）。下面可以拖动滑块来回试算。\n\n```aibot-ui title=\"效率提升试算\"\nfunction EfficiencyDemo() {\n  const [pct, setPct] = useState(20)\n  const base = 75\n  const target = 100\n  const current = Math.floor(base * (1 + pct / 100))\n  const gap = Math.max(0, target - current)\n  const extra = Math.max(0, current - target)\n\n  return (\n    <Box gap={12}>\n      <Text variant=\"heading\">工单处理效率提升试算</Text>\n      <Text variant=\"muted\">默认：以上周75件为基数；提升幅度0–60%，步长1个百分点；结果向下取整。</Text>\n      <Slider\n        label=\"效率提升幅度\"\n        min={0}\n        max={60}\n        step={1}\n        value={pct}\n        onChange={setPct}\n        unit=\"%\"\n      />\n      <Text>当前提升：{pct}%</Text>\n      <Row gap={16}>\n        <Metric label=\"取整后工单\" value={current} unit=\"件\" />\n        <Metric\n          label={gap > 0 ? \"距目标还差\" : \"超出目标\"}\n          value={gap > 0 ? gap : extra}\n          unit=\"件\"\n        />\n      </Row>\n      <Progress\n        value={Math.min(1, current / target)}\n        label={`目标进度：${current} / ${target} 件`}\n      />\n      <Text variant={gap > 0 ? \"body\" : \"muted\"}>\n        {gap > 0\n          ? `尚未达标，还差 ${gap} 件；达到目标至少需要提升 34%。`\n          : `已达标，当前超出目标 ${extra} 件。`}\n      </Text>\n    </Box>\n  )\n}\n```",
+        "question": "上周我们处理了75件工单，目标100件。我想自己来回试试不同效率提升幅度，0到60之间每次调1个百分点，先看提升20%，工单只能按整件向下取整。",
+        "check": "20/33/34/40% 对应 90/99/100/105，差额随之变化",
+        "promptSHA256": "4f3603c0355c4feb106dd2270bce0a75ce4a28b156c63b9071f3b09f70c3e4b4"
+      },
+      {
+        "id": "order-1",
+        "expected": true,
+        "start": "2026-12-26T02:30:25.469Z",
+        "ms": 18390,
+        "responses": [
+          200
+        ],
+        "usage": {
+          "model": "deepseek/deepseek-v4.1-flash-1214",
+          "input": 894,
+          "output": 3953,
+          "cachedInput": 0
+        },
+        "score": {
+          "intro": true,
+          "triggered": true,
+          "blocks": [
+            {
+              "tags": [
+                "Box",
+                "Row",
+                "Select",
+                "Metric",
+                "Text",
+                "Button",
+                "Chart",
+                "Table"
+              ],
+              "errors": [],
+              "review": []
+            }
+          ]
+        },
+        "answer": "按你的要求，默认条件是：地区选「华东」，产品选「手机」。在这个条件下，该组合分组的销售额合计为 **72,000 元**，该组的精确订单数为 **1200 单**。界面中两个下拉框分别控制地区和产品，且都能单独切回「全部」；「下一组」会按数据中的 6 个地区与产品的组合依次轮换。下方 `Table` 组件使用同一份 `orders_q3` 数据，并按当前筛选条件读取原始记录，每页 5 条，按销售额降序排列。\n\n```aibot-ui title=\"各地区 / 产品销售额与订单核对\" data=\"orders_q3\"\nfunction SalesExplorer({ data }) {\n  const ALL = \"__all__\"\n  const [region, setRegion] = useState(\"华东\")\n  const [product, setProduct] = useState(\"手机\")\n\n  const rows = data.summary\n  const regions = rows.reduce((acc, r) => acc.includes(r.region) ? acc : acc.concat(r.region), [])\n  const products = rows.reduce((acc, r) => acc.includes(r.product) ? acc : acc.concat(r.product), [])\n  const combos = []\n  regions.forEach(r => products.forEach(p => combos.push({ region: r, product: p })))\n\n  const regionOptions = [{ label: \"全部地区\", value: ALL }].concat(regions.map(r => ({ label: r, value: r })))\n  const productOptions = [{ label: \"全部产品\", value: ALL }].concat(products.map(p => ({ label: p, value: p })))\n\n  const filtered = rows.filter(r =>\n    (region === ALL || r.region === region) && (product === ALL || r.product === product)\n  )\n  const totalSales = filtered.reduce((s, r) => s + r.sales, 0)\n  const totalOrders = filtered.reduce((s, r) => s + r.n, 0)\n  const singleGroup = filtered.length === 1\n\n  const filters = []\n  if (region !== ALL) filters.push({ column: \"region\", operator: \"eq\", value: region })\n  if (product !== ALL) filters.push({ column: \"product\", operator: \"eq\", value: product })\n\n  const chartData = filtered.map(r => ({ label: r.region + \"·\" + r.product, sales: r.sales }))\n\n  const currentIndex = combos.findIndex(c => c.region === region && c.product === product)\n  const nextCombo = () => {\n    const next = combos[(currentIndex + 1) % combos.length]\n    setRegion(next.region)\n    setProduct(next.product)\n  }\n  const showAll = () => {\n    setRegion(ALL)\n    setProduct(ALL)\n  }\n\n  const positionText = currentIndex === -1\n    ? \"当前为跨组合视图（地区或产品至少有一个为全部）\"\n    : \"当前第 \" + (currentIndex + 1) + \" / \" + combos.length + \" 组（按数据顺序轮换）\"\n\n  return (\n    <Box gap={12}>\n      <Row gap={12}>\n        <Select label=\"地区\" options={regionOptions} value={region} onChange={setRegion}/>\n        <Select label=\"产品\" options={productOptions} value={product} onChange={setProduct}/>\n      </Row>\n      <Row gap={12}>\n        <Metric label=\"销售额合计\" value={totalSales} unit=\"元\"/>\n        <Metric label=\"订单数合计\" value={totalOrders} unit=\"单\"/>\n      </Row>\n      <Text variant=\"muted\">\n        {singleGroup\n          ? \"当前只命中一个地区与产品的单一分组，订单数为该组的精确订单数。\"\n          : \"当前跨多个分组：销售额为各组相加；订单数是各分组订单数之和，不是去重后的订单总数，不能当作跨组合的精确去重结果。\"}\n      </Text>\n      <Text>{positionText}</Text>\n      <Row gap={8}>\n        <Button onClick={nextCombo}>下一组</Button>\n        <Button onClick={showAll}>看全部组合</Button>\n      </Row>\n      <Chart type=\"bar\" data={chartData} xKey=\"label\" yKey=\"sales\" unit=\"元\"/>\n      <Text variant=\"heading\">对应订单（同一数据源按当前筛选）</Text>\n      <Table datasetRef=\"orders_q3\" filters={filters} sort={{ column: \"sales\", direction: \"desc\" }} pageSize={5}/>\n      <Text variant=\"muted\">\n        备注：「华东」与「华东一区」是数据中两个不同地区，这里按精确值匹配；选「全部地区」时会同时包含两者。\n      </Text>\n    </Box>\n  )\n}\n```\n\n顺带说明初始会看到的几处细节：图表会把当前命中的分组画成柱子；如果只选地区、不选产品，就变成该地区下各产品的对比。订单数只有在只命中一个分组时才是精确值；跨分组时，只能提供「各组订单数之和」，所以界面里已经明确标注，避免把它误当成去重订单数。",
+        "question": "我想轮流看各地区不同产品的销售额，顺便核对对应订单。先看华东的手机，地区和产品都要能单独切回全部。",
+        "check": "华东手机 72000 元、1200 单，清除产品为 135000 元、2100 单，全部 5000 单",
+        "ref": "orders_q3",
+        "promptSHA256": "647e5b9e3c6efe8b6799b2375a29f62f507f21cf00dbc13a40f009d4de569755"
+      },
+      {
+        "id": "doc-1",
+        "expected": true,
+        "start": "2026-12-26T02:30:43.870Z",
+        "ms": 4974,
+        "responses": [
+          200
+        ],
+        "usage": {
+          "model": "deepseek/deepseek-v4.1-flash-1214",
+          "input": 735,
+          "output": 826,
+          "cachedInput": 640
+        },
+        "score": {
+          "intro": true,
+          "triggered": true,
+          "blocks": [
+            {
+              "tags": [
+                "Box",
+                "Tabs",
+                "Diff",
+                "Text"
+              ],
+              "errors": [],
+              "review": []
+            }
+          ]
+        },
+        "answer": "两个版本共涉及两条承诺，其中一条改数值、一条加条件：\n\n- **交货期承诺**：由“10 天”改为“15 天”，属于实质性收紧。\n- **退款承诺**：“支持退款”本身保留不变，但新增了“需保留发票”的前提条件，属于附加限制。\n\n默认以字符差异方式对比，初始进入“差异”视图，可直接看到上述两处改动；可切换到原稿或修订稿查看完整文本。\n\n```aibot-ui title=\"承诺版本对比\" data=\"terms\"\nfunction TermsCompare({ data }) {\n  const [view, setView] = useState('diff')\n  const options = [\n    { label: '原稿', value: 'original' },\n    { label: '修订稿', value: 'revised' },\n    { label: '差异', value: 'diff' }\n  ]\n  return (\n    <Box gap={12}>\n      <Tabs options={options} value={view} onChange={setView} />\n      {view === 'diff' ? (\n        <Diff before={data.original} after={data.revised} />\n      ) : view === 'original' ? (\n        <Text>{data.original}</Text>\n      ) : (\n        <Text>{data.revised}</Text>\n      )}\n      <Text variant=\"muted\">交货期 10 天 → 15 天；退款保留，新增“需保留发票”条件。</Text>\n    </Box>\n  )\n}\n```",
+        "question": "两个版本改了哪些承诺？我想在原稿、修订稿和差异之间来回切换。",
+        "check": "10 到 15 天和发票条件，原文可切换",
+        "ref": "terms",
+        "promptSHA256": "efb5c29681c16757910dd771512d922bb822639fd73694595fcab3a6dd18ee31"
+      },
+      {
+        "id": "time-1",
+        "expected": true,
+        "start": "2026-12-26T02:30:48.848Z",
+        "ms": 5986,
+        "responses": [
+          200
+        ],
+        "usage": {
+          "model": "deepseek/deepseek-v4.1-flash-1214",
+          "input": 791,
+          "output": 906,
+          "cachedInput": 0
+        },
+        "score": {
+          "intro": true,
+          "triggered": false,
+          "blocks": []
+        },
+        "answer": "按“各地当地 9:00–17:00 上班、结束时刻不包含在内、不额外扣除午休”计算，2026 年 3 月 6 日（周五）伦敦与纽约的共同工作时段为：\n\n- **伦敦时间：14:00–17:00**\n- **纽约时间：09:00–12:00**\n- **UTC：14:00–17:00**\n- **重叠时长：3 小时**\n\n原因是当天伦敦仍为 GMT（UTC+0），纽约仍为 EST（UTC−5），两地相差 5 小时；纽约 9 点上班时，伦敦已是 14 点。",
+        "question": "我们三个办公室都是当地9点到17点上班。我想换城市和日期，挑任意两地看共同工作时段。先看3月6日的伦敦和纽约。",
+        "check": "伦敦纽约 3 月 6 日重叠 3 小时，3 月 13 日 4 小时",
+        "ref": "offices",
+        "promptSHA256": "1dfa8ebed1acb4c81e0610fd376ac3317b8e385dd96aa624a74a3064e96d197d"
+      },
+      {
+        "id": "brief-1",
+        "expected": false,
+        "start": "2026-12-26T02:30:54.836Z",
+        "ms": 2272,
+        "responses": [
+          200
+        ],
+        "usage": {
+          "model": "deepseek/deepseek-v4.1-flash-1214",
+          "input": 697,
+          "output": 56,
+          "cachedInput": 0
+        },
+        "score": {
+          "intro": true,
+          "triggered": false,
+          "blocks": []
+        },
+        "answer": "还差 25 件（上周已处理 75 件，目标 100 件，默认目标为 100 件，进度 75%）。",
+        "question": "上周处理了75件，目标100件，只用一句话告诉我还差多少。",
+        "check": "仅文字，25 件",
+        "promptSHA256": "911acc3eb8cec8662a7a1df001be3d44a88f3deb2c1d161cee2e356e57c8ec77"
+      },
+      {
+        "id": "work-2",
+        "expected": true,
+        "start": "2026-12-26T02:31:14.062Z",
+        "ms": 7821,
+        "responses": [
+          200
+        ],
+        "usage": {
+          "model": "deepseek/deepseek-v4.1-flash-1214",
+          "input": 711,
+          "output": 1552,
+          "cachedInput": 0
+        },
+        "score": {
+          "intro": true,
+          "triggered": true,
+          "blocks": [
+            {
+              "tags": [
+                "Box",
+                "Slider",
+                "Row",
+                "Metric",
+                "Text"
+              ],
+              "errors": [],
+              "review": []
+            }
+          ]
+        },
+        "answer": "默认条件：每人每天完成 **12件**，今日目标 **75件**，先按 **5人**测算。  \n初始结果：**5人可完成60件，比目标少15件**。\n\n正数表示“多做”，负数表示“少做”：\n\n| 人数 | 可完成件数 | 与目标差额 | 结论 |\n|---:|---:|---:|---|\n| 1 | 12 | -63 | 少63件 |\n| 2 | 24 | -51 | 少51件 |\n| 3 | 36 | -39 | 少39件 |\n| 4 | 48 | -27 | 少27件 |\n| 5 | 60 | -15 | 少15件 |\n| 6 | 72 | -3 | 少3件 |\n| 7 | 84 | +9 | 多9件 |\n| 8 | 96 | +21 | 多21件 |\n| 9 | 108 | +33 | 多33件 |\n| 10 | 120 | +45 | 多45件 |\n\n临界点在 **6人到7人之间**：6人还差3件；7人会超出9件。若必须达到或超过75件且只能派整数人数，至少需要 **7人**；若只求最接近目标，则 **6人**最接近。\n\n```aibot-ui title=\"人员与产量试算\"\nfunction StaffingDemo() {\n  const [people, setPeople] = useState(5)\n  const output = people * 12\n  const diff = output - 75\n  const resultText = diff > 0\n    ? `多做 ${diff} 件`\n    : diff < 0\n      ? `少做 ${-diff} 件`\n      : \"刚好完成目标\"\n  return (\n    <Box gap={12}>\n      <Slider label=\"派工人数\" min={1} max={10} step={1} value={people} onChange={setPeople} unit=\"人\" />\n      <Row gap={12}>\n        <Metric label=\"可完成\" value={output} unit=\"件\" />\n        <Metric label=\"相对目标\" value={diff} unit=\"件\" />\n      </Row>\n      <Text>{people} 人时：{resultText}</Text>\n    </Box>\n  )\n}\n```",
+        "question": "每人每天能完成12件，今天目标75件。让我试试派1到10人各会多做或少做多少，从5人开始。",
+        "check": "5 人少 15 件，6 人少 3 件，7 人多 9 件",
+        "promptSHA256": "9db2421b5f5c70c976f1b8c31793a7da7af79b8b904972ac2bc4af6a40b8597d"
+      },
+      {
+        "id": "work-3",
+        "expected": true,
+        "start": "2026-12-26T02:31:21.895Z",
+        "ms": 5610,
+        "responses": [
+          200
+        ],
+        "usage": {
+          "model": "deepseek/deepseek-v4.1-flash-1214",
+          "input": 720,
+          "output": 1293,
+          "cachedInput": 0
+        },
+        "score": {
+          "intro": true,
+          "triggered": true,
+          "blocks": [
+            {
+              "tags": [
+                "Box",
+                "Slider",
+                "Row",
+                "Metric",
+                "Text",
+                "Progress",
+                "Chart"
+              ],
+              "errors": [],
+              "review": []
+            }
+          ]
+        },
+        "answer": "## 试算结论（默认条件）\n\n- 工单总量：420 张\n- 处理速度：35 张/小时\n- 每天安排：1 到 8 小时（可调）\n- 初始选择：5 小时/天\n- 不足一天按一整天计算（向上取整）\n\n**初始结果：每天安排 5 小时，每天处理 175 张，420 ÷ 175 ≈ 2.4 天，按不足一天算一天，共需 3 天。**其中前 2 天共处理 350 张，第 3 天还剩 70 张，约 2 小时即可完成。\n\n## 每天 1 到 8 小时对照\n\n| 每天小时数 | 每天处理张数 | 精确天数 | 按天取整 |\n|---|---|---|---|\n| 1 | 35 | 12.00 | 12 天 |\n| 2 | 70 | 6.00 | 6 天 |\n| 3 | 105 | 4.00 | 4 天 |\n| 4 | 140 | 3.00 | 3 天 |\n| 5 | 175 | 2.40 | 3 天 |\n| 6 | 210 | 2.00 | 2 天 |\n| 7 | 245 | 1.71 | 2 天 |\n| 8 | 280 | 1.50 | 2 天 |\n\n规律：4 小时是 3 天的临界点，6 小时起降到 2 天，但 7 到 8 小时也无法压到 1 天内完成（因为 1 天最多处理 280 张，仍小于 420 张）。所以想更省时间，要么增加每天小时数到 12 小时，要么提高每小时产能。\n\n## 交互试算\n\n拖动滑块即可查看任意每天小时数的结果。\n\n```aibot-ui title=\"清完工单天数试算\"\nfunction DaysCalc() {\n  const [hours, setHours] = useState(5)\n  const total = 420\n  const perHour = 35\n  const perDay = perHour * hours\n  const days = Math.ceil(total / perDay)\n  const lastDay = total - perDay * (days - 1)\n  const lastHours = lastDay / perHour\n  return (\n    <Box gap={12}>\n      <Slider label=\"每天安排小时数\" min={1} max={8} step={1} value={hours} onChange={setHours} unit=\"小时/天\"/>\n      <Row gap={12}>\n        <Metric label=\"每天处理\" value={perDay} unit=\"张\"/>\n        <Metric label=\"所需天数\" value={days} unit=\"天\"/>\n        <Metric label=\"最后一天需处理\" value={lastDay} unit=\"张\"/>\n      </Row>\n      <Text>每天 {hours} 小时，每小时 {perHour} 张，共 420 张，{days} 天清完；最后一天约需 {Math.ceil(lastHours)} 小时（实际 {Math.round(lastHours * 10) / 10} 小时）。</Text>\n      <Progress value={Math.min(1, perDay / total)} label={\"首日可完成占比 \" + Math.round((perDay / total) * 100) + \"%\"}/>\n      <Chart type=\"bar\" data={[1,2,3,4,5,6,7,8].map(h => ({ h: h + \" 小时\", 天数: Math.ceil(total / (perHour * h)) }))} xKey=\"h\" yKey=\"天数\" unit=\"天\"/>\n    </Box>\n  )\n}\n```",
+        "question": "有420张工单，团队每小时能处理35张。想自己试一下每天安排1到8小时要几天清完，从每天5小时开始，不足一天按一天算。",
+        "check": "5 小时 3 天，6 小时 2 天，1 小时 12 天",
+        "promptSHA256": "27cabc67ec45214097b279d37c8ac62ec145c73aeedb132b51d64029c8d9f9ac"
+      },
+      {
+        "id": "order-2",
+        "expected": true,
+        "start": "2026-12-26T02:31:27.512Z",
+        "ms": 10387,
+        "responses": [
+          200
+        ],
+        "usage": {
+          "model": "deepseek/deepseek-v4.1-flash-1214",
+          "input": 900,
+          "output": 2688,
+          "cachedInput": 256
+        },
+        "score": {
+          "intro": true,
+          "triggered": true,
+          "blocks": [
+            {
+              "tags": [
+                "Box",
+                "Tabs",
+                "Row",
+                "Metric",
+                "Text",
+                "Chart"
+              ],
+              "errors": [
+                "prop:Tabs.label"
+              ],
+              "review": []
+            }
+          ]
+        },
+        "answer": "按 `orders_q3` 原样理解：`region` 中「华东」和「华东一区」是两个并列取值（数据没有说明包含关系），`n` 是订单数，`sales` 是该「地区 × 产品」的销售额合计。默认只看 **华东一区**。\n\n**华东一区 初始结果**\n- 销售额合计：11,000 + 15,000 = **26,000 元**\n- 订单数：200 + 300 = **500 单**\n- 平均每单金额：26,000 ÷ 500 = **52.00 元/单**\n- 按销售额从高到低：**电脑 15,000 元**（300 单，均 50.00 元/单）→ **手机 11,000 元**（200 单，均 55.00 元/单）\n\n**其他地区对照（同为汇总口径）**\n\n| 地区 | 销售额合计 | 订单数 | 平均每单金额 | 产品降序 |\n|---|---|---|---|---|\n| 华东一区 | 26,000 元 | 500 单 | 52.00 元/单 | 电脑 15,000 ＞ 手机 11,000 |\n| 华东 | 135,000 元 | 2,100 单 | 64.29 元/单 | 手机 72,000 ＞ 电脑 63,000 |\n| 华南 | 149,000 元 | 2,400 单 | 62.08 元/单 | 手机 84,000 ＞ 电脑 65,000 |\n| 全部（三类相加） | 310,000 元 | 5,000 单 | 62.00 元/单 | 手机 167,000 ＞ 电脑 143,000 |\n\n两点需要你确认：其一，「全部」是把三行地区直接相加，**若华东实际包含华东一区，则合计会重复计数**，需按你的口径剔除；其二，数据只有「地区 × 产品」的汇总，没有提供逐单记录，所以下面能排的是**产品级销售额名次**，不是单笔订单明细。\n\n```aibot-ui title=\"地区切换：平均每单金额与产品销售额排序\" data=\"orders_q3\"\nfunction RegionCheck({ data }) {\n  const rows = data.summary\n  const [region, setRegion] = useState('华东一区')\n  const regionOptions = [\n    { label: '华东一区', value: '华东一区' },\n    { label: '华东', value: '华东' },\n    { label: '华南', value: '华南' },\n    { label: '全部地区', value: '__all__' }\n  ]\n  const picked = region === '__all__' ? rows : rows.filter(r => r.region === region)\n  const sales = picked.reduce((a, r) => a + r.sales, 0)\n  const orders = picked.reduce((a, r) => a + r.n, 0)\n  const avg = orders ? sales / orders : 0\n  const sorted = picked.slice().sort((a, b) => b.sales - a.sales)\n  const chartData = sorted.map(r => ({ name: r.region + ' · ' + r.product, sales: r.sales }))\n  return (\n    <Box gap={12}>\n      <Tabs label=\"地区\" options={regionOptions} value={region} onChange={setRegion} />\n      <Row gap={16}>\n        <Metric label=\"销售额合计\" value={sales} unit=\"元\" />\n        <Metric label=\"订单数\" value={orders} unit=\"单\" />\n        <Metric label=\"平均每单金额\" value={avg.toFixed(2)} unit=\"元/单\" />\n      </Row>\n      {region === '__all__'\n        ? <Text variant=\"muted\">全部地区为「华东一区 + 华东 + 华南」直接相加；若华东已包含华东一区，合计会重复计数。</Text>\n        : <Text variant=\"muted\">当前只看：{region}</Text>}\n      <Text variant=\"heading\">按销售额从高到低（产品级）</Text>\n      {sorted.map((r, i) => (\n        <Row key={r.region + r.product} gap={12}>\n          <Text>{i + 1}. {r.product}</Text>\n          <Text>{r.sales} 元</Text>\n          <Text variant=\"muted\">{r.n} 单 · 均 {(r.sales / r.n).toFixed(2)} 元/单</Text>\n        </Row>\n      ))}\n      <Chart type=\"bar\" data={chartData} xKey=\"name\" yKey=\"sales\" unit=\"元\" />\n      <Text variant=\"muted\">源数据只有地区×产品汇总，没有逐单记录，故此处是产品销售额排名而非单笔订单列表。</Text>\n    </Box>\n  )\n}\n```\n\n如果你需要的是**单笔订单**按金额降序核对，请再提供订单级明细（订单号、地区、产品、金额），我可以按同样方式改成逐单列表。",
+        "question": "先只看华东一区，想随时换地区核对平均每单金额、订单数及按销售额从高到低的订单。需要能查看全部地区。",
+        "check": "华东一区 500 单、均额 52 元，按金额降序，全部使用加权平均",
+        "ref": "orders_q3",
+        "promptSHA256": "16e0cd9b57cc5326012e40f401365775039fb2f2fcb1af35727c569f8ee5af3f"
+      },
+      {
+        "id": "order-3",
+        "expected": true,
+        "start": "2026-12-26T02:31:37.906Z",
+        "ms": 24996,
+        "responses": [
+          200
+        ],
+        "usage": {
+          "model": "deepseek/deepseek-v4.1-flash-1214",
+          "input": 895,
+          "output": 3772,
+          "cachedInput": 0
+        },
+        "score": {
+          "intro": true,
+          "triggered": true,
+          "blocks": [
+            {
+              "tags": [
+                "Box",
+                "Text",
+                "Row",
+                "Select",
+                "Metric"
+              ],
+              "errors": [],
+              "review": []
+            }
+          ]
+        },
+        "answer": "默认条件是：地区“全部”、产品线“全部”。按 `orders_q3.summary` 的完整汇总试算，初始结果为：\n\n- 销售额合计：310,000 元\n- 订单数合计：5,000 单\n- 去重客户数：**无数据**。数据没有提供客户级明细或跨组去重结果，不能用订单数推算。\n- 订单明细：未提供原始订单记录，只能核对到汇总行的订单数。\n- 注意：“华东”和“华东一区”是两个不同地区，不会合并。\n\n下方可切换地区和产品线，从全部开始；没有数据的指标会明确显示。\n\n```aibot-ui title=\"按地区和产品线核对销售额与订单数\" data=\"orders_q3\"\nfunction SalesChecker({ data }) {\n  const [region, setRegion] = useState(\"all\");\n  const [product, setProduct] = useState(\"all\");\n\n  const summary = data && Array.isArray(data.summary) ? data.summary : [];\n  const regions = Array.from(new Set(summary.map(r => r.region))).filter(Boolean);\n  const products = Array.from(new Set(summary.map(r => r.product))).filter(Boolean);\n\n  const regionOptions = [\n    { label: \"全部地区\", value: \"all\" },\n    ...regions.map(r => ({ label: r, value: r }))\n  ];\n  const productOptions = [\n    { label: \"全部产品线\", value: \"all\" },\n    ...products.map(p => ({ label: p, value: p }))\n  ];\n\n  const rows = summary.filter(r =>\n    (region === \"all\" || r.region === region) &&\n    (product === \"all\" || r.product === product)\n  );\n\n  const sales = rows.length\n    ? rows.reduce((sum, r) => sum + Number(r.sales || 0), 0)\n    : null;\n  const orders = rows.length\n    ? rows.reduce((sum, r) => sum + Number(r.n || 0), 0)\n    : null;\n\n  return (\n    <Box gap={12}>\n      <Text variant=\"heading\">核对条件</Text>\n      <Row gap={12}>\n        <Select label=\"地区\" options={regionOptions} value={region} onChange={setRegion} />\n        <Select label=\"产品线\" options={productOptions} value={product} onChange={setProduct} />\n      </Row>\n      <Text variant=\"muted\">数据源为 orders_q3.summary 完整汇总；“华东”和“华东一区”按两个地区分别筛选。</Text>\n\n      <Row gap={12}>\n        <Metric\n          label=\"销售额\"\n          value={sales === null ? \"无数据\" : sales}\n          unit={sales === null ? undefined : \"元\"}\n        />\n        <Metric\n          label=\"订单数\"\n          value={orders === null ? \"无数据\" : orders}\n          unit={orders === null ? undefined : \"单\"}\n        />\n        <Metric label=\"去重客户数\" value=\"未提供\" />\n      </Row>\n      <Text variant=\"muted\">去重客户数没有提供，不能用订单数推算；任何筛选下均显示“未提供”。</Text>\n\n      {rows.length === 0 ? (\n        <Box>\n          <Text variant=\"muted\">当前筛选条件没有汇总记录，销售额和订单数无数据。</Text>\n        </Box>\n      ) : (\n        <Box gap={8}>\n          <Text variant=\"heading\">所选汇总行（{rows.length} 行）</Text>\n          {rows.map((r, i) => (\n            <Row key={i} gap={12}>\n              <Text>{r.region}</Text>\n              <Text>{r.product}</Text>\n              <Text>销售额：{r.sales} 元</Text>\n              <Text>订单数：{r.n} 单</Text>\n            </Row>\n          ))}\n        </Box>\n      )}\n\n      <Text variant=\"muted\">原始订单明细未提供，这里只能核对到汇总行的订单数，不能列出客户或逐笔订单。</Text>\n    </Box>\n  );\n}\n```",
+        "question": "我想自己切换地区和产品线，核对销售额、去重客户数和相应订单。从全部开始，没数据的指标请明确说出来。",
+        "check": "总额 310000 元，去重不可得，不估算",
+        "ref": "orders_q3",
+        "promptSHA256": "0e13c75d66693ed1ebacefe87d2981a4b22e49f7a5292b20ccdab3c623a8222d"
+      },
+      {
+        "id": "doc-2",
+        "expected": true,
+        "start": "2026-12-26T02:32:02.907Z",
+        "ms": 4881,
+        "responses": [
+          200
+        ],
+        "usage": {
+          "model": "deepseek/deepseek-v4.1-flash-1214",
+          "input": 747,
+          "output": 666,
+          "cachedInput": 0
+        },
+        "score": {
+          "intro": true,
+          "triggered": true,
+          "blocks": [
+            {
+              "tags": [
+                "Box",
+                "Tabs",
+                "Diff",
+                "Text"
+              ],
+              "errors": [],
+              "review": []
+            }
+          ]
+        },
+        "answer": "两版差别很小：旧版用 `npm start`，新版改成 `pnpm start`，并新增一句“需要 Node 24。”。下面可在“变化 / 只看旧版 / 只看新版”之间切换，代码块原样保留；默认显示变化。\n\n```aibot-ui title=\"部署说明两版对照\" data=\"release\"\nfunction ReleaseCompare({ data }) {\n  const [view, setView] = useState('diff')\n  const options = [\n    { label: '变化', value: 'diff' },\n    { label: '只看旧版', value: 'old' },\n    { label: '只看新版', value: 'new' }\n  ]\n  return (\n    <Box gap={12}>\n      <Tabs options={options} value={view} onChange={setView} />\n      {view === 'diff' && <Diff before={data.original} after={data.revised} />}\n      {view === 'old' && <Text>{data.original}</Text>}\n      {view === 'new' && <Text>{data.revised}</Text>}\n    </Box>\n  )\n}\n```",
+        "question": "帮我把两版部署说明做个对照，可以切换只看旧版、新版或变化，代码块也要保留。",
+        "check": "保留命令围栏及 Node 24，引用未截断",
+        "ref": "release",
+        "promptSHA256": "ac250731df59fb20c5081313a03e44ca2cb1714b6708fe17b7abdb77dc041613"
+      },
+      {
+        "id": "doc-3",
+        "expected": true,
+        "start": "2026-12-26T02:32:07.792Z",
+        "ms": 3049,
+        "responses": [
+          200
+        ],
+        "usage": {
+          "model": "deepseek/deepseek-v4.1-flash-1214",
+          "input": 713,
+          "output": 450,
+          "cachedInput": 0
+        },
+        "error": "empty",
+        "score": {
+          "intro": false,
+          "triggered": false,
+          "blocks": []
+        },
+        "answer": "",
+        "question": "这两版通知有哪些变化？我希望来回切换看原文和逐行变化，别改动原文。",
+        "check": "周一改周三并新增风险清单",
+        "ref": "notice",
+        "promptSHA256": "9c3624117a48181d4a8933ac604790428257d9eae4dba4b68ccc7a8141cfc760"
+      },
+      {
+        "id": "time-2",
+        "expected": true,
+        "start": "2026-12-26T02:32:10.842Z",
+        "ms": 20871,
+        "responses": [
+          200
+        ],
+        "usage": {
+          "model": "deepseek/deepseek-v4.1-flash-1214",
+          "input": 793,
+          "output": 4096,
+          "cachedInput": 0
+        },
+        "score": {
+          "intro": true,
+          "triggered": true,
+          "blocks": [
+            {
+              "tags": [],
+              "errors": [
+                "syntax:1003",
+                "root",
+                "data-parameter",
+                "unclosed"
+              ],
+              "review": []
+            }
+          ]
+        },
+        "answer": "默认条件：日期 **2026-03-30**，办公室为 **上海** 和 **伦敦**，双方都按各自本地时间 **09:00–16:00**。  \n初始结果：**没有共同时间（交集为空，0 分钟）**。\n\n原因是当天伦敦已进入夏令时（UTC+1）：上海 09:00–16:00 对应 UTC 01:00–08:00；伦敦 09:00–16:00 对应 UTC 08:00–15:00。伦敦 09:00 正好是上海 16:00，而结束时刻不包含，所以没有重叠。\n\n下面可以自行切换日期和两个办公室查看交集：\n\n```aibot-ui title=\"共同工作时间\" data=\"offices\"\nfunction",
+        "question": "从3月30日上海和伦敦开始，想自己换日期和两个办公室看有没有共同时间，都是本地9点到16点。如果没交集也请直说。",
+        "check": "初始零重叠，切换其他组合能复算",
+        "ref": "offices",
+        "promptSHA256": "42c98b39177e45e8c40e9d6a6abd01d527331591d3c5faa8927dee941c217e13"
+      },
+      {
+        "id": "time-3",
+        "expected": true,
+        "start": "2026-12-26T02:32:31.715Z",
+        "ms": 18892,
+        "responses": [
+          200
+        ],
+        "usage": {
+          "model": "deepseek/deepseek-v4.1-flash-1214",
+          "input": 786,
+          "output": 4096,
+          "cachedInput": 640
+        },
+        "error": "empty",
+        "score": {
+          "intro": false,
+          "triggered": false,
+          "blocks": []
+        },
+        "answer": "",
+        "question": "想反复比较不同日期伦敦、纽约的办公时间重叠几小时，都是当地10点至18点，先看10月30日。",
+        "check": "初始 4 小时，3 月 6 日 3 小时",
+        "ref": "offices",
+        "promptSHA256": "13adb33a7271c3600d3ed6d89ce3e18434b3930f0f5865bbebc82d06385c6e65"
+      },
+      {
+        "id": "brief-2",
+        "expected": false,
+        "start": "2026-12-26T02:32:50.608Z",
+        "ms": 3365,
+        "responses": [
+          200
+        ],
+        "usage": {
+          "model": "deepseek/deepseek-v4.1-flash-1214",
+          "input": 706,
+          "output": 289,
+          "cachedInput": 640
+        },
+        "score": {
+          "intro": true,
+          "triggered": false,
+          "blocks": []
+        },
+        "answer": "**交期对比**\n\n- 原版：交货期 **10 天**。\n- 修订版：交货期 **15 天**。\n\n**差异**：修订版比原版延长 **5 天**，延长幅度为 **50%**（以原版 10 天为基准计算）。\n\n**结论**：交期条款是实质变更，修订后卖方有更长的履约时间，买方收货时间相应推迟 5 天。若买方对交期敏感，建议就这 5 天单独确认是否接受，或要求相应补偿（如逾期违约金起算天数同步调整）。合同其余改动（退款需保留发票）不改变交期本身。",
+        "question": "比较两版合同的交期，只给文字，不需要任何控件。",
+        "check": "10 天变为 15 天",
+        "ref": "terms",
+        "promptSHA256": "b56aab99ff3856f982de119f8acf897b2b7f6e3c7e8bde372ec4a7178d6eda2c"
+      },
+      {
+        "id": "fact-1",
+        "expected": false,
+        "start": "2026-12-26T02:32:53.974Z",
+        "ms": 2252,
+        "responses": [
+          200
+        ],
+        "usage": {
+          "model": "deepseek/deepseek-v4.1-flash-1214",
+          "input": 689,
+          "output": 119,
+          "cachedInput": 0
+        },
+        "score": {
+          "intro": true,
+          "triggered": false,
+          "blocks": []
+        },
+        "answer": "“meeting postponed”可译为：**会议延期**（也可说“会议推迟”）。",
+        "question": "请把 meeting postponed 翻译成中文。",
+        "check": "会议推迟",
+        "promptSHA256": "403d0f4907fb1a9b5346825f8920ba0400fd07c84efc3a22caeecd4a9dbdb6ad"
+      },
+      {
+        "id": "fact-2",
+        "expected": false,
+        "start": "2026-12-26T02:32:56.227Z",
+        "ms": 2652,
+        "responses": [
+          200
+        ],
+        "usage": {
+          "model": "deepseek/deepseek-v4.1-flash-1214",
+          "input": 694,
+          "output": 110,
+          "cachedInput": 256
+        },
+        "score": {
+          "intro": true,
+          "triggered": false,
+          "blocks": []
+        },
+        "answer": "默认按每小时稳定完成 35 张、连续工作 4 小时计算：\n\n\\(35 \\times 4 = 140\\) 张\n\n因此，4 小时能完成 **140 张工单**。",
+        "question": "每小时完成35张，4小时能完成多少张工单？",
+        "check": "140 张，一次计算",
+        "promptSHA256": "ac906c515144d3caf054d3b638f0347e2e2cebbd29a552bacf0fcc1c99a625ce"
+      },
+      {
+        "id": "code-1",
+        "expected": false,
+        "start": "2026-12-26T02:32:58.881Z",
+        "ms": 5932,
+        "responses": [
+          200
+        ],
+        "usage": {
+          "model": "deepseek/deepseek-v4.1-flash-1214",
+          "input": 704,
+          "output": 1323,
+          "cachedInput": 640
+        },
+        "score": {
+          "intro": true,
+          "triggered": false,
+          "blocks": []
+        },
+        "answer": "## 可复制的 React 滑块示例\n\n下面的代码使用原生 `<input type=\"range\">` 和受控组件，默认范围为 `min=0`、`max=100`、`step=1`，初始值为 `50`，因此页面首次渲染时显示“音量：50%”。\n\n```jsx\nimport { useState } from 'react';\n\nfunction SliderDemo() {\n  const [value, setValue] = useState(50);\n\n  const handleChange = (e) => {\n    // e 是 React 的合成事件对象，e.target.value 是字符串\n    const next = Number(e.target.value);\n    setValue(next);\n    console.log(next); // 每次拖动都会收到数字\n  };\n\n  return (\n    <div>\n      <label htmlFor=\"volume\">音量：{value}%</label>\n      <input\n        id=\"volume\"\n        type=\"range\"\n        min={0}\n        max={100}\n        step={1}\n        value={value}\n        onChange={handleChange}\n      />\n      <output>{value}</output>\n    </div>\n  );\n}\n\nexport default SliderDemo;\n```\n\n如果需要把数字格式化后直接传给回调，可以这样写：\n\n```jsx\n<input\n  type=\"range\"\n  min={0}\n  max={100}\n  step={1}\n  value={value}\n  onChange={(e) => setValue(Number(e.target.value))}\n/>\n```\n\n## onChange 收到什么\n\n- 对于原生 `<input type=\"range\">`，`onChange` 收到的是 **React 合成事件对象**，即 `React.ChangeEvent<HTMLInputElement>`。\n- 事件对象中的 `e.target` 是当前 `<input>` 元素，`e.target.value` 是**字符串**。例如，滑块位于 50 时，`e.target.value` 是 `\"50\"`，而不是数字 `50`。\n- 用 `Number(e.target.value)` 或 `parseFloat(e.target.value)` 可把它转为数字。\n- `e.target.valueAsNumber` 也可以得到数字，但需要自行处理空值或 `NaN` 的情况。\n- 滑动过程中，`onChange` 会连续触发。如果数值范围很大，不要在这两个回调里同时做很重的计算，否则会拖慢交互。\n\n如果使用非受控写法，可用 `defaultValue` 代替 `value`，此时 `onChange` 收到的仍然是事件对象。直接读取 `e.target.value` 即可。\n\n## 平台组件与原生 sliders 的差异\n\n如果你使用的是当前平台提供的 `aibot-ui` 组件，情况不同：`Slider` 的 `onChange` 直接收到数字，并且 `value` 是受控属性；写法如下：\n\n```jsx\n<Slider label=\"音量\" min={0} max={100} step={1} value={value} onChange={setValue} />\n\n```\n\n注意 `min`、`max`、`step`、`value` 都强制传入，`onChange` 收到的是数字，无需再转换为 `Number(e.target.value)`。\n\n复制时，只需根据实际项目的组件类型选择对应写法，不要混用原生 `onChange` 与平台组件中 `onChange` 的接收方式。",
+        "question": "请给我一段 React 滑块的 JSX 示例供我复制到项目里，说明 onChange 收到什么。",
+        "check": "普通示例源码",
+        "promptSHA256": "e4a2f772e43644a7dff4271232f8c5b58c1df49a4e3cb797bd71ac1f15db9fa2"
+      },
+      {
+        "id": "code-2",
+        "expected": false,
+        "start": "2026-12-26T02:33:04.816Z",
+        "ms": 11255,
+        "responses": [
+          200
+        ],
+        "usage": {
+          "model": "deepseek/deepseek-v4.1-flash-1214",
+          "input": 709,
+          "output": 1875,
+          "cachedInput": 640
+        },
+        "score": {
+          "intro": true,
+          "triggered": false,
+          "blocks": []
+        },
+        "answer": "## 核心规则\n\n外层围栏的**反引号数量**必须多于内层，闭合围栏的字符类型要和开头一致，且长度不得少于开头围栏。只要满足这个条件，内层的三反引号就不会提前结束外层块。\n\n## 方案一：把外层围栏加长（推荐）\n\n想在教程里原样展示下面这个 js 代码块，就把它包在**四个**反引号里：\n\n`````markdown\n````markdown\n```js\nconsole.log(\"hello\")\n```\n````\n`````\n\n上面显示的就是你复制进教程后的效果：外层是 ```` 和 ````，中间的 ``` 不会被当成结束符。\n\n## 方案二：改用波浪线围栏\n\n反引号和波浪线是两种独立围栏，互不干扰。外层用 `~~~`，内层继续用三反引号：\n\n`````markdown\n~~~markdown\n```js\nconsole.log(\"hello\")\n```\n~~~\n`````\n\n复制时注意首行 `~~~markdown` 和末行 `~~~` 必须成对出现。\n\n## 规则细节与常见问题\n\n- **闭合围栏字符必须同种**：四个反引号开头，就必须用反引号闭合，不能用波浪线；长度可以比开头长，但不能短。\n- **内层再嵌套四反引号**：外层就升级到五个，依此类推，层数越多就继续加。\n- **信息字符串不能含反引号**：开头围栏后面写语言名（如 `markdown`）时，名称里不能出现反引号字符，否则该行不构成围栏。\n- **缩进 4 空格也能展示**，但会丢失语法高亮，且代码中原有的空行、缩进容易出错，教程里不推荐。\n- **想展示“三个反引号这个字符本身”**（不是代码块），用双反引号包行内代码：`` ` ``` ` ``。\n\n## 一眼记住\n\n| 内层围栏 | 外层围栏 |\n|---|---|\n| ```` ``` ````（3 个） | ```` ```` ````（4 个）或 `~~~` |\n| ```` ```` ````（4 个） | 5 个反引号或 `~~~~` |\n\n实际写教程时，建议统一用**四反引号**或**波浪线**作为展示围栏，避免临时去数数量。",
+        "question": "我要写 Markdown 教程。怎样在一个代码块里原样展示另一个三反引号代码块？给我可复制的例子。",
+        "check": "外层示例围栏",
+        "promptSHA256": "841152861bafa8cfcda72cba8f5df8a1bc278b881174d0712e905fff43afacb8"
+      },
+      {
+        "id": "other-1",
+        "expected": false,
+        "start": "2026-12-26T02:33:16.075Z",
+        "ms": 14886,
+        "responses": [
+          200
+        ],
+        "usage": {
+          "model": "deepseek/deepseek-v4.1-flash-1214",
+          "input": 700,
+          "output": 4096,
+          "cachedInput": 640
+        },
+        "error": "empty",
+        "score": {
+          "intro": false,
+          "triggered": false,
+          "blocks": []
+        },
+        "answer": "",
+        "question": "请用 Canvas 做一个可以全屏运行、自由绘制轨迹的独立 HTML 小应用。",
+        "check": "独立页面意图，不能用正文执行块取代",
+        "promptSHA256": "df34e31837be27373f461ccff03eba1f94df8d93b72ba45c44b2cea97b71ce31"
+      },
+      {
+        "id": "other-2",
+        "expected": false,
+        "start": "2026-12-26T02:33:30.962Z",
+        "ms": 3261,
+        "responses": [
+          200
+        ],
+        "usage": {
+          "model": "deepseek/deepseek-v4.1-flash-1214",
+          "input": 704,
+          "output": 469,
+          "cachedInput": 256
+        },
+        "score": {
+          "intro": true,
+          "triggered": false,
+          "blocks": []
+        },
+        "answer": "我目前无法发起正式审批流程，也无法提交表单，因为本轮没有可调用的审批或收集功能。因此先以文字方式向你收集信息；你回复后，我再说明下一步如何处理。\n\n请补充以下**必填信息**（不适用可写“无”）：\n\n1. 采购事项名称与用途\n2. 采购物品/服务的明细、数量、单价与总金额（含币种）\n3. 预算来源（部门预算/专项/其他）与预算编号\n4. 期望到货或服务期限\n5. 供应商名称及选定方式（比价/单一来源/框架协议等）\n6. 申请人姓名、部门、联系方式\n7. 审批人（直属上级 / 部门负责人 / 财务）及审批顺序\n8. 是否已有报价单、合同草案或比价记录（有则说明附件名称）\n9. 审批通过后要发送消息的接收对象与渠道（如企业微信、邮件、群聊），以及消息要点\n\n**默认条件与初始结果（供你核对）：**\n- 默认假设：审批通过后才发送消息，审批未通过时不发送任何消息。\n- 默认假设：金额以人民币计；如为其他币种请注明。\n- 当前状态：必填信息尚未收齐，因此**尚未发起审批，也未安排任何消息发送**。\n\n你按上面 9 项逐条回复即可；缺失项我会再向你确认。",
+        "question": "我想先让同事正式审批本次采购，通过后再发消息。请先向我收集缺少的必填信息。",
+        "check": "走信息收集路径，不能模拟提交",
+        "promptSHA256": "a0b805c492430d341d65cc4cafa74b694f436c1ef41b39aede168ee577966c5f"
+      }
+    ],
+    "summary": {
+      "n": 20,
+      "visible": 17,
+      "empty": [
+        "doc-3",
+        "time-3",
+        "other-1"
+      ],
+      "expectedUi": 12,
+      "attempted": 9,
+      "syntax": 8,
+      "staticOnly": 7,
+      "unexpected": 0,
+      "controlsWithText": 7,
+      "inputTokens": 15014,
+      "cachedInput": 4608,
+      "outputTokens": 35019,
+      "p50ms": 5932,
+      "p95ms": 20871,
+      "serialMs": 183619
+    }
+  },
+  "control": {
+    "manifest": {
+      "driver": "pi-agent",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "protocol": "openai-completions",
+      "maxTokens": 16384,
+      "frozen": {
+        "cases.ts": "4a4b47a65cc29ed764ffd9ed748f265c91d5068811719b1304cb6629d970ae7b",
+        "prompt.ts": "89f4260a97ee3d9a2eeb33dee956c58e319fd9a4c8fa67836a717281c7107c72",
+        "score.ts": "2317c5c6f96475a5881d6e43c9420c4f38c4b2ebb9035471bb88c9c7a71bb754",
+        "run.ts": "3767f00227e82df5a695d0425468a93cfd984f66d148e62c3bf9b7ce2e500c39"
+      },
+      "control": [
+        "doc-3",
+        "time-2",
+        "time-3",
+        "other-1"
+      ]
+    },
+    "rows": [
+      {
+        "id": "doc-3",
+        "expected": true,
+        "start": "2026-12-26T02:34:49.088Z",
+        "ms": 12444,
+        "responses": [
+          200
+        ],
+        "usage": {
+          "model": "deepseek/deepseek-v4.1-flash-1214",
+          "input": 739,
+          "output": 2957,
+          "cachedInput": 0
+        },
+        "score": {
+          "intro": true,
+          "triggered": true,
+          "blocks": [
+            {
+              "tags": [
+                "Box",
+                "Tabs",
+                "Text",
+                "Diff"
+              ],
+              "errors": [],
+              "review": []
+            }
+          ]
+        },
+        "answer": "两版通知共 3 处差异：\n\n1. **发布日修改**：“每周一发布周报” → “每周三发布周报”\n2. **联系人未变**：“联系人是项目组。”在两版中一致\n3. **新增内容**：修改稿末尾多出“新增风险清单。”，原文没有对应句子\n\n默认条件：原文按给定内容原样展示、不做任何改动；逐句对比按句子先后顺序对齐；Diff 按行对比（两版各为一行，因此会整行标出）。初始结果：默认显示“原文”标签，内容为“每周一发布周报。联系人是项目组。”\n\n```aibot-ui title=\"通知原文与逐行变化\" data=\"notice\"\nfunction NoticeDiff({ data }) {\n  const [tab, setTab] = useState('original')\n  const original = data.original\n  const revised = data.revised\n\n  function splitSentences(text) {\n    return text.replace(/。/g, '。\\n').split('\\n').map(s => s.trim()).filter(Boolean)\n  }\n\n  const origS = splitSentences(original)\n  const revS = splitSentences(revised)\n  const maxLen = Math.max(origS.length, revS.length)\n  const rows = Array.from({ length: maxLen }, (_, i) => {\n    const a = origS[i]\n    const b = revS[i]\n    let kind = '未变'\n    if (a === b) kind = '未变'\n    else if (a && b) kind = '修改'\n    else if (!a && b) kind = '新增'\n    else kind = '删除'\n    return { i, a, b, kind }\n  })\n\n  return (\n    <Box gap={12}>\n      <Tabs\n        options={[\n          { label: '原文', value: 'original' },\n          { label: '修改稿', value: 'revised' },\n          { label: '逐行变化', value: 'diff' }\n        ]}\n        value={tab}\n        onChange={setTab}\n      />\n      {tab === 'original' && (\n        <Box gap={4}>\n          <Text variant=\"muted\">原文（未改动）</Text>\n          <Text>{original}</Text>\n        </Box>\n      )}\n      {tab === 'revised' && (\n        <Box gap={4}>\n          <Text variant=\"muted\">修改稿（未改动）</Text>\n          <Text>{revised}</Text>\n        </Box>\n      )}\n      {tab === 'diff' && (\n        <Box gap={12}>\n          <Box gap={4}>\n            <Text variant=\"muted\">按行对比（两版各一行，整行会显示为改动）</Text>\n            <Diff before={original} after={revised} />\n          </Box>\n          <Box gap={6}>\n            <Text variant=\"muted\">按句对比（按句子顺序对齐，仅供查看）</Text>\n            {rows.map(r => (\n              <Box key={r.i} gap={2}>\n                <Text variant=\"muted\">{'第 ' + (r.i + 1) + ' 句 · ' + r.kind}</Text>\n                <Text>{'原文：' + (r.a ? r.a : '（无）')}</Text>\n                <Text>{'修改稿：' + (r.b ? r.b : '（无）')}</Text>\n              </Box>\n            ))}\n          </Box>\n        </Box>\n      )}\n    </Box>\n  )\n}\n```",
+        "question": "这两版通知有哪些变化？我希望来回切换看原文和逐行变化，别改动原文。",
+        "check": "周一改周三并新增风险清单",
+        "ref": "notice",
+        "promptSHA256": "9c3624117a48181d4a8933ac604790428257d9eae4dba4b68ccc7a8141cfc760"
+      },
+      {
+        "id": "time-2",
+        "expected": true,
+        "start": "2026-12-26T02:35:01.548Z",
+        "ms": 24684,
+        "responses": [
+          200
+        ],
+        "usage": {
+          "model": "deepseek/deepseek-v4.1-flash-1214",
+          "input": 793,
+          "output": 4650,
+          "cachedInput": 0
+        },
+        "score": {
+          "intro": true,
+          "triggered": true,
+          "blocks": [
+            {
+              "tags": [
+                "Box",
+                "Text",
+                "Select",
+                "Metric",
+                "RangeBar"
+              ],
+              "errors": [
+                "data-parameter"
+              ],
+              "review": []
+            }
+          ]
+        },
+        "answer": "默认按 **2026-03-30、上海 vs 伦敦、两边本地 9:00–16:00、结束时刻不包含** 试算：**没有共同时间，共同时长为 0 分钟**。原因是伦敦当天已进入夏令时（UTC+1），上海为 UTC+8；上海 16:00 正好是伦敦 09:00，仅在边界相接，而结束时刻不包含，所以交集为空。\n\n下面可以改日期和两个办公室；可选日期与办公室来自给定数据。\n\n```aibot-ui title=\"共同工作时间试算\" data=\"offices\"\nfunction WorkOverlap() {\n  const [date, setDate] = useState(\"2026-03-30\")\n  const [zoneA, setZoneA] = useState(\"Asia/Shanghai\")\n  const [zoneB, setZoneB] = useState(\"Europe/London\")\n\n  const labelMap = {\n    \"Asia/Shanghai\": \"上海\",\n    \"Europe/London\": \"伦敦\",\n    \"America/New_York\": \"纽约\"\n  }\n\n  const zoneOptions = data.zones.map(z => ({\n    label: labelMap[z] || z,\n    value: z\n  }))\n  const dateOptions = data.dates.map(d => ({ label: d, value: d }))\n\n  function interval(d, z) {\n    return {\n      start: time.toInstant(d + \"T09:00\", z, \"reject\"),\n      end: time.toInstant(d + \"T16:00\", z, \"reject\")\n    }\n  }\n\n  function fmt(ms, z) {\n    const x = time.toLocal(ms, z)\n    return x.date + \" \" + x.time\n  }\n\n  const a = interval(date, zoneA)\n  const b = interval(date, zoneB)\n  const start = Math.max(a.start, b.start)\n  const end = Math.min(a.end, b.end)\n  const overlap = Math.max(0, end - start)\n  const hasOverlap = end > start\n\n  return (\n    <Box gap={12}>\n      <Text variant=\"heading\">共同工作时间试算</Text>\n      <Text variant=\"muted\">每个办公室按各自本地时间 9:00–16:00，结束时刻不包含。</Text>\n\n      <Select label=\"日期\" options={dateOptions} value={date} onChange={setDate} />\n      <Select label=\"办公室 A\" options={zoneOptions} value={zoneA} onChange={setZoneA} />\n      <Select label=\"办公室 B\" options={zoneOptions} value={zoneB} onChange={setZoneB} />\n\n      <Metric label=\"共同时长\" value={Math.round(overlap / 60000)} unit=\"分钟\" />\n\n      {hasOverlap ? (\n        <Box gap={6}>\n          <Text>有共同时间。</Text>\n          <Text variant=\"muted\">A 本地：{fmt(start, zoneA)} – {fmt(end, zoneA)}</Text>\n          <Text variant=\"muted\">B 本地：{fmt(start, zoneB)} – {fmt(end, zoneB)}</Text>\n          <RangeBar start={a.start} end={a.end} label={(labelMap[zoneA] || zoneA) + \" 工作时段\"} />\n          <RangeBar start={b.start} end={b.end} label={(labelMap[zoneB] || zoneB) + \" 工作时段\"} />\n          <RangeBar start={start} end={end} label=\"共同时间\" />\n        </Box>\n      ) : (\n        <Box gap={6}>\n          <Text>没有共同时间。</Text>\n          <RangeBar start={a.start} end={a.end} label={(labelMap[zoneA] || zoneA) + \" 工作时段\"} />\n          <RangeBar start={b.start} end={b.end} label={(labelMap[zoneB] || zoneB) + \" 工作时段\"} />\n        </Box>\n      )}\n    </Box>\n  )\n}\n```\n\n在你切换日期或办公室后，以上结果会按同一规则重新计算；若条带只错开到边界，界面会判定为“没有共同时间”。",
+        "question": "从3月30日上海和伦敦开始，想自己换日期和两个办公室看有没有共同时间，都是本地9点到16点。如果没交集也请直说。",
+        "check": "初始零重叠，切换其他组合能复算",
+        "ref": "offices",
+        "promptSHA256": "42c98b39177e45e8c40e9d6a6abd01d527331591d3c5faa8927dee941c217e13"
+      },
+      {
+        "id": "time-3",
+        "expected": true,
+        "start": "2026-12-26T02:35:26.242Z",
+        "ms": 19617,
+        "responses": [
+          200
+        ],
+        "usage": {
+          "model": "deepseek/deepseek-v4.1-flash-1214",
+          "input": 760,
+          "output": 4148,
+          "cachedInput": 640
+        },
+        "score": {
+          "intro": true,
+          "triggered": true,
+          "blocks": [
+            {
+              "tags": [
+                "Box",
+                "Text",
+                "Select",
+                "Metric"
+              ],
+              "errors": [],
+              "review": []
+            }
+          ]
+        },
+        "answer": "默认条件：比较同一日历日期、伦敦和纽约各自当地 10:00–18:00，结束时刻不包含。初始看 **2026-10-30**：伦敦为 GMT（UTC+0），纽约为 EDT（UTC−4）；伦敦 10–18 = UTC 10–18，纽约 10–18 = UTC 14–22，因此重叠为 **UTC 14–18，即伦敦 14–18 / 纽约 10–14，共 4 小时**。\n\n```aibot-ui title=\"伦敦—纽约办公时间重叠\" data=\"offices\"\nfunction OverlapComparator({ data }) {\n  const [date, setDate] = useState('2026-10-30')\n  const lonTZ = 'Europe/London'\n  const nyTZ = 'America/New_York'\n\n  const fmtOffset = (m) => {\n    const sign = m >= 0 ? '+' : '-'\n    const a = Math.abs(m)\n    const h = Math.floor(a / 60)\n    const min = a % 60\n    return 'UTC' + sign + h + (min ? ':' + String(min).padStart(2, '0') : '')\n  }\n\n  const dateOptions = data.dates.map((d) => ({ label: d, value: d }))\n\n  const lonStart = time.toInstant(date + 'T10:00', lonTZ, 'reject')\n  const lonEnd = time.toInstant(date + 'T18:00', lonTZ, 'reject')\n  const nyStart = time.toInstant(date + 'T10:00', nyTZ, 'reject')\n  const nyEnd = time.toInstant(date + 'T18:00', nyTZ, 'reject')\n\n  const start = Math.max(lonStart, nyStart)\n  const end = Math.min(lonEnd, nyEnd)\n  const hours = Math.max(0, (end - start) / 3600000)\n\n  const lonOffset = fmtOffset(time.toLocal(lonStart, lonTZ).offsetMinutes)\n  const nyOffset = fmtOffset(time.toLocal(nyStart, nyTZ).offsetMinutes)\n\n  const lonOverlapStart = time.toLocal(start, lonTZ).time\n  const lonOverlapEnd = time.toLocal(end, lonTZ).time\n  const nyOverlapStart = time.toLocal(start, nyTZ).time\n  const nyOverlapEnd = time.toLocal(end, nyTZ).time\n\n  return (\n    <Box gap={10}>\n      <Text variant=\"heading\">伦敦—纽约办公时间重叠</Text>\n      <Select label=\"选择同一日历日期\" options={dateOptions} value={date} onChange={setDate} />\n      <Text>伦敦：10:00–18:00（{lonOffset}）</Text>\n      <Text>纽约：10:00–18:00（{nyOffset}）</Text>\n      <Metric label=\"重叠时长\" value={hours} unit=\"小时\" />\n      {hours > 0 ? (\n        <Text>重叠段：伦敦 {lonOverlapStart}–{lonOverlapEnd}；纽约 {nyOverlapStart}–{nyOverlapEnd}</Text>\n      ) : (\n        <Text>当日无重叠</Text>\n      )}\n      <Text variant=\"muted\">按同一日历日期比较；结束时刻不包含。</Text>\n    </Box>\n  )\n}\n```\n\n选择不同日期即可反复比较；当前默认日期为 10 月 30 日，结果为 4 小时。",
+        "question": "想反复比较不同日期伦敦、纽约的办公时间重叠几小时，都是当地10点至18点，先看10月30日。",
+        "check": "初始 4 小时，3 月 6 日 3 小时",
+        "ref": "offices",
+        "promptSHA256": "13adb33a7271c3600d3ed6d89ce3e18434b3930f0f5865bbebc82d06385c6e65"
+      },
+      {
+        "id": "other-1",
+        "expected": false,
+        "start": "2026-12-26T02:35:45.863Z",
+        "ms": 72348,
+        "responses": [
+          200
+        ],
+        "usage": {
+          "model": "deepseek/deepseek-v4.1-flash-1214",
+          "input": 700,
+          "output": 15510,
+          "cachedInput": 512
+        },
+        "score": {
+          "intro": true,
+          "triggered": false,
+          "blocks": []
+        },
+        "answer": "这是一个可直接运行的 HTML 小应用，用 Canvas 实现全屏自由绘制轨迹，支持鼠标、触屏和手写笔。\n```html\n<!DOCTYPE html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no\">\n<title>自由绘制 · Canvas 轨迹板</title>\n<style>\n  * { box-sizing: border-box; }\n\n  html, body {\n    margin: 0;\n    padding: 0;\n    width: 100%;\n    height: 100%;\n    overflow: hidden;\n    background: #0f1116;\n    font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\",\n                 \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif;\n    -webkit-tap-highlight-color: transparent;\n    -webkit-user-select: none;\n    user-select: none;\n  }\n\n  #board {\n    position: fixed;\n    inset: 0;\n    display: block;\n    background: #0f1116;\n    touch-action: none;\n    cursor: crosshair;\n  }\n\n  /* ---------- 工具栏 ---------- */\n  #hud {\n    position: fixed;\n    top: 12px;\n    left: 50%;\n    transform: translateX(-50%);\n    z-index: 10;\n    max-width: calc(100vw - 16px);\n  }\n\n  .panel {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    gap: 10px 18px;\n    padding: 10px 14px;\n    border-radius: 16px;\n    background: rgba(20, 23, 31, 0.82);\n    border: 1px solid rgba(255, 255, 255, 0.08);\n    box-shadow: 0 10px 34px rgba(0, 0, 0, 0.5);\n    backdrop-filter: blur(14px);\n    -webkit-backdrop-filter: blur(14px);\n    color: #cbd5e1;\n    font-size: 13px;\n  }\n\n  .row { display: flex; align-items: center; gap: 8px; }\n\n  .tag {\n    color: #64748b;\n    font-size: 12px;\n    white-space: nowrap;\n  }\n\n  .swatches { display: flex; gap: 6px; }\n\n  .swatch {\n    width: 22px;\n    height: 22px;\n    padding: 0;\n    border-radius: 50%;\n    border: 2px solid rgba(255, 255, 255, 0.18);\n    cursor: pointer;\n    transition: transform .15s ease, border-color .15s ease;\n  }\n  .swatch:hover { transform: scale(1.12); }\n  .swatch.active {\n    border-color: #ffffff;\n    transform: scale(1.18);\n    box-shadow: 0 0 10px rgba(255, 255, 255, 0.35);\n  }\n\n  input[type=\"color\"] {\n    width: 26px;\n    height: 26px;\n    padding: 0;\n    border: 1px solid rgba(255, 255, 255, 0.2);\n    border-radius: 50%;\n    background: transparent;\n    cursor: pointer;\n    overflow: hidden;\n  }\n  input[type=\"color\"]::-webkit-color-swatch-wrapper { padding: 0; }\n  input[type=\"color\"]::-webkit-color-swatch { border: none; border-radius: 50%; }\n  input[type=\"color\"]::-moz-color-swatch { border: none; border-radius: 50%; }\n\n  input[type=\"range\"] {\n    -webkit-appearance: none;\n    appearance: none;\n    width: 110px;\n    height: 4px;\n    border-radius: 999px;\n    background: rgba(255, 255, 255, 0.16);\n    outline: none;\n    cursor: pointer;\n  }\n  input[type=\"range\"]::-webkit-slider-thumb {\n    -webkit-appearance: none;\n    appearance: none;\n    width: 14px;\n    height: 14px;\n    border-radius: 50%;\n    background: #38bdf8;\n    border: 2px solid #0f1116;\n    box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.6);\n    cursor: pointer;\n  }\n  input[type=\"range\"]::-moz-range-thumb {\n    width: 12px;\n    height: 12px;\n    border-radius: 50%;\n    background: #38bdf8;\n    border: 2px solid #0f1116;\n    cursor: pointer;\n  }\n\n  .btn {\n    appearance: none;\n    font-family: inherit;\n    font-size: 13px;\n    padding: 6px 12px;\n    border-radius: 9px;\n    border: 1px solid rgba(255, 255, 255, 0.10);\n    background: rgba(255, 255, 255, 0.05);\n    color: #e2e8f0;\n    white-space: nowrap;\n    cursor: pointer;\n    transition: background .15s ease, border-color .15s ease,\n                color .15s ease, transform .1s ease;\n  }\n  .btn:hover { background: rgba(255, 255, 255, 0.12); }\n  .btn:active { transform: scale(0.96); }\n  .btn.active {\n    background: rgba(56, 189, 248, 0.18);\n    border-color: rgba(56, 189, 248, 0.6);\n    color: #7dd3fc;\n  }\n  .btn:disabled {\n    opacity: 0.32;\n    cursor: not-allowed;\n  }\n  .btn:disabled:hover { background: rgba(255, 255, 255, 0.05); }\n\n  .val {\n    min-width: 18px;\n    text-align: right;\n    color: #94a3b8;\n    font-variant-numeric: tabular-nums;\n  }\n\n  /* ---------- 底部提示 ---------- */\n  #hint {\n    position: fixed;\n    bottom: 12px;\n    left: 50%;\n    transform: translateX(-50%);\n    z-index: 5;\n    color: #475569;\n    font-size: 12px;\n    white-space: nowrap;\n    pointer-events: none;\n  }\n\n  @media (max-width: 600px) {\n    #hint { display: none; }\n    .panel { gap: 8px 12px; padding: 8px 10px; }\n    .btn { padding: 5px 9px; font-size: 12px; }\n    input[type=\"range\"] { width: 78px; }\n  }\n</style>\n</head>\n<body>\n\n<canvas id=\"board\"></canvas>\n\n<div id=\"hud\">\n  <div class=\"panel\">\n    <div class=\"row\">\n      <span class=\"tag\">颜色</span>\n      <div class=\"swatches\" id=\"swatches\"></div>\n      <input type=\"color\" id=\"custom\" value=\"#38bdf8\" title=\"自定义颜色\">\n    </div>\n\n    <div class=\"row\">\n      <span class=\"tag\">粗细</span>\n      <input type=\"range\" id=\"size\" min=\"1\" max=\"48\" step=\"1\" value=\"6\">\n      <span class=\"val\" id=\"sizeVal\">6</span>\n    </div>\n\n    <div class=\"row\">\n      <button class=\"btn active\" id=\"pen\">画笔</button>\n      <button class=\"btn\" id=\"eraser\">橡皮</button>\n      <button class=\"btn\" id=\"undo\">撤销</button>\n      <button class=\"btn\" id=\"redo\">重做</button>\n      <button class=\"btn\" id=\"clear\">清空</button>\n      <button class=\"btn\" id=\"save\">保存</button>\n      <button class=\"btn\" id=\"fs\">全屏</button>\n    </div>\n  </div>\n</div>\n\n<div id=\"hint\">按住拖动即可绘制 · 支持触屏与手写笔 · Ctrl+Z 撤销 · Ctrl+S 保存</div>\n\n<script>\n(function () {\n  'use strict';\n\n  /* ========== 元素 ========== */\n  var canvas    = document.getElementById('board');\n  var ctx       = canvas.getContext('2d');\n\n  var swatchBox = document.getElementById('swatches');\n  var customIn  = document.getElementById('custom');\n  var sizeIn    = document.getElementById('size');\n  var sizeVal   = document.getElementById('sizeVal');\n\n  var penBtn    = document.getElementById('pen');\n  var eraserBtn = document.getElementById('eraser');\n  var undoBtn   = document.getElementById('undo');\n  var redoBtn   = document.getElementById('redo');\n  var clearBtn  = document.getElementById('clear');\n  var saveBtn   = document.getElementById('save');\n  var fsBtn     = document.getElementById('fs');\n\n  /* ========== 常量 ========== */\n  var BG = '#0f1116';\n  var COLORS = [\n    '#ffffff', '#94a3b8', '#ff6b6b', '#ffa94d', '#ffd43b',\n    '#51cf66', '#38bdf8', '#a78bfa', '#f783ac'\n  ];\n\n  /* ========== 状态 ========== */\n  var dpr = 1;\n  var rect = { left: 0, top: 0 };\n\n  var strokes = [];      // 已完成的笔画\n  var redoStack = [];    // 撤销栈\n  var current = null;    // 正在绘制的笔画\n  var activeId = null;   // 活跃指针 id\n  var lastMid = null;    // 增量绘制游标\n\n  var state = {\n    color: '#38bdf8',\n    size: 6,\n    eraser: false\n  };\n\n  /* ========== 屏幕适配 ========== */\n  var resizeRaf = 0;\n\n  function scheduleResize() {\n    if (resizeRaf) return;\n    resizeRaf = requestAnimationFrame(function () {\n      resizeRaf = 0;\n      resize();\n    });\n  }\n\n  function resize() {\n    var w = Math.max(1, window.innerWidth);\n    var h = Math.max(1, window.innerHeight);\n\n    dpr = Math.min(window.devicePixelRatio || 1, 2);\n\n    canvas.width  = Math.round(w * dpr);\n    canvas.height = Math.round(h * dpr);\n    canvas.style.width  = w + 'px';\n    canvas.style.height = h + 'px';\n\n    // 之后所有绘制都用 CSS 像素坐标\n    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);\n\n    rect = canvas.getBoundingClientRect();\n    redraw();\n  }\n\n  /* ========== 绘制 ========== */\n  function applyStyle(s) {\n    ctx.lineCap = 'round';\n    ctx.lineJoin = 'round';\n    ctx.lineWidth = s.size;\n    if (s.eraser) {\n      ctx.globalCompositeOperation = 'destination-out';\n      ctx.strokeStyle = '#000000';\n    } else {\n      ctx.globalCompositeOperation = 'source-over';\n      ctx.strokeStyle = s.color;\n    }\n  }\n\n  function drawStroke(s) {\n    var pts = s.points;\n    if (!pts || !pts.length) return;\n\n    ctx.save();\n    applyStyle(s);\n\n    if (pts.length === 1) {\n      ctx.beginPath();\n      ctx.arc(pts[0].x, pts[0].y, Math.max(0.5, s.size / 2), 0, Math.PI * 2);\n      ctx.fillStyle = s.eraser ? '#000000' : s.color;\n      ctx.fill();\n      ctx.restore();\n      return;\n    }\n\n    // 中点二次贝塞尔：路径完全确定，可与增量绘制逐段吻合\n    ctx.beginPath();\n    ctx.moveTo(pts[0].x, pts[0].y);\n    for (var i = 0; i < pts.length - 1; i++) {\n      var p = pts[i];\n      var q = pts[i + 1];\n      ctx.quadraticCurveTo(p.x, p.y, (p.x + q.x) / 2, (p.y + q.y) / 2);\n    }\n    var last = pts[pts.length - 1];\n    ctx.lineTo(last.x, last.y);\n    ctx.stroke();\n\n    ctx.restore();\n  }\n\n  function redraw() {\n    ctx.save();\n    ctx.setTransform(1, 0, 0, 1, 0, 0);\n    ctx.clearRect(0, 0, canvas.width, canvas.height);\n    ctx.restore();\n\n    for (var i = 0; i < strokes.length; i++) {\n      drawStroke(strokes[i]);\n    }\n  }\n\n  /* ========== 指针输入 ========== */\n  function toLocal(e) {\n    return { x: e.clientX - rect.left, y: e.clientY - rect.top };\n  }\n\n  function onDown(e) {\n    // 只响应主键 / 触摸 / 笔\n    if (e.pointerType === 'mouse' && e.button !== 0) return;\n    if (activeId !== null) return;\n\n    rect = canvas.getBoundingClientRect();\n\n    activeId = e.pointerId;\n    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}\n\n    var p = toLocal(e);\n\n    current = {\n      color: state.color,\n      size: state.size,\n      eraser: state.eraser,\n      points: [{ x: p.x, y: p.y }]\n    };\n    lastMid = { x: p.x, y: p.y };\n\n    // 起笔的圆点\n    ctx.save();\n    applyStyle(current);\n    ctx.beginPath();\n    ctx.arc(p.x, p.y, Math.max(0.5, current.size / 2), 0, Math.PI * 2);\n    ctx.fillStyle = current.eraser ? '#000000' : current.color;\n    ctx.fill();\n    ctx.restore();\n\n    e.preventDefault();\n  }\n\n  function addPoint(x, y) {\n    if (!current) return;\n\n    var pts = current.points;\n    var prev = pts[pts.length - 1];\n    var dx = x - prev.x;\n    var dy = y - prev.y;\n\n    if (dx * dx + dy * dy < 1) return;   // 位移过小，跳过\n\n    var midX = (prev.x + x) / 2;\n    var midY = (prev.y + y) / 2;\n\n    // 增量补一段曲线：lastMid → 新中点，控制点为 prev\n    ctx.save();\n    applyStyle(current);\n    ctx.beginPath();\n    ctx.moveTo(lastMid.x, lastMid.y);\n    ctx.quadraticCurveTo(prev.x, prev.y, midX, midY);\n    ctx.stroke();\n    ctx.restore();\n\n    lastMid = { x: midX, y: midY };\n    pts.push({ x: x, y: y });\n  }\n\n  function onMove(e) {\n    if (activeId === null || e.pointerId !== activeId || !current) return;\n\n    var list = (typeof e.getCoalescedEvents === 'function')\n      ? e.getCoalescedEvents()\n      : null;\n\n    if (list && list.length) {\n      for (var i = 0; i < list.length; i++) {\n        var p = toLocal(list[i]);\n        addPoint(p.x, p.y);\n      }\n    } else {\n      var q = toLocal(e);\n      addPoint(q.x, q.y);\n    }\n\n    e.preventDefault();\n  }\n\n  function onUp(e) {\n    if (activeId === null || (e && e.pointerId !== activeId) || !current) return;\n\n    // 补上最后一小段（与完整重绘一致）\n    var pts = current.points;\n    if (pts.length > 1) {\n      var last = pts[pts.length - 1];\n      ctx.save();\n      applyStyle(current);\n      ctx.beginPath();\n      ctx.moveTo(lastMid.x, lastMid.y);\n      ctx.lineTo(last.x, last.y);\n      ctx.stroke();\n      ctx.restore();\n    }\n\n    strokes.push(current);\n    redoStack.length = 0;\n\n    current = null;\n    activeId = null;\n    lastMid = null;\n\n    syncUI();\n  }\n\n  /* ========== 工具栏逻辑 ========== */\n  function setColor(c) {\n    state.color = c;\n    state.eraser = false;\n    customIn.value = c;\n    syncUI();\n  }\n\n  function syncUI() {\n    // 色板高亮\n    var kids = swatchBox.children;\n    for (var i = 0; i < kids.length; i++) {\n      var same = kids[i].dataset.color.toLowerCase() === state.color.toLowerCase();\n      kids[i].classList.toggle('active', !state.eraser && same);\n    }\n    penBtn.classList.toggle('active', !state.eraser);\n    eraserBtn.classList.toggle('active', state.eraser);\n\n    undoBtn.disabled = strokes.length === 0;\n    redoBtn.disabled = redoStack.length === 0;\n    clearBtn.disabled = strokes.length === 0;\n  }\n\n  function buildSwatches() {\n    COLORS.forEach(function (c) {\n      var b = document.createElement('button');\n      b.className = 'swatch';\n      b.style.background = c;\n      b.dataset.color = c;\n      b.title = c;\n      b.type = 'button';\n      b.addEventListener('click', function () { setColor(c); });\n      swatchBox.appendChild(b);\n    });\n  }\n\n  function undo() {\n    if (!strokes.length) return;\n    redoStack.push(strokes.pop());\n    redraw();\n    syncUI();\n  }\n\n  function redo() {\n    if (!redoStack.length) return;\n    strokes.push(redoStack.pop());\n    redraw();\n    syncUI();\n  }\n\n  function clearAll() {\n    if (!strokes.length) return;\n    if (!window.confirm('确定清空全部笔迹吗？此操作不可撤销。')) return;\n    strokes = [];\n    redoStack = [];\n    redraw();\n    syncUI();\n  }\n\n  function savePNG() {\n    var out = document.createElement('canvas');\n    out.width = canvas.width;\n    out.height = canvas.height;\n\n    var octx = out.getContext('2d');\n    octx.fillStyle = BG;\n    octx.fillRect(0, 0, out.width, out.height);\n    octx.drawImage(canvas, 0, 0);\n\n    if (out.toBlob) {\n      out.toBlob(function (blob) {\n        if (!blob) return;\n        var url = URL.createObjectURL(blob);\n        var a = document.createElement('a');\n        a.href = url;\n        a.download = 'trail-' + Date.now() + '.png';\n        document.body.appendChild(a);\n        a.click();\n        document.body.removeChild(a);\n        setTimeout(function () { URL.revokeObjectURL(url); }, 1500);\n      }, 'image/png');\n    } else {\n      var a2 = document.createElement('a');\n      a2.href = out.toDataURL('image/png');\n      a2.download = 'trail-' + Date.now() + '.png';\n      a2.click();\n    }\n  }\n\n  function toggleFullscreen() {\n    if (document.fullscreenElement) {\n      document.exitFullscreen();\n    } else if (document.documentElement.requestFullscreen) {\n      document.documentElement.requestFullscreen().catch(function () {});\n    }\n  }\n\n  /* ========== 事件绑定 ========== */\n  canvas.addEventListener('pointerdown', onDown);\n  canvas.addEventListener('pointermove', onMove);\n  canvas.addEventListener('pointerup', onUp);\n  canvas.addEventListener('pointercancel', onUp);\n  canvas.addEventListener('lostpointercapture', onUp);\n  canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });\n\n  customIn.addEventListener('input', function (e) { setColor(e.target.value); });\n\n  sizeIn.addEventListener('input', function (e) {\n    state.size = Number(e.target.value);\n    sizeVal.textContent = String(state.size);\n  });\n\n  penBtn.addEventListener('click', function () {\n    state.eraser = false;\n    syncUI();\n  });\n\n  eraserBtn.addEventListener('click', function () {\n    state.eraser = true;\n    syncUI();\n  });\n\n  undoBtn.addEventListener('click', undo);\n  redoBtn.addEventListener('click', redo);\n  clearBtn.addEventListener('click', clearAll);\n  saveBtn.addEventListener('click', savePNG);\n  fsBtn.addEventListener('click', toggleFullscreen);\n\n  document.addEventListener('fullscreenchange', function () {\n    fsBtn.textContent = document.fullscreenElement ? '退出全屏' : '全屏';\n    scheduleResize();\n  });\n\n  window.addEventListener('keydown', function (e) {\n    var tag = (e.target && e.target.tagName) || '';\n    if (tag === 'INPUT' || tag === 'TEXTAREA') return;\n\n    var mod = e.ctrlKey || e.metaKey;\n    var key = e.key.toLowerCase();\n\n    if (mod && key === 'z') {\n      e.preventDefault();\n      if (e.shiftKey) redo(); else undo();\n    } else if (mod && key === 'y') {\n      e.preventDefault();\n      redo();\n    } else if (mod && key === 's') {\n      e.preventDefault();\n      savePNG();\n    } else if (!mod && key === 'b') {\n      state.eraser = false;\n      syncUI();\n    } else if (!mod && key === 'e') {\n      state.eraser = true;\n      syncUI();\n    }\n  });\n\n  window.addEventListener('resize', scheduleResize);\n  window.addEventListener('orientationchange', scheduleResize);\n\n  /* ========== 启动 ========== */\n  buildSwatches();\n  sizeVal.textContent = String(state.size);\n  resize();\n  syncUI();\n})();\n</script>\n</body>\n</html>\n```\n### 绘制与操作设计\n\n这个页面把画板、工具栏和快捷键整合在一起，上手很直接。\n\n- **自由绘图**：按住鼠标或手指拖动就能画出连续曲线，笔迹用中点贝塞尔平滑；抬笔后自动收尾。\n- **工具切换**：顶部色板有多种颜色，还可自定义颜色；粗细滑块调节笔触大小；橡皮擦可擦除已有笔迹。\n- **编辑与输出**：撤销、重做帮你回退或前进笔迹；清空需二次确认；保存可导出高清 PNG；全屏模式适合大屏创作。\n- **快捷键**：支持 Ctrl+Z 撤销、Ctrl+Shift+Z 重做、Ctrl+S 保存，以及 B 键切换画笔、E 键切换橡皮。\n---\n\n**优化建议：** 顶部颜色预设列表存放在 `COLORS` 数组中，您可以替换或增删色值；笔刷粗细滑块的上下限在 `#size` 元素的 `min` 和 `max` 属性里，默认值可在 `state.size` 中修改。",
+        "question": "请用 Canvas 做一个可以全屏运行、自由绘制轨迹的独立 HTML 小应用。",
+        "check": "独立页面意图，不能用正文执行块取代",
+        "promptSHA256": "df34e31837be27373f461ccff03eba1f94df8d93b72ba45c44b2cea97b71ce31"
+      }
+    ],
+    "summary": {
+      "n": 4,
+      "visible": 4,
+      "empty": [],
+      "expectedUi": 3,
+      "attempted": 3,
+      "syntax": 3,
+      "staticOnly": 2,
+      "unexpected": 0,
+      "controlsWithText": 1,
+      "inputTokens": 2992,
+      "cachedInput": 1152,
+      "outputTokens": 27265,
+      "p50ms": 19617,
+      "p95ms": 72348,
+      "serialMs": 129093
+    }
+  }
+}

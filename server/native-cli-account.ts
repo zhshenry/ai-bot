@@ -13,6 +13,7 @@ export function hermesDirectory(env:NodeJS.ProcessEnv):string {
   const home=env.HOME || env.USERPROFILE || homedir();
   const local=env.LOCALAPPDATA && join(env.LOCALAPPDATA, "hermes");
   const root=env.HERMES_HOME?.trim() || (local && existsSync(local) ? local : join(home,".hermes"));
+  if (env.HERMES_HOME && env.AI_BOT_HERMES_ROOT_ONLY === "1") return root;
   const name=content(join(root,"active_profile")).trim();
   if (!/^[\w-][\w.-]{0,127}$/.test(name) || name === "default") return root;
   const dir=join(root,"profiles",name);

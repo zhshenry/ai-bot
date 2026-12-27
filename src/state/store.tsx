@@ -123,6 +123,8 @@ export interface Message extends Pick<import("../../shared/wire").WireMessage, "
   role: "bot" | "user";
   kind: "text" | "options" | "activity" | "screen" | "connector" | "secret" | "signin" | "routine.run" | "goal.run" | "burst" | "digest" | "compaction" | "call" | "widget" | "app";
   text?: string;
+  blocks?: import("../../shared/intelligent-ui").UiAnswer["blocks"];
+  itemId?: string;
   digest?: TurnDigest;
   compaction?: import("../../shared/wire").WireMessage["compaction"];
   attachments?: import("../../shared/wire").WireMessage["attachments"];

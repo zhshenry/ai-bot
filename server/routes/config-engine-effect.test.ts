@@ -14,6 +14,7 @@ describe("which config patches can change an engine's status", () => {
       { features: { showToolCalls: true } },
       { language: "de" },
       { computerName: "Desk" },
+      { features: { intelligentUi: true } },
       { everyBotRules: "Be brief." },
       { language: "de", onboarding: { reelSeen: true }, features: { showToolCalls: false, browser: undefined }, tts: undefined },
       {},

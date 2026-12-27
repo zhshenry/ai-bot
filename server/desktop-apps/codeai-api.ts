@@ -70,8 +70,11 @@ export class CodeAIApi {
     const runtime = runtimeSchema.parse(await this.get(source.origin, "/api/system/runtime", signal));
     const digest = (...version: string[]) => createHash("sha256").update(JSON.stringify([source.installation, source.profile, runtime.hostname, ...version, auth.authMode])).digest("hex");
     const identity = digest();
+    // Older bindings included the SDK in the identity but did not store its version separately.
+    const versions = [runtime.agentSdkVersion, "1.6.8", "1.6.9"];
     return { identity, agentSdkVersion: runtime.agentSdkVersion,
-      matches: (saved: string) => saved === identity || digest(runtime.agentSdkVersion) === saved || digest("1.6.8") === saved };
+      matches: (saved: string, previousSdk?: string) => saved === identity ||
+        (previousSdk ? digest(previousSdk) === saved : versions.some(version => digest(version) === saved)) };
   }
   async sessions(origin: string, signal: AbortSignal, project?: string): Promise<CodeAISession[]> {
     const path = project ? "/api/sessions?project=" + encodeURIComponent(project) : "/api/sessions";

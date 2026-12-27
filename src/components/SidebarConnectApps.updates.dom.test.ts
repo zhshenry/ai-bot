@@ -98,6 +98,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   await act(async () => { root.unmount(); });
+  vi.unstubAllGlobals();
   host.remove();
   resetConnectorUpdatesForTest();
   setLocale("en");
@@ -190,6 +191,38 @@ describe("SidebarConnectApps REL027 blue ring & quick-preview popover", () => {
     await act(async () => { firePointer(trigger(), "pointerover", "mouse"); await vi.advanceTimersByTimeAsync(180); });
     await act(async () => { popover()!.querySelector<HTMLButtonElement>('[data-connector-update-action="update-all"]')!.click(); });
     expect(getPendingPluginsIntent()).toMatchObject({ filter: "updates", openBatchUpgrade: true });
+  });
+
+  it("suppresses an enterprise-only outage on public networks, including after a VPN change", async () => {
+    const state = vi.fn().mockResolvedValue({ kind: "public" });
+    vi.stubGlobal("ogb", { networkEnvironment: { state } });
+    setConnectorUpdatesSnapshotForTest({ supported: true, offline: true, offlineSource: "enterprise" });
+    await renderButton();
+    expect(state).not.toHaveBeenCalled();
+    await act(async () => { firePointer(trigger(), "pointerover"); await vi.advanceTimersByTimeAsync(180); });
+    expect(popover()).toBeNull();
+    expect(trigger().getAttribute("aria-expanded")).toBe("false");
+    state.mockResolvedValue({ kind: "intranet" });
+    await act(async () => { window.dispatchEvent(new Event("online")); });
+    expect(popover()?.getAttribute("data-connector-update-popover")).toBe("offline");
+    expect(popover()?.textContent).toContain("暂时无法检查企业连接器更新");
+    state.mockResolvedValue({ kind: "public" });
+    await act(async () => { window.dispatchEvent(new Event("focus")); });
+    expect(popover()).toBeNull();
+    await act(async () => { trigger().click(); });
+    expect(fixture.dispatch).toHaveBeenCalledWith({ type: "togglePlugins", open: true });
+  });
+
+  it("avoids a false all-current message on focus without a network bridge and keeps real failures visible", async () => {
+    setConnectorUpdatesSnapshotForTest({ supported: true, offline: true, offlineSource: "enterprise" });
+    await renderButton({ circle: true, rail: true });
+    await act(async () => { trigger().focus(); });
+    expect(popover()).toBeNull();
+    await act(async () => { setConnectorUpdatesSnapshotForTest({ supported: true, offline: true, offlineSource: "public" }); });
+    expect(popover()?.textContent).toContain("暂时无法检查公网连接器更新");
+    expect(popover()?.getAttribute("data-connector-update-popover")).toBe("offline");
+    await act(async () => { setConnectorUpdatesSnapshotForTest({ supported: true, count: 1, items: sampleItems(1) }); });
+    expect(popover()?.getAttribute("data-connector-update-popover")).toBe("updates");
   });
 
   it("keeps button calm when offline with no red badge and offers manual retry in popover", async () => {

@@ -220,7 +220,9 @@ export function SidebarConnectorUpdatePopover({
             </button>
           </div>
           <div role="status" className="rounded-[10px] bg-warning/10 px-2.5 py-2 text-[12px] leading-[17px] text-warning">
-            {t("sidebar.connectorUpdates.offlineNote")}
+            {snapshot.offlineSource === "enterprise" ? t("sidebar.connectorUpdates.enterpriseOffline")
+              : snapshot.offlineSource === "public" ? t("sidebar.connectorUpdates.publicOffline")
+              : t("sidebar.connectorUpdates.offlineNote")}
           </div>
           <div className="mt-1 flex items-center gap-1.5 border-t border-edge pt-2">
             <button

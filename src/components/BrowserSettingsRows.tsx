@@ -136,6 +136,8 @@ export function BrowserProxyRow() {
 export function NewBrowserSettings() {
   const state = useStoreSelector((s) => ({ config: s.config }), sameFields);
   const on = state.config?.browserEngine?.engine === "chrome";
+  const locked = state.config?.browserEngine?.enhancedWebBlocked === true;
+  const enabled = on && !locked && state.config?.browserEngine?.enhancedWeb !== false;
   const { saving, error, save } = useConfigSave();
 
   return (
@@ -148,6 +150,13 @@ export function NewBrowserSettings() {
           disabled={saving}
           onClick={() => void save({ browserEngine: { engine: on ? "agent-browser" : "chrome" } })}
           className="disabled:cursor-wait disabled:opacity-50"
+        />
+      </SettingRow>
+      <SettingRow title={t("settings.experimental.enhancedWeb")} tag={t("settings.early.tag")}
+        subtitle={locked ? t("settings.experimental.enhancedWebBlocked") : !on ? t("settings.experimental.enhancedWebRequiresChrome") : t("settings.experimental.enhancedWebDetail")}>
+        <Switch checked={enabled} aria-label={t("settings.experimental.enhancedWeb")}
+          disabled={saving || !on || locked}
+          onClick={() => void save({ browserEngine: { enhancedWeb: !enabled } })}
         />
       </SettingRow>
     </div>

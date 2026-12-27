@@ -3,6 +3,7 @@ import type { Declaration } from "./format.ts";
 
 export interface ActiveConnector {
   version?: string;
+  checkinEpoch?: string;
   instance: string;
   tools: readonly string[];
   config: Declaration;

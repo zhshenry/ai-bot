@@ -1,6 +1,6 @@
 export { DESKTOP_PORTS } from "./desktop-ports.mjs";
 export declare const DESKTOP_NOTICES: readonly string[];
-export type HighlightItem = "memory" | "routines" | "vault" | "calendar" | "connections" | "codex" | "filter" | "management" | "github" | "connectorUpdate" | "backgroundTask";
+export type HighlightItem = "memory" | "routines" | "vault" | "calendar" | "connections" | "codex" | "filter" | "management" | "github" | "connectorUpdate" | "backgroundTask" | "appArchitecture" | "intelligentUi";
 export type HighlightCatalog = { version: string; items: HighlightItem[] };
 export interface DesktopNoticesState {
   replay?: HighlightCatalog & { archive?: HighlightCatalog };

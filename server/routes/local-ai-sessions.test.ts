@@ -29,6 +29,21 @@ function fixture(application = "codex", overrides: Partial<NativeCliApps> = {}) 
 }
 
 describe("local session desk", () => {
+  it("lets the owner recover an old profile even if the new history cannot load", async () => {
+    const token = "a".repeat(64);
+    const historyProfile = vi.fn(() => ({ legacy: false, token }));
+    const { send, conversations } = fixture("hermes", { historyProfile });
+    conversations.mockRejectedValueOnce(new Error("empty current profile"));
+    expect(await send()).toMatchObject([200, { profile: { legacy: false, token }, unavailable: true, threads: [] }]);
+    const body = { application: "hermes", botId: "owner", action: "profile", legacy: true, token, confirmed: true };
+    expect((await send({ ...body, confirmed: false }))[0]).toBe(400);
+    expect((await send({ ...body, directory: "other" }))[0]).toBe(400);
+    expect((await send({ ...body, botId: "viewer" }))[0]).toBe(409);
+    expect((await send(body, { "x-ai-bot-companion": "1" }))[0]).toBe(403);
+    expect(historyProfile).toHaveBeenCalledTimes(1);
+    expect(await send(body)).toMatchObject([200, { ok: true }]);
+    expect(historyProfile).toHaveBeenLastCalledWith("hermes", "owner", { legacy: true, token });
+  });
   it("shows the authorized conversation and strips ephemeral sessions and private fields", async () => {
     const { send } = fixture();
     const [status, body] = await send();

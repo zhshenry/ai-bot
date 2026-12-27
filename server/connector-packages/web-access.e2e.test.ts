@@ -5,6 +5,20 @@ import { FixtureServer } from "../browser/cdp/testing/fixtures.ts";
 import { CHROME } from "../browser/cdp/testing/real-chrome.ts";
 import { startService } from "../browser/testing/real-service.ts";
 import { runWeb, type WebInput } from "./web.ts";
+import { browserEngineConfigSchema, enhancedWebEnabled } from "../browser/config.ts";
+
+it("respects the selected browser and the saved web preference independently of the old opt-in", () => {
+  const enabled = (value: object, policy?: string) =>
+    enhancedWebEnabled({ browserEngine: browserEngineConfigSchema.parse(value) }, policy);
+  vi.stubEnv("AI_BOT_OPEN_WEB", undefined);
+  try {
+    expect(enabled({})).toBe(false);
+    expect(enabled({ engine: "agent-browser", enhancedWeb: true }, "1")).toBe(false);
+    expect(enabled({ engine: "chrome" })).toBe(true);
+    expect(enabled({ engine: "chrome", enhancedWeb: false }, "1")).toBe(false);
+    expect(enabled({ engine: "chrome", enhancedWeb: true }, "0")).toBe(false);
+  } finally { vi.unstubAllEnvs(); }
+});
 
 it.skipIf(!CHROME)("applies the signed web policy to actual navigation, a dynamic form, a host-selected attachment and the reviewed submission", async context => {
   const site = await FixtureServer.start();
@@ -33,11 +47,13 @@ it.skipIf(!CHROME)("applies the signed web policy to actual navigation, a dynami
     network: { pages: { detail }, write: { endpoint, label: "Book a trip", method: "POST" as const, attachment: { selector: "#file", field: "invoice" } } } };
   const target = { session: "test", key: "bot:one:trip:account" };
   const approve = vi.fn(async () => true);
-  const run = (input: WebInput) => runWeb({ target, browser: real.service, approve, origins: { business: [new URL(url).origin] },
+  const run = (input: WebInput, enhancedWeb?: () => boolean) => runWeb({ target, browser: real.service, approve, enhancedWeb, origins: { business: [new URL(url).origin] },
     fileRoots: [real.dataDir], grant: () => ({ url, account: "Ada", write: true, actions: ["query", "fill", "submit"] }) }, config, input);
   vi.stubEnv("AI_BOT_OPEN_WEB", undefined);
   expect(await run({ action: "query" })).toEqual({ status: "denied" });
+  expect(await run({ action: "query" }, () => enhancedWebEnabled({ browserEngine: { engine: "chrome" } }))).toEqual({ status: "read", text: "Your trips" });
   vi.stubEnv("AI_BOT_OPEN_WEB", "1");
+  expect(await run({ action: "query" }, () => false)).toEqual({ status: "denied" });
   expect(await run({ action: "query" })).toEqual({ status: "read", text: "Your trips" });
   expect(await run({ action: "query", page: "detail" })).toEqual({ status: "read", text: "Your trips" });
   const values = { city: "Paris" };

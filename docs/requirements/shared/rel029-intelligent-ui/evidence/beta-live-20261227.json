@@ -1,0 +1,157 @@
+{
+  "scope": "Only synthetic inputs. Tools reduced to names. Unreported usage is unknown.",
+  "rows": [
+    {
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "name": "assembly",
+      "question": "上周装配了75台，目标100台。想试试效率从0%到40%每次提升1%会有什么效果，默认20%。完成量向下取整，给出到达目标的最低比例。",
+      "hash": "3ed1007c6f8a0970d283a64e14ed98c895806d9683f460fda6eb54a474b2a051",
+      "stop": "stop",
+      "usage": {
+        "input": 821,
+        "output": 1391,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "totalTokens": 2212
+      },
+      "text": "按“完成量 = 上周完成量 × (1 + 效率提升比例)”计算，并对结果向下取整。默认效率提升为 **20%** 时：\n\n- 完成量：`floor(75 × 1.20) = 90 台`\n- 距离目标 100 台还差：**10 台**\n\n达到目标的最低提升比例是 **34%**：\n\n- 33%：`floor(75 × 1.33) = floor(99.75) = 99 台`\n- 34%：`floor(75 × 1.34) = floor(100.5) = 100 台`\n\n```aibot-ui title=\"效率提升试算\"\nfunction EfficiencyCalc() {\n  const base = 75;\n  const target = 100;\n  const [rate, setRate] = useState(20);\n\n  const completedAt = (r) => Math.floor(base * (100 + r) / 100);\n\n  let minRate = 0;\n  for (let r = 0; r <= 40; r += 1) {\n    if (completedAt(r) >= target) {\n      minRate = r;\n      break;\n    }\n  }\n\n  const current = completedAt(rate);\n  const gap = Math.max(0, target - current);\n\n  return (\n    <Box>\n      <Row>\n        <Metric label=\"效率提升\" value={rate} unit=\"%\" />\n        <Metric label=\"完成量\" value={current} unit=\"台\" />\n        <Metric label=\"目标缺口\" value={gap} unit=\"台\" />\n      </Row>\n      <Slider\n        label=\"效率提升比例\"\n        min={0}\n        max={40}\n        step={1}\n        value={rate}\n        unit=\"%\"\n        onChange={setRate}\n      />\n      <Progress\n        value={Math.min(1, current / target)}\n        label={`完成 ${current} / ${target} 台`}\n      />\n      <Text variant=\"muted\">\n        到达目标的最低比例：{minRate}%（完成 {completedAt(minRate)} 台）\n      </Text>\n    </Box>\n  );\n}\n```",
+      "tools": []
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "name": "hours",
+      "question": "有420张工单，每小时处理35张。每天工作1到8个整小时，我想试几个排法看看要几天，默认5小时，不足一天算一天。",
+      "hash": "7f67dc1228ae4fb72208b707a96f5869f8ec522713e54d038b4febb20dc6a3ab",
+      "stop": "stop",
+      "usage": {
+        "input": 822,
+        "output": 909,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "totalTokens": 1731
+      },
+      "text": "## 结论\n\n- 工单总数：**420 张**；处理速度：**每小时 35 张**。因此，总工时为 420 ÷ 35 = 12 小时。\n- 每天工作时长：默认 **5 小时/天**；可设置 **1～8 个整小时**，不足一天按一天计算，即向上取整。\n- 默认结果：12 ÷ 5 = 2.4 天，向上取整后为 **3 天**。前 2 天每天工作 5 小时，第 3 天工作 2 小时，即可完成。\n\n各档位的排法如下：每天 1、2、3、4、5、6、7、8 小时，分别需要 **12、6、4、3、3、2、2、2 天**。每天工作 4 小时时，正好需要 3 天；每天工作 5 小时时，需要 3 天，但最后一天只需工作 2 小时；每天工作 6～8 小时时，都只需 2 天，其中每天工作 6 小时时，第 2 天需要工作 6 小时才能完成。\n\n```aibot-ui title=\"工单排期试算\"\nfunction Scheduler(){\n  const [h,setH]=useState(5);\n  const totalOrders=420, rate=35;\n  const totalHours=totalOrders/rate;\n  const days=Math.ceil(totalHours/h);\n  const lastDayHours=totalHours-(days-1)*h;\n  const fullDays=days-1;\n  return (\n    <Box>\n      <Slider label=\"每天工作小时数\" min={1} max={8} step={1} value={h} unit=\"小时\" onChange={setH}/>\n      <Row>\n        <Metric label=\"所需天数\" value={days} unit=\"天\"/>\n        <Metric label=\"总工时\" value={totalHours} unit=\"小时\"/>\n        <Metric label=\"最后一天工时\" value={lastDayHours} unit=\"小时\"/>\n      </Row>\n      <Text>排法：{fullDays>0?`前 ${fullDays} 天每天 ${h} 小时，`:\"全天数 0 天，\"}最后 1 天 ${lastDayHours} 小时，共 {days} 天。</Text>\n      <Text variant=\"muted\">每天 {h} 小时 × {days} 天可覆盖 {h*days} 小时，不少于所需 {totalHours} 小时。</Text>\n    </Box>\n  );\n}\n```",
+      "tools": []
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "name": "orders",
+      "question": "用刚才的表格，给我按地区切换全部、华东或华东一区的下拉筛选，联动显示订单平均金额与分页明细。默认全部，金额保留两位小数。",
+      "hash": "299f9419fa77ee62846ea3d9abfd449dcd04007940dba8a7bf415112f98f99a9",
+      "stop": "error",
+      "usage": null,
+      "text": "",
+      "tools": []
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "name": "diff",
+      "question": "对比两版交付时间，用差异视图标记改动。\n原稿：周一交付初版。\n修订稿：周二交付初版。",
+      "hash": "4dbc58d495d0049898947839967b19adec841d32d364ae80c5eed11aa6d72c92",
+      "stop": "stop",
+      "usage": {
+        "input": 822,
+        "output": 314,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "totalTokens": 1136
+      },
+      "text": "两版对比结论：**交付时间由周一改为周二**，其余表述为\"交付初版\"未变动。\n\n- 原稿：周一交付初版。\n- 修订稿：周二交付初版。\n- 改动位置：仅\"周一\"→\"周二\"一处，属于时间推迟一天；\"交付初版\"保持不变。\n\n```aibot-ui title=\"文稿差异对照\" data=\"document\"\nfunction DiffView({data}) {\n  return <Diff before={data.original} after={data.revised} />;\n}\n```",
+      "tools": []
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "name": "plain",
+      "question": "什么是向上取整？用一句话解释。",
+      "hash": "7d9b694626fbbc895f09a118c1106281f8578be3fc8710486150ca779a130e66",
+      "stop": "stop",
+      "usage": {
+        "input": 788,
+        "output": 90,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "totalTokens": 878
+      },
+      "text": "向上取整是把一个数向上取到不小于它的最小整数：正数小数部分非零时进一，如 3.2 → 4；负数则朝更大的方向取，如 −3.2 → −3；本身是整数则不变。",
+      "tools": []
+    },
+    {
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "name": "page",
+      "question": "请使用独立页面工具创建一个名为「周末读书会」的单独页面，放一小段活动介绍。",
+      "hash": "2f94c459bd7def3c7f786555e3af31e9e0b0bac6b4af9bce0e6872b10453edb8",
+      "stop": "toolUse",
+      "usage": {
+        "input": 800,
+        "output": 359,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "totalTokens": 1159
+      },
+      "text": "",
+      "tools": [
+        "show_html"
+      ]
+    },
+    {
+      "model": "openai/gpt-4.1-mini",
+      "name": "assembly",
+      "question": "上周装配了75台，目标100台。想试试效率从0%到40%每次提升1%会有什么效果，默认20%。完成量向下取整，给出到达目标的最低比例。",
+      "hash": "3ed1007c6f8a0970d283a64e14ed98c895806d9683f460fda6eb54a474b2a051",
+      "stop": "error",
+      "usage": null,
+      "text": "",
+      "tools": []
+    },
+    {
+      "model": "openai/gpt-4.1-mini",
+      "name": "hours",
+      "question": "有420张工单，每小时处理35张。每天工作1到8个整小时，我想试几个排法看看要几天，默认5小时，不足一天算一天。",
+      "hash": "7f67dc1228ae4fb72208b707a96f5869f8ec522713e54d038b4febb20dc6a3ab",
+      "stop": "error",
+      "usage": null,
+      "text": "",
+      "tools": []
+    },
+    {
+      "model": "openai/gpt-4.1-mini",
+      "name": "orders",
+      "question": "用刚才的表格，给我按地区切换全部、华东或华东一区的下拉筛选，联动显示订单平均金额与分页明细。默认全部，金额保留两位小数。",
+      "hash": "299f9419fa77ee62846ea3d9abfd449dcd04007940dba8a7bf415112f98f99a9",
+      "stop": "error",
+      "usage": null,
+      "text": "",
+      "tools": []
+    },
+    {
+      "model": "openai/gpt-4.1-mini",
+      "name": "diff",
+      "question": "对比两版交付时间，用差异视图标记改动。\n原稿：周一交付初版。\n修订稿：周二交付初版。",
+      "hash": "4dbc58d495d0049898947839967b19adec841d32d364ae80c5eed11aa6d72c92",
+      "stop": "error",
+      "usage": null,
+      "text": "",
+      "tools": []
+    },
+    {
+      "model": "openai/gpt-4.1-mini",
+      "name": "plain",
+      "question": "什么是向上取整？用一句话解释。",
+      "hash": "7d9b694626fbbc895f09a118c1106281f8578be3fc8710486150ca779a130e66",
+      "stop": "error",
+      "usage": null,
+      "text": "",
+      "tools": []
+    },
+    {
+      "model": "openai/gpt-4.1-mini",
+      "name": "page",
+      "question": "请使用独立页面工具创建一个名为「周末读书会」的单独页面，放一小段活动介绍。",
+      "hash": "2f94c459bd7def3c7f786555e3af31e9e0b0bac6b4af9bce0e6872b10453edb8",
+      "stop": "error",
+      "usage": null,
+      "text": "",
+      "tools": []
+    }
+  ]
+}

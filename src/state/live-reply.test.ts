@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 
 import type { RuntimeEvent } from "../../shared/runtime-events";
-import { forgetLiveReplies, hasLiveReply, liveReplies, liveReplyRows, liveReplyText, noteLiveReplyEvent, noteLiveReplyMessage, resetLiveReplies, roomLiveSpeaker, settleLiveReplies, stopLiveReply, streamedReply, withLiveRows } from "./live-reply";
+import { forgetLiveReplies, hasLiveReply, liveReplies, liveReplyRows, liveReplyText, noteLiveReplyEvent, noteLiveReplyMessage, replyItemKey, resetLiveReplies, roomLiveSpeaker, settleLiveReplies, stopLiveReply, streamedReply, withLiveRows, withoutRepeatedCards } from "./live-reply";
 import type { Message } from "@/state/store";
 
 let seq = 0;
@@ -20,6 +20,56 @@ const shown = (threadId = "t", transcript: { id: string }[] = []) =>
   liveReplyRows(liveReplies(threadId), transcript).rows.map((row) => row.text);
 
 afterEach(() => resetLiveReplies());
+
+it.each(["app", "widget"] as const)("keeps prose and distinct results when a matching %s arrives after a card", kind => {
+  const text = "预计 3 天。";
+  const blocks: Message["blocks"] = [
+    { kind: "markdown", text },
+    { kind: "interactive", title: "工时试算", blockId: "a" },
+    { kind: "interactive", title: "人员安排", blockId: "b" },
+  ];
+  const reply: Message = { id: "reply", role: "bot", kind: "text", text, blocks, at: 1, turnId: "first" };
+  const tool = { id: "tool", role: "bot", kind, at: 2, ...(kind === "app"
+    ? { app: { title: " 工时试算 " } } : { widget: { v: 1, root: { type: "Card", id: "n1", title: "工时试算" } } }) } as Message;
+  const next: Message = { id: "next", role: "user", kind: "text", text: "继续", at: 3 };
+  expect(withoutRepeatedCards([reply, tool])[0]).toMatchObject({ text, blocks: [blocks[0], blocks[2]] });
+  expect(withoutRepeatedCards([reply, { ...tool, turnId: "other" }, { ...tool, turnId: "first" }])[0]?.blocks).toEqual([blocks[0], blocks[2]]);
+  expect(withoutRepeatedCards([{ ...reply, blocks: blocks.slice(0, 2) }, tool])[0]?.blocks).toBeUndefined();
+  for (const rows of [[reply, next, tool], [reply, { ...tool, turnId: "other" }], [reply, next]]) {
+    expect(withoutRepeatedCards(rows)).toBe(rows);
+  }
+  expect(reply.blocks).toHaveLength(3);
+});
+
+it("replaces streamed previews without duplicating prose and drops withdrawn blocks", () => {
+  delta("按当前", "t", {itemId:"trial"});
+  const text = "按当前安排需三天。";
+  const blocks: Message["blocks"] = [{kind:"markdown",text},{kind:"interactive",blockId:"ui-1",title:"试算",pending:true}];
+  delta("", "t", {itemId:"trial", uiSnapshot:{text,blocks}});
+  const rows = () => liveReplyRows(liveReplies("t"),[]).rows;
+  expect(rows()).toMatchObject([{text,blocks,itemId:"trial"}]);
+  const saved = {...rows()[0]!,id:"saved-id"};
+  expect(replyItemKey(rows()[0]!)).toEqual(replyItemKey(saved));
+  expect(replyItemKey({...saved, turnId:"other"})).not.toBe(replyItemKey(saved));
+  expect(replyItemKey({...saved, blocks:undefined})).toBeUndefined();
+  expect(liveReplies("other")).toEqual([]);
+  note({type:"item.completed", itemType:"assistant_text", text, itemId:"trial"});
+  expect(rows()[0]?.blocks).toBeUndefined();
+  expect(shown()).toEqual([text]);
+});
+
+it("withdraws a live interactive block as soon as a replacement snapshot contains only prose", () => {
+  const itemId = "trial";
+  delta("", "t", { itemId, uiSnapshot: { text: "试算", blocks: [
+    { kind: "interactive", blockId: "ui-1", title: "试算", pending: true },
+  ] } });
+  expect(liveReplies("t")[0]?.blocks).toHaveLength(1);
+  delta("", "t", { itemId, uiSnapshot: { text: "调整后需要三天。" } });
+  expect(liveReplies("t")[0]?.blocks).toBeUndefined();
+  expect(shown()).toEqual(["调整后需要三天。"]);
+  delta("已重新核对。", "t", { itemId });
+  expect(shown()).toEqual(["调整后需要三天。已重新核对。"]);
+});
 
 it("shows Chinese before whitespace without releasing a partial credential or URL password", () => {
   for (const ch of "我先看看日志，然后核对配置。") {

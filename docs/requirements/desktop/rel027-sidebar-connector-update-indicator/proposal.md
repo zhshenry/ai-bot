@@ -1,5 +1,7 @@
 # REL027 · 侧边栏连接器更新提示与快览升级
 
+2026-12-27 · RC1 后续修复。[按网络区分更新提示](qa.md#按网络区分更新提示)已在本地验证，尚未发布。公网目录检查成功、仅企业网络不可达时，外网用户不再看到离线快览。网络判断只决定是否展示提示，不阻断双源检查。
+
 [v0.4.0-rc.1](https://github.com/zhshenry/ai-bot/releases/tag/v0.4.0-rc.1) 已发布 Windows 预发布版，通过[完整回归](https://github.com/zhshenry/ai-bot/actions/runs/52040900992)、[公开安装](https://github.com/zhshenry/ai-bot/actions/runs/52047826701)和两条升级验收。企业部署、连接器分发与厂商账号联调单独验收。
 
 适用范围：桌面端侧边栏底栏与折叠窄栏的「应用」入口（[SidebarConnectApps.tsx](../../../../src/components/SidebarConnectApps.tsx)、[SidebarFooter.tsx](../../../../src/components/SidebarFooter.tsx)、[SidebarSimpleRail.tsx](../../../../src/components/SidebarSimpleRail.tsx)）及「应用」弹窗更新筛选/详情直达（[PluginsPanel.tsx](../../../../src/components/PluginsPanel.tsx)、[BatchUpgrade.tsx](../../../../src/components/BatchUpgrade.tsx)）。界面与交互规则遵循 [DESIGN.md](../../../../DESIGN.md)、[UX-CONTRACT.md](../../../../UX-CONTRACT.md) 与 [应用与连接器规范](../../../standards/connectors.md)；关联需求：[REL007 国内应用目录与连接器分发](../../shared/rel007-domestic-app-catalog-and-im-channels/proposal.md)、[REL025 本机 AI 应用连接能力对标](../../shared/rel025-native-agent-connection-parity/proposal.md)、[REL026 应用详情「当前连接状态」重排](../rel026-app-detail-connection-status/proposal.md)。

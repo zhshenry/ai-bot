@@ -62,6 +62,7 @@ export interface WebGrant {
   actions?: readonly WebAction[];
 }
 export interface WebContext {
+  enhancedWeb?: () => boolean;
   browser: Pick<BrowserService, "agentRpc">;
   target: BrowserTarget;
   origins?: { business: string[]; asset?: string[]; sso?: string[] };
@@ -90,7 +91,8 @@ export async function runWeb(context: WebContext, config: WebDeclaration, input:
     return execute(context, web, operation);
   }
   const url = operation.page ? rules.pages?.[operation.page] : web.url;
-  if (process.env.AI_BOT_OPEN_WEB !== "1" || !url || !context.origins?.business.includes(new URL(url).origin)
+  const enabled = context.enhancedWeb ?? (() => process.env.AI_BOT_OPEN_WEB === "1");
+  if (!enabled() || !url || !context.origins?.business.includes(new URL(url).origin)
       || !context.grant()?.actions?.includes(operation.action) || !context.grant()?.account) return { status: "denied" };
   const write = operation.action === "submit" ? rules.write : undefined;
   if (!!file !== !!write?.attachment) return { status: "denied" };
@@ -99,7 +101,7 @@ export async function runWeb(context: WebContext, config: WebDeclaration, input:
     if (file) staged = stageWebAttachment(file, context.fileRoots ?? []);
     const access: WebAccess = {
       ...context.origins, reads: [url, ...(rules.reads ?? [])], graphql: rules.graphql,
-      valid: () => !!context.grant()?.actions?.includes(operation.action),
+      valid: () => enabled() && !!context.grant()?.actions?.includes(operation.action),
     };
     return await withWebAccess(context.target.key, access, write && new URL(write.endpoint).origin, async attached => {
       const result = await execute(context, { ...web, url }, operation, access, attached, staged);

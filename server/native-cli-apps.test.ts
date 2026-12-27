@@ -4,6 +4,12 @@ import { createNativeCliApps } from "./native-cli-apps.ts";
 import { switchConnector } from "./connector-packages/runtime.ts";
 import { connectorInUse } from "./connector-packages/activity.ts";
 import { makeFakeDriver } from "./testing/fake-driver.ts";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { randomUUID } from "node:crypto";
+import { nativeBindings, nativeConversationSource, setNativeBinding } from "./native-conversations.ts";
+import { nativeCliConfig } from "./native-cli-config.ts";
 
 vi.mock("./native-cli-provider.ts", () => ({ createNativeCliInstance: (input: DriverCreateInput<unknown>, driver: AnyProviderDriver) => driver.create(input) }));
 const parent: SendTurnInput = { botId: "main-bot", threadId: "main-chat", text: "Person's request", model: "pi-main-model", resumeCursor: "main-pi-session",
@@ -30,6 +36,55 @@ function setup(stall = false) {
   const apps = createNativeCliApps(() => configs, (kind) => kind === "claudeAgent" ? fake.driver : undefined);
   return { apps, fake, send, respond, interrupt, configs };
 }
+
+it.each(["hermes", "hermes-profile", "qoder-cn"])("recovers only the original Bot's %s history on explicit choice", async scenario => {
+  const hermes = scenario !== "qoder-cn", id = hermes ? "hermes" : "qoder-cn";
+  const kind = hermes ? "hermesAgent" : "qoderCnAgent";
+  const home = mkdtempSync(join(tmpdir(), "previous-home-")), local = join(home, "local");
+  const original = join(home, hermes ? ".hermes" : ".qoder-cn");
+  const environment: Record<string, string> = { HOME: home, USERPROFILE: home, LOCALAPPDATA: local, QODERCN_CLI_HOME: local };
+  mkdirSync(original);
+  if (scenario === "hermes-profile") {
+    environment.HERMES_HOME = original;
+    mkdirSync(join(original, "profiles", "work"), { recursive: true });
+    writeFileSync(join(original, "active_profile"), "work");
+  } else mkdirSync(join(local, hermes ? "hermes" : ".qoder-cn"), { recursive: true });
+  const fake = makeFakeDriver({ kind }), create = fake.driver.create;
+  fake.driver.create = async input => {
+    const instance = await create(input);
+    Object.defineProperty(instance, "nativeConfig", { value: () => nativeCliConfig(kind, input.environment) });
+    return instance;
+  };
+  const apps = () => createNativeCliApps(() => ({ [id]: { driver: kind, cliConnected: true, environment, config: { cli: "fixture" } } }), () => fake.driver);
+  const botId = randomUUID(), originalHash = nativeConversationSource(original), thread = { id: "existing", title: "Legacy", cwd: home, model: "m", status: "idle", ephemeral: false };
+  let host = apps();
+  const read = async () => JSON.parse((await host.conversations!({ application: id, action: "bindings" }, { ...parent, botId }, new AbortController().signal)).text).threads;
+  try {
+    setNativeBinding(botId, id, originalHash, thread, true);
+    expect(await read()).toEqual([]);
+    const state = host.historyProfile!(id, botId)!;
+    expect(state.legacy).toBe(false);
+    expect(host.historyProfile!(id, "unrelated")).toBeUndefined();
+    expect(() => host.historyProfile!(id, botId, { legacy: true, token: "stale" })).toThrow();
+    const valid = host.captureSource!(id)!;
+    host.historyProfile!(id, botId, { legacy: true, token: state.token });
+    expect(valid()).toBe(false);
+    expect(await read()).toEqual([thread]);
+    await host.dispose?.();
+    host = apps();
+    expect(await read()).toEqual([thread]);
+    expect(nativeBindings(botId, id, nativeConversationSource(nativeCliConfig(kind, environment).directory))).toEqual([]);
+    const restored = host.historyProfile!(id, botId)!;
+    expect(restored.legacy).toBe(true);
+    host.historyProfile!(id, botId, { legacy: false, token: restored.token });
+    expect(await read()).toEqual([]);
+    expect(nativeBindings(botId, id, originalHash)).toEqual([thread]);
+  } finally {
+    await host.dispose?.();
+    setNativeBinding(botId, id, originalHash, thread, false);
+    rmSync(home, { recursive: true, force: true });
+  }
+});
 
 describe("CLI application delegation", () => {
   it("holds just the selected package while a delegated task executes and releases on failure", async () => {

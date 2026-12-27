@@ -1,0 +1,203 @@
+{
+  "begin": "2026-12-27T10:13:58.500Z",
+  "end": "2026-12-27T10:14:16.533Z",
+  "type": "isolated loopback, synthetic model and CLI fixtures",
+  "primary": [
+    {
+      "instanceId": "pi-agent",
+      "protocol": "openai-completions",
+      "wantUi": true,
+      "driver": "pi-agent",
+      "select": 200,
+      "send": 202,
+      "prompt": true,
+      "success": true
+    },
+    {
+      "instanceId": "pi-agent",
+      "protocol": "openai-completions",
+      "wantUi": true,
+      "driver": "pi-agent",
+      "select": 200,
+      "send": 202,
+      "prompt": true,
+      "success": true
+    },
+    {
+      "instanceId": "pi-sim2",
+      "protocol": "openai-responses",
+      "wantUi": true,
+      "driver": "pi-agent",
+      "select": 200,
+      "send": 202,
+      "prompt": true,
+      "success": true
+    },
+    {
+      "instanceId": "pi-sim3",
+      "protocol": "anthropic-messages",
+      "wantUi": true,
+      "driver": "pi-agent",
+      "select": 200,
+      "send": 202,
+      "prompt": true,
+      "success": true
+    },
+    {
+      "instanceId": "pi-ollama",
+      "protocol": "openai-completions",
+      "wantUi": true,
+      "driver": "pi-agent",
+      "select": 200,
+      "send": 202,
+      "prompt": true,
+      "success": true
+    },
+    {
+      "instanceId": "pi-lmstudio",
+      "protocol": "openai-completions",
+      "wantUi": true,
+      "driver": "pi-agent",
+      "select": 200,
+      "send": 202,
+      "prompt": true,
+      "success": true
+    }
+  ],
+  "controls": [
+    {
+      "instanceId": "openaiCompat",
+      "protocol": "legacy",
+      "wantUi": true,
+      "driver": "pi-agent",
+      "select": 200,
+      "send": 202,
+      "prompt": true,
+      "success": true
+    },
+    {
+      "instanceId": "openai-compat-fixture",
+      "protocol": "legacy",
+      "wantUi": true,
+      "driver": "pi-agent",
+      "select": 200,
+      "send": 202,
+      "prompt": true,
+      "success": true
+    },
+    {
+      "instanceId": "pi-discovery",
+      "protocol": "openai-completions",
+      "wantUi": true,
+      "driver": "pi-agent",
+      "select": 200,
+      "send": 202,
+      "prompt": true,
+      "success": true
+    },
+    {
+      "instanceId": "pi-agent",
+      "protocol": "openai-completions",
+      "wantUi": false,
+      "driver": "pi-agent",
+      "select": 200,
+      "send": 202,
+      "prompt": false,
+      "success": true
+    },
+    {
+      "instanceId": "pi-agent",
+      "protocol": "openai-completions",
+      "wantUi": true,
+      "driver": "pi-agent",
+      "select": 200,
+      "send": 202,
+      "prompt": true,
+      "success": true
+    },
+    {
+      "instanceId": "pi-agent",
+      "protocol": "openai-completions",
+      "wantUi": true,
+      "driver": "pi-agent",
+      "select": 200,
+      "send": 202,
+      "prompt": true,
+      "success": true
+    },
+    {
+      "instanceId": "pi-agent",
+      "protocol": "openai-completions",
+      "wantUi": false,
+      "driver": "pi-agent",
+      "select": 200,
+      "send": 202,
+      "prompt": false,
+      "success": true
+    }
+  ],
+  "blocked": [
+    {
+      "instanceId": "claude",
+      "driverKind": "claudeAgent",
+      "status": 400
+    },
+    {
+      "instanceId": "codex",
+      "driverKind": "codex",
+      "status": 400
+    },
+    {
+      "instanceId": "grok",
+      "driverKind": "grokAgent",
+      "status": 400
+    },
+    {
+      "instanceId": "cursor",
+      "driverKind": "cursorAgent",
+      "status": 400
+    },
+    {
+      "instanceId": "pi",
+      "driverKind": "piAgent",
+      "status": 400
+    },
+    {
+      "instanceId": "deepseek",
+      "driverKind": "deepseekAgent",
+      "status": 400
+    },
+    {
+      "instanceId": "hermes",
+      "driverKind": "hermesAgent",
+      "status": 400
+    },
+    {
+      "instanceId": "trae-cn",
+      "driverKind": "traeAgent",
+      "status": 400
+    },
+    {
+      "instanceId": "qoder-cn",
+      "driverKind": "qoderCnAgent",
+      "status": 400
+    },
+    {
+      "instanceId": "workbuddy-code",
+      "driverKind": "workbuddyCodeAgent",
+      "status": 400
+    },
+    {
+      "instanceId": "custom-adapter",
+      "driverKind": "openai-compat",
+      "status": 400
+    }
+  ],
+  "direct": {
+    "driver": "openai-compat",
+    "hasBlocks": false,
+    "ok": true
+  },
+  "complete": true,
+  "ok": true
+}
