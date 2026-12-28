@@ -63,7 +63,7 @@
     {
       "requirement": "REL019",
       "scope": "内置浏览器双引擎、切换失败恢复、账号核验与个人 Chrome 临时授权",
-      "receiptSha256": "79207455a722f726776d10031dddfb1959f78d88b709b818ff2636265409a583",
+      "receiptSha256": "3d1f022d1e3760cb076e0d6115a8b662b6e308501dfa4d7d581eb855ae96a077",
       "files": [
         "docs/requirements/shared/rel019-tool-approval-and-file-protection/proposal.md",
         "docs/requirements/shared/rel019-tool-approval-and-file-protection/qa.md",
@@ -210,7 +210,7 @@
     {
       "requirement": "REL029",
       "scope": "RC2 冻结后智能 UI 分流、授权数据和金额、图表交互与旧卡片兼容、真实工具目录评测及准入记录。",
-      "receiptSha256": "f390eef8be55e042ec206570eef054d69b17a930e8a039bc59a359cc65377a87",
+      "receiptSha256": "5edb0454d2dd745b553a32fbe9bf52fe8e3aa54894a73869c0cdb2c7b1d9fd6a",
       "files": [
         "docs/requirements/shared/rel029-intelligent-ui/beta.md",
         "docs/requirements/shared/rel029-intelligent-ui/proposal.md",
@@ -266,7 +266,8 @@
         "tests/evals/intelligent-ui/routing-fixture.ts",
         "tests/evals/intelligent-ui/routing-score.test.ts",
         "tests/evals/intelligent-ui/routing-score.ts",
-        "tests/evals/intelligent-ui/routing.ts"
+        "tests/evals/intelligent-ui/routing.ts",
+        "tests/evals/tsconfig.json"
       ],
       "releaseNotes": {
         "items": [
@@ -414,6 +415,39 @@
       "releaseNotes": {
         "internalReason": "汇总共享文件，功能说明保留在各需求交接。"
       }
+    },
+    {
+      "requirement": "REL019",
+      "scope": "浏览器初始化调整后，停止任务回归只加载实际受测的两个服务函数，核实隔离与超时断言",
+      "receiptSha256": "8d6fdb958bbcda531a6ee535fb85cbb7b7f5f9c42824a47ba998a45a10dd8342",
+      "files": [
+        "server/turn-watchdog.test.ts"
+      ],
+      "releaseNotes": {
+        "internalReason": "只修复停止任务测试读取源码的边界，不改变产品行为。"
+      }
+    },
+    {
+      "requirement": "REL019",
+      "scope": "为浏览器挂载和团队转交使用跨平台的隔离模拟浏览器",
+      "receiptSha256": "1a7e36403e65236dd199fbbd231fa4462d8dacabd1ab3d75bca1b9675ab6a3fb",
+      "files": [
+        "server/surface-pins.e2e.test.ts"
+      ],
+      "releaseNotes": {
+        "internalReason": "仅修复 Windows 浏览器挂载测试环境，不改变业务断言。"
+      }
+    },
+    {
+      "requirement": "REL012",
+      "scope": "将例行任务重试纳入既有动作权限断言",
+      "receiptSha256": "7ceb07ca978afd5e74066645dae23edffcbed611a3a7202231245f79d7dec477",
+      "files": [
+        "server/drivers/agents-aliases.test.ts"
+      ],
+      "releaseNotes": {
+        "internalReason": "补齐例行任务动作的权限测试，保持覆盖所有动作。"
+      }
     }
   ],
   "previous": [
@@ -422,6 +456,6 @@
     "邮件发送后可查看服务器接受和拒收的人数，员工助手任务卡会按核实结果更新。"
   ],
   "excludedRequirements": {},
-  "cumulativeSha256": "98cddff11f42e6e7c4f87480486a89ea9dc3798426a2dabaa5b44e1ac240a4d4",
-  "reviewed": "985777c07221dab9c44fd57c282e2792307c7ce15b6a5b16ab172111751bf1d9"
+  "cumulativeSha256": "6f1b80e692c91f65393244d11d5892d83cf2c409a3b5fa35d19739b56e7d9e12",
+  "reviewed": "5a4c0f5be128084d2364c171c0151e7d8e063d1480c659b13cc8c3e3f3256291"
 }

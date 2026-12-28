@@ -687,13 +687,13 @@ describe("the stall handler", () => {
 describe("a Stop that wins against a provider dispatch", () => {
   function load(watchdog: TurnWatchdog) {
     const source = readFileSync(new URL("./index.ts", import.meta.url), "utf8");
-    const section = (from: string, to: string) => {
-      const start = source.indexOf(from), end = source.indexOf(to, start);
-      if (start < 0 || end <= start) throw new Error(`${from.trim()} moved`);
-      return source.slice(start, end);
+    const section = (name: string) => {
+      const start = source.indexOf(`\nfunction ${name}(`), end = source.indexOf("\n}", start);
+      if (start < 0 || end <= start) throw new Error(`${name} moved`);
+      return source.slice(start, end + 2);
     };
-    const code = ts.transpileModule(section("\nfunction markCancelledProviderHandshake", "\nfunction clearCancelledProviderHandshake") +
-      section("\nfunction cancelDirectTurnDispatch", "\nconst {") + "\nglobalThis.cancelDirectTurnDispatch = cancelDirectTurnDispatch;",
+    const code = ts.transpileModule(section("markCancelledProviderHandshake") +
+      section("cancelDirectTurnDispatch") + "\nglobalThis.cancelDirectTurnDispatch = cancelDirectTurnDispatch;",
     { compilerOptions: { target: ts.ScriptTarget.ESNext } }).outputText;
     const quarantined: string[] = [];
     const context = vm.createContext({

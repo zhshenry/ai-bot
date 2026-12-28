@@ -124,6 +124,7 @@ describe("surface pin provenance against the real server", () => {
       } },
     }));
     const proc = spawn(process.execPath, ["--import", pathToFileURL(join(ROOT, "server/testing/group-local-vm-hooks.mjs")).href,
+      ...(withBrowser ? ["--import", pathToFileURL(join(ROOT, "server/testing/agent-browser-script.mjs")).href] : []),
       "--import", pathToFileURL(join(ROOT, "server/testing/pi-turn-trace.mjs")).href,
       "--import", pathToFileURL(join(ROOT, "server/testing/desktop-parent.mjs")).href, join(ROOT, "server/index.ts")], {
       cwd: ROOT, env: {
@@ -168,8 +169,13 @@ describe("surface pin provenance against the real server", () => {
     dumpFile = join(home, "dump.json");
     finishFile = join(home, "finish");
     cuaDescriptor = join(home, "user-data", "cua-connection.json");
-    inertBrowser = join(home, "agent-browser");
-    writeFileSync(inertBrowser, "#!/bin/sh\nexit 0\n", { mode: 0o755 });
+    inertBrowser = join(home, "agent-browser.cjs");
+    const tools = join(home, "browser-tools.json");
+    writeFileSync(tools, JSON.stringify([{ name: "agent_browser_snapshot", inputSchema: { type: "object" } }]));
+    writeFileSync(inertBrowser, `if (process.argv[2] === "mcp") {
+      process.env.FAKE_MCP_TOOLS_FILE = ${JSON.stringify(tools)};
+      import(${JSON.stringify(new URL("./testing/fake-mcp-server.ts", import.meta.url).href)});
+    }`);
     vmCatalog = catalogServer(["screenshot"]);
     const program = vmCatalog.server.args[0];
     writeFileSync(program, `Object.assign(process.env, ${JSON.stringify(vmCatalog.server.env)});\n${readFileSync(program, "utf8")}`);

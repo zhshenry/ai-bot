@@ -39,21 +39,25 @@ export async function capture(cases: RoutingCase[], dir: string) {
   }
   try {
     await api("PATCH","/api/config",{features:{intelligentUi:true,llmThreadTitles:false}});
-    const send = async (bot:{id:string}, threadId:string, text:string, plan:object) => {
-      writeFileSync(join(dataDir,"room-plan.json"),JSON.stringify({[bot.id]:plan}));
+    const send = async (botId:string, threadId:string, text:string, plan:object) => {
+      writeFileSync(join(dataDir,"room-plan.json"),JSON.stringify({[botId]:plan}));
       const count = requests().length;
-      await api("POST","/api/bots/"+bot.id+"/messages",{threadId,text});
-      const result = await runControlAiBot(["wait","--url",url,"--bot",bot.id,"--task",threadId,"--timeout","45"]);
+      await api("POST","/api/bots/"+botId+"/messages",{threadId,text});
+      const result = await runControlAiBot(["wait","--url",url,"--bot",botId,"--task",threadId,"--timeout","45"]);
       if ((result as {status:string}).status!=="settled") throw Error("Unsettled fixture");
       return requests().slice(count).filter(r=>r.tools?.length && JSON.stringify(r.messages).includes(JSON.stringify(text).slice(1,-1)));
     };
     for (const item of cases) {
-      const {bot} = await api("POST","/api/bots",{name:"Evaluator "+(cases.indexOf(item)+1),settings:{approvalMode:"full"}});
+      const created: unknown = await api("POST","/api/bots",{name:"Evaluator "+(cases.indexOf(item)+1),settings:{approvalMode:"full"}});
+      if (!created || typeof created !== "object" || !("bot" in created)) throw Error("Missing fixture bot");
+      const {bot} = created;
+      if (!bot || typeof bot !== "object" || !("id" in bot) || typeof bot.id !== "string" ||
+          !("threadId" in bot) || typeof bot.threadId !== "string") throw Error("Invalid fixture bot");
       if (item.binding==="result") {
-        const chain = await send(bot,bot.threadId,seed,{steps:[dataStep],reply:"已显示订单表。"});
+        const chain = await send(bot.id,bot.threadId,seed,{steps:[dataStep],reply:"已显示订单表。"});
         if(chain.length<2) throw Error("Missing fixture Data tool response");
       }
-      const [initial] = await send(bot,bot.threadId,item.question,{reply:"已收到。"});
+      const [initial] = await send(bot.id,bot.threadId,item.question,{reply:"已收到。"});
       if(!initial) throw Error("Missing Pi input "+item.id);
       const payload = clean(initial,dataDir);
       const msg = JSON.stringify(payload.messages);

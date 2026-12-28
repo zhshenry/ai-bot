@@ -1,5 +1,6 @@
 {
   "extends": "../../tsconfig.server.json",
+  "compilerOptions": { "lib": ["ES2023", "ES2024.Promise", "WebWorker"] },
   "include": ["**/*.ts"],
   "exclude": ["node_modules"]
 }

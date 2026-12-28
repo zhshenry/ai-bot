@@ -158,7 +158,7 @@ export function NewBrowserSettings() {
           className="disabled:cursor-wait disabled:opacity-50"
         />
       </SettingRow>
-      {pending && <div className="rounded-xl bg-inset px-4 py-3 text-[13px]" role="group" aria-label={t("settings.experimental.newBrowser")}>
+      {pending && <div className="rounded-xl bg-card px-4 py-3 text-[13px]" role="group" aria-label={t("settings.experimental.newBrowser")}>
         <p className="font-medium">{on ? "Chrome → agent-browser" : "agent-browser → Chrome"}</p>
         <p>{t("settings.experimental.newBrowserDetail")}</p>
         {affected && <p className="mt-1 max-h-24 overflow-auto break-words text-ink-secondary">{affected}</p>}
