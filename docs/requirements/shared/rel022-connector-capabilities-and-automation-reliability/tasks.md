@@ -1,5 +1,7 @@
 # REL022 任务
 
+[v0.4.0-rc.4](../rel002-release-and-issue-workflow/release-v0.4.0-rc.4-20261228.md#rc-发行结果) 已发布 Windows 预发布版，涵盖员工助手任务卡、办公和邮件授权提示、消息渠道与托管服务操作确认。完成公开安装和三条升级验收。
+
 REL022 · [15 个应用逐项复核](evidence/application-host-rc4.md)完成宿主权限、任务卡和连接状态适配及隔离验证。厂商实号与生产环境单独验收。
 
 [v0.3.0-rc.4](../rel002-release-and-issue-workflow/release-v0.3.0-rc.4-20261222.md#rc-发行结果) 已包含自动签到授权恢复和保存失败后解除聊天等待。Windows 主程序安装和升级已验收。第三方实机、企业环境与独立连接器上架另验。

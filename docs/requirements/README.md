@@ -1,5 +1,7 @@
 # AI Bot 需求文档规范与总表
 
+[v0.4.0-rc.4](shared/rel002-release-and-issue-workflow/release-v0.4.0-rc.4-20261228.md#rc-发行结果) 已发布 Windows 预发布版，涵盖员工助手任务卡、办公和邮件授权提示、消息渠道与托管服务操作确认。完成公开安装和三条升级验收。
+
 REL022 · [15 个应用逐项复核](shared/rel022-connector-capabilities-and-automation-reliability/evidence/application-host-rc4.md)完成宿主权限、任务卡和连接状态适配及隔离验证。厂商实号与生产环境单独验收。
 
 [v0.4.0-rc.3](shared/rel002-release-and-issue-workflow/release-v0.4.0-rc.3-20261228.md#rc-发行结果) 已发布 Windows 预发布版，涵盖18 个编程助手连接来源、任务状态与 Codex 桌面会话读取。完成公开安装和三条升级验收。
