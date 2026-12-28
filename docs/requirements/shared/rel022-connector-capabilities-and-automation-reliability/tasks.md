@@ -1,5 +1,7 @@
 # REL022 任务
 
+[v0.4.0-rc.6](../rel002-release-and-issue-workflow/release-v0.4.0-rc.6-20261229.md#rc-发行结果) 已发布 Windows 预发布版。主程序已包含 WeLink 多会话巡检支持。需配套企业版 WeLink CLI 1.1.0，企业包分发与内网实测另行记录。
+
 [v0.4.0-rc.4](../rel002-release-and-issue-workflow/release-v0.4.0-rc.4-20261228.md#rc-发行结果) 已发布 Windows 预发布版，涵盖员工助手任务卡、办公和邮件授权提示、消息渠道与托管服务操作确认。完成公开安装和三条升级验收。
 
 REL022 · [15 个应用逐项复核](evidence/application-host-rc4.md)完成宿主权限、任务卡和连接状态适配及隔离验证。厂商实号与生产环境单独验收。

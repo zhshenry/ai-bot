@@ -1,6 +1,8 @@
 # AI Bot 需求文档规范与总表
 
-REL019 · [Windows 内置浏览器双引擎适配](shared/rel019-tool-approval-and-file-protection/proposal.md#内置浏览器双引擎适配)开发中。已接入聊天操作卡片、切换后账号确认、调度隔离、个人 Chrome 临时授权和失败恢复。已做本地隔离验证，企业内网和安装升级待验收。
+[v0.4.0-rc.6](shared/rel002-release-and-issue-workflow/release-v0.4.0-rc.6-20261229.md#rc-发行结果) 已发布 Windows 预发布版。本次更新包括 Codex 连接管理、浏览器控制、例行任务授权和智能 UI。已通过公开安装与三条升级验收。
+
+REL019 · [Windows 内置浏览器双引擎适配](shared/rel019-tool-approval-and-file-protection/proposal.md#内置浏览器双引擎适配)已随 RC6 发布。已接入聊天操作卡片、切换后账号确认、调度隔离、个人 Chrome 临时授权和失败恢复。安装升级已验收，企业内网实号另验。
 
 [v0.4.0-rc.5](shared/rel002-release-and-issue-workflow/release-v0.4.0-rc.5-20261228.md#rc-发行结果) 已发布 Windows 预发布版，改进 Codex 运行概览、主子会话展示和连接器独立适配。公开安装及三条升级路径通过。
 
@@ -10,7 +12,7 @@ REL022 · [15 个应用逐项复核](shared/rel022-connector-capabilities-and-au
 
 [v0.4.0-rc.3](shared/rel002-release-and-issue-workflow/release-v0.4.0-rc.3-20261228.md#rc-发行结果) 已发布 Windows 预发布版，涵盖18 个编程助手连接来源、任务状态与 Codex 桌面会话读取。完成公开安装和三条升级验收。
 
-REL025 · [应用运行概览卡片](shared/rel025-native-agent-connection-parity/tasks.md#应用运行概览卡片)已完成本地隔离验证，按应用分卡、按项目折叠，尚未发布。
+REL025 · [应用运行概览卡片](shared/rel025-native-agent-connection-parity/tasks.md#应用运行概览卡片)已完成本地隔离验证，按应用分卡、按项目折叠，已随 RC6 发布。
 
 REL025 · [Codex 运行总览与独立升级验证](shared/rel025-native-agent-connection-parity/evidence/codex-rc5.md)覆盖桌面与 CLI。安装版已通过发行验收，独立窗口仍需按实际服务核实。
 
@@ -30,15 +32,15 @@ REL028 · 0.4.0-rc.2 候选的[公网多版本分发和网页版增强](shared/r
 
 2026-12-25 · REL027 [侧边栏连接器更新提示与快览升级](desktop/rel027-sidebar-connector-update-indicator/proposal.md)已完成 `dev` 本地实现、隔离验证（19 项新增单测/DOM 测试 + Daylight/Midnight/ONOSAN/窄栏/英文无头 Chrome 截图，见 [qa.md](desktop/rel027-sidebar-connector-update-indicator/qa.md)）、经授权写入 [DESIGN.md](../../DESIGN.md) 视觉规范并完成官方 `pnpm release:handoff` 交接；未改动连接器包，真实公网/内网目录更新、完整 Windows 回归与公开安装发布待验。
 
-2026-12-24 · REL002 [更新亮点菜单入口](shared/rel002-release-and-issue-workflow/proposal.md#本地开发版回看更新亮点)去掉右侧版本号，保留手动回看与弹窗内的版本切换。代码已调整，尚未发布。
+2026-12-24 · REL002 [更新亮点菜单入口](shared/rel002-release-and-issue-workflow/proposal.md#本地开发版回看更新亮点)去掉右侧版本号，保留手动回看与弹窗内的版本切换。已随 RC6 发布。
 
 [v0.3.0-rc.6](shared/rel002-release-and-issue-workflow/release-v0.3.0-rc.6-20261224.md#rc-发行结果) 已公开预发布。Windows 安装及从 v0.3.0-rc.4、v0.2.4 升级均通过。本批涉及 REL002、REL003、REL007，仅覆盖各项交接列出的主程序改动。
 
-2026-12-24 · [REL022 WeLink 会话巡检与消息刷新](shared/rel022-connector-capabilities-and-automation-reliability/proposal.md#welink-会话巡检与消息刷新)由主程序和企业包 1.1.0 配套提供统一消息查询、时间范围翻页和任务增量去重。[隔离验收](shared/rel022-connector-capabilities-and-automation-reliability/qa.md#welink-会话巡检与消息刷新)通过，真实内网及发布待验。
+2026-12-24 · [REL022 WeLink 会话巡检与消息刷新](shared/rel022-connector-capabilities-and-automation-reliability/proposal.md#welink-会话巡检与消息刷新)由主程序和企业包 1.1.0 配套提供统一消息查询、时间范围翻页和任务增量去重。[隔离验收](shared/rel022-connector-capabilities-and-automation-reliability/qa.md#welink-会话巡检与消息刷新)通过，主程序已随 RC6 发布，企业包分发与真实内网另验。
 
-2026-12-24 · REL012 [聊天修改后的任务授权](shared/rel012-routine-scheduling-alignment/proposal.md#聊天修改后的任务授权)同步已批准的任务变更，在触发与重试时核实旧授权。证据不足时可选「仅运行一次」或「总是允许」。[隔离验收](shared/rel012-routine-scheduling-alignment/qa.md#聊天修改后的任务授权)通过，安装与发行待验。
+2026-12-24 · REL012 [聊天修改后的任务授权](shared/rel012-routine-scheduling-alignment/proposal.md#聊天修改后的任务授权)同步已批准的任务变更，在触发与重试时核实旧授权。证据不足时可选「仅运行一次」或「总是允许」。[隔离验收](shared/rel012-routine-scheduling-alignment/qa.md#聊天修改后的任务授权)通过，已随 RC6 发布。
 
-2026-12-24 · [REL021 连续工具调用时的工作便笺](shared/rel021-model-context-budget/proposal.md#连续工具调用时的工作便笺)已完成开发和隔离验证，真实模型及发布待验。
+2026-12-24 · [REL021 连续工具调用时的工作便笺](shared/rel021-model-context-budget/proposal.md#连续工具调用时的工作便笺)已随 RC6 发布，真实模型另验。
 
 2026-12-24 · REL007 · 统一 RC6 改用 enterprise-prod-v2，旧生产身份已停用。试点目录保持不变，内网签发、部署及实际安装待验。
 
@@ -721,7 +723,7 @@ proposal.md 是具体需求的唯一入口，README.md 用于总表和分类导�
 | REL025 | 本机 AI 应用连接能力对标与调度体验升级 | [proposal.md](shared/rel025-native-agent-connection-parity/proposal.md) | 11 组均已有本地实现和隔离验证，18 个本机连接器包已在暂存目录验证。[RC1 后存量兼容复核](shared/rel025-native-agent-connection-parity/evidence/compatibility-review.md)已做本地隔离验证，待后续候选和厂商实机验收。 | [隔离验收](shared/rel025-native-agent-connection-parity/evidence/rc04.md) · [技术方案](shared/rel025-native-agent-connection-parity/spec.md) · [任务拆解](shared/rel025-native-agent-connection-parity/tasks.md) · [离线高保真原型](shared/rel025-native-agent-connection-parity/prototype/local-ai-apps-quota-and-sessions/index.html) · [v0.4.0-rc.1 已发布](https://github.com/zhshenry/ai-bot/releases/tag/v0.4.0-rc.1) |
 | REL026 | 应用详情「当前连接状态」重排 | [proposal.md](desktop/rel026-app-detail-connection-status/proposal.md) | 已完成本地开发与隔离验证。真实账号与企业源联调另验。 | [验收记录](desktop/rel026-app-detail-connection-status/qa.md) · [证据](desktop/rel026-app-detail-connection-status/evidence/README.md) · [任务](desktop/rel026-app-detail-connection-status/tasks.md) · [交互原型](desktop/rel026-app-detail-connection-status/prototype/index.html) · [v0.4.0-rc.1 已发布](https://github.com/zhshenry/ai-bot/releases/tag/v0.4.0-rc.1) |
 | REL027 | 侧边栏连接器更新提示与快览升级 | [proposal.md](desktop/rel027-sidebar-connector-update-indicator/proposal.md) | 已实现侧栏提示与快览，联动批量升级确认，已完成本地隔离验证。 | [验收记录](desktop/rel027-sidebar-connector-update-indicator/qa.md) · [交互原型](desktop/rel027-sidebar-connector-update-indicator/prototype/index.html) · [任务清单](desktop/rel027-sidebar-connector-update-indicator/tasks.md) · [v0.4.0-rc.1 已发布](https://github.com/zhshenry/ai-bot/releases/tag/v0.4.0-rc.1) · [按网络区分更新提示，已本地验证，待发版](desktop/rel027-sidebar-connector-update-indicator/qa.md#按网络区分更新提示) |
-| REL028 | 应用通用能力组合与动态化架构升级 | [proposal.md](shared/rel028-app-capability-composition/proposal.md) | P1 已交接，P2 已通过终审，[P3 统一审批](shared/rel028-app-capability-composition/evidence/p3-approval-and-origins.md)、[P4 网页](shared/rel028-app-capability-composition/evidence/p4-web.md)、[P5 应用授权](shared/rel028-app-capability-composition/evidence/p5-apps.md)已本地验证，交接见分项回执。连接器分发另验。 | [技术规格](shared/rel028-app-capability-composition/spec.md) · [实施清单与专项验收](shared/rel028-app-capability-composition/tasks.md) · [P1 验收记录](shared/rel028-app-capability-composition/evidence/p1-implementation-verification-20261225.md) · [P0-B 迁移验证](shared/rel028-app-capability-composition/evidence/p0b-migration-spike-20261225.md) · [P0-A 浏览器验证](shared/rel028-app-capability-composition/evidence/p0a-browser-spike-20261225.md) · [离线高保真原型](shared/rel028-app-capability-composition/prototype/app-capability-composition/index.html) · [v0.4.0-rc.1 已发布](https://github.com/zhshenry/ai-bot/releases/tag/v0.4.0-rc.1) · [六种连接方式模板方案](shared/rel028-app-capability-composition/design/connection-templates.md) · [连接方式统一高保真](shared/rel028-app-capability-composition/prototype/connection-templates/index.html#apps)（[第 5 步公共框架及 Codex 已本地验证](shared/rel028-app-capability-composition/evidence/connection-templates-dev.md)，其他应用待迁移） |
+| REL028 | 应用通用能力组合与动态化架构升级 | [proposal.md](shared/rel028-app-capability-composition/proposal.md) | P1 已交接，P2 已通过终审，[P3 统一审批](shared/rel028-app-capability-composition/evidence/p3-approval-and-origins.md)、[P4 网页](shared/rel028-app-capability-composition/evidence/p4-web.md)、[P5 应用授权](shared/rel028-app-capability-composition/evidence/p5-apps.md)已本地验证，交接见分项回执。连接器分发另验。 | [技术规格](shared/rel028-app-capability-composition/spec.md) · [实施清单与专项验收](shared/rel028-app-capability-composition/tasks.md) · [P1 验收记录](shared/rel028-app-capability-composition/evidence/p1-implementation-verification-20261225.md) · [P0-B 迁移验证](shared/rel028-app-capability-composition/evidence/p0b-migration-spike-20261225.md) · [P0-A 浏览器验证](shared/rel028-app-capability-composition/evidence/p0a-browser-spike-20261225.md) · [离线高保真原型](shared/rel028-app-capability-composition/prototype/app-capability-composition/index.html) · [v0.4.0-rc.1 已发布](https://github.com/zhshenry/ai-bot/releases/tag/v0.4.0-rc.1) · [六种连接方式模板方案](shared/rel028-app-capability-composition/design/connection-templates.md) · [连接方式统一高保真](shared/rel028-app-capability-composition/prototype/connection-templates/index.html#apps)（[第 5 步公共框架及 Codex 已随 RC6 发布](shared/rel028-app-capability-composition/evidence/connection-templates-dev.md)，其他应用待迁移） |
 | REL029 | 智能交互回答（Intelligent UI） | [proposal.md](shared/rel029-intelligent-ui/proposal.md) | 🟡 RC2 冻结后的[卡片分工、图表联动与首批迁移](shared/rel029-intelligent-ui/evidence/rollout-20261228.md)在 dev 验证。桌面单聊 Beta 默认关闭。[同题分流](shared/rel029-intelligent-ui/evidence/routing-20261228.md)从 22/30 到 25/30。追问只写草稿，手动重新生成失败卡片。[DeepSeek 直连复测](shared/rel029-intelligent-ui/evidence/rc-deepseek-20261227.md)6 题中 4 题达到预期。[新验证](shared/rel029-intelligent-ui/evidence/beta-next-20261227.md)含两模型、协议模拟和本机文件。未发布。 | [接入与决策](shared/rel029-intelligent-ui/beta.md) · [验证](shared/rel029-intelligent-ui/evidence/beta-20261227.md) · [P1 实时试用](shared/rel029-intelligent-ui/evidence/p1-live-20261227.md) · [绑定复测和 P1](shared/rel029-intelligent-ui/evidence/p0b-binding-p1-20261226.md) · [P0b 复测](shared/rel029-intelligent-ui/evidence/p0b-20261226.md) · [P0a 验证](shared/rel029-intelligent-ui/evidence/p0a-20261226.md) · [图表联动](shared/rel029-intelligent-ui/proposal.md#图表交互) · [第四版方案](shared/rel029-intelligent-ui/spec.md) · [任务清单](shared/rel029-intelligent-ui/tasks.md) · [真实模型评测](shared/rel029-intelligent-ui/evidence/p0-generation-20261226.md) · [合成测试](shared/rel029-intelligent-ui/evidence/quickjs-worker-20261226.md) |
 
 进度：29 项需求。当前发布、分期完成与外部待验收范围按上表及各需求正文分别记录。

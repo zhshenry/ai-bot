@@ -1,5 +1,7 @@
 # REL028 · 应用通用能力组合与动态化架构实施清单
 
+[v0.4.0-rc.6](../rel002-release-and-issue-workflow/release-v0.4.0-rc.6-20261229.md#rc-发行结果) 已发布 Windows 预发布版。六类连接方式的公共框架已用于 Codex 桌面与 CLI，其他应用仍待逐项迁移。未改动连接器包，真实账号登录另验。
+
 ## 连接方式模板实施顺序
 
 [设计方案](design/connection-templates.md) · [需求入口](proposal.md#应用详情与连接方式模板)。[连接方式统一高保真](prototype/connection-templates/index.html) · [独立评审](evidence/connection-templates-review.md)。前四步为设计与规范，步骤 5 已本地实现，步骤 6 未启动，与既有 P0–P5 分开记录。

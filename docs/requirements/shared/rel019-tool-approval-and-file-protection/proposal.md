@@ -1,5 +1,7 @@
 # REL019 · 工具审批与文件保护
 
+[v0.4.0-rc.6](../rel002-release-and-issue-workflow/release-v0.4.0-rc.6-20261229.md#rc-发行结果) 已发布 Windows 预发布版。内置浏览器双引擎、个人 Chrome 临时授权和操作卡片已随主程序发布。企业内网实号仍待专项验收。
+
 ## 内置浏览器双引擎适配
 
 已将[浏览器操作卡片](windows-bundled-browser-plan.md#聊天中的浏览器操作卡片)接入单聊时间线，见[交互原型](prototype/browser-activity-card/index.html)。连续操作合并，侧栏打开后停止重复预览。结束时收起，回执异常时提示核实。没有可信业务回执时不展示单号或宣称成功。

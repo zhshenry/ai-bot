@@ -1,5 +1,7 @@
 # REL025 · 本机 AI 应用连接能力对标与调度体验升级
 
+[v0.4.0-rc.6](../rel002-release-and-issue-workflow/release-v0.4.0-rc.6-20261229.md#rc-发行结果) 已发布 Windows 预发布版。应用运行概览已支持按项目分组和收起会话。
+
 [v0.4.0-rc.5](../rel002-release-and-issue-workflow/release-v0.4.0-rc.5-20261228.md#rc-发行结果) 已发布 Windows 预发布版，改进 Codex 运行概览、主子会话展示和连接器独立适配。公开安装及三条升级路径通过。
 
 ## 应用运行概览卡片

@@ -1,0 +1,241 @@
+{
+  "schema": 1,
+  "repo": "zhshenry/ai-bot",
+  "tag": "v0.4.0-rc.6",
+  "candidate": "2fb0a4747ce08acd253c68266c271d2de343a32d",
+  "releaseId": 501566144,
+  "ci": {
+    "runId": 52391603280,
+    "attempt": 1,
+    "candidate": "2fb0a4747ce08acd253c68266c271d2de343a32d",
+    "runtime": "win22-20261213.394.1-X64-24.22.3",
+    "environments": [
+      {
+        "shard": 1,
+        "runtime": "win22-20261213.394.1-X64-24.22.3"
+      },
+      {
+        "shard": 2,
+        "runtime": "win22-20261213.394.1-X64-24.22.3"
+      },
+      {
+        "shard": 3,
+        "runtime": "win22-20261213.394.1-X64-24.22.3"
+      },
+      {
+        "shard": 4,
+        "runtime": "win22-20261213.394.1-X64-24.22.3"
+      },
+      {
+        "shard": 5,
+        "runtime": "win22-20261213.394.1-X64-24.22.3"
+      },
+      {
+        "shard": 6,
+        "runtime": "win22-20261213.394.1-X64-24.22.3"
+      },
+      {
+        "shard": 7,
+        "runtime": "win22-20261213.394.1-X64-24.22.3"
+      },
+      {
+        "shard": 8,
+        "runtime": "win22-20261213.394.1-X64-24.22.3"
+      }
+    ],
+    "url": "https://github.com/zhshenry/ai-bot/actions/runs/52391603280"
+  },
+  "fromVersions": [
+    "0.4.0-rc.5",
+    "0.3.0-rc.6",
+    "0.2.4"
+  ],
+  "files": [
+    {
+      "file": "ci/run.json",
+      "size": 12993,
+      "sha256": "ce01738ef68f863a519791a3de8dc21913e6f122873357f23b7dbba5f32b15a0"
+    },
+    {
+      "file": "ci/jobs.json",
+      "size": 97192,
+      "sha256": "d31bb62896555cbdece3fa4e9fb6534202fb97dbb082e9eb077ecc2cf766ba98"
+    },
+    {
+      "file": "ci/artifacts.json",
+      "size": 13270,
+      "sha256": "92189739c639d26b3274fafd1be4ca272f4f0ee6618e8ed99d5961eafe8479f7"
+    },
+    {
+      "file": "release.json",
+      "size": 992,
+      "sha256": "a2d18015730bd5f977bc77594409d26d75256bf636e6c190e1cfe04f48e3b59c"
+    },
+    {
+      "file": "ci/shard-1/shard-1.json.gz",
+      "size": 262287,
+      "sha256": "3d8f77db84783cd280e448ab8813f578beeb8687fb23cfd673b81b994033b6be",
+      "originalSize": 2023229,
+      "originalSha256": "533474efadde846b3b94d0c54764a0612cdf700dfac8a6ace0ab2d60517b38b9"
+    },
+    {
+      "file": "ci/shard-2/shard-2.json.gz",
+      "size": 233543,
+      "sha256": "592b640b116534993bf31cd4baf1bc18e961931f4ab9363b3967f7541a5770fe",
+      "originalSize": 1720433,
+      "originalSha256": "6fad6e04d4b25239f37052553f9a8d3c96942cffd85e18f67976ee4e8e5091cb"
+    },
+    {
+      "file": "ci/shard-3/shard-3.json.gz",
+      "size": 261530,
+      "sha256": "6e1e4dd827170752c9ce7d031c6de431daa2bbf9b97213934fc8790a1ce258ea",
+      "originalSize": 1937518,
+      "originalSha256": "ea1f7b20f464a03ed0f72781de4fde3429ff848851c58b6277a379fbc4f4cee9"
+    },
+    {
+      "file": "ci/shard-4/shard-4.json.gz",
+      "size": 232069,
+      "sha256": "ce4d1a1a366d910d0fe54e02b7a1e29cb3af0a6bd614c2a9ebe36fb0e2ee8826",
+      "originalSize": 1666679,
+      "originalSha256": "a30d41720712e6d1cd92c959e800ae1b9823f91dc261de8e5b1dfa8e3785352e"
+    },
+    {
+      "file": "ci/shard-5/shard-5.json.gz",
+      "size": 233064,
+      "sha256": "3a4966b98cf7da9cbf786ce44218500e1d5cdf5476980c242dae9b6b2c5a86cc",
+      "originalSize": 1704391,
+      "originalSha256": "4381613fb1803c3c0577053504898c2ffdee0d2f508492e91705c33e30bf17c7"
+    },
+    {
+      "file": "ci/shard-6/shard-6.json.gz",
+      "size": 254929,
+      "sha256": "cef959a5ee033ed2572285e0c50f68054004988d393982db6c54cae1058bcced",
+      "originalSize": 1926999,
+      "originalSha256": "da003c963e219e11ab6bb7be3d42d4879a3da45f8020bf7a89eb6e8aa47e3b93"
+    },
+    {
+      "file": "ci/shard-7/shard-7.json.gz",
+      "size": 251900,
+      "sha256": "13bce6fdfd5b2de2b9c044a43583f95949ca2d893136e38cce4b0ad455d9ea5b",
+      "originalSize": 1845775,
+      "originalSha256": "97b4f748ca6ce2b7b084bf706030463ef3fee55c93f9dcbc5fbf3f8bec9d0608"
+    },
+    {
+      "file": "ci/shard-8/shard-8.json.gz",
+      "size": 272149,
+      "sha256": "e6d3b98fe52d1ddb12ac2cf02b781efccfc3b2257dc87e09675d2683e0db10c3",
+      "originalSize": 2573573,
+      "originalSha256": "5873e1c0bff6100c76e061747317ca5e6fce5a6dbc0503ac2edde0de6911b5f0"
+    },
+    {
+      "file": "draft/context.json",
+      "size": 358,
+      "sha256": "506c77c24f7987923b20eb0ef32df072fbfce9567cdfd9230032879c98e32170"
+    },
+    {
+      "file": "draft/installed-acceptance.json",
+      "size": 1499,
+      "sha256": "efdd1f53e0034a770a0137a232f7ed01eef44dc8de2b655960ec68dd04fc0f05"
+    },
+    {
+      "file": "draft/installed-desktop.log",
+      "size": 332,
+      "sha256": "f2c91a841bcfafac3ede54ef9301ed4eb31559f9ff3ac44867be836eb5250bd0"
+    },
+    {
+      "file": "draft/installed-shelf.png",
+      "size": 17371,
+      "sha256": "71d0aa42a99b93a0cf63e4eae49b34543eb5403b4c39b0e027dbbe300694f75d"
+    },
+    {
+      "file": "draft/nsis-auto-start.png",
+      "size": 46962,
+      "sha256": "4f0946cbd1d9415e6b5da1939f60a0b3cd596b21f616568a0d11b29ed7b5611f"
+    },
+    {
+      "file": "draft/nsis-progress.png",
+      "size": 3987,
+      "sha256": "c45a28fcbb6498a1d69c06774eb50851c1f062e642d8eca4a2920c91aad2f9b5"
+    },
+    {
+      "file": "draft/verification.json",
+      "size": 1555,
+      "sha256": "fa9683dafa512e1f8e7044779a0c82bb73311ddcbca07806b565ef045acc5e33"
+    },
+    {
+      "file": "draft/visible-install.json",
+      "size": 241,
+      "sha256": "38f89124ab3984324bb67efd0b5b21cfe017d25e350413429a9c31712df3865b"
+    },
+    {
+      "file": "published/context.json",
+      "size": 362,
+      "sha256": "5b49724977cee7b038ce1df870999ca11423a473b5b8f6d200753015627cc7f6"
+    },
+    {
+      "file": "published/installed-acceptance.json",
+      "size": 1504,
+      "sha256": "4b6dabefae951dda9d489e1cd03f9455b67f3518aa3ba96695b37173d77ed628"
+    },
+    {
+      "file": "published/installed-desktop.log",
+      "size": 331,
+      "sha256": "686c23fd958f1eb596cfd1539db9abdfd4c3f15761cae646d29a71f9c3532230"
+    },
+    {
+      "file": "published/installed-shelf.png",
+      "size": 17375,
+      "sha256": "e84f84d4e4b527d132d1acc0df42b4afd599d92034390b8d9cd5a98a523c4d30"
+    },
+    {
+      "file": "published/nsis-auto-start.png",
+      "size": 46965,
+      "sha256": "8741b139c02b43c3e9e3f7ec39204ad0b137a66e20a9bbfc8ff5c9b21dc9bc22"
+    },
+    {
+      "file": "published/nsis-progress.png",
+      "size": 3987,
+      "sha256": "c45a28fcbb6498a1d69c06774eb50851c1f062e642d8eca4a2920c91aad2f9b5"
+    },
+    {
+      "file": "published/verification.json",
+      "size": 1572,
+      "sha256": "7de7a365a953ca4ce9e34d1eef9d5ba0be087a8e2060068f18e46585b86114f8"
+    },
+    {
+      "file": "published/visible-install.json",
+      "size": 242,
+      "sha256": "13eb2e12e35029cbd8a6db0dd1155570e6663dbc47efdf5f3bec2fb996ae51ac"
+    },
+    {
+      "file": "upgrade-0.4.0-rc.5/context.json",
+      "size": 418,
+      "sha256": "bd04c4cb380e5e86689f9463dbee0b2a4131bb49db01472d118d1311887e01d1"
+    },
+    {
+      "file": "upgrade-0.4.0-rc.5/upgrade.json",
+      "size": 1276,
+      "sha256": "f77a30a3280bec976ba40d4093978c05059c50f42118068aa0da3bdb49227665"
+    },
+    {
+      "file": "upgrade-0.3.0-rc.6/context.json",
+      "size": 418,
+      "sha256": "221109fdc083e3b523f73001600aeca9e2730d25741d646ef81da57690d60f40"
+    },
+    {
+      "file": "upgrade-0.3.0-rc.6/upgrade.json",
+      "size": 1276,
+      "sha256": "5c603709227f5f7f183383b721b55c7e5dd540260ef5bcb5f0e65a10e2024798"
+    },
+    {
+      "file": "upgrade-0.2.4/context.json",
+      "size": 418,
+      "sha256": "1c20cab4ae2d68566f81b146f11f5893be9fff4411424f95b44de9e10f8de023"
+    },
+    {
+      "file": "upgrade-0.2.4/upgrade.json",
+      "size": 1271,
+      "sha256": "11742e29ba15abfd019595eba55a375bfd030855af8c256798aa361ff6de7831"
+    }
+  ]
+}
