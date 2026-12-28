@@ -1,0 +1,304 @@
+{
+  "artifacts": [
+    {
+      "id": 18035935080,
+      "node_id": "MDg6QXJ0aWZhY3QxODAzNTkzNTA4MA==",
+      "name": "ai-bot-vitest-8-ccb10e3884f828f659332c286edf215484086bfd-2-win22-20261213.394.1-X64-24.22.3",
+      "size_in_bytes": 282203,
+      "url": "https://api.github.com/repos/zhshenry/ai-bot/actions/artifacts/18035935080",
+      "archive_download_url": "https://api.github.com/repos/zhshenry/ai-bot/actions/artifacts/18035935080/zip",
+      "expired": false,
+      "digest": "sha256:d5bf06b14fbc8ea6f4ade5af8de570daea5b988b0cea0b36c63a86555f73d76c",
+      "created_at": "2026-12-28T08:40:05Z",
+      "updated_at": "2026-12-28T08:40:05Z",
+      "expires_at": "2026-12-31T08:40:04Z",
+      "workflow_run": {
+        "id": 52248839195,
+        "repository_id": 1474130737,
+        "head_repository_id": 1474130737,
+        "head_branch": "main",
+        "head_sha": "ccb10e3884f828f659332c286edf215484086bfd"
+      }
+    },
+    {
+      "id": 18035495296,
+      "node_id": "MDg6QXJ0aWZhY3QxODAzNTQ5NTI5Ng==",
+      "name": "release-contracts-2-52248839195-2",
+      "size_in_bytes": 4522,
+      "url": "https://api.github.com/repos/zhshenry/ai-bot/actions/artifacts/18035495296",
+      "archive_download_url": "https://api.github.com/repos/zhshenry/ai-bot/actions/artifacts/18035495296/zip",
+      "expired": false,
+      "digest": "sha256:a49eec471036693bcb3582fcab9ea57e0f3c1553ec9f9cd50b270c9ea60ebdcc",
+      "created_at": "2026-12-28T08:34:13Z",
+      "updated_at": "2026-12-28T08:34:13Z",
+      "expires_at": "2026-12-31T08:34:12Z",
+      "workflow_run": {
+        "id": 52248839195,
+        "repository_id": 1474130737,
+        "head_repository_id": 1474130737,
+        "head_branch": "main",
+        "head_sha": "ccb10e3884f828f659332c286edf215484086bfd"
+      }
+    },
+    {
+      "id": 18035450464,
+      "node_id": "MDg6QXJ0aWZhY3QxODAzNTQ1MDQ2NA==",
+      "name": "ai-bot-vitest-1-ccb10e3884f828f659332c286edf215484086bfd-2-win22-20261213.394.1-X64-24.22.3",
+      "size_in_bytes": 244963,
+      "url": "https://api.github.com/repos/zhshenry/ai-bot/actions/artifacts/18035450464",
+      "archive_download_url": "https://api.github.com/repos/zhshenry/ai-bot/actions/artifacts/18035450464/zip",
+      "expired": false,
+      "digest": "sha256:4dadf9c019980decfb44fdd381fb3d21b23dffaabb9f92edde17541620243407",
+      "created_at": "2026-12-28T08:37:59Z",
+      "updated_at": "2026-12-28T08:37:59Z",
+      "expires_at": "2026-12-31T08:37:58Z",
+      "workflow_run": {
+        "id": 52248839195,
+        "repository_id": 1474130737,
+        "head_repository_id": 1474130737,
+        "head_branch": "main",
+        "head_sha": "ccb10e3884f828f659332c286edf215484086bfd"
+      }
+    },
+    {
+      "id": 18034801490,
+      "node_id": "MDg6QXJ0aWZhY3QxODAzNDgwMTQ5MA==",
+      "name": "ai-bot-vitest-4-ccb10e3884f828f659332c286edf215484086bfd-2-win22-20261213.394.1-X64-24.22.3",
+      "size_in_bytes": 273923,
+      "url": "https://api.github.com/repos/zhshenry/ai-bot/actions/artifacts/18034801490",
+      "archive_download_url": "https://api.github.com/repos/zhshenry/ai-bot/actions/artifacts/18034801490/zip",
+      "expired": false,
+      "digest": "sha256:8549bebfe303d1d15ea2dd93f6ff2ebc07431789a99f556e73373801e4b383ed",
+      "created_at": "2026-12-28T08:36:24Z",
+      "updated_at": "2026-12-28T08:36:24Z",
+      "expires_at": "2026-12-31T08:36:23Z",
+      "workflow_run": {
+        "id": 52248839195,
+        "repository_id": 1474130737,
+        "head_repository_id": 1474130737,
+        "head_branch": "main",
+        "head_sha": "ccb10e3884f828f659332c286edf215484086bfd"
+      }
+    },
+    {
+      "id": 18034727439,
+      "node_id": "MDg6QXJ0aWZhY3QxODAzNDcyNzQzOQ==",
+      "name": "release-contracts-3-52248839195-2",
+      "size_in_bytes": 4404,
+      "url": "https://api.github.com/repos/zhshenry/ai-bot/actions/artifacts/18034727439",
+      "archive_download_url": "https://api.github.com/repos/zhshenry/ai-bot/actions/artifacts/18034727439/zip",
+      "expired": false,
+      "digest": "sha256:d298e97c00968a574c959819e61f4bb329b206af6fa7d0fd46a2e296adf9e112",
+      "created_at": "2026-12-28T08:37:58Z",
+      "updated_at": "2026-12-28T08:37:58Z",
+      "expires_at": "2026-12-31T08:37:57Z",
+      "workflow_run": {
+        "id": 52248839195,
+        "repository_id": 1474130737,
+        "head_repository_id": 1474130737,
+        "head_branch": "main",
+        "head_sha": "ccb10e3884f828f659332c286edf215484086bfd"
+      }
+    },
+    {
+      "id": 18034691977,
+      "node_id": "MDg6QXJ0aWZhY3QxODAzNDY5MTk3Nw==",
+      "name": "ai-bot-vitest-3-ccb10e3884f828f659332c286edf215484086bfd-2-win22-20261213.394.1-X64-24.22.3",
+      "size_in_bytes": 229499,
+      "url": "https://api.github.com/repos/zhshenry/ai-bot/actions/artifacts/18034691977",
+      "archive_download_url": "https://api.github.com/repos/zhshenry/ai-bot/actions/artifacts/18034691977/zip",
+      "expired": false,
+      "digest": "sha256:8c4aa6737099f163c79c76cf9e561cb495629c1ee681777268303249ce3dd60e",
+      "created_at": "2026-12-28T08:37:30Z",
+      "updated_at": "2026-12-28T08:37:30Z",
+      "expires_at": "2026-12-31T08:37:29Z",
+      "workflow_run": {
+        "id": 52248839195,
+        "repository_id": 1474130737,
+        "head_repository_id": 1474130737,
+        "head_branch": "main",
+        "head_sha": "ccb10e3884f828f659332c286edf215484086bfd"
+      }
+    },
+    {
+      "id": 18034487735,
+      "node_id": "MDg6QXJ0aWZhY3QxODAzNDQ4NzczNQ==",
+      "name": "ai-bot-vitest-7-ccb10e3884f828f659332c286edf215484086bfd-2-win22-20261213.394.1-X64-24.22.3",
+      "size_in_bytes": 243202,
+      "url": "https://api.github.com/repos/zhshenry/ai-bot/actions/artifacts/18034487735",
+      "archive_download_url": "https://api.github.com/repos/zhshenry/ai-bot/actions/artifacts/18034487735/zip",
+      "expired": false,
+      "digest": "sha256:a344776e731b366bcbcc4560cd076784a4bbbc73746b6b79c1672095364a0f90",
+      "created_at": "2026-12-28T08:36:38Z",
+      "updated_at": "2026-12-28T08:36:38Z",
+      "expires_at": "2026-12-31T08:36:37Z",
+      "workflow_run": {
+        "id": 52248839195,
+        "repository_id": 1474130737,
+        "head_repository_id": 1474130737,
+        "head_branch": "main",
+        "head_sha": "ccb10e3884f828f659332c286edf215484086bfd"
+      }
+    },
+    {
+      "id": 18034272632,
+      "node_id": "MDg6QXJ0aWZhY3QxODAzNDI3MjYzMg==",
+      "name": "release-contracts-1-52248839195-2",
+      "size_in_bytes": 3740,
+      "url": "https://api.github.com/repos/zhshenry/ai-bot/actions/artifacts/18034272632",
+      "archive_download_url": "https://api.github.com/repos/zhshenry/ai-bot/actions/artifacts/18034272632/zip",
+      "expired": false,
+      "digest": "sha256:75c07bce654d84c701ceab2696d5f3bcf660a37f9c428e3326979c92d8cfc40e",
+      "created_at": "2026-12-28T08:40:41Z",
+      "updated_at": "2026-12-28T08:40:41Z",
+      "expires_at": "2026-12-31T08:40:40Z",
+      "workflow_run": {
+        "id": 52248839195,
+        "repository_id": 1474130737,
+        "head_repository_id": 1474130737,
+        "head_branch": "main",
+        "head_sha": "ccb10e3884f828f659332c286edf215484086bfd"
+      }
+    },
+    {
+      "id": 18034103709,
+      "node_id": "MDg6QXJ0aWZhY3QxODAzNDEwMzcwOQ==",
+      "name": "ai-bot-vitest-5-ccb10e3884f828f659332c286edf215484086bfd-2-win22-20261213.394.1-X64-24.22.3",
+      "size_in_bytes": 254830,
+      "url": "https://api.github.com/repos/zhshenry/ai-bot/actions/artifacts/18034103709",
+      "archive_download_url": "https://api.github.com/repos/zhshenry/ai-bot/actions/artifacts/18034103709/zip",
+      "expired": false,
+      "digest": "sha256:84445fc90b5bf5b964f2bb1748ed83b785ab538bde4d3ea896496a534019956c",
+      "created_at": "2026-12-28T08:34:19Z",
+      "updated_at": "2026-12-28T08:34:19Z",
+      "expires_at": "2026-12-31T08:34:17Z",
+      "workflow_run": {
+        "id": 52248839195,
+        "repository_id": 1474130737,
+        "head_repository_id": 1474130737,
+        "head_branch": "main",
+        "head_sha": "ccb10e3884f828f659332c286edf215484086bfd"
+      }
+    },
+    {
+      "id": 18033977170,
+      "node_id": "MDg6QXJ0aWZhY3QxODAzMzk3NzE3MA==",
+      "name": "control-ai-bot-ui-shard-1",
+      "size_in_bytes": 61666,
+      "url": "https://api.github.com/repos/zhshenry/ai-bot/actions/artifacts/18033977170",
+      "archive_download_url": "https://api.github.com/repos/zhshenry/ai-bot/actions/artifacts/18033977170/zip",
+      "expired": false,
+      "digest": "sha256:5ed6a4030fa5bf8d42f08baea7c1ea7817dce8e256d78df099a6a58ead9befda",
+      "created_at": "2026-12-28T08:23:49Z",
+      "updated_at": "2026-12-28T08:23:49Z",
+      "expires_at": "2027-01-04T08:23:48Z",
+      "workflow_run": {
+        "id": 52248839195,
+        "repository_id": 1474130737,
+        "head_repository_id": 1474130737,
+        "head_branch": "main",
+        "head_sha": "ccb10e3884f828f659332c286edf215484086bfd"
+      }
+    },
+    {
+      "id": 18033729625,
+      "node_id": "MDg6QXJ0aWZhY3QxODAzMzcyOTYyNQ==",
+      "name": "ai-bot-vitest-6-ccb10e3884f828f659332c286edf215484086bfd-2-win22-20261213.394.1-X64-24.22.3",
+      "size_in_bytes": 222382,
+      "url": "https://api.github.com/repos/zhshenry/ai-bot/actions/artifacts/18033729625",
+      "archive_download_url": "https://api.github.com/repos/zhshenry/ai-bot/actions/artifacts/18033729625/zip",
+      "expired": false,
+      "digest": "sha256:c044e8f9a23fc4d0f146f89a7b5c746110fb1c406f8fe95ab2dc9d93ebbe45c6",
+      "created_at": "2026-12-28T08:34:18Z",
+      "updated_at": "2026-12-28T08:34:18Z",
+      "expires_at": "2026-12-31T08:34:17Z",
+      "workflow_run": {
+        "id": 52248839195,
+        "repository_id": 1474130737,
+        "head_repository_id": 1474130737,
+        "head_branch": "main",
+        "head_sha": "ccb10e3884f828f659332c286edf215484086bfd"
+      }
+    },
+    {
+      "id": 18033539995,
+      "node_id": "MDg6QXJ0aWZhY3QxODAzMzUzOTk5NQ==",
+      "name": "ai-bot-vitest-2-ccb10e3884f828f659332c286edf215484086bfd-2-win22-20261213.394.1-X64-24.22.3",
+      "size_in_bytes": 243903,
+      "url": "https://api.github.com/repos/zhshenry/ai-bot/actions/artifacts/18033539995",
+      "archive_download_url": "https://api.github.com/repos/zhshenry/ai-bot/actions/artifacts/18033539995/zip",
+      "expired": false,
+      "digest": "sha256:af24c4a23a719bc77e5b7f299b26de31b5c534158b9fa699d6e53d79b98f797c",
+      "created_at": "2026-12-28T08:37:20Z",
+      "updated_at": "2026-12-28T08:37:20Z",
+      "expires_at": "2026-12-31T08:37:19Z",
+      "workflow_run": {
+        "id": 52248839195,
+        "repository_id": 1474130737,
+        "head_repository_id": 1474130737,
+        "head_branch": "main",
+        "head_sha": "ccb10e3884f828f659332c286edf215484086bfd"
+      }
+    },
+    {
+      "id": 18032899849,
+      "node_id": "MDg6QXJ0aWZhY3QxODAzMjg5OTg0OQ==",
+      "name": "control-ai-bot-ui-shard-2",
+      "size_in_bytes": 305475,
+      "url": "https://api.github.com/repos/zhshenry/ai-bot/actions/artifacts/18032899849",
+      "archive_download_url": "https://api.github.com/repos/zhshenry/ai-bot/actions/artifacts/18032899849/zip",
+      "expired": false,
+      "digest": "sha256:68ac8785e225f4c9617b53a90c2e2496f91a49597538c224e874bd34968dd496",
+      "created_at": "2026-12-28T08:22:26Z",
+      "updated_at": "2026-12-28T08:22:26Z",
+      "expires_at": "2027-01-04T08:22:24Z",
+      "workflow_run": {
+        "id": 52248839195,
+        "repository_id": 1474130737,
+        "head_repository_id": 1474130737,
+        "head_branch": "main",
+        "head_sha": "ccb10e3884f828f659332c286edf215484086bfd"
+      }
+    },
+    {
+      "id": 18032324609,
+      "node_id": "MDg6QXJ0aWZhY3QxODAzMjMyNDYwOQ==",
+      "name": "control-ai-bot-ui-shard-3",
+      "size_in_bytes": 517908,
+      "url": "https://api.github.com/repos/zhshenry/ai-bot/actions/artifacts/18032324609",
+      "archive_download_url": "https://api.github.com/repos/zhshenry/ai-bot/actions/artifacts/18032324609/zip",
+      "expired": false,
+      "digest": "sha256:17e2c7c09f3887f41c131a8db6e7f4ef05875cefe64a51645593a2b2b6ba7016",
+      "created_at": "2026-12-28T08:21:14Z",
+      "updated_at": "2026-12-28T08:21:14Z",
+      "expires_at": "2027-01-04T08:21:13Z",
+      "workflow_run": {
+        "id": 52248839195,
+        "repository_id": 1474130737,
+        "head_repository_id": 1474130737,
+        "head_branch": "main",
+        "head_sha": "ccb10e3884f828f659332c286edf215484086bfd"
+      }
+    },
+    {
+      "id": 18032318555,
+      "node_id": "MDg6QXJ0aWZhY3QxODAzMjMxODU1NQ==",
+      "name": "preflight-52248839195-2",
+      "size_in_bytes": 2079,
+      "url": "https://api.github.com/repos/zhshenry/ai-bot/actions/artifacts/18032318555",
+      "archive_download_url": "https://api.github.com/repos/zhshenry/ai-bot/actions/artifacts/18032318555/zip",
+      "expired": false,
+      "digest": "sha256:a9ba6e4e00de5f0ec485937bdd44d1dd3e2a0d8efe81187136ea91a4f149b374",
+      "created_at": "2026-12-28T08:17:29Z",
+      "updated_at": "2026-12-28T08:17:29Z",
+      "expires_at": "2026-12-31T08:17:28Z",
+      "workflow_run": {
+        "id": 52248839195,
+        "repository_id": 1474130737,
+        "head_repository_id": 1474130737,
+        "head_branch": "main",
+        "head_sha": "ccb10e3884f828f659332c286edf215484086bfd"
+      }
+    }
+  ]
+}

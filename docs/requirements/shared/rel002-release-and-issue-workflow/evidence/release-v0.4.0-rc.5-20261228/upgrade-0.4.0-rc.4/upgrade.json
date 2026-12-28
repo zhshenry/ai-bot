@@ -1,0 +1,28 @@
+{
+  "candidate": "ccb10e3884f828f659332c286edf215484086bfd",
+  "verifier": "ccb10e3884f828f659332c286edf215484086bfd",
+  "oldVersion": "0.4.0-rc.4",
+  "version": "0.4.0-rc.5",
+  "allowPrerelease": true,
+  "status": "passed",
+  "checks": [
+    "The old app bundle differs from the accepted new bundle",
+    "Official old release installed and running",
+    "The original installed updater opted in through its native preference API",
+    "The installed client prepared the update and reported an idle workspace",
+    "In-app GitHub updater downloaded the new release",
+    "The in-app updater installed the published app bundle",
+    "An external app launched from the installation directory stayed running across the upgrade",
+    "The updater automatically started the new release",
+    "The isolated post-update process and workspace exited",
+    "The new release reads the original note and ID from the same profile"
+  ],
+  "oldInstallerSha256": "da4d922a2534f89dce3254098a9a63b64cb3c799a6cbb6b1ab7d9d99451ebdce",
+  "oldBundleSha256": "ae1d935a7c1a80dd24378081f56e7a2ec3c3aa44ddd934c4f47e75ec6b16ba29",
+  "installedBundleSha256": "c2b73ddad0ab7b837cf645ec5d72dace918ae916f711c74f5b25a0a1e1201596",
+  "automaticRestart": {
+    "version": "0.4.0-rc.5",
+    "pid": 2896
+  },
+  "cleanupWarning": "Error: Command failed: taskkill /PID 2896 /T /F\nERROR: The process with PID 3612 (child process of PID 3096) could not be terminated.\r\nReason: There is no running instance of the task.\r\r\n"
+}

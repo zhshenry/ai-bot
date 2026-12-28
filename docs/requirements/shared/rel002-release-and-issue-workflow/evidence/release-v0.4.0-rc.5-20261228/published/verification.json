@@ -1,0 +1,44 @@
+{
+  "status": "passed",
+  "tag": "v0.4.0-rc.5",
+  "releaseId": 500599183,
+  "draft": false,
+  "prerelease": true,
+  "verifiedAt": "2026-12-28T09:11:42.748Z",
+  "assets": [
+    {
+      "name": "AI-Bot-0.4.0-rc.5-setup.exe",
+      "size": 249042566,
+      "sha256": "cd909447d982ef01e7bb398bdee11e8d57a8c4690afbd561e4e2fa87a90b244d",
+      "downloaded": true,
+      "file": "D:\\a\\ai-bot\\ai-bot\\release\\downloads\\v0.4.0-rc.5-published\\AI-Bot-0.4.0-rc.5-setup.exe"
+    },
+    {
+      "name": "AI-Bot-0.4.0-rc.5-setup.exe.blockmap",
+      "size": 252931,
+      "sha256": "4a6c2a65b530c7c857929733beab418b134b8a55cb77ff555ba32de7b95a69e8",
+      "downloaded": true,
+      "file": "D:\\a\\ai-bot\\ai-bot\\release\\downloads\\v0.4.0-rc.5-published\\AI-Bot-0.4.0-rc.5-setup.exe.blockmap"
+    },
+    {
+      "name": "latest.yml",
+      "size": 370,
+      "sha256": "533d931688a319bd511b989ec4f0caade0b58689ff407fd565657045bf1fe806",
+      "downloaded": true,
+      "file": "D:\\a\\ai-bot\\ai-bot\\release\\downloads\\v0.4.0-rc.5-published\\latest.yml"
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "size": 274,
+      "sha256": "15bed683900fdd0639bcfc77c93afb043911819b782fe85e9b24eb1f787cd805",
+      "downloaded": true,
+      "file": "D:\\a\\ai-bot\\ai-bot\\release\\downloads\\v0.4.0-rc.5-published\\SHA256SUMS.txt"
+    }
+  ],
+  "updateMetadata": {
+    "version": "0.4.0-rc.5",
+    "installer": "AI-Bot-0.4.0-rc.5-setup.exe",
+    "sha512": "CX/Fyn//b1HKpwqR9fao+5rLVkQ5mmZy2MmtSIe15+sn/2vHW9j/75UZU7lU9sHgkuxMI9uOYHtbbnUfnDKDsg==",
+    "checksumsVerified": true
+  }
+}
