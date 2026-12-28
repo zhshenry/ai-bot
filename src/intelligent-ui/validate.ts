@@ -1,4 +1,4 @@
-import { assert, authorize, validateQuery, type Query, type Aggregate } from "./data.ts";
+import { assert, authorize, validateQuery, type Grant, type Query, type Aggregate } from "./data.ts";
 import type { ChartSpec } from "../../shared/data-surface.ts";
 import type { UiProgram } from "../../shared/intelligent-ui.ts";
 
@@ -11,7 +11,7 @@ type Props = {
   Box: {gap?: number};
   Row: {gap?: number};
   Text: {variant?: "body" | "heading" | "muted"};
-  Metric: {label: string; unit?: string} & ({value: Value} | Aggregate);
+  Metric: {label: string; unit?: string; decimals?: number} & ({value: Value} | Aggregate);
   Select: Choice & {label: string};
   Tabs: Choice & {label?: string};
   Button: {label?: never};
@@ -20,7 +20,7 @@ type Props = {
   RangeBar: {label?: string; start: number; end: number};
   Slider: {label: string; value: number; min: number; max: number; step: number; unit?: string};
   Progress: {label?: string; value: number};
-  Table: Query;
+  Table: Query & {decimals?: Record<string, number>};
 };
 export type View = {[K in keyof Props]: {
   type: K; p: Props[K]; children: (View | string)[]; path: string; slot?: number; bound: boolean;
@@ -28,14 +28,15 @@ export type View = {[K in keyof Props]: {
 export type Control = Extract<View, {type: "Slider" | "Select" | "Tabs" | "Button"}>;
 export type Frame = {state: Value[]; tree: View; controls: Map<string, Control>};
 const attrs: Record<keyof Props, string[]> = {
-  Box: ["gap"], Row: ["gap"], Text: ["variant"], Metric: ["label", "value", "unit", "datasetRef", "filters", "aggregate"],
+  Box: ["gap"], Row: ["gap"], Text: ["variant"], Metric: ["label", "value", "unit", "datasetRef", "filters", "aggregate", "decimals"],
   Slider: ["label", "min", "max", "step", "value", "unit"], Select: ["label", "value", "options"],
-  Progress: ["label", "value"], Table: ["datasetRef", "filters", "sort", "pageSize"],
+  Progress: ["label", "value"], Table: ["datasetRef", "filters", "sort", "pageSize", "decimals"],
   Button: [], Tabs: ["label", "value", "options"], Chart: ["type", "data", "xKey", "yKey", "unit"],
   Diff: ["before", "after"], RangeBar: ["label", "start", "end"],
 };
 const text = (v: unknown) => typeof v === "string" && v.length <= 512;
 const value = (v: unknown) => text(v) || Number.isFinite(v);
+const precision = (v: number) => Number.isInteger(v) && v >= 0 && v <= 6;
 
 export function validateState(state: Value[], program: UiProgram, previous?: Value[]) {
   assert(Array.isArray(state) && state.length === program.slots && state.every((v, i) =>
@@ -53,7 +54,7 @@ export function accepts(node: Control, v: Value) {
 }
 
 export function frame(output: {tree: View; state: Value[]}, program: UiProgram,
-  grant?: UiProgram["binding"], expected?: Value[]): Frame {
+  grant?: Grant, expected?: Value[]): Frame {
   assert(program.version === 1, "版本不兼容");
   if (program.binding) authorize(program.binding, grant);
   const state = validateState(output.state, program, expected);
@@ -62,6 +63,7 @@ export function frame(output: {tree: View; state: Value[]}, program: UiProgram,
   const controls = new Map<string, Control>();
   let hasResult = false;
   let queries = 0;
+  let columns: string[] | undefined;
   function check(node: View | string, depth: number) {
     if (typeof node === "string") return;
     assert(node && typeof node.type === "string" && Object.hasOwn(attrs, node.type) && typeof node.path === "string" &&
@@ -96,7 +98,7 @@ export function frame(output: {tree: View; state: Value[]}, program: UiProgram,
         assert(node.p.gap === undefined || (Number.isFinite(node.p.gap) && node.p.gap >= 0 && node.p.gap <= 64));
         break;
       case "Metric":
-        assert(text(node.p.label));
+        assert(text(node.p.label) && (node.p.decimals === undefined || precision(node.p.decimals)));
         if ("value" in node.p) {
           assert(value(node.p.value) && !("aggregate" in node.p || "datasetRef" in node.p || "filters" in node.p));
         } else {
@@ -105,7 +107,17 @@ export function frame(output: {tree: View; state: Value[]}, program: UiProgram,
         }
         break;
       case "Progress": assert(Number.isFinite(node.p.value) && node.p.value >= 0 && node.p.value <= 1); break;
-      case "Table": assert(++queries <= 6 && program.binding?.ref === 'result'); validateQuery(node.p); break;
+      case "Table": {
+        assert(++queries <= 6 && program.binding?.ref === "result" && grant);
+        validateQuery(node.p);
+        const {decimals} = node.p;
+        if (decimals !== undefined) {
+          const allowed = columns ??= JSON.parse(grant.json).columns;
+          assert(Array.isArray(allowed) && decimals && typeof decimals === "object" && !Array.isArray(decimals) &&
+            Object.entries(decimals).every(([name, digits]) => allowed.includes(name) && precision(digits)));
+        }
+        break;
+      }
       case "Chart": {
         const {type, data, xKey, yKey} = node.p;
         assert(["bar", "line", "pie", "scatter"].includes(type) && text(xKey) && text(yKey) && xKey !== yKey);

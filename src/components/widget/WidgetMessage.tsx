@@ -1,5 +1,6 @@
 
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { readOnlyChart } from "../../intelligent-ui/legacy-chart";
 import { CircleAlert, X } from "lucide-react";
 import { useStore, type Message } from "@/state/store";
 import { usePageOpener } from "@/lib/page-open";
@@ -24,6 +25,7 @@ import { newWidgetSendId, sendWidgetAction, type WidgetSendResult } from "./widg
 const WIDTH: Record<string, string> = { sm: "max-w-[360px]", md: "max-w-[440px]", lg: "max-w-[560px]", full: "max-w-[600px]" };
 const SURFACE = "w-full overflow-hidden rounded-[26px] bg-composer ring-[0.5px] ring-ink/10 transition-opacity";
 const SENT_MS = 1600;
+const InlinePlot = lazy(() => import("../../intelligent-ui/InlinePlot"));
 
 function labelledFields(node: WidgetNode, into = new Set<string>()): Set<string> {
   if (node.type === "Label" && typeof node.fieldName === "string") into.add(node.fieldName);
@@ -38,7 +40,7 @@ function isEmpty(field: WidgetField, values: WidgetValues, other: WidgetOther): 
 }
 
 /** `viewOnly`: shown in a room, where a press would speak for everyone; links and thread jumps still open. */
-export function WidgetMessage({ botId, threadId, message, viewOnly }: { botId: string; threadId?: string; message: Message; viewOnly?: boolean }) {
+export function WidgetMessage({ botId, threadId, message, viewOnly, intelligentUi }: { botId: string; threadId?: string; message: Message; viewOnly?: boolean; intelligentUi?: boolean }) {
   
   const serverCard = (message as { serverCard?: true }).serverCard === true;
   const locale = activeLocale();
@@ -47,6 +49,12 @@ export function WidgetMessage({ botId, threadId, message, viewOnly }: { botId: s
     return message.text
       ? <div data-chat-bubble={"simple"} className={plainBotBubble(true)}>{message.text}</div>
       : null;
+  }
+  if (intelligentUi && !viewOnly && !serverCard && !message.from && !message.automation && !payload.settled) {
+    const plot = readOnlyChart(payload.root);
+    if (plot) return <Suspense fallback={<div role="status">{t("data.loading")}</div>}>
+      <InlinePlot key={payload.rev ?? 0} {...plot}/>
+    </Suspense>;
   }
   // Replacing a widget renumbers node ids, so a new revision remounts the card.
   return <WidgetCard key={payload.rev ?? 0} botId={botId} threadId={threadId} messageId={message.id} payload={payload} viewOnly={viewOnly === true} />;

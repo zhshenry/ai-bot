@@ -1,0 +1,63 @@
+*{box-sizing:border-box}
+:root{--bg:#eceef1;--surface:#fcfcfd;--card:#fff;--soft:#f5f6f8;--rule:#e7e8eb;--line:#dedfe3;--ink:#1b1c20;--sub:#656970;--green:#087954;--mint:#e5f6ed;--blue:#2063cf;--sky:#ecf3ff;--gold:#955407;--sand:#fff4e3;--shadow:0 14px 46px #20293b12,0 2px 8px #20293b0a}
+:root.night{color-scheme:dark;--bg:#141518;--surface:#1f2023;--card:#26272a;--soft:#303136;--rule:#393a40;--line:#42434a;--ink:#f5f5f7;--sub:#b5b8c1;--green:#6edeae;--mint:#1d4237;--blue:#94bfff;--sky:#233857;--gold:#ffc478;--sand:#4a3623;--shadow:0 12px 42px #0002}
+body{margin:0;color:var(--ink);font:14px/1.55 "Segoe UI","PingFang SC","Microsoft YaHei UI","Microsoft Yahei",sans-serif;background:var(--bg);padding:24px 16px 48px}
+.cliModel select{flex:1;min-width:0;max-width:100%;font:inherit;font-size:14px;color:var(--ink);border:0;border-radius:9px;background:color-mix(in srgb,var(--ink) 5%,var(--card));padding:8px 13px;text-overflow:ellipsis;cursor:pointer}
+.cliModel select:hover,.cliModel select:open{background:color-mix(in srgb,var(--ink) 9%,var(--card))}
+.cliModel select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+@supports (appearance:base-select){
+ #cliModel,#cliModel::picker(select){appearance:base-select}
+ #cliModel{justify-content:space-between;align-items:center;gap:9px}
+ #cliModel>button{all:unset;display:block;flex:1;min-width:0;text-align:start}
+ #cliModel selectedcontent{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #cliModel::picker-icon{flex-shrink:0;content:"";width:7px;height:7px;border:solid var(--sub);border-width:0 1.6px 1.6px 0;transform:translateY(-2px) rotate(45deg);margin-inline:3px}
+ #cliModel:open::picker-icon{transform:translateY(2px) rotate(225deg)}
+ #cliModel::picker(select){width:anchor-size(width);position-try-order:normal;min-height:min(170px,40dvh);margin-block:6px;padding:6px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:15px;box-shadow:0 10px 28px #1015291c,0 2px 5px #1015290a}
+ #cliModel optgroup{border-top:1px solid var(--rule);margin-top:6px;padding-top:5px}
+ #cliModel legend{font-size:12px;font-weight:400;color:var(--sub);padding:3px 11px 4px}
+ #cliModel option{white-space:normal;overflow-wrap:anywhere;display:flex;align-items:center;gap:8px;min-height:39px;padding:8px 11px;border-radius:9px;font:inherit;font-weight:400;cursor:pointer}
+ #cliModel option:checked{background:var(--sky);color:var(--blue);font-weight:600}
+ #cliModel option:hover{background:var(--soft)}
+ #cliModel option:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+ #cliModel option::checkmark{content:"";order:1;margin-left:auto;width:6px;height:11px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg);margin-right:4px}
+ #cliModel option span{font-weight:400;color:var(--sub);font-size:13px}
+}
+dialog.loginPreview{padding:0;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:22px;box-shadow:0 16px 54px #0b122225;overflow:auto}
+.loginPreview[open]{display:flex;flex-direction:column}
+.loginPreview button{border:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 8px;min-height:32px;font-size:13px;color:var(--sub);background:none;border-radius:9px;font-weight:500;white-space:nowrap}
+.loginPreview button:hover{background:var(--soft);color:var(--ink)}
+.loginPreview button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.loginPreview h2,.loginPreview p{margin:0}.loginPreview .loginHead strong{font-weight:600}
+.loginPreview svg{display:block;flex:none}
+.loginHead{display:flex;align-items:center;gap:10px;padding:20px 20px 0 24px}
+.loginHead>svg{width:27px;height:27px}
+.loginHead strong{font-size:16px;font-weight:600}
+.loginHead .dismiss{margin-left:auto}
+.loginMain{padding:0 26px;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:safe center;text-align:center;gap:8px;min-height:0}
+.loginMain h2{outline:none;font-size:21px;line-height:1.4;letter-spacing:-.35px;font-weight:600}
+.loginMain p{color:var(--sub);font-size:14px;line-height:1.65}
+.loginMain .go{background:var(--ink);color:var(--card);border-radius:22px;font-size:14px;min-height:39px;padding:0 22px;margin-top:8px}
+.loginMain .go:hover{background:var(--ink);color:var(--card);opacity:.86}
+.loginMain .go:disabled{opacity:.5}
+.loginMain .alt{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:center}
+.loginMain .alt:has(button+button) button+button:before{content:"";position:absolute;left:-4px;height:12px;border-left:1px solid var(--line)}
+.loginMain .alt button{position:relative}
+.loginMain .alt button:first-child{color:var(--blue)}
+.loginMain .loginCode{display:flex;align-items:center;justify-content:center;gap:15px;min-height:59px;padding:5px 12px 5px 21px;background:var(--soft);border-radius:13px;margin-top:4px}
+.loginCode b{font:600 24px/1.2 Consolas,monospace;letter-spacing:2px}
+.loginCode button{background:var(--card);border:1px solid var(--line);border-radius:20px;color:var(--ink);font-size:12px;padding-inline:12px}
+.loginMain .expires{color:var(--sub);font-size:12px;font-variant-numeric:tabular-nums}
+.loginMain .expired{color:var(--gold)}
+.loginPreview .demoBar{display:flex;align-items:center;justify-content:space-between;gap:3px;border-top:1px solid var(--rule);padding:9px 20px;background:var(--soft);color:var(--sub);font-size:12px;flex-wrap:wrap}
+.demoBar div{display:flex;gap:4px}
+.loginPreview .demoBar button{font-size:12px;border-radius:18px;min-height:29px;background:var(--card);border:1px solid var(--line);padding:0 10px}
+.loginPreview .demoBar button:hover{border-color:var(--sub)}
+.loginPicture{color:var(--blue);margin-bottom:4px}
+.loginResult{color:var(--green);margin-bottom:6px}
+@media(max-width:420px){
+ 
+ .loginHead{padding:15px 12px 0 16px}.loginHead strong{font-size:14px}
+ .loginMain{padding:12px}.loginMain h2{font-size:19px}.loginMain p{font-size:13px}
+ .loginMain .loginCode{gap:8px;padding:4px 9px 4px 14px}.loginCode b{font-size:20px}
+ .loginPreview .demoBar{padding:9px 12px;justify-content:center;gap:6px 10px}
+}

@@ -23,10 +23,14 @@ export function RoutineFailureActions({ botId, runId }: { botId: string; runId: 
     try {
       await api("/api/routines/" + routine.id + "/run?retryOf=" + encodeURIComponent(runId) + "&updatedAt=" + routine.updatedAt, { method: "POST" });
       setStep("sent");
-    } catch {
-      setStep("error");
+    } catch (error) {
+      if (error && typeof error === "object" && "body" in error && (error.body as { reviewRoutine?: string })?.reviewRoutine === routine.id) {
+        submitting.current = false;
+        setStep("idle");
+      } else setStep("error");
     }
   };
+  if (routine.authorizationRequest) return null;
   const button = "inline-flex min-h-8 items-center gap-1.5 rounded-full px-2.5 font-medium hover:bg-inset focus-visible:outline-accent";
   return <div className="mt-1 space-y-2 border-t border-ink/10 pt-2 text-[13px]">
     {step === "idle" && <div className="flex flex-wrap items-center gap-1">

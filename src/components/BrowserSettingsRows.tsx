@@ -135,6 +135,12 @@ export function BrowserProxyRow() {
 /** browserEngine.engine: the bots' browsers run on AI Bot's own Chrome driver instead of agent-browser. */
 export function NewBrowserSettings() {
   const state = useStoreSelector((s) => ({ config: s.config }), sameFields);
+  const affected = useStoreSelector(s => (s.bots ?? []).filter(bot => bot.browser !== false &&
+    !s.config?.browserProfiles?.some(p => p.id === bot.browserProfile && p.browser === "chrome")).map(bot => {
+      const profile = s.config?.browserProfiles?.find(p => p.id === bot.browserProfile);
+      return profile ? `${bot.name} (${profile.name})` : bot.name;
+    }).join(" · "));
+  const [pending, setPending] = useState<"agent-browser" | "chrome" | null>(null);
   const on = state.config?.browserEngine?.engine === "chrome";
   const locked = state.config?.browserEngine?.enhancedWebBlocked === true;
   const enabled = on && !locked && state.config?.browserEngine?.enhancedWeb !== false;
@@ -148,14 +154,26 @@ export function NewBrowserSettings() {
           checked={on}
           aria-label={t("settings.experimental.newBrowserAria")}
           disabled={saving}
-          onClick={() => void save({ browserEngine: { engine: on ? "agent-browser" : "chrome" } })}
+          onClick={() => setPending(on ? "agent-browser" : "chrome")}
           className="disabled:cursor-wait disabled:opacity-50"
         />
       </SettingRow>
+      {pending && <div className="rounded-xl bg-inset px-4 py-3 text-[13px]" role="group" aria-label={t("settings.experimental.newBrowser")}>
+        <p className="font-medium">{on ? "Chrome → agent-browser" : "agent-browser → Chrome"}</p>
+        <p>{t("settings.experimental.newBrowserDetail")}</p>
+        {affected && <p className="mt-1 max-h-24 overflow-auto break-words text-ink-secondary">{affected}</p>}
+        <div className="mt-2 flex justify-end gap-2">
+          <button type="button" className="rounded-lg px-3 py-1.5 hover:bg-control" onClick={() => setPending(null)}>{t("common.cancel")}</button>
+          <button type="button" data-confirm-engine className="rounded-lg bg-accent px-3 py-1.5 text-white" disabled={saving || on === (pending === "chrome")} onClick={() => {
+            setPending(null);
+            void save({ browserEngine: { engine: pending } });
+          }}>{t("common.save")}</button>
+        </div>
+      </div>}
       <SettingRow title={t("settings.experimental.enhancedWeb")} tag={t("settings.early.tag")}
         subtitle={locked ? t("settings.experimental.enhancedWebBlocked") : !on ? t("settings.experimental.enhancedWebRequiresChrome") : t("settings.experimental.enhancedWebDetail")}>
         <Switch checked={enabled} aria-label={t("settings.experimental.enhancedWeb")}
-          disabled={saving || !on || locked}
+          disabled={saving || !!pending || !on || locked}
           onClick={() => void save({ browserEngine: { enhancedWeb: !enabled } })}
         />
       </SettingRow>

@@ -62,6 +62,7 @@ export interface ConfigRouteDeps {
   closeBrowser(session: string, spec: { command: string; env: Record<string, string> }): Promise<boolean>;
   /** After browserEngine.engine changed: closes the viewers and the browsers the other engine ran. */
   browserEngineSwitched(): void;
+  prepareBrowserSwitch?(next: "chrome" | "agent-browser"): Promise<{ commit(): void; rollback(): Promise<void> }>;
   decider: Pick<Decider, "testKey">;
   sharedComputers: Pick<SharedComputers, "close">;
   sharedComputerControl: Pick<SharedComputerControl, "close">;
@@ -489,7 +490,9 @@ export function createConfigRoutes(deps: ConfigRouteDeps): RouteHandler {
         const switching = store.bots.find((bot) => bot.busy && bot.browserProfile && browserChoiceChanged.includes(bot.browserProfile));
         if (switching) return json(res, 409, { error: `stop ${switching.name}'s turn before changing its browser` });
       }
-      const browsing = switchingBrowserEngine ? store.bots.find((bot) => bot.busy && bot.browser !== false) : undefined;
+      const busyBrowser = () => store.bots.find(bot => bot.busy && bot.browser !== false
+        && !cfg.browserProfiles?.some(profile => profile.id === bot.browserProfile && profile.browser === "chrome"));
+      const browsing = switchingBrowserEngine ? busyBrowser() : undefined;
       if (browsing) return json(res, 409, { error: `stop ${browsing.name}'s turn before switching the browser` });
       // Observed again after the awaits: catches an operation that already held a claim.
       for (const provider of transitioningProviders) {
@@ -534,12 +537,34 @@ export function createConfigRoutes(deps: ConfigRouteDeps): RouteHandler {
         ? vpsAliasLeftBehindNotice(nextVpsAlias ? "Saved" : "Removed", vpsLeftOn, vpsEnvironmentFilter(), `label=${vps.VPS_MANAGED_LABEL}=1`)
         : null;
       const enginesBefore = engineLaunches(providerConfigs());
+      let prepared: Awaited<ReturnType<NonNullable<ConfigRouteDeps["prepareBrowserSwitch"]>>> | undefined;
+      if (switchingBrowserEngine && deps.prepareBrowserSwitch) {
+        if (Object.keys(patch).some(key => key !== "browserEngine") || Object.keys(patch.browserEngine!).some(key => key !== "engine")) {
+          for (const request of browserCleanupRequests) browserCleanup.abort(request);
+          return json(res, 409, { error: "请单独修改控制引擎。" });
+        }
+        const original = cfg.browserEngine;
+        const profiles = cfg.browserProfiles;
+        try {
+          prepared = await deps.prepareBrowserSwitch(patch.browserEngine!.engine!);
+          if (cfg.browserEngine !== original || cfg.browserProfiles !== profiles || busyBrowser()) {
+            await prepared.rollback();
+            return json(res, 409, { error: "浏览器正在使用或配置已更新，请稍后再切换。" });
+          }
+        }
+        catch (error) { return json(res, 409, { error: error instanceof Error ? error.message : "浏览器暂时无法切换。" }); }
+      }
       const localVmModeChanged = changingLocalVmMode ? localVmModeChanging() : null;
       try {
         if (patch.live) patch.live = liveSavePatch(cfg.live, patch.live);
         if (changingVoiceProvider) store.clearVoiceSelections();
         saveConfig(patch);
         configWriteCommitted = true;
+        if (prepared) {
+          cfg.browserEngine = { ...cfg.browserEngine, ...patch.browserEngine };
+          prepared.commit();
+          browserEngineSwitched();
+        }
         savedVpsNotice = vpsNotice;
         syncCredentialEnv(patch);
         Object.assign(cfg, loadConfig());
@@ -551,6 +576,11 @@ export function createConfigRoutes(deps: ConfigRouteDeps): RouteHandler {
           }
         } else {
           for (const request of browserCleanupRequests) browserCleanup.abort(request);
+          if (prepared) {
+            try { await prepared.rollback(); }
+            catch (recovery) { return json(res, 500, { error: recovery instanceof Error ? recovery.message : "设置保存失败，请核对原浏览器。" }); }
+            return json(res, 500, { error: "浏览器设置保存失败，已保留原设置。未重新执行任务。" });
+          }
         }
         throw error;
       }
@@ -571,7 +601,7 @@ export function createConfigRoutes(deps: ConfigRouteDeps): RouteHandler {
         sharedComputerControl.close();
       }
       if (disablingBuiltInBrowser) browserLive.closeAll();
-      if (switchingBrowserEngine) browserEngineSwitched();
+      if (switchingBrowserEngine && !prepared) browserEngineSwitched();
       for (const request of browserCleanupRequests) {
         if (request.kind === "profile") browserLive.closeForSession(browserSessionId("", request.partitionId));
       }

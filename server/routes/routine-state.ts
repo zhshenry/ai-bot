@@ -41,6 +41,17 @@ export function createRoutineStateRoutes(manager: RoutineManager, visible: (rout
         if (manager.listRuns().some(run => run.routineId === match[1] && ["queued", "running", "waiting"].includes(run.status))) {
           return json(res, 409, { error: "The task is active." });
         }
+        if ("requestId" in body || "decision" in body) {
+          if (method !== "POST" || !("requestId" in body) || typeof body.requestId !== "string" || !("decision" in body)
+            || body.decision !== "always" && body.decision !== "once" && body.decision !== "cancel") {
+            return json(res, 400, { error: "Invalid task authorization response." });
+          }
+          const answer = manager.answerAuthorization(routine.id, body.requestId, body.decision);
+          if (!answer) {
+            return json(res, 409, { error: "Review the current task before confirming." });
+          }
+          return json(res, 200, { authorized: authors.authored(routine.id, routine), expired: answer.expired });
+        }
         if (method === "PATCH") {
           const pending = manager.upgrade?.status(routine, manager);
           if (!pending?.approval || pending.progress) return json(res, 409, { error: "Review this task's upgrade first." });

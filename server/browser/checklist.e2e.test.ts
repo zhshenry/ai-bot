@@ -135,6 +135,28 @@ suite("the bots' browser service on real Chrome", () => {
     expect(await real.read<string>(target, "document.cookie")).toContain("sid=kept");
   }, hostTimeout(90_000));
 
+  it("lists and signs out only the selected live profile, including its session backup", async () => {
+    const one = bot("shared"), two = bot();
+    const url = fx.route("/sites", { body: "<p>signed in</p>", headers: { "set-cookie": "sid=private; Path=/" } });
+    for (const target of [one, two]) await real.call(target, "agent_browser_open", { url });
+    const site = new URL(url).hostname;
+    await real.read(one, "(localStorage.setItem('fixture','yes'),sessionStorage.setItem('fixture','yes'),true)");
+    const sites = (target: BrowserTarget, value?: string, valid = true) => real.service.signedInSites(target, value, () => valid);
+    const before = await sites(one);
+    expect(before.sites).toContainEqual({ site, cookies: 1, storage: 1 });
+    expect(JSON.stringify(before)).not.toContain("private");
+    await expect(sites(one, site, false)).rejects.toThrow();
+    await expect(sites(one, "other.invalid")).rejects.toThrow();
+    expect((await sites(one, site)).sites).toEqual([]);
+    expect((await sites(two)).sites).toHaveLength(1);
+    await real.service.close(one.session);
+    await expect(sites(one)).rejects.toThrow();
+    await real.call(one, "agent_browser_open", { url: page("/signed-out", "<p>out</p>") });
+    expect(await real.read<string>(one, "document.cookie")).not.toContain("sid=private");
+    await real.service.close(one.session);
+    await real.service.close(two.session);
+  }, hostTimeout(90_000));
+
   it("restores a session-only login after a fresh start, then keeps a sign-out", async () => {
     const target = bot();
     const url = fx.route("/session", { body: "<p>signed in</p>", headers: { "set-cookie": "session=kept; Path=/" } });

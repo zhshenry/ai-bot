@@ -10,6 +10,11 @@ it("treats entries that differ only in hidden as the same engine", () => {
   expect(sameEngineEntry(entry({ hidden: true }), entry())).toBe(true);
 });
 
+it("keeps the loaded Codex catalog when the delegated task preference changes", () => {
+  const codex = { driver: "codex", cliConnected: true };
+  expect(keepsLoadedEngine("codex", { codex }, codex, { ...codex, cliTaskModel: "picked" })).toBe(true);
+});
+
 it.each([
   ["displayName", { displayName: "Other" }],
   ["config.cli", { config: { cli: "/bin/other" } }],

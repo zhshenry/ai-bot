@@ -15,6 +15,31 @@ function render(value:string, request = "继续核对") {
 }
 
 describe("browser work in Pi",()=>{
+  it("collapses consecutive identical tool statuses and keeps the final answer", () => {
+    const reply = piVisibleReply("检查群消息", true);
+    for (const [tool, expected] of [[true, "无变化。"], [true, ""], [false, "无变化。"]] as const) {
+      const message = {content:[{type:"text", text:"无变化。"}, ...(tool ? [{type:"toolCall"}] : [])]} as AssistantMessage;
+      expect(reply.push("无变化。") + reply.finish(message).delta).toBe(expected);
+    }
+  });
+  it.each(["Unchanged. Continue. 没动。继续。", "没动。继续。", "空群。继续。", "Continue: 123456789, 987654321",
+    "All 20 checked. Now report.", "No updates. Moving on.", "Next conversation.", "Continue."])("holds split control notes until a tool is known: %s", note => {
+    expect(render(note)).toEqual(["", "", ""]);
+    expect(render(note, "逐字返回 " + note)).toEqual([note, note, note]);
+    expect(render(note, "翻译上面那段英文")).toEqual([note, note, note]);
+  });
+  it("keeps substantive results, requests, ordinary answers and the tool call itself", () => {
+    for (const text of ["No updates. Please confirm access.", "没动。继续检查需要你批准。", "Unchanged. Continue reading the next paragraph."]) {
+      expect(render(text)).toEqual([text, text, text]);
+    }
+    const reply = piVisibleReply("查看最近的消息", true);
+    const answer = "All 20 checked. Now report.\n有两条需要你确认。";
+    const m = {content:[{type:"text",text:answer}], stopReason:"stop"} as AssistantMessage;
+    expect(reply.push(answer) + reply.finish(m).delta).toBe("有两条需要你确认。");
+    expect(m.content).toEqual([{type:"text",text:"有两条需要你确认。"}]);
+    const plain = "No updates.";
+    expect(reply.push(plain) + reply.finish({content:[{type:"text",text:plain}],stopReason:"stop"} as AssistantMessage).delta).toBe(plain);
+  });
   it.each([
     "点击又被拦。之前这个按钮点击是成功的。可能因为隐藏 Tab 有多个同文本按钮。再试带 field 参数。也可以试 human: true。如果失败，试 snapshot inspect。",
     "The click was blocked again. Let me try the CSS selector. If that fails, try human: true.",

@@ -487,7 +487,7 @@ export function SidebarProfileMenu({ iconOnly = false, rail = false, circle = fa
 
   const items = profileMenuItems({
     highlights: replay ? {
-      key: "highlights", label: t("highlights.title"), icon: <Sparkles size={16} />, value: replay.version,
+      key: "highlights", label: t("highlights.title"), icon: <Sparkles size={16} />,
       onSelect: () => setReplaying(true),
     } : null,
     update: update?.item ?? null,

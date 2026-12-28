@@ -784,7 +784,8 @@ describe("agents-proxy MCP surface", () => {
     const list = await rpc("tools/list");
     const create = list.result.tools.find((t: { name: string }) => t.name === "trigger");
     expect(create.inputSchema.required).toEqual(["action"]);
-    expect(create.inputSchema.properties.action.enum).toEqual(["create", "update", "pause", "resume", "batch"]);
+    expect(create.inputSchema.properties.action.enum).toEqual(["create", "update", "pause", "resume", "retry", "batch"]);
+    expect(create.description).toContain("Retry by name or quoted failure only");
     expect(Object.keys(create.inputSchema.properties)).not.toContain("changes");
     expect(create.inputSchema.properties.when.enum).toEqual(["schedule", "webhook", "limit_reset"]);
     expect(create.inputSchema.properties.repeat.enum).toEqual(["once", "every_reset"]);

@@ -16,7 +16,9 @@ const owner = vi.hoisted(() => ({ value: true as boolean | null }));
 vi.mock("@/lib/use-owner-or-admin", () => ({ useOwnerOrAdmin: () => owner.value }));
 vi.mock("@/state/store", () => ({
   api: fixture.api,
-  useStore: () => ({ state: { config: fixture.config }, dispatch: fixture.dispatch }),
+  useStore: () => ({ state: { config: fixture.config, bots: [
+    { name: "Scout" }, { name: "Guest Bot", browser: false }, { name: "Personal Bot", browserProfile: "my-chrome" },
+  ] }, dispatch: fixture.dispatch }),
 }));
 
 let host: HTMLDivElement;
@@ -46,11 +48,33 @@ describe("New browser setting", () => {
     expect(toggle().getAttribute("aria-checked")).toBe("false");
   });
 
+  it("cancels a switch without saving or changing the active engine and enhancement preference", () => {
+    fixture.config = { browserEngine: { kind: "engine", engine: "chrome", enhancedWeb: true }, browserProfiles: [{ id: "my-chrome", browser: "chrome" }] };
+    render();
+    const enhanced = host.querySelectorAll<HTMLButtonElement>('button[role="switch"]')[1];
+    expect(enhanced.getAttribute("aria-checked")).toBe("true");
+    flushSync(() => toggle().click());
+    expect(enhanced.disabled).toBe(true);
+    const confirmation = host.querySelector("[data-confirm-engine]")!.closest('[role="group"]')!;
+    expect(confirmation.textContent).toContain("Chrome → agent-browser");
+    expect(confirmation.textContent).toContain("Scout");
+    expect(confirmation.textContent).not.toMatch(/Guest Bot|Personal Bot/);
+    const cancel = [...host.querySelectorAll("button")].find((button) => button.textContent === "Cancel")!;
+    flushSync(() => cancel.click());
+    expect(host.querySelector("[data-confirm-engine]")).toBeNull();
+    expect(fixture.api).not.toHaveBeenCalled();
+    expect(toggle().getAttribute("aria-checked")).toBe("true");
+    expect(enhanced.disabled).toBe(false);
+    expect(enhanced.getAttribute("aria-checked")).toBe("true");
+  });
+
   it("turns the new browser on as browserEngine.engine and shows the server's answer", async () => {
     const saved = { browserEngine: { kind: "engine", engine: "chrome" } };
     fixture.api.mockResolvedValue(saved);
     render();
     flushSync(() => toggle().click());
+    expect(fixture.api).not.toHaveBeenCalled();
+    flushSync(() => host.querySelector<HTMLButtonElement>("[data-confirm-engine]")!.click());
     await vi.waitFor(() => expect(fixture.dispatch).toHaveBeenCalledWith({ type: "configStatus", config: saved }));
     expect(fixture.api).toHaveBeenCalledExactlyOnceWith("/api/config", {
       method: "PATCH",
@@ -65,6 +89,8 @@ describe("New browser setting", () => {
     fixture.api.mockRejectedValue(new Error("stop Scout's turn before switching the browser"));
     render();
     flushSync(() => toggle().click());
+    expect(fixture.api).not.toHaveBeenCalled();
+    flushSync(() => host.querySelector<HTMLButtonElement>("[data-confirm-engine]")!.click());
     await vi.waitFor(() => expect(host.querySelector('[role="alert"]')?.textContent).toBe("stop Scout's turn before switching the browser"));
     expect(fixture.api).toHaveBeenCalledExactlyOnceWith("/api/config", {
       method: "PATCH",

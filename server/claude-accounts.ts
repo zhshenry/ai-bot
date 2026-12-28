@@ -20,6 +20,7 @@ export const instanceSettingsSchema = z.object({
   tools: z.boolean().optional(),
   hidden: z.boolean().optional(),
   cliConnected: z.boolean().optional(),
+  cliTaskModel: z.string().regex(/^[\w][\w./:+-]{0,199}$/).nullable().optional(),
   /** null goes back to the server's default wait. */
   replyWaitMinutes: z.number().int().min(1).max(60).nullable().optional(),
   /** An added OpenAI-compatible server's model IDs; [] goes back to its /models list. */
@@ -29,7 +30,7 @@ export const instanceSettingsSchema = z.object({
   /** Its new API key; omitted keeps the saved one, unless the URL's host changes. */
   apiKey: addEndpointSchema.shape.key.optional(),
 }).strict().refine((value) => Object.keys(value).length > 0, "No settings supplied")
-  .refine((value) => value.cliConnected === undefined || Object.keys(value).length === 1, "Change the CLI connection separately from its settings");
+  .refine((value) => value.cliConnected === undefined && value.cliTaskModel === undefined || Object.keys(value).length === 1, "Change the CLI connection separately from its settings");
 
 function rawConfig(entry: InstanceConfig): Record<string, unknown> {
   return entry.config && typeof entry.config === "object" && !Array.isArray(entry.config)

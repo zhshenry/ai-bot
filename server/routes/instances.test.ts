@@ -21,6 +21,17 @@ afterEach(async () => {
   await Promise.all(servers.splice(0).map((server) => new Promise((done) => server.close(done))));
 });
 
+it("checks only native Codex status on the local owner's computer", async () => {
+  const request = (base: string, headers = {}) => fetch(base + "/api/instances/codex/native-status", {
+    method: "POST", headers: { "content-type": "application/json", ...headers }, body: "{}",
+  });
+  const { base } = await serve();
+  expect((await request(base)).status).toBe(409);
+  expect((await request(base, { "x-forwarded-for": "192.0.2.10" })).status).toBe(403);
+  expect((await request((await serve({ hostedModels: true })).base)).status).toBe(403);
+  expect((await request((await serve({}, { kind: "loopback", scopes: ["client"], trust: "service" })).base)).status).toBe(403);
+});
+
 it("limits status plugin setup to local owners, connected native instances and fixed actions", async () => {
   const route = "/api/instances/codex-desktop/status-plugin";
   const request = (base: string, body: object, headers = {}) => fetch(base + route, {
@@ -266,6 +277,33 @@ describe("explicit CLI application connections", () => {
     const patch = (body: unknown) => fetch(`${base}/api/instances/claude`, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
     return { cfg, patch, base, registry, driver: fake.driver, writes: () => writes };
   }
+
+  it("persists only available models on connected native Codex and allows returning to CLI defaults", async () => {
+    const cfg = { instances: { codex: { driver: "codex", config: { cli: "fixture-cli" } } } } as AppConfig;
+    const fake = makeFakeDriver({ kind: "codex", answer: { state: "available", version: "fixture-1" } });
+    const registry = new ProviderRegistry([fake.driver], { configuredApps: () => cfg.instances! });
+    await registry.load(cfg.instances!);
+    Object.assign(registry.get("codex")!, { nativeConfig: () => ({ directory: "fixture-config", directoryExists: true, state: "detected" }) });
+    const { base } = await serve({ cfg, registry, describeInstances: () => registry.describe(),
+      persistProviderInstance: async (_id, instances) => { cfg.instances = instances; } });
+    const patch = (body: unknown) => fetch(`${base}/api/instances/codex`, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    expect((await patch({ cliTaskModel: "codex-1" })).status).toBe(409);
+    expect((await patch({ cliConnected: true })).status).toBe(200);
+    expect((await patch({ cliTaskModel: "unknown" })).status).toBe(400);
+    expect((await patch({ cliTaskModel: "codex-1", cli: "other" })).status).toBe(400);
+    expect(cfg.instances!.codex.cliTaskModel).toBeUndefined();
+    expect((await patch({ cliTaskModel: "codex-1" })).status).toBe(200);
+    expect(cfg.instances!.codex.cliTaskModel).toBe("codex-1");
+    expect(await registry.describe()).toEqual(expect.arrayContaining([expect.objectContaining({ nativeConfig: expect.objectContaining({ taskModel: "codex-1" }) })]));
+    cfg.instances!.codex.environment = { OPENAI_API_KEY: "fixture-changed" };
+    const codex = (await registry.describe()).find(item => item.instanceId === "codex")!;
+    const changed = "nativeConfig" in codex ? codex.nativeConfig : undefined;
+    expect(changed?.taskModelNeedsReview).toBe(true);
+    expect(changed?.taskModel).toBeUndefined();
+    expect(cfg.instances!.codex.cliTaskModel).toBe("codex-1");
+    expect((await patch({ cliTaskModel: null })).status).toBe(200);
+    expect(cfg.instances!.codex.cliTaskModel).toBeUndefined();
+  });
 
   it("saves explicit connections and exposes the saved flag without replacing CLI settings", async () => {
     const { cfg, patch, writes } = await cliConnection();

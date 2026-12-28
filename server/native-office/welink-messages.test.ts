@@ -1,6 +1,8 @@
 import { expect, test, vi } from "vitest";
+import { oldAdapter, useQueryFixture } from "../testing/welink-query.ts";
+import { WelinkReadBudget } from "../drivers/welink-read-budget.ts";
 import { WelinkCardPages } from "./welink-card-pages.ts";
-import { callWelink } from "./tools.ts";
+import { callWelink, welinkHelp, welinkTools } from "./tools.ts";
 import { WelinkMessages, WELINK_MESSAGE_OPTIONS } from "./welink-messages.ts";
 import { parseWelinkMessages } from "./welink-message-data.ts";
 
@@ -39,6 +41,35 @@ function fixture(count = 45) {
   const reader = new WelinkMessages({ read, check, account: "owner" }, () => now);
   return { data, read, check, reader, call: (messages?: Record<string, unknown>, command = base) => reader.call({ ...command, ...(messages ? { messages } : {}) }, signal()), advance: () => { now += 11 * 60_000; }, changeAccount: () => { accountChanged = true; }, stall: () => { stall = true; } };
 }
+
+test("only upgraded readers advertise targets on the existing command", context => {
+  context.onTestFinished(useQueryFixture(oldAdapter, "1.0.0"));
+  const old = welinkTools();
+  expect(JSON.stringify([old, welinkHelp()])).not.toContain("targets");
+  useQueryFixture();
+  const tools = welinkTools();
+  expect(tools.map(tool => tool.name)).toEqual(old.map(tool => tool.name));
+  expect(JSON.stringify([tools, welinkHelp()])).not.toContain("check-conversations");
+  expect(tools.find(tool => tool.name === "WELINK_READ")?.inputSchema).toMatchObject({
+    properties: { messages: { properties: { targets: { maxItems: 20 }, mode: { enum: ["latest", "history", "incremental"] } } } },
+  });
+});
+
+test("a dated batch counts filtered pages against its native page limit", async context => {
+  context.onTestFinished(useQueryFixture());
+  const readRange = async (count: number) => {
+    const f = fixture(count);
+    const result = await new WelinkReadBudget().run("account", "WELINK_READ", {
+      service: "im", subcommand: base.subcommand,
+      messages: { targets: ["user:peer"], mode: "history", start: new Date(epoch).toISOString(), end: new Date(epoch + 5000).toISOString() },
+    }, signal(), async args => ({ ok: true, text: JSON.stringify(await f.reader.call(args)) }));
+    return { result: JSON.parse(result.text), calls: f.read.mock.calls.length };
+  };
+  expect(await readRange(45)).toMatchObject({ calls: 8, result: { coverage: { complete: false, reason: "page-limit" } } });
+  const short = await readRange(9);
+  expect(short.result.coverage.complete).toBe(true);
+  expect(short.result.chats[0].items.map((item: { preview: string }) => item.preview)).toEqual([4, 3, 2, 1, 0].map(i => "Message " + i));
+}, 15_000);
 
 test("card pagination rechecks access, turn, account and expiry and rejects forward queries", async () => {
   const pages = new WelinkCardPages(), f = fixture();
@@ -202,6 +233,22 @@ test("concurrent native continuations share one fetch and preserve the observed 
 test("new connections cannot mistake a recycled internal handle for an old cursor", async () => {
   const one = fixture(), two = fixture(); const first = await one.call(); await two.call();
   await expect(two.call({ cursor: first.nextCursor })).rejects.toThrow("expired");
+});
+
+test("corrects only unambiguous count flags and rejects ambiguous queries before any read", async context => {
+  context.onTestFinished(useQueryFixture());
+  const calls: string[][] = [];
+  const client = new WelinkMessages({ check: async () => {}, read: async command => {
+    calls.push(command.args);
+    return { partial: false, output: JSON.stringify(command.subcommand === "query-history-message" ? { chatInfo: [], hasMore: false } : { data: { conversation_info: [] } }) };
+  } });
+  const recent = { service: "im", subcommand: "query-recent-conversation" };
+  await client.call({ ...recent, args: ["--query-count=20"] });
+  await client.call({ ...base, args: [...base.args, "--count", "5"] });
+  for (const args of [["--count", "2", "--query-count=3"], ["--count=1e1"], ["--count"], ["--count=0"], ["--count=2", "--count=2"], base.args]) {
+    await expect(client.call({ ...recent, args })).rejects.toMatchObject({ code: "invalid_arguments", message: expect.stringContaining("--count") });
+  }
+  expect(calls).toEqual([["--count", "20"], [...base.args, "--query-count", "5"]]);
 });
 
 test("recent conversations remain a bounded list and do not claim all history was read", async () => {

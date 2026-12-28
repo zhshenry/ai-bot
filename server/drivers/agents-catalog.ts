@@ -4,7 +4,7 @@ import { EMAIL_CREDENTIAL } from "../../shared/email.ts";
 import { OPTIONS_CARD_LIMITS, WATCHER_OPTIONS_CARD_BOT_ID } from "../../shared/options-card.ts";
 import { FILE_MAX_BYTES, limitMegabytes } from "../../shared/upload-limits.ts";
 import { agentToolAnnotations } from "../agent-tool-policy.ts";
-import { CHAT_CARD_TOOL_DEFINITIONS } from "./agents-chat-card-tools.ts";
+import { CHAT_CARD_TOOL_DEFINITIONS, INTERACTIVE_CARD_DESCRIPTIONS } from "./agents-chat-card-tools.ts";
 
 import { HELPER_TOOL_DEFINITIONS } from "./agents-helper-tools.ts";
 import { WHAT_CHANGED_TOOL_DEFINITION } from "./agents-what-changed-tool.ts";
@@ -634,12 +634,12 @@ const TOOL_DEFINITIONS = [
   {
     name: "trigger",
     description:
-      "Create or change only explicitly requested tasks after trigger_info. Merge edits; respect approvals. Update, pause or resume routines. Use task state for progress and deduplication. Reuse matching WorkBuddy, Qoder CN or TRAE CN check-in schedules. Confirm new grants. Use one schedule per app; never give one app another app's grant. Local related schedules: ALWAYS group create/update calls in action=batch items, with app_action for check-ins. Wait for results. Get time/IDs via trigger_info. Use check_back for follow-ups. Keep webhook URLs private. Delete only on request via delete_trigger.",
+      "Create, change or retry only explicitly requested tasks after trigger_info. Merge edits; respect approvals. Update, pause or resume routines. Retry by name or quoted failure only. Use task state for progress and deduplication. Reuse matching WorkBuddy, Qoder CN or TRAE CN check-in schedules. Confirm new grants. Use one schedule per app; never give one app another app's grant. Local related schedules: ALWAYS group create/update calls in action=batch items, with app_action for check-ins. Wait for results. Time/IDs via trigger_info. Use check_back for follow-ups. Keep webhook URLs private. Delete only on request via delete_trigger.",
     inputSchema: {
       type: "object",
       additionalProperties: false,
       properties: {
-        action: { type: "string", enum: ["create", "update", "pause", "resume", "batch"] },
+        action: { type: "string", enum: ["create", "update", "pause", "resume", "retry", "batch"] },
         trigger_id: { type: "string", description: "Not for create: from trigger_info." },
         when: { type: "string", enum: ["schedule", "webhook", "limit_reset"] },
         ...TRIGGER_FIELDS_SCHEMA,
@@ -852,7 +852,11 @@ export function availableTools(profile: CatalogProfile) {
         ? { ...tool, inputSchema: { ...tool.inputSchema, properties: { surface: NO_LOCAL_VM_SURFACE } } }
         : tool)
       : tools;
-  return placed.map((tool) => ({ ...tool, inputSchema: advertisedSchema(tool.inputSchema, tool.description) }));
+  return placed.map((tool) => ({
+    ...tool,
+    description: profile.intelligentUi ? INTERACTIVE_CARD_DESCRIPTIONS.get(tool.name) ?? tool.description : tool.description,
+    inputSchema: advertisedSchema(tool.inputSchema, tool.description),
+  }));
 }
 
 const FULL_INPUT_SCHEMAS = new Map<string, unknown>([...TOOL_DEFINITIONS, ...AI_BOT_TOOL_DEFINITIONS].map((tool) => [tool.name, tool.inputSchema]));

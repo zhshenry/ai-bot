@@ -7,6 +7,7 @@ import { buildConnector, signCatalog } from "../../scripts/release/connector-pac
 import { readSource } from "../../scripts/release/connector-publish.ts";
 import { codexAdapter } from "../codex-adapter.ts";
 import { localConnectorGuard } from "../desktop-apps/connector.ts";
+import { PublicConnectorStore } from "./store.ts";
 import { ConnectorHost } from "./host.ts";
 import { activeConnector, switchConnector } from "./runtime.ts";
 
@@ -17,6 +18,36 @@ afterEach(() => {
   for (const id of ids) switchConnector(id, undefined);
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
+});
+
+it.each(ids)("selects compatible %s packages and preserves the existing connection across host versions", async id => {
+  const dir = mkdtempSync(join(tmpdir(), "codex-compat-"));
+  onTestFinished(() => rmSync(dir, { recursive: true, force: true }));
+  const { privateKey, publicKey } = generateKeyPairSync("ed25519");
+  const source = { keyId: "fixture", hostVersion: "0.4.0", base: "https://fixture.invalid/", key: publicKey, platform: "win32-x64" };
+  const folder = id === "codex" ? "cli" : "desktop";
+  const { files, changes } = readSource(join("connector-sources/apps/codex/connectors", folder), id);
+  const previous = buildConnector(files, changes, privateKey);
+  Object.assign(files["manifest.json"], { version: "2.0.0", minHost: "0.5.0" });
+  const next = buildConnector(files, changes, privateKey);
+  const signed = signCatalog({ source: "public", keyId: source.keyId, sequence: 1, revoked: [], entries: [next.item],
+    versions: [previous.item], issuedAt: Date.now() - 1000, expiresAt: Date.now() + 60000 }, privateKey);
+  vi.stubEnv("NO_PROXY", "fixture.invalid");
+  vi.stubGlobal("fetch", async (url: URL) => {
+    const pkg = [previous, next].find(item => url.href === source.base + item.path);
+    if (!pkg) throw Error("Unexpected request");
+    return new Response(new Uint8Array(pkg.bytes));
+  });
+  const older = new PublicConnectorStore(dir, source, id);
+  older.acceptCatalog(signed);
+  expect(older.offer()?.manifest.version).toBe(previous.item.manifest.version);
+  await older.install(older.prepare().token, AbortSignal.timeout(5000));
+  const newer = new PublicConnectorStore(dir, { ...source, hostVersion: "0.5.0" }, id);
+  expect(newer.status()).toMatchObject({ version: previous.item.manifest.version, enabled: true });
+  expect(newer.offer()?.manifest.version).toBe("2.0.0");
+  expect(() => newer.prepare(false, "0.0.1")).toThrow();
+  await newer.install(newer.prepare(false, previous.item.manifest.version).token, AbortSignal.timeout(5000));
+  expect(newer.status()).toMatchObject({ version: "2.0.0", enabled: true });
 });
 
 it.each(ids)("updates only the signed %s mapping after a title rename", async id => {

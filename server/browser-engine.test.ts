@@ -23,6 +23,7 @@ import {
   browserDaemonFile,
   browserRestoreKey,
   browserSessionId,
+  startBrowserSession,
   clearBrowserSessionState,
   closeBrowserSession,
   ensureChrome,
@@ -549,6 +550,18 @@ describe("restoring exactly one browser profile", () => {
     vi.mocked(spawn).mockImplementation((_binary, args) => lifecycleChild(args));
     return { directory, options: { env: { HOME: home, USERPROFILE: home } } };
   }
+
+  it("initializes and checks the managed config before opening a fresh switch probe", async () => {
+    const { directory, options } = fixture();
+    const config = join(directory, "..", "aibot-managed-config.json");
+    const env = { ...options.env, AGENT_BROWSER_SESSION: "probe" };
+    expect(await startBrowserSession("fixture-browser", env)).toBe(true);
+    expect(vi.mocked(spawn).mock.calls[0][2]?.env?.AGENT_BROWSER_CONFIG).toBe(config);
+    expect(readFileSync(config, "utf8")).toBe("{}\n");
+    writeFileSync(config, '{"profile":"other"}');
+    await expect(startBrowserSession("fixture-browser", env)).rejects.toThrow(/configuration was changed/);
+    expect(spawn).toHaveBeenCalledTimes(1);
+  });
 
   it("uses fixed-length restore identities even for overlapping legacy names", () => {
     const keys = ["work", "work-client", "work-work-client", "WORK", "work_"].map(browserRestoreKey);

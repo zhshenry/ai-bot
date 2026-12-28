@@ -567,7 +567,7 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
   const parsed = parseToolScope(toolScope);
   if (!parsed.ok) throw new Error(parsed.error);
   const scope = parsed.scope;
-  const welinkReading = new WelinkReadBudget(options.readingHeadroom);
+  const welinkReading = new WelinkReadBudget(options.readingHeadroom, integrations?.welinkProgress);
   const servers: Array<[string, Server]> = [];
   const observers = new Map<string, AppObserver>();
   const searchable = new Map<string, { github: boolean; hosted?: HostedMcpId }>();
@@ -898,17 +898,17 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
     const tool = registered.get(name);
     return tool ? viewOf(tool, args, name) : { title: name, input: args, ask: true };
   };
-  const run = async (tool: RegisteredTool, args: Record<string, unknown>, callSignal: AbortSignal, welinkRequestId?: string): Promise<ChatToolResult> => welinkReading.run(tool.client.officeBinding ? JSON.stringify([tool.server, tool.client.officeBinding]) : undefined, tool.name, args, callSignal, async () => {
+  const run = async (tool: RegisteredTool, input: Record<string, unknown>, requested: AbortSignal, welinkRequestId?: string): Promise<ChatToolResult> => welinkReading.run(tool.client.officeBinding ? JSON.stringify([tool.server, tool.client.officeBinding]) : undefined, tool.name, input, AbortSignal.any([signal, requested]), async (args, callSignal) => {
+    if (args !== input && selectionExcludes(tool, args)) return { ok: false, text: "Tool selection excludes this tool" };
     try {
-      const failure = tool.ready && await hostComputerFailure(tool.ready, AbortSignal.any([signal, callSignal]));
+      const failure = tool.ready && await hostComputerFailure(tool.ready, callSignal);
       if (failure !== undefined) return { ok: false, text: hostComputerDidNotStart(failure) };
       if (integrations?.custom && Object.hasOwn(integrations.custom, tool.server) || tool.client.officeBinding || tool.server === "email") usedConnector = true;
-      const result = await trackConnectorWork(mcpConnectorSource(tool.server, integrations?.custom?.[tool.server]), tool.client.call("tools/call", { name: tool.name, arguments: args }, AbortSignal.any([signal, callSignal]), callTimeoutMs, true, undefined, welinkRequestId));
-      if (signal.aborted || callSignal.aborted) throw aborted();
+      const result = await trackConnectorWork(mcpConnectorSource(tool.server, integrations?.custom?.[tool.server]), tool.client.call("tools/call", { name: tool.name, arguments: args }, callSignal, callTimeoutMs, true, undefined, welinkRequestId));
+      if (callSignal.aborted) throw aborted();
       if (!object(result) || !Array.isArray(result.content) || (result.isError !== undefined && typeof result.isError !== "boolean")) throw new Error("MCP tool returned an invalid result; execution outcome may be uncertain");
       observers.get(tool.server)?.returned({ name: tool.name, arguments: args }, result);
-      const parts: string[] = [];
-      const images: ChatImagePart[] = [];
+      const parts: string[] = [], images: ChatImagePart[] = [];
       let unsupported = 0;
       for (const item of result.content) {
         if (!object(item) || typeof item.type !== "string" || (item.type === "text" && typeof item.text !== "string")) throw new Error("MCP tool returned invalid content; execution outcome may be uncertain");

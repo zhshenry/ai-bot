@@ -145,6 +145,9 @@ describe("parseTriggerRequest", () => {
       .toMatchObject({ ok: true, kind: "schedule", proposal: { action: "update", changes } });
     expect(parseTriggerRequest({ ...source, action: "update", triggerId: "w1", changes }, isSchedule)).toMatchObject({ ok: false });
     expect(parseTriggerRequest({ ...source, action: "run_now", triggerId: "r1" }, isSchedule)).toMatchObject({ ok: false });
+    expect(parseTriggerRequest({ ...source, action: "retry", triggerId: "r1" }, isSchedule)).toMatchObject({ ok: true, kind: "schedule" });
+    expect(parseTriggerRequest({ ...source, action: "retry", triggerId: "w1" }, isSchedule)).toMatchObject({ ok: false });
+    expect(parseTriggerRequest({ ...source, action: "retry", triggerId: "r1", forBotId: "peer" }, isSchedule)).toMatchObject({ ok: false });
   });
 });
 

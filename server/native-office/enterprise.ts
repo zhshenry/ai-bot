@@ -64,6 +64,6 @@ export function loadOfficePackage(id: EnterpriseOffice, args: string[]) {
   const manifest = files["manifest.json"];
   if (manifest.id !== id || manifest.source !== "enterprise" || !tools.every(tool => manifest.tools.some(allowed => allowed === tool)))
     throw new Error("Invalid office package");
-  switchConnector(id, { config: files["connector.json"], tools, instance, adapter: files["adapter.js"] });
+  switchConnector(id, { config: files["connector.json"], tools, instance, adapter: files["adapter.js"], version: manifest.version });
   return check;
 }

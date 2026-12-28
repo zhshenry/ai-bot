@@ -15,7 +15,7 @@ import { assertNativeConversation, lockNativeConversation, nativeBindings, nativ
 import { acpEdit, managePiHistory, nativeHistoryActions, type AcpHistoryQuery } from "./native-history-actions.ts";
 import { readNativeFiles } from "./native-conversation-files.ts";
 import { nativeCliConfig } from "./native-cli-config.ts";
-import { nativeCliEnvironment } from "./native-cli-environment.ts";
+import { cliTaskScope, nativeCliEnvironment } from "./native-cli-environment.ts";
 import { historyProfile, type HistoryProfile } from "./native-history-profile.ts";
 import { controlGrokCli } from "./grok-cli-control.ts";
 import { controlHermesCli } from "./hermes-cli-control.ts";
@@ -385,7 +385,7 @@ export function createNativeCliApps(
       return { ok: true, text: JSON.stringify(data) };
     },
     async run(id, task, parent, signal, answer, settled, activity, conversation) {
-      const selection = conversation && (conversation.model !== undefined || conversation.effort !== undefined)
+      let selection = conversation && (conversation.model !== undefined || conversation.effort !== undefined)
         ? { model: conversation.model, effort: conversation.effort, ...(id !== "codeai-desktop" && { application: id }) } : undefined;
       if (selection && (id !== "codex" && id !== "codex-desktop" && id !== "codeai-desktop" || !conversation?.create && !conversation?.threadId)) throw new Error("Choose a new or existing Codex or CodeAI conversation to specify model or effort.");
       const desktop = desktopApps?.();
@@ -563,6 +563,15 @@ export function createNativeCliApps(
         signal.throwIfAborted();
         if (!valid()) throw new Error("This CLI connector is unavailable.");
         if (conversation?.threadId && nativeSource) boundProject(nativeSource, conversation.threadId, nativeThread?.cwd ?? otherThread?.cwd);
+        if (id === "codex" && !conversation?.threadId && selection?.model === undefined) {
+          const app = configs()[id];
+          if (app?.cliTaskModel) {
+            if (app.cliTaskModelScope !== cliTaskScope(instance.nativeConfig?.().modelScope, app.environment)) {
+              return { ok: false, text: "Codex CLI configuration changed. Re-select the model or follow the CLI default in Codex connection settings before starting a new task." };
+            }
+            selection = { application: id, effort: selection?.effort, model: app.cliTaskModel };
+          }
+        }
         await instance.adapter.sendTurn({ ...parent, ...grokTasks.fields, codingWatch: undefined, codingJobs: undefined, onNativeExecution: undefined, threadId, text: task, model: undefined, effort: undefined, variant: undefined,
           resumeCursor: undefined, codexNativeSelection: selection, codexExistingThread: undefined, nativeExistingThread: undefined, sessionReset: true, ephemeral: true, startupRecovery: false, engineAdmission: undefined,
           transcript: undefined, recoveryText: undefined, botSettingsFile: undefined,

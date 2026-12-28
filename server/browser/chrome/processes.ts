@@ -104,7 +104,7 @@ export async function listProcesses(platform: NodeJS.Platform = process.platform
   if (platform === "win32") {
     const json = await execText("powershell.exe", [
       "-NoProfile", "-NonInteractive", "-Command",
-      "Get-CimInstance Win32_Process -Filter \"Name LIKE '%chrome%'\" | Select-Object ProcessId,ParentProcessId,CreationDate,CommandLine | ConvertTo-Json -Compress",
+      "Get-CimInstance Win32_Process -Filter \"Name LIKE '%chrome%' OR Name = 'aibot-headless.exe'\" | Select-Object ProcessId,ParentProcessId,CreationDate,CommandLine | ConvertTo-Json -Compress",
     ]);
     if (json === null) return null;
     if (!json.trim()) return [];

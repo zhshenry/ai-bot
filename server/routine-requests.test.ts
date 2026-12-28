@@ -1992,6 +1992,25 @@ describe("a bot's own routine changes", () => {
     service.undo({ botId: "bot-a", threadId, requestId });
 
 
+  it("passes each reviewed batch revision and its verified undo to the owner recorder, excluding full access", async () => {
+    const { service, routines, store } = own();
+    const tasks = ["Morning", "Evening"].map(name => routines.create({ name, prompt: "Read news", botId: "bot-a",
+      schedule: { type: "daily", time: "09:00", weekdays: [1], timeZone: "Asia/Kolkata" } }));
+    const onSaved = vi.fn(() => true);
+    const source = { botId: "bot-a", threadId: "auto", userRequest: "Move both schedules to 09:30", review: async () => true, onSaved };
+    const edits = tasks.map(task => ({ action: "update", routineId: task.id, changes: { schedule: { type: "weekly", time: "09:30", weekdays: ["monday"] } } }));
+    expect((await service.submitBatch(source, edits)).state).toBe("reviewed");
+    expect(onSaved).toHaveBeenCalledTimes(2);
+    for (const task of tasks) expect(onSaved).toHaveBeenCalledWith(expect.objectContaining({ id: task.id,
+      schedule: expect.objectContaining({ time: "09:30" }) }), task);
+    const requestId = store.messagesFor("auto")[0].card!.routineRequest!.batch![0].request.requestId;
+    expect(service.undo({ ...source, requestId })).toMatchObject({ state: "undone" });
+    expect(onSaved).toHaveBeenLastCalledWith(expect.objectContaining({ id: tasks[0].id, schedule: tasks[0].schedule }),
+      expect.objectContaining({ id: tasks[0].id, schedule: expect.objectContaining({ time: "09:30" }) }));
+    expect((await service.submit({ ...source, threadId: "full-thread", proposal: edits[0] })).state).toBe("applied");
+    expect(onSaved).toHaveBeenCalledTimes(3);
+  });
+
   it("merges edits, skips identical settings and refuses a second submission in one turn", async () => {
     const { service, routines, store } = own();
     const task = routines.create({ name: "Daily", prompt: "Read news", botId: "bot-a", schedule: { type: "daily", time: "09:00", weekdays: [1], timeZone: "Asia/Shanghai" } });

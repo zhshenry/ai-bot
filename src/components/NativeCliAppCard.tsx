@@ -17,7 +17,7 @@ import { Select } from "./Select";
 
 type PluginState = "checking" | "absent" | "inactive" | "enabled" | "needsTrust" | "conflict" | "accountChanged" | "signIn" | "unavailable";
 
-function CodexStatusPlugin({ instanceId }: { instanceId: string }) {
+export function CodexStatusPlugin({ instanceId }: { instanceId: string }) {
   const [state, setState] = useState<PluginState>("checking");
   const update = useCallback(async (action?: "install" | "remove", signal?: AbortSignal) => {
     setState("checking");

@@ -18,6 +18,7 @@ import type { FillLoginDeps } from "../login-fill.ts";
 import type { Backend, OpenedBrowser } from "./backends.ts";
 import { observeLogin } from "./login-observation.ts";
 import type { CdpBrowser } from "./cdp/browser.ts";
+import { chromeSites, type SignedInSites } from "../browser-sites.ts";
 import type { Download } from "./cdp/downloads.ts";
 import { isUnanswered } from "./cdp/errors.ts";
 import type { CdpPage } from "./cdp/page.ts";
@@ -406,6 +407,25 @@ export class BrowserService {
       if (Date.now() >= until) throw new Error(`${others.length} browsers are already open on this computer, the most it runs at once. Wait for another bot to finish with its browser, then try again.`);
       await new Promise((resolve) => setTimeout(resolve, 500));
     }
+  }
+
+  async signedInSites(target: BrowserTarget, site: string | null | undefined, current: () => boolean): Promise<SignedInSites> {
+    const profile = this.#profiles.get(target.key);
+    if (!profile || profile.session !== target.session || !profile.run) throw new Error("请先打开内置浏览器，再查看已登录的站点。");
+    const run = profile.run;
+    const result = await this.#lanes.run(profile.key, () => profile.control.agent(null, async () => {
+      if (!current() || profile.run !== run || run.closing || run.opened.surface === "pane" || profile.control.uncertain) {
+        throw new Error("当前无法列出站点，请在网页内管理登录。");
+      }
+      if (site !== undefined) run.cookies?.invalidate();
+      try {
+        return await chromeSites(run.browser, site);
+      } finally {
+        if (site !== undefined) run.cookies?.schedule();
+      }
+    }, { read: site === undefined }), this.#options.laneWaitMs);
+    if (!result || !current()) throw new Error("浏览器正在使用中或配置已变更，请刷新。");
+    return result;
   }
 
   runs(session: string): boolean {

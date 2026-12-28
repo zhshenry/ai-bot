@@ -211,10 +211,10 @@ function limitResetSchedule(engine: unknown, repeat: unknown): NormalizedSchedul
   return { schedule: { type: "limit_reset", ...(typeof engine === "string" ? { engine: engine.trim() } : {}), repeat: repeat === "every_reset" ? "every_reset" : "once" } };
 }
 
-type RoutineAction = "update" | "pause" | "resume" | "run_now" | "delete";
+type RoutineAction = "update" | "pause" | "resume" | "retry" | "run_now" | "delete";
 
 function routineAction(value: unknown): RoutineAction | null {
-  return value === "update" || value === "pause" || value === "resume" || value === "run_now" || value === "delete"
+  return value === "update" || value === "pause" || value === "resume" || value === "retry" || value === "run_now" || value === "delete"
     ? value
     : null;
 }
@@ -338,6 +338,7 @@ async function request(body: Json, context: ToolCallContext, done: string): Prom
   if (Array.isArray(r.outcomes)) return { text: "Routine results after review. Report each outcome; do not retry, infer success, or claim a scheduled run has happened.\n" + JSON.stringify(r.outcomes) };
   if (r.state === "confirmed") return { text: "The person confirmed this routine. Saved trigger " + String(r.resultId) + ". Report the saved arrangement only, not an actual run. " + String(r.summary ?? "") + "\n" + closingWords(r, String(body.action ?? "")) };
   if (r.state === "confirmation-required") return { text: `Waiting for confirmation. Nothing has changed. Do not resubmit.\n${String(r.detail ?? r.summary ?? "")}` };
+  if (body.action === "retry") return { text: "Retry queued. Do not run the steps separately or claim completion." };
   return appliedText(r, done, String(body.action ?? ""));
 }
 

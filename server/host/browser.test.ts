@@ -23,6 +23,10 @@ import type { CdpSession, Params } from "../browser/cdp/connection.ts";
 import { FileChoosers } from "../browser/cdp/files.ts";
 import { uploadableFiles } from "../browser-upload.ts";
 import { createBrowserHost, type BrowserHostDeps } from "./browser.ts";
+import * as bundle from "../browser/chrome/bundled.ts";
+import { reserveShellProfile, profileDir } from "../browser/chrome/profile.ts";
+import { CHROME_VERSION } from "../browser-bundle-release.ts";
+import { inRunningBrowser, startBrowserSession } from "../browser-engine.ts";
 
 vi.mock("../browser-engine.ts", async (original) => {
   const actual = await original<typeof import("../browser-engine.ts")>();
@@ -31,6 +35,8 @@ vi.mock("../browser-engine.ts", async (original) => {
     browserEngineStatus: vi.fn(actual.browserEngineStatus),
     clearBrowserSessionState: vi.fn(async () => true),
     closeBrowserSession: vi.fn(async () => true),
+    startBrowserSession: vi.fn(async () => false),
+    inRunningBrowser: vi.fn(async () => null),
     runningBrowserSessionNames: vi.fn(async () => []),
   };
 });
@@ -143,13 +149,13 @@ describe("the bots' browser host with browserEngine.engine set to chrome", () =>
     expect(listed.tools.map((tool) => tool.name)).toEqual([...TOOL_LIST.map((tool) => tool.name), "agent_browser_batch"]);
   });
 
-  it("keeps a profile on the person's own Chrome on agent-browser: its prompt, and no sites list from either", () => {
+  it("keeps a profile on the person's own Chrome on agent-browser: its prompt and login management remain separate", () => {
     const { host } = setup("chrome");
     expect(host.browserSystemPrompt(undefined)).toBe(CHROME_BROWSER_SYSTEM_PROMPT);
     expect(host.browserSystemPrompt("work")).toBe(CHROME_BROWSER_SYSTEM_PROMPT);
     expect(host.browserSystemPrompt("mine")).toBe(BUILT_IN_BROWSER_SYSTEM_PROMPT);
     expect(host.signedInSitesRefusal("mine")).toContain("your own Chrome");
-    expect(host.signedInSitesRefusal("work")).toContain("does not list signed-in sites yet");
+    expect(host.signedInSitesRefusal("work")).toBeNull();
   });
 
   it("reports saved and active proxy status for both built-in browser engines", () => {
@@ -189,6 +195,21 @@ describe("the bots' browser host with browserEngine.engine set to chrome", () =>
     expect(browserEgress.rules().localNetwork).toBe(true);
   });
 
+  it("blocks overlapping engine changes, holds and new work until the preference is saved", async () => {
+    const { host } = setup("chrome");
+    await host.browserIntegration("scout", undefined, turn);
+    const held = vi.spyOn(host.browserRuntime, "heldBy").mockReturnValue("owner");
+    await expect(host.prepareBrowserSwitch("agent-browser")).rejects.toThrow("交还");
+    held.mockRestore();
+    const prepared = await host.prepareBrowserSwitch("agent-browser");
+    try {
+      await expect(host.prepareBrowserSwitch("agent-browser")).rejects.toThrow("切换");
+      await expect(host.browserIntegration("scout", undefined, turn)).rejects.toThrow("切换");
+      expect(await host.currentBrowserSpec("scout", undefined)).toBeNull();
+    } finally { await prepared.rollback(); }
+    expect(await host.browserIntegration("scout", undefined, turn)).not.toBeNull();
+  });
+
   it("forgets the new engine's sessions when the engine is switched back", async () => {
     const { cfg, host } = setup("chrome");
     const browser = await host.browserIntegration("scout", undefined, turn);
@@ -196,6 +217,276 @@ describe("the bots' browser host with browserEngine.engine set to chrome", () =>
     host.browserEngineSwitched();
     expect(host.usedBrowserSessions.has(browser!.session)).toBe(false);
     expect(host.browserSystemPrompt(undefined)).toBe(BUILT_IN_BROWSER_SYSTEM_PROMPT);
+  });
+});
+
+describe.skipIf(process.platform !== "win32" || process.arch !== "x64")("switching active Windows browsers", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.restoreAllMocks();
+    vi.mocked(browserEngineStatus).mockReset();
+    vi.mocked(closeBrowserSession).mockReset();
+    vi.mocked(startBrowserSession).mockReset();
+    vi.mocked(inRunningBrowser).mockReset();
+  });
+
+  async function browsers() {
+    const folder = mkdtempSync(join(process.env.USERPROFILE!, "switch-"));
+    const paths = bundle.windowsBundle(folder);
+    vi.stubEnv("AI_BOT_RESOURCES_PATH", folder);
+    vi.stubEnv("XDG_RUNTIME_DIR", folder);
+    mkdirSync(join(folder, "agent-browser"));
+    vi.spyOn(bundle, "verifyWindowsBundle").mockReturnValue(paths);
+    vi.spyOn(chromeLauncher, "env").mockReturnValue({});
+    vi.spyOn(chromeLauncher, "ready").mockResolvedValue();
+    vi.spyOn(browserEgress, "open").mockResolvedValue(4545);
+    vi.mocked(browserEngineStatus).mockReturnValue({ kind: "ready", binaryPath: paths.engine, version: "0.45.1", managed: true });
+    vi.mocked(inRunningBrowser).mockResolvedValue({ url: "about:blank" });
+    vi.mocked(startBrowserSession).mockImplementation(async (_command, env) => {
+      writeFileSync(join(folder, "agent-browser", `${env.AGENT_BROWSER_SESSION}.pid`), "0");
+      return true;
+    });
+    vi.mocked(closeBrowserSession).mockImplementation(async (_command, env) => {
+      rmSync(join(folder, "agent-browser", `${env.AGENT_BROWSER_SESSION}.pid`), { force: true });
+      return true;
+    });
+    const backend = new FakeBackend();
+    const open = vi.spyOn(LocalBackend.prototype, "open").mockImplementation(request => backend.open(request));
+    const { cfg, host, bots } = setup("chrome", { bots: ["first", "second", "third"] });
+    Object.assign(bots[0]!, { browserProfile: "work" });
+    Object.assign(bots[1]!, { browserProfile: "work" });
+    for (const key of ["shared:p-work", "bot:third"]) reserveShellProfile(profileDir(DATA_DIR, key), key, CHROME_VERSION);
+    for (const bot of bots) {
+      const browser = (await host.browserIntegration(bot.id, bot.id === "third" ? undefined : "work"))!;
+      await host.browserRuntime.agentRpc(browser.session, browser.spec, "tools/call", { name: "agent_browser_status", arguments: {} });
+    }
+    expect(backend.opened.map(o => o.key)).toEqual(["shared:p-work", "bot:third"]);
+    const personal = { command: "personal", env: { AGENT_BROWSER_AUTO_CONNECT: "1" } };
+    host.usedBrowserSessions.set("personal", personal);
+    return { host, cfg, backend, personal, open };
+  }
+
+  it("verifies a shared session just once and retains the staged instances when saving succeeds", async () => {
+    const { host, cfg, personal } = await browsers();
+    host.usedBrowserSessions.delete("bot-third");
+    const change = await host.prepareBrowserSwitch("agent-browser");
+    expect(vi.mocked(startBrowserSession).mock.calls.map(([, env]) => env.AGENT_BROWSER_SESSION)).toEqual(["p-work", "bot-third"]);
+    expect(inRunningBrowser).toHaveBeenCalledTimes(2);
+    cfg.browserEngine = { engine: "agent-browser" };
+    change.commit();
+    host.browserEngineSwitched();
+    expect(host.usedBrowserSessions.get("p-work")?.command).toContain("agent-browser.exe");
+    expect(host.usedBrowserSessions.get("personal")).toBe(personal);
+    expect(closeBrowserSession).not.toHaveBeenCalled();
+  });
+
+  it("cleans every attempted target and restores the original partitions on partial failure", async () => {
+    const { host, cfg, backend, personal } = await browsers();
+    vi.mocked(inRunningBrowser).mockResolvedValueOnce({ url: "about:blank" }).mockResolvedValueOnce(null);
+    await expect(host.prepareBrowserSwitch("agent-browser")).rejects.toThrow("启动检查失败");
+    expect(cfg.browserEngine?.engine).toBe("chrome");
+    expect(vi.mocked(closeBrowserSession).mock.calls.map(([, env]) => env.AGENT_BROWSER_SESSION)).toEqual(["p-work", "bot-third"]);
+    expect(backend.opened.map(o => o.key)).toEqual(["shared:p-work", "bot:third", "shared:p-work", "bot:third"]);
+    expect(host.usedBrowserSessions.get("personal")).toBe(personal);
+    expect(host.usedBrowserSessions.get("p-work")?.command).toBe("aibot-cdp");
+    expect(backend.chromes.flatMap(chrome => chrome.sent).some(call => call.method === "Input.dispatchMouseEvent")).toBe(false);
+  });
+
+  it("recovers the other session and names the affected bots if a staged session cannot close", async () => {
+    const { host, backend, personal } = await browsers();
+    const change = await host.prepareBrowserSwitch("agent-browser");
+    vi.mocked(closeBrowserSession).mockResolvedValueOnce(false);
+    await expect(change.rollback()).rejects.toThrow(/first、second/);
+    expect(backend.opened.map(o => o.key)).toEqual(["shared:p-work", "bot:third", "bot:third"]);
+    expect(host.usedBrowserSessions.has("p-work")).toBe(false);
+    expect(host.usedBrowserSessions.get("personal")).toBe(personal);
+    expect(await host.currentBrowserSpec("third", undefined)).not.toBeNull();
+  });
+
+  it("rolls back a successful preparation without replaying operations and reports failed restoration", async () => {
+    const { host, open, cfg } = await browsers();
+    const change = await host.prepareBrowserSwitch("agent-browser");
+    open.mockRejectedValueOnce(new Error("startup failed"));
+    await expect(change.rollback()).rejects.toThrow(/first、second/);
+    expect(cfg.browserEngine?.engine).toBe("chrome");
+    expect(host.usedBrowserSessions.get("bot-third")?.command).toBe("aibot-cdp");
+    expect(host.usedBrowserSessions.has("p-work")).toBe(false);
+  });
+
+  it("reopens both legacy sessions when saving the new engine fails", async () => {
+    const { host, cfg, backend, personal } = await browsers();
+    const first = await host.prepareBrowserSwitch("agent-browser");
+    cfg.browserEngine = { engine: "agent-browser" };
+    first.commit();
+    vi.mocked(startBrowserSession).mockClear();
+    const change = await host.prepareBrowserSwitch("chrome");
+    expect(backend.opened.slice(2).map(o => o.key)).toEqual(["shared:p-work", "bot:third"]);
+    await change.rollback();
+    expect(vi.mocked(startBrowserSession).mock.calls.map(([, env]) => env.AGENT_BROWSER_SESSION)).toEqual(["p-work", "bot-third"]);
+    expect(host.usedBrowserSessions.get("p-work")?.command).toContain("agent-browser.exe");
+    expect(host.usedBrowserSessions.get("personal")).toBe(personal);
+  });
+
+  it("does not start the target when the first close times out", async () => {
+    const { host, cfg, backend, personal } = await browsers();
+    const first = await host.prepareBrowserSwitch("agent-browser");
+    cfg.browserEngine = { engine: "agent-browser" };
+    first.commit();
+    vi.mocked(closeBrowserSession).mockImplementationOnce(() => new Promise(() => {}));
+    vi.useFakeTimers();
+    try {
+      const result = expect(host.prepareBrowserSwitch("chrome")).rejects.toThrow(/first、second/);
+      await vi.advanceTimersByTimeAsync(25_001);
+      await result;
+      expect(backend.opened).toHaveLength(2);
+      expect(host.usedBrowserSessions.get("personal")).toBe(personal);
+      expect(cfg.browserEngine.engine).toBe("agent-browser");
+    } finally { vi.useRealTimers(); }
+  });
+});
+
+describe("temporary personal Chrome on a desktop", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.restoreAllMocks();
+    vi.mocked(browserEngineStatus).mockReset();
+    vi.mocked(closeBrowserSession).mockReset();
+  });
+
+  function desktop() {
+    vi.spyOn(chromeLauncher, "env").mockReturnValue({});
+    vi.mocked(browserEngineStatus).mockReturnValue({ kind: "ready", binaryPath: "mock-agent-browser", version: "0.45.1", managed: true });
+    vi.mocked(closeBrowserSession).mockClear();
+    return setup("chrome", { bots: ["scout", "other"] });
+  }
+
+  it("uses a separate attach-only session for one thread and only closes that daemon", async () => {
+    const { host, cfg, minted, bots } = desktop();
+    const folder = mkdtempSync(join(tmpdir(), "personal-"));
+    vi.stubEnv("XDG_RUNTIME_DIR", folder);
+    mkdirSync(join(folder, "agent-browser"));
+    cfg.browserEngine = { engine: "chrome", attachCdpUrl: "http://127.0.0.1:49876" };
+    Object.assign(bots[0], { browserProfile: "work" });
+    const original = (await host.browserIntegration("scout", "work"))!;
+    const lease = host.connectPersonalChrome("scout", turn.threadId, "mine")!;
+    let finish!: (ok: boolean) => void;
+    try {
+      expect(host.temporaryChrome.current("scout", "other-thread")).toBeUndefined();
+      expect(host.temporaryChrome.current("other", turn.threadId)).toBeUndefined();
+      expect(await host.personalIntegration({ ...lease }, turn.generation)).toBeNull();
+      const browser = (await host.personalIntegration(lease, turn.generation))!;
+      expect(browser.session).not.toBe(original.session);
+      expect(browser.spec.env).toMatchObject({
+        AGENT_BROWSER_SESSION: lease.session, AGENT_BROWSER_CDP: cfg.browserEngine.attachCdpUrl, AGENT_BROWSER_RESTORE_SAVE: "never",
+      });
+      expect(browser.spec.env).not.toHaveProperty("AGENT_BROWSER_PROFILE");
+      expect(browser.spec.env).not.toHaveProperty("AGENT_BROWSER_RESTORE");
+      expect(minted).toEqual([expect.objectContaining({ ...turn, botId: "scout", browserSession: lease.session })]);
+      await expect(host.prepareBrowserSwitch("agent-browser")).rejects.toThrow("断开");
+      await expect(host.browserIntegration("other", "mine")).rejects.toThrow("断开");
+      writeFileSync(join(folder, "agent-browser", `${lease.session}.pid`), "0");
+      vi.mocked(closeBrowserSession).mockReturnValueOnce(new Promise((resolve) => { finish = resolve; }));
+      host.temporaryChrome.disconnect(lease);
+      expect(await host.personalIntegration(lease, turn.generation)).toBeNull();
+      await vi.waitFor(() => expect(closeBrowserSession).toHaveBeenCalledTimes(1));
+      expect(closeBrowserSession).toHaveBeenCalledWith("mock-agent-browser", expect.objectContaining({ AGENT_BROWSER_SESSION: lease.session }));
+      expect(host.connectPersonalChrome("scout", turn.threadId, "mine")).toBeUndefined();
+      finish(true);
+      await vi.waitFor(() => expect(host.temporaryChrome.active()).toBe(false));
+      expect(host.usedBrowserSessions.has(lease.session)).toBe(false);
+      expect(host.usedBrowserSessions.get(original.session)).toBe(original.spec);
+      expect(bots[0]).toHaveProperty("browserProfile", "work");
+    } finally {
+      finish?.(true);
+      host.temporaryChrome.disconnect(lease);
+      rmSync(folder, { recursive: true, force: true });
+    }
+  });
+
+  it("revokes the old lease on a changed target or revoked access and never reuses its session", async () => {
+    const { host, cfg, bots } = desktop();
+    const lease = host.connectPersonalChrome("scout", turn.threadId, "mine")!;
+    expect((await host.personalIntegration(lease))?.spec.env).toMatchObject({ AGENT_BROWSER_AUTO_CONNECT: "1" });
+    cfg.browserEngine = { engine: "chrome", attachCdpUrl: "49876" };
+    expect(await host.personalIntegration(lease)).toBeNull();
+    await vi.waitFor(() => expect(host.temporaryChrome.active()).toBe(false));
+    const next = host.connectPersonalChrome("scout", turn.threadId, "mine")!;
+    expect(next.session).not.toBe(lease.session);
+    expect(next.view).not.toBe(lease.view);
+    host.temporaryChrome.disconnect(lease);
+    expect(host.temporaryChrome.current("scout", turn.threadId)).toBe(next);
+    bots[0].browser = false;
+    expect(await host.personalIntegration(next)).toBeNull();
+    await vi.waitFor(() => expect(host.temporaryChrome.active()).toBe(false));
+    expect(host.connectPersonalChrome("scout", turn.threadId, "mine")).toBeUndefined();
+  });
+
+  it("drops only the disconnected lease's draft, even if a field edit settles after revocation", async () => {
+    const { host } = desktop();
+    const lease = host.connectPersonalChrome("scout", turn.threadId, "mine")!;
+    const { session, spec } = (await host.personalIntegration(lease))!;
+    const field = { name: "agent_browser_fill", arguments: { selector: "#owner", text: "乙", field: { scope: "#bug", label: "责任人" } } };
+    const observation = { origin: "https://cloudreq.example.invalid", ticket: true, submit: false, navigate: false,
+      path: "#owner", recordId: null, button: null, fields: [{ label: "责任人", value: "乙", selected: true, readonly: false }] };
+    const done = { content: [{ type: "text", text: "Filled" }] };
+    let finish: (() => void) | undefined;
+    let edits = 0;
+    const agent = vi.spyOn(BrowserRuntime.prototype, "agentRpc").mockImplementation(async (_session, _spec, _method, request) => {
+      if ((request as { name: string }).name === "agent_browser_eval") return { content: [{ text: JSON.stringify(observation) }] };
+      if (++edits === 2) await new Promise<void>(resolve => { finish = resolve; });
+      return done;
+    });
+    const fill = () => host.browserRuntime.agentRpc(session, spec, "tools/call", field);
+    expect(await fill()).toEqual(done);
+    expect(host.browserRuntime.hasPendingFormWork()).toBe(true);
+    const late = fill();
+    await vi.waitFor(() => expect(finish).toBeDefined());
+    await host.temporaryChrome.disconnect(lease);
+    finish!();
+    await late;
+    expect(host.browserRuntime.hasPendingFormWork()).toBe(false);
+    agent.mockClear();
+    await expect(fill()).resolves.toMatchObject({ isError: true });
+    expect(agent).not.toHaveBeenCalled();
+    const next = host.connectPersonalChrome("scout", turn.threadId, "mine")!;
+    expect(next.session).not.toBe(session);
+    await host.temporaryChrome.disconnect(next);
+  });
+
+  it("keeps the lease revoked and refuses reconnect until a failed daemon detach succeeds", async () => {
+    const { host } = desktop();
+    const folder = mkdtempSync(join(tmpdir(), "personal-"));
+    vi.stubEnv("XDG_RUNTIME_DIR", folder);
+    mkdirSync(join(folder, "agent-browser"));
+    const lease = host.connectPersonalChrome("scout", turn.threadId, "mine")!;
+    try {
+      await host.personalIntegration(lease);
+      writeFileSync(join(folder, "agent-browser", `${lease.session}.pid`), "0");
+      vi.mocked(closeBrowserSession).mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+      expect(await host.temporaryChrome.disconnect(lease)).toBe(false);
+      expect(await host.personalIntegration(lease)).toBeNull();
+      expect(host.temporaryChrome.active()).toBe(true);
+      expect(host.connectPersonalChrome("scout", turn.threadId, "mine")).toBeUndefined();
+      expect(await host.temporaryChrome.retryCleanup()).toBe(true);
+      expect(host.temporaryChrome.active()).toBe(false);
+      expect(closeBrowserSession).toHaveBeenCalledTimes(2);
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
+  });
+
+  it("refuses non-desktop hosts, other bots' threads, non-personal targets and occupied browsers", () => {
+    const { host, bots } = desktop();
+    for (const options of [{ cloudHome: true }, { server: true }, { hosted: true }]) {
+      expect(setup("chrome", options).host.connectPersonalChrome("scout", turn.threadId, "mine")).toBeUndefined();
+    }
+    expect(host.connectPersonalChrome("other", turn.threadId, "mine")).toBeUndefined();
+    expect(host.connectPersonalChrome("scout", turn.threadId, "work")).toBeUndefined();
+    const held = vi.spyOn(host.browserRuntime, "heldBy").mockReturnValue("owner");
+    expect(host.connectPersonalChrome("scout", turn.threadId, "mine")).toBeUndefined();
+    held.mockRestore();
+    Object.assign(bots[0], { browserProfile: "mine" });
+    expect(host.connectPersonalChrome("scout", turn.threadId, "mine")).toBeUndefined();
   });
 });
 

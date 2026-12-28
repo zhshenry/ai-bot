@@ -1,10 +1,13 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { withWebAccess, type WebAccess } from "../browser/cdp/fetch-coordinator.ts";
 import { stageWebAttachment, type StagedWebAttachment } from "./web-attachment.ts";
 import { z } from "zod";
 import type { BrowserService, BrowserTarget } from "../browser/service.ts";
 import type { ToolResult } from "../browser/shape.ts";
 import { webStep } from "./web-step.ts";
+import { acknowledgeWrite, pendingWebReview, reserveWrite } from "../browser/pending-write.ts";
+
+const sending = new Set<string>();
 
 const selector = z.string().regex(/^#[a-zA-Z][a-zA-Z0-9_-]{0,63}$/);
 const field = z.string().regex(/^[a-zA-Z][a-zA-Z0-9_]{0,39}$/).refine(name => !Object.hasOwn(Object.prototype, name));
@@ -62,6 +65,8 @@ export interface WebGrant {
   actions?: readonly WebAction[];
 }
 export interface WebContext {
+  writeDir?: string;
+  reviewReceipt?(details: { url: string; account: string; at: string; reference: string }): Promise<boolean>;
   enhancedWeb?: () => boolean;
   browser: Pick<BrowserService, "agentRpc">;
   target: BrowserTarget;
@@ -162,7 +167,19 @@ async function execute(context: WebContext, web: WebDeclaration, operation: WebI
     const step = async (action: WebInput["action"] | "review") => result.parse(JSON.parse(await call("agent_browser_eval", {
       tab, world: "isolated", expression: webStep({ web, account, action, values, nonce }),
     })));
-    if (operation.action !== "submit") return await step(operation.action);
+    const endpoint = web.network?.write?.endpoint ?? web.url;
+    const scope = "web:" + createHash("sha256").update(JSON.stringify([endpoint, account])).digest("hex");
+    if (operation.action !== "submit") {
+      const result = await step(operation.action);
+      if (result.status === "read" && operation.action === "query" && context.writeDir && context.reviewReceipt && !sending.has(scope)) {
+        const pending = pendingWebReview(context.writeDir, scope);
+        if (pending && await context.reviewReceipt({ url:web.url, account, at:pending.at, reference:pending.reference })) {
+          guard();
+          pending.confirm();
+        }
+      }
+      return result;
+    }
     const review = await step("review");
     if (review.status !== "ready" || !review.text) return { status: review.status === "unknown" ? "unknown" : "takeover" };
     const write = web.network?.write;
@@ -182,10 +199,19 @@ async function execute(context: WebContext, web: WebDeclaration, operation: WebI
       if (access.blocked) return { status: "takeover" };
       access.write = { endpoint: write.endpoint, method: write.method, values, used: false };
     }
-    dispatched = true;
-    const receipt = await step("submit");
-    if (access && !access.write?.used) return { status: "takeover" };
-    return receipt;
+    const key = ["web", write?.endpoint ?? web.url, account, Object.entries(operation.values).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0), staged?.info.sha256];
+    if (context.writeDir && (sending.has(scope) || !reserveWrite(context.writeDir, key, scope))) {
+      if (access) delete access.write;
+      return { status: "unknown" };
+    }
+    if (context.writeDir) sending.add(scope);
+    try {
+      dispatched = true;
+      const receipt = await step("submit");
+      if (access && !access.write?.used) return { status: "takeover" };
+      if (receipt.status === "confirmed" && context.writeDir) acknowledgeWrite(context.writeDir, key, scope);
+      return receipt;
+    } finally { if (context.writeDir) sending.delete(scope); }
   } catch (error) {
     if (error instanceof Error && error.name === "AppInvalidated") throw error;
     return { status: dispatched ? "unknown" : allowed() ? "takeover" : "denied" };

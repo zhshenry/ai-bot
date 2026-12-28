@@ -1,11 +1,12 @@
-import { memo, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, RotateCcw, TrendingUp, ChartColumn, FileDiff } from "lucide-react";
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, RotateCcw, TrendingUp, ChartColumn, FileDiff, Maximize2, Minimize2 } from "lucide-react";
+import { useModalDialog } from "../hooks/use-modal-dialog";
 import { Select } from "../components/Select.tsx";
 import { t } from "../lib/i18n";
 import { useActiveLocale } from "../lib/use-active-locale";
 import type { UiProgram } from "../../shared/intelligent-ui.ts";
-import type { Grant, Query, Aggregate } from "./data.ts";
-import type { UiDataPage, UiDataQuery } from "../../shared/intelligent-ui-data.ts";
+import type { Grant, Aggregate } from "./data.ts";
+import type { UiDataCell, UiDataPage, UiDataQuery } from "../../shared/intelligent-ui-data.ts";
 import { api } from "../state/api";
 import { ContinueDraft } from "./ContinueDraft";
 import { session } from "./session.ts";
@@ -13,6 +14,19 @@ import { Chart, Diff, RangeBar, Tabs, timeline } from "./visuals.tsx";
 import type { Control, Frame, Value, View } from "./validate.ts";
 
 const format = new Intl.NumberFormat("zh-CN", {maximumFractionDigits: 6});
+const fixed = Array.from({length: 7}, (_, digits) =>
+  new Intl.NumberFormat("zh-CN", {minimumFractionDigits: digits, maximumFractionDigits: digits}));
+
+function display(value: UiDataCell | undefined, decimals?: number) {
+  if (typeof value === "number") {
+    if (!Number.isFinite(value)) return "—";
+    return (decimals === undefined ? format : fixed[decimals]).format(value);
+  }
+  if (decimals !== undefined && typeof value === "string" && /^-?(?:0|[1-9]\d*)(?:\.\d+)?$/.test(value) &&
+      Number.isFinite(Number(value))) return fixed[decimals].format(value as `${number}`);
+  return String(value ?? "—");
+}
+
 function useResult(grant: Grant, query: UiDataQuery) {
   const body = JSON.stringify(query);
   const [result, update] = useState<{body: string; page?: UiDataPage}>();
@@ -27,13 +41,13 @@ function useResult(grant: Grant, query: UiDataQuery) {
   return result?.body === body ? result.page ?? null : undefined;
 }
 
-function Computed({query, grant}: {query: Aggregate; grant: Grant}) {
+function Computed({query, grant}: {query: Aggregate & {decimals?: number}; grant: Grant}) {
   const page = useResult(grant, {filters: query.filters, aggregate: query.aggregate, offset: 0, limit: 1});
   if (page === undefined) return <>…</>;
-  return <>{typeof page?.value === "number" ? format.format(page.value) : page?.value ?? "—"}</>;
+  return <>{display(page?.value, query.decimals)}</>;
 }
 
-function Table({query, grant}: {query: Query; grant: Grant}) {
+function Table({query, grant}: {query: Extract<View,{type:"Table"}>["p"]; grant: Grant}) {
   const [sort, setSort] = useState(query.sort);
   const [page, setPage] = useState(0);
   const result = useResult(grant, {filters: query.filters, sort, offset: page * query.pageSize, limit: query.pageSize});
@@ -54,7 +68,8 @@ function Table({query, grant}: {query: Query; grant: Grant}) {
         </th>;
       })}</tr></thead>
       <tbody>{rows.map((row,i) => <tr key={i}>
-        {columns.map(column => <td key={column}>{String(row[column] ?? "—")}</td>)}
+        {columns.map(column => <td key={column}>{query.decimals && Object.hasOwn(query.decimals, column)
+          ? display(row[column], query.decimals[column]) : String(row[column] ?? "—")}</td>)}
       </tr>)}</tbody>
     </table></div>
     {!rows.length && <p>{t("intelligentUi.noMatches")}</p>}
@@ -67,7 +82,7 @@ function Table({query, grant}: {query: Query; grant: Grant}) {
 
 type Events = {
   axis: ReturnType<typeof timeline>;
-  slider?: Extract<View,{type:"Slider"}>["p"];
+  slider?: Extract<Control,{type:"Slider"}>;
   grant: Grant | undefined;
   draft?: {path: string; value: Value};
   change: (node: Control, value: Value) => void;
@@ -80,14 +95,17 @@ function Element({node, events}: {node: View; events: Events}) {
   switch (node.type) {
     case "Box": case "Row": return <div className={node.type} style={{gap:node.p.gap}}>{children}</div>;
     case "Text": return <div className={node.p.variant ?? "body"}>{children}</div>;
-    case "Chart": return <Chart chart={node.p} slider={events.slider}/>;
+    case "Chart": {
+      const slider = events.slider;
+      return <Chart chart={node.p} slider={slider?.p} onSelect={slider ? value => events.change(slider, value) : undefined}/>;
+    }
     case "RangeBar": return <RangeBar {...node.p} {...events.axis}/>;
     case "Diff": return <Diff {...node.p}/>;
     case "Button": return <button className="local-action" type="button" onClick={() => events.change(node,"click")}>{children}</button>;
     case "Tabs": return <Tabs {...node.p} value={String(draft ?? node.p.value)} onChange={v => events.change(node,v)}/>;
     case "Metric": return <div className="metric">
-      <span>{node.p.label}</span><b>{!("value" in node.p) ? <Computed grant={events.grant!} query={node.p}/> :
-        typeof node.p.value === "number" ? format.format(node.p.value) : node.p.value}
+      <span>{node.p.label}</span><b key={"value" in node.p ? node.p.value : "computed"}>{!("value" in node.p) ? <Computed grant={events.grant!} query={node.p}/> :
+        display(node.p.value, node.p.decimals)}
         {node.p.unit && <em>{node.p.unit}</em>}</b></div>;
     case "Progress": {
       const pct = Math.round(node.p.value * 100) + "%";
@@ -134,7 +152,7 @@ type CardProps = {
   initial?: Value[];
 };
 
-function Body({program, grant, title, onFrame, initial, threadId}: CardProps) {
+function Body({program, grant, title, onFrame, initial, threadId, onDraft}: CardProps & {onDraft: () => void}) {
   const [view, setView] = useState<Frame>();
   const [draft, setDraft] = useState<Events["draft"]>();
   const [issue, setIssue] = useState("");
@@ -155,24 +173,57 @@ function Body({program, grant, title, onFrame, initial, threadId}: CardProps) {
   return <>
     {issue && <div className="notice" role="status">{issue}<button onClick={() => void runner.current?.render()}>{t("chat.retry")}</button></div>}
     {view && axis ? <div className="surface" aria-busy={!!draft}>
-      <Element node={view.tree} events={{grant, draft, axis, slider:control?.type==="Slider" ? control.p : undefined, change(node, value) {
+      <Element node={view.tree} events={{grant, draft, axis, slider:control?.type==="Slider" ? control : undefined, change(node, value) {
         setDraft({path: node.path, value});
         runner.current?.change(node, value);
       }}}/>
       {program.omittedChart && <small className="omitted">{t("intelligentUi.chartOmitted")}</small>}
-      {threadId && !draft && !issue && <ContinueDraft threadId={threadId} view={view}/>}
+      {threadId && !draft && !issue && <ContinueDraft threadId={threadId} view={view} onAdded={onDraft}/>}
     </div> : !issue && <Placeholder title={title}/>}
   </>;
+}
+
+function Expanded({stage, close}: {stage: RefObject<HTMLDivElement | null>; close: () => void}) {
+  useLayoutEffect(() => {
+    const target = stage.current!;
+    target.showPopover?.();
+    return () => { if (target.hidePopover && target.matches(":popover-open")) target.hidePopover(); };
+  }, [stage]);
+  useModalDialog(stage, close);
+  return null;
 }
 
 export const Card = memo(function Card({program, grant, title, onFrame, initial, threadId}: CardProps) {
   useActiveLocale();
   const [reset, setReset] = useState(0);
+  const stage = useRef<HTMLDivElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const [height, expand] = useState<number>();
+  const expanded = height !== undefined;
+  const label = t(expanded ? "chat.preview.exitFullScreen" : "chat.preview.fullScreen");
+  function close() {
+    expand(undefined);
+    toggle.current?.focus({preventScroll:true});
+  }
   const ref = program.binding?.ref;
   const Icon = !ref ? TrendingUp : ref === "result" ? ChartColumn : FileDiff;
-  return <article className="card" aria-label={title}>
-    <div className="between card-heading"><h2><Icon/>{title}</h2>
-      <button className="reset" onClick={() => setReset(x => x + 1)}><RotateCcw/>{t("intelligentUi.reset")}</button></div>
-    <Body key={reset} threadId={threadId} title={title} program={program} grant={grant} onFrame={onFrame} initial={reset ? undefined : initial}/>
-  </article>;
+  return <div style={{height}}>
+    <div ref={stage} className="card-stage" popover={expanded ? "manual" : undefined}
+      role={expanded ? "dialog" : undefined} aria-modal={expanded || undefined} aria-label={expanded ? title : undefined}
+      tabIndex={expanded ? -1 : undefined} onClick={event => { if (expanded && event.target === event.currentTarget) close(); }}>
+      {expanded && <Expanded stage={stage} close={close}/>}
+      <article className="card" aria-label={title}>
+        <div className="between card-heading"><h2><Icon/>{title}</h2>
+          <div className="card-actions">
+            <button type="button" className="reset" onClick={() => setReset(x => x + 1)}><RotateCcw/>{t("intelligentUi.reset")}</button>
+            <button type="button" ref={toggle} aria-label={label} title={label} onClick={() => expanded ? close() : expand(stage.current!.offsetHeight)}>
+              {expanded ? <Minimize2/> : <Maximize2/>}
+            </button>
+          </div>
+        </div>
+        <Body key={reset} threadId={threadId} title={title} program={program} grant={grant} onFrame={onFrame}
+          initial={reset ? undefined : initial} onDraft={() => expand(undefined)}/>
+      </article>
+    </div>
+  </div>;
 });

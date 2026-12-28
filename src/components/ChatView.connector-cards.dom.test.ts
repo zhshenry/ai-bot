@@ -103,6 +103,69 @@ test("keeps a read-only Codex snapshot outside hidden steps, task receipts and i
   });
 });
 
+test("overview groups by application and folder without treating history as live work", context => {
+  const row = (title: string, project: string, state = "running") => ({ title, project, state, evidence: "original-runtime" });
+  const source = (application: string, sessions: object[]) => ({ application, sessions, observedAt: "2026-12-28T12:30:00Z", complete: false });
+  const tool = { name: "coding_threads", input: JSON.stringify({ action: "overview", application: "all" }), ok: true,
+    output: JSON.stringify({ coverage: { complete: false }, sources: [
+      source("codex", [row("Build", "/private/ai_bot"), row("Export", "/private/Game")]),
+      source("codex-desktop", [row("Review", "/private/ai_bot", "waitingForApproval")]),
+      source("workbuddy-code", Array.from({ length: 9 }, (_, i) => ({ ...row("Report " + i, "/private/Reports"), evidence: "saved-history" }))),
+      source("claude", []),
+    ] }) };
+  const { host, draw } = mountChat("codex", [{ id: "snap", role: "bot", kind: "activity", at: 2, turnId: "one",
+    tool: { ...tool, codexOverview: codexOverviewSnapshot(tool) } }], context);
+  draw(false);
+  const cards = host.querySelectorAll("[data-app-overview]");
+  expect(cards).toHaveLength(3);
+  const codex = host.querySelector("[data-app-overview=codex]")!;
+  expect(codex.querySelectorAll("time")).toHaveLength(1);
+  expect(host.textContent?.split(t("codexOverview.partial"))).toHaveLength(2);
+  expect(codex.querySelectorAll("[data-project-group]")).toHaveLength(2);
+  const project = codex.querySelector<HTMLDetailsElement>("[data-project-group]")!;
+  expect(project.textContent).toMatch(/ai_bot.*Review.*Build/);
+  expect(project.textContent).not.toContain("Export");
+  expect(project.open).toBe(true);
+  project.querySelector("summary")!.click();
+  expect(project.open).toBe(false);
+  expect(codex.querySelectorAll("[data-project-group][open]")).toHaveLength(1);
+  const buddy = host.querySelector("[data-app-overview=workbuddy]")!;
+  expect(buddy.querySelector("img")?.getAttribute("src")).toBe("/app-logos/workbuddy.png");
+  expect(buddy.textContent).not.toContain(t("codexOverview.running"));
+  const history = buddy.querySelector<HTMLDetailsElement>("[data-recent]")!;
+  expect(history.open).toBe(false);
+  flushSync(() => history.querySelector("summary")!.click());
+  expect(history.textContent).toContain("Report 4");
+  expect(history.textContent).not.toContain("Report 5");
+  flushSync(() => history.querySelector("button")!.click());
+  expect(history.textContent).toContain("Report 8");
+  expect(host.textContent).not.toContain("private");
+  expect(host.textContent).not.toContain("0 running");
+});
+
+test("keeps timeout, verified idle and a child approval distinct across sources", context => {
+  const sample = { observedAt: "2026-12-28T12:30:00Z", complete: false, sessions: [] };
+  const tool = { name: "coding_threads", input: JSON.stringify({ action: "overview", application: "all" }), ok: true,
+    output: JSON.stringify({ coverage: { complete: false }, sources: [
+      { ...sample, application: "codex-desktop", gaps: ["history:timeout"] },
+      { ...sample, application: "codex", sessions: [{ title: "Still running", state: "running", evidence: "original-runtime" }] },
+      { ...sample, application: "claude", complete: true },
+      { ...sample, application: "grok", sessions: [{ state: "unknown", title: "Parent", evidence: "saved-history",
+        children: [{ title: "Review", state: "waitingForApproval", evidence: "original-runtime" }] }] },
+    ] }) };
+  const { host, draw } = mountChat("codex", [{ id: "s", role: "bot", kind: "activity", at: 2, turnId: "one",
+    tool: { ...tool, codexOverview: codexOverviewSnapshot(tool) } }], context);
+  draw(true);
+  const codex = host.querySelector("[data-app-overview=codex]")!;
+  expect(codex.textContent).toContain("Still running");
+  expect(codex.textContent).toContain("Desktop · " + t("codexOverview.timeout"));
+  expect(host.querySelector("[data-app-overview=claude]")?.textContent).toContain(t("codexOverview.empty"));
+  const grok = host.querySelector("[data-app-overview=grok]")!;
+  expect(grok.querySelector("[data-project-group][open] details[open]")?.textContent).toContain("Review");
+  expect(grok.textContent).not.toContain(t("codexOverview.history"));
+  expect(grok.textContent).toContain(t("codexOverview.unknown"));
+});
+
 test.for(sources)("%s keeps its task and pending approval separate from interactive replies", async (application, context) => {
   const threadId = "original-session", response = "Result from " + application;
   const output = DESKTOP_APPS.some(app => app.id === application) && application !== "codeai-desktop"

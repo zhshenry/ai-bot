@@ -1,0 +1,15 @@
+@scope (.intelligent-reply) {
+  .plot figcaption { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; }
+  .plot-value { color: var(--blue-ink); font-weight: 600; margin-inline-start: auto; }
+  .series svg { pointer-events: none; }
+  .series .point { display: block; padding: 0; border-radius: var(--radius-lg); font: inherit; color: inherit; }
+  .series .point .mark { overflow: visible; }
+  .series .point:focus-visible { outline-offset: -2px; }
+  .series .point:is(:hover,:focus-visible) { background: var(--hover); }
+  .series .point[aria-current="false"]:is(:hover,:focus-visible) i {
+    background: color-mix(in srgb, var(--blue) 72%, var(--bg));
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .series .mark i { transition: background-color 140ms ease-out, height 160ms cubic-bezier(.22,1,.36,1), top 160ms cubic-bezier(.22,1,.36,1); }
+  }
+}

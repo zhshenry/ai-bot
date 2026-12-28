@@ -82,12 +82,33 @@ describe("signed-in sites", () => {
     expect(fixture.api).toHaveBeenLastCalledWith("/api/browser-sites/sign-out", { method: "POST", body: JSON.stringify({ bot: "pepper", threadId: "ada-chat", site: "example.com" }) });
   });
 
+  it("cancels a shared sign-out and confirms only the newly selected site in the current thread", async () => {
+    fixture.api.mockResolvedValueOnce({ running: true, sites: [example, google] }).mockResolvedValueOnce({ running: true, sites: [example] });
+    await render({ bare: true, target: { bot: "pepper" }, scope: { threadId: "ada-chat" }, sharedBy: ["Pepper", "Scout"] });
+    await click("Sign out of example.com");
+    expect(button("Sign out of all").disabled).toBe(true);
+    expect(document.activeElement).toBe(button("Cancel"));
+    await click("Cancel");
+    expect(document.activeElement).toBe(button("Sign out of example.com"));
+    expect(host.querySelector("[data-confirm-signout]")).toBeNull();
+    await click("Sign out of google.com");
+    expect(fixture.api).toHaveBeenCalledTimes(1);
+    await act(async () => host.querySelector<HTMLButtonElement>("[data-confirm-signout]")!.click());
+    expect(fixture.api).toHaveBeenCalledTimes(2);
+    expect(fixture.api).toHaveBeenLastCalledWith("/api/browser-sites/sign-out", {
+      method: "POST", body: JSON.stringify({ bot: "pepper", threadId: "ada-chat", site: "google.com" }),
+    });
+    expect(listed()).toEqual(["example.com"]);
+  });
+
   it("signs out of all, and says when nothing is left", async () => {
     fixture.api.mockResolvedValueOnce({ running: false, sites: [example, google] }).mockResolvedValueOnce({ running: false, sites: [] });
     await render({ target: { profile: "profile-work" }, sharedBy: ["Pepper", "Scout"] });
     await open();
     expect(host.textContent).toContain("Pepper, Scout share this browser: signing out here signs all of them out.");
     await click("Sign out of all");
+    expect(fixture.api).toHaveBeenCalledTimes(1);
+    await act(async () => host.querySelector<HTMLButtonElement>("[data-confirm-signout]")!.click());
     expect(fixture.api).toHaveBeenLastCalledWith("/api/browser-sites/sign-out", { method: "POST", body: JSON.stringify({ profile: "profile-work" }) });
     expect(host.textContent).toContain("Not signed in to any site.");
     expect(host.querySelector("button")).toBeNull();

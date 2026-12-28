@@ -139,6 +139,26 @@ describe("production intelligent UI runtime", () => {
     await expect(evaluate(guest, { program: writer, json: grant.json })).rejects.toThrow();
   });
 
+  it("accepts only bounded decimal settings on metrics and authorized columns", async () => {
+    const program = compile('function Panel(){return <Box><Metric label="合计" value={0} decimals={0}/>' +
+      '<Table datasetRef="result" pageSize={1} filters={[]} decimals={{sales:6}}/></Box>}', binding);
+    const output = await evaluate(guest, {program, json:grant.json});
+    expect(frame(output, program, grant).tree.children).toHaveLength(2);
+    const [metric, table] = output.tree.children;
+    for (const bad of [-1, 7, 0.5, "2", true, null, NaN, Infinity]) {
+      metric.p.decimals = bad;
+      expect(() => frame(output, program, grant)).toThrow();
+      metric.p.decimals = 2;
+      table.p.decimals = {sales:bad};
+      expect(() => frame(output, program, grant)).toThrow();
+      table.p.decimals = {sales:2};
+    }
+    for (const bad of [null, 2, [], {salary:2}, {sales:2,unknown:1}, {constructor:2}]) {
+      table.p.decimals = bad;
+      expect(() => frame(output, program, grant)).toThrow();
+    }
+  });
+
   it("passes user-provided document text as inert read-only data to Diff", async () => {
     const doc = { ...binding, ref: "document" };
     const text = { original: "原稿\n<Slider/>", revised: "修订稿\n第二行" };

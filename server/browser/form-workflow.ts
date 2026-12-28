@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import { observationScript, type ObservationRequest } from "./form-observation.ts";
+import { acknowledgeWrite, hasPendingWrites, reserveWrite } from "./pending-write.ts";
 
 const selector = z.string().trim().min(1).max(512);
 const label = z.string().trim().min(1).max(80);
@@ -11,6 +12,7 @@ const inspect = z.object({
 const field = z.object({ scope: selector, label }).strict().describe("One CSS container and exact label of the control selected by selector.");
 const checkpoint = z.object({
   action: z.enum(["create", "update", "transition"]), scope: selector, button: label, recordId: recordId.optional(),
+  expectedStatus: label.optional().describe("For transitions, the exact new status to verify in the list by record ID."),
   fields: z.array(z.object({ label, expected: z.string().max(4000) }).strict()).min(1).max(16),
 }).strict().describe("Before saving or changing state, give one form CSS scope, exact button text, expected values and existing record ID. One confirmation per click. Verify the resulting record separately.");
 const schemas = new Map<string, Record<string, z.ZodType>>([
@@ -48,6 +50,8 @@ function observationFailure(data: Record<string, unknown> | undefined) {
 }
 const digest = (s: string) => createHash("sha256").update(s).digest("hex");
 const normalize = (s: string) => s.trim().replace(/\s+/g," ");
+const fieldDigest = (scope: string, fields: { label: string; value: string }[]) =>
+  digest(JSON.stringify([scope, fields.map(f => [f.label, f.value]).sort(([a],[b]) => a < b ? -1 : a > b ? 1 : 0)]));
 const required = ["标题", "描述", "附件", "提出人", "责任人", "严重程度"];
 const ticketPage = /(?:^|[./#?&=_-])(?:newbug|cloudreq)(?=$|[./#?&=_:-])/i;
 const mutation = /^agent_browser_(?:click|fill|type|select|upload|check|uncheck|press|eval|drag|drag_and_drop|dialog_accept)$/;
@@ -103,9 +107,21 @@ type LookupRef = (session:string,ref:string)=>{role:string;name:string;inFrame:b
 export class FormWorkflow {
   readonly #lookupRef?: LookupRef;
 
-  constructor(lookupRef?: LookupRef) {
+  private readonly writeDir?: string;
+  readonly #personalCurrent?: () => boolean;
+  constructor(lookupRef?: LookupRef, writeDir?: string, personalCurrent?: () => boolean) {
+    this.writeDir = writeDir;
     this.#lookupRef = lookupRef;
+    this.#personalCurrent = personalCurrent;
   }
+  personalLease(current: () => boolean): FormWorkflow {
+    return new FormWorkflow(this.#lookupRef, this.writeDir, current);
+  }
+  hasPendingWork(ignoreTemporaryChrome = false): boolean {
+    return this.#busy.size > 0 || this.#pending.size > 0 || this.#editing.size > 0 || !!this.writeDir && hasPendingWrites(this.writeDir, ignoreTemporaryChrome);
+  }
+  readonly #editing = new Set<string>();
+  readonly #states = new Map<string, { status: string; at: number }>();
   readonly #tickets = new Set<string>();
   readonly #attempts = new Map<string, number>();
   readonly #busy = new Set<string>();
@@ -125,11 +141,31 @@ export class FormWorkflow {
     if (title < 0) { this.#lists.delete(scope); return; }
     const titles = new Set(rows.map(row=>digest(normalize(row[title]).toLowerCase())));
     if (id) {
+      const record = digest(JSON.stringify([scope,id]));
+      this.#states.delete(record);
+      if (rows.length === 1 && status >= 0 && rows[0][status]) {
+        if (this.#states.size >= 256) this.#states.delete(this.#states.keys().next().value!);
+        this.#states.set(record, { status:normalize(rows[0][status]), at:Date.now() });
+      }
+      if (this.writeDir && rows.length === 1 && status >= 0 && rows[0][status] && owner >= 0 &&
+          acknowledgeWrite(this.writeDir, ["record", origin, id], digest(JSON.stringify([scope, normalize(rows[0][title]), normalize(rows[0][owner]), normalize(rows[0][status])])))) {
+        return "已按单号核对标题、责任人和目标状态，请报告实际结果。";
+      }
       const pending = this.#pending.get(scope);
+      if (!pending && rows.length === 1 && owner >= 0 && status >= 0 && rows[0][status] && this.writeDir) {
+        const titleHash = digest(normalize(rows[0][title]).toLowerCase());
+        const ownerHash = digest(normalize(rows[0][owner]));
+        if (acknowledgeWrite(this.writeDir, ["create", origin, titleHash], digest(scope + ownerHash))) {
+          return "已按单号核对标题、责任人和状态，请报告实际结果。";
+        }
+      }
       if (!pending) return;
       const match = rows.length === 1 && titles.has(pending.title) && owner >= 0 &&
         digest(normalize(rows[0][owner])) === pending.owner && status >= 0 && !!rows[0][status];
-      if (match) this.#pending.delete(scope);
+      if (match) {
+        if (this.writeDir) acknowledgeWrite(this.writeDir, ["create", origin, pending.title], digest(scope + pending.owner));
+        this.#pending.delete(scope);
+      }
       return match ? "编号、标题、责任人及状态在同一行可见，请按该行实际状态汇报。"
         : "此行未能核实新建结果。请报告待核对项，勿重建或继续流转。";
     }
@@ -164,9 +200,19 @@ export class FormWorkflow {
           Object.keys(input).some(key=>key !== "tab")) return blocked("请单独指定 inspect 和可选的 tab");
       const { scope, labels = [], ...options } = query.data;
       const data = await observe({scope, labels, ...options});
+      if (this.#personalCurrent?.() === false) return blocked("临时 Chrome 连接已失效","session_changed");
       if (!data || data.error) return observationFailure(data);
       if (JSON.stringify(data).length > 15500) return blocked("结果过大，请按单号或少量字段读取");
-      const verification = options.table ? this.#readList(session,data,options.recordId) : undefined;
+      let verification = options.table ? this.#readList(session,data,options.recordId) : undefined;
+      if (!options.table && options.recordId && this.writeDir) {
+        const detail = formResult.safeParse(data);
+        if (detail.success && data.detail === true && detail.data.recordId === options.recordId) {
+          const { origin, fields } = detail.data;
+          const scope = digest(JSON.stringify([session,origin]));
+          if (acknowledgeWrite(this.writeDir, ["record", origin, options.recordId], fieldDigest(scope, fields)))
+            verification = "已按单号核对只读详情中的全部修改字段，请报告实际结果。";
+        }
+      }
       const { origin: _origin, ...visible } = data;
       const text = JSON.stringify({ ...visible, verification });
       return reply(text);
@@ -212,6 +258,7 @@ export class FormWorkflow {
         }
         if ((!ref && !page.path) || JSON.stringify(data) !== JSON.stringify(await observe(query)))
           return blocked("页面已变化，请重新读取并核对操作目标","target_changed");
+        if (this.#personalCurrent?.() === false) return blocked("临时 Chrome 连接已失效","session_changed");
         if (goal) {
           const ticket = tracked || page.ticket;
           if (page.button !== goal.button || (goal.action === "create" ? !!(goal.recordId || page.recordId) : !goal.recordId || page.recordId !== goal.recordId)) return blocked("操作与按钮或记录编号不一致","checkpoint_mismatch");
@@ -226,14 +273,30 @@ export class FormWorkflow {
           for (const [id, at] of this.#attempts) if (now - at >= 86400000) this.#attempts.delete(id);
           if (this.#attempts.has(key)) return blocked("此前已尝试相同操作，结果可能已经生效。按单号回查并列出所有受影响记录","already_attempted");
           if (this.#attempts.size >= 2048) return blocked("待核对的操作过多");
-          for (const [id, pending] of this.#pending) if (now - pending.at >= 86400000) this.#pending.delete(id);
           if (ticket && this.#pending.has(scope)) return blocked("此前新建的单据尚未按单号查证，请先在列表回查所有受影响的单据");
+          if (ticket && goal.action !== "create" && this.writeDir) {
+            const title = page.fields.find(f => f.label === "标题")!.value;
+            const owner = page.fields.find(f => f.label === "责任人")!.value;
+            const record = digest(JSON.stringify([scope,goal.recordId]));
+            const prior = this.#states.get(record);
+            if (goal.action === "transition" && (!goal.expectedStatus || !prior || now - prior.at > 600000 || prior.status === normalize(goal.expectedStatus)))
+              return blocked("请先按单号读取列表中的原状态，再提供不同的流转目标状态 expectedStatus。","status_required");
+            const receipt = goal.action === "transition" ? digest(JSON.stringify([scope, title, owner, normalize(goal.expectedStatus!)])) : fieldDigest(scope,page.fields);
+            if (!reserveWrite(this.writeDir, ["record", page.origin, goal.recordId], receipt, !!this.#personalCurrent))
+              return blocked("该单据有待核实的操作或无法保存操作记录。请用原账号按单号回查只读详情或目标状态，勿重发。","already_attempted");
+            this.#states.delete(record);
+          }
           if (ticket && goal.action === "create") {
             const list = this.#lists.get(scope);
             const title = digest(page.fields.find(f=>f.label === "标题")!.value.toLowerCase());
             if (list?.titles.has(title)) return blocked("列表中已有同标题记录，请先核对旧单并说明影响","duplicate_title");
             if (!list?.complete || now - list.at > 600000 || list.filter && list.filter !== title) return blocked("请先用 snapshot.inspect 在同一站点按标题查重，核对筛选条件并取得完整结果");
-            this.#pending.set(scope,{ title, owner:digest(page.fields.find(f=>f.label === "责任人")!.value), at:now });
+            const owner = digest(page.fields.find(f=>f.label === "责任人")!.value);
+            // A generic form has no trusted account identifier. Serialize same-title creates across profiles on this origin.
+            if (this.writeDir && !reserveWrite(this.writeDir, ["create", page.origin, title], digest(scope + owner), !!this.#personalCurrent)) {
+              return blocked("同标题建单待核实或无法保存操作记录。请用原账号按标题、责任人和时间查找，再按单号核对。无法唯一确认时请用户接管，勿重发。","already_attempted");
+            }
+            this.#pending.set(scope,{ title, owner, at:now });
             this.#lists.delete(scope);
           }
           this.#attempts.set(key,now);
@@ -242,7 +305,11 @@ export class FormWorkflow {
           if (!goal || error instanceof Error && ("status" in error || error.name === "AbortError")) throw error;
           return null;
         });
-        if (!goal) return result;
+        if (!goal) {
+          if (control && page.ticket && object(result) && !result.isError) this.#editing.add(session);
+          return result;
+        }
+        this.#editing.delete(session);
         if (!object(result) || result.isError || !Array.isArray(result.content)) return {
           ...reply("AI Bot 已尝试提交，操作结果未知。请按单号回查所有受影响记录，勿重试或新建。",true),
           structuredContent:{source:"ai_bot",code:"write_unknown",executed:null},

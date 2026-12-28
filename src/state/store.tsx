@@ -1,4 +1,5 @@
 import { cloudAsleep, onCloudPower } from "../lib/cloud-power";
+import { personalBrowserViews } from "./personal-browser";
 import { reduceInboxThreadRead, type InboxThreadReadAction } from "./inbox-thread-read";
 import { api, ApiError, retryRequest, snapshotArrays } from "./api"; import { serverFetch } from "@/lib/relay-server";
 import { cancelGroupQueued, steerGroupQueued } from "./group-queue-actions";
@@ -2249,6 +2250,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             .then(() => api(`/api/routines/${action.routineId}/run`, { method: "POST" }))
             .then(({ run }) => action.onStarted?.(run))
             .catch((error) => {
+              if (error instanceof ApiError && error.body?.reviewRoutine === action.routineId) {
+                rawDispatch({ type: "showRoutines", view: "list", section: "upgrade" });
+              }
               if (action.onError) action.onError(error);
               else showError(error);
             })
@@ -2307,6 +2311,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           const threadId =
             action.threadId ?? stateRef.current.bots.find((bot) => bot.id === action.botId)?.threadId;
           const sendId = action.sendId ?? randomUuid();
+          const personalView = threadId ? personalBrowserViews.get(threadId) : undefined;
           const arrived = () => {
             const panel = stateRef.current.forkPanel;
             return sendArrived(panel?.kind === "bot" && panel.ownerId === action.botId && panel.threadId === threadId
@@ -2315,6 +2320,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           void waitForExecutionSettings(botBeforeSend ? [botBeforeSend] : [], threadId)
             .then(() => sendReconciled(() => api(`/api/bots/${action.botId}/messages`, {
                 method: "POST",
+                ...(personalView ? { headers: { "content-type": "application/json", "x-ai-bot-personal-view": personalView } } : {}),
                 body: JSON.stringify({ text: action.text, routineRef: action.routineRef, replyToId: action.replyToId, threadId, sendId, ...(action.dataContext ? { dataContext: action.dataContext } : {}), ...(action.pointed?.length ? { pointed: action.pointed } : {}), ...(action.openPage ? { openPage: action.openPage } : {}), ...(action.mode === "goal" ? { mode: "goal" } : {}), ...(action.followUp ? { followUp: action.followUp } : {}), ...(action.mentions?.length ? { mentions: action.mentions } : {}) }),
               }), arrived))
             .then((sent) => {

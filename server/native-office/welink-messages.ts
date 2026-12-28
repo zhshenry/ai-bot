@@ -1,11 +1,13 @@
 import { createHash, randomBytes } from "node:crypto";
 import { z } from "zod";
 import { ResultStore } from "../mcp-shape.ts";
+import { welinkQueryPolicy } from "./welink-query-policy.ts";
 import { parseWelinkConversations, parseWelinkMessages, parseWelinkPeople, type WelinkMessage } from "./welink-message-data.ts";
 
 const options = z.object({ cursor: z.string().max(128).optional(), read: z.string().max(512).optional(), offset: z.number().int().min(0).max(8_000_000).default(0), limit: z.number().int().min(1).max(50).default(20), start: z.string().datetime({ offset: true }).optional(), end: z.string().datetime({ offset: true }).optional(), refresh: z.boolean().optional(), repeat: z.boolean().optional() }).strict();
 export const WELINK_MESSAGE_OPTIONS = z.toJSONSchema(options, { target: "draft-7", io: "input" });
-const inputSchema = z.object({ service: z.literal("im"), subcommand: z.enum(["query-history-message", "query-recent-conversation"]), args: z.array(z.string()).default([]), messages: options.optional() }).strict();
+const pageOptions = options.extend({ singlePage: z.literal(true).optional() });
+const inputSchema = z.object({ service: z.literal("im"), subcommand: z.enum(["query-history-message", "query-recent-conversation"]), args: z.array(z.string()).default([]), messages: pageOptions.optional() }).strict();
 type Command = { service: string; subcommand: string; args: string[] };
 type Query = { id: string; observed: number; key: string; command: Command; capturedAt: number; start?: number; end: number; direction: number; count: number; conversation: string };
 type Snapshot = { query: Query; observed: number; capturedAt: number; items: WelinkMessage[]; anchor: string; exhausted: boolean; reason: string; next?: string; expiresAt: number };
@@ -16,6 +18,7 @@ type Dependencies = {
   contacts?(accounts: string[], signal: AbortSignal): Promise<string>; read(command: Command, signal: AbortSignal): Promise<unknown>; check(signal: AbortSignal): Promise<void> };
 const signalNow = () => new AbortController().signal;
 const readingErrors = {
+  invalid_arguments: "Correct the same IM query. Use --count alone for query-recent-conversation, --query-count with one --group-id or --user-account for query-history-message (1-100). Do not mix refresh, cursor and read, or expand to other chats.",
   snapshot_expired: "WeLink snapshot expired or belongs to another connection. Repeat the original range with messages.refresh=true, or resume from the last native message ID. Coverage is incomplete.",
   invalid_reference: "WeLink reference is invalid or belongs to another conversation or query. Use the exact returned ref, cursor or nextOffset with unchanged args/range; refresh the original query if necessary.",
   unusable_result: "WeLink message result is incomplete, unsuccessful or unsupported. Narrow or refresh the query; history coverage is unknown.",
@@ -33,9 +36,9 @@ function flags(args: string[]): Map<string, string> {
   const found = new Map<string, string>();
   for (let at = 0; at < args.length; at++) {
     const [key, ...joined] = args[at]!.split("=");
-    if (!["--group-id", "--user-account", "--query-count", "--message-id", "--query-direction", "--count"].includes(key!) || found.has(key!)) throw new Error("Invalid or duplicate WeLink message option.");
+    if (!["--group-id", "--user-account", "--query-count", "--message-id", "--query-direction", "--count"].includes(key!) || found.has(key!)) throw new WelinkMessageReadError("invalid_arguments");
     const value = joined.length ? joined.join("=") : args[++at];
-    if (!value || value.startsWith("-") || value.length > 256 || value.includes("\0")) throw new Error("Missing WeLink message option value.");
+    if (!value || value.startsWith("-") || value.length > 256 || value.includes("\0")) throw new WelinkMessageReadError("invalid_arguments");
     found.set(key!, value);
   }
   return found;
@@ -101,10 +104,10 @@ export class WelinkMessages {
     return { items, anchor: advanced.at(-1)?.id ?? previousAnchor ?? "0", exhausted: exhausted && !stalled,
       reason: boundary ? "range-boundary" : stalled ? "cursor-stalled" : exhausted ? "history-end" : "more-messages" };
   }
-  private async fetch(query: Query, signal: AbortSignal, previousAnchor?: string): Promise<string> {
+  private async fetch(query: Query, signal: AbortSignal, previousAnchor?: string, singlePage = false): Promise<string> {
     let page = await this.nativePage(query, signal, previousAnchor);
     const items = [...page.items];
-    for (let n = 1; query.start !== undefined && n < 8 && items.length < query.count && page.reason === "more-messages"; n++) {
+    for (let n = 1; !singlePage && query.start !== undefined && n < 8 && items.length < query.count && page.reason === "more-messages"; n++) {
       await this.deps.check(signal);
       page = await this.nativePage(query, signal, page.anchor);
       items.push(...page.items);
@@ -117,24 +120,33 @@ export class WelinkMessages {
   }
   async call(value: unknown, signal = signalNow()): Promise<Record<string, unknown>> {
     signal.throwIfAborted();
-    const input = inputSchema.parse(value), controls = options.parse(input.messages ?? {}), command = { service: input.service, subcommand: input.subcommand, args: input.args };
-    if (controls.read && controls.cursor || controls.refresh && (controls.read || controls.cursor)) throw new Error("Refresh, cursor and message reads must be separate operations.");
-    const values = flags(command.args), count = Number(values.get(input.subcommand === "query-history-message" ? "--query-count" : "--count") ?? 20);
-    if (!Number.isInteger(count) || count < 1 || count > 100) throw new Error("WeLink query count must be between 1 and 100.");
+    const input = inputSchema.parse(value), controls = input.messages ?? pageOptions.parse({}), command = { service: input.service, subcommand: input.subcommand, args: input.args };
+    if (controls.read && controls.cursor || controls.refresh && (controls.read || controls.cursor)) throw new WelinkMessageReadError("invalid_arguments");
+    const values = flags(command.args);
+    const recent = input.subcommand === "query-recent-conversation";
+    const expected = recent ? "--count" : "--query-count", alternate = recent ? "--query-count" : "--count";
+    if (values.has(alternate)) {
+      if (values.has(expected) || welinkQueryPolicy()?.counts[input.subcommand] !== expected) throw new WelinkMessageReadError("invalid_arguments");
+      values.set(expected, values.get(alternate)!);
+      values.delete(alternate);
+      command.args = [...values].flat();
+    }
+    const rawCount = values.get(expected) ?? "20", count = Number(rawCount);
+    if (!/^\d+$/.test(rawCount) || count < 1 || count > 100) throw new WelinkMessageReadError("invalid_arguments");
     if (input.subcommand === "query-recent-conversation") {
-      if (controls.read || controls.cursor || controls.start || controls.end || [...values.keys()].some(key => key !== "--count")) throw new Error("Recent conversations are a bounded recent list; select a conversation to read its history.");
+      if (controls.read || controls.cursor || controls.start || controls.end || [...values.keys()].some(key => key !== "--count")) throw new WelinkMessageReadError("invalid_arguments");
       const raw = await this.read({ ...command, args: argv(command) }, signal);
       try {
         const items = parseWelinkConversations(raw).slice(0, Math.min(controls.limit, count, 50));
         for (const item of items) if (item.name !== item.id) this.names.set((item.group ? "group:" : "user:") + item.id, item.name);
-        return { kind: "welink-conversations", accountKey: this.deps.accountKey, capturedAt: this.now(), items, coverage: { complete: false, reason: "recent-list-only" }, untrusted: true }; }
+        return { kind: "welink-conversations", accountKey: this.deps.accountKey, capturedAt: this.now(), items, instruction: "Directory only. Order and version cannot identify new or unread messages. Check history with messages.refresh=true for current evidence.", coverage: { complete: false, reason: "recent-list-only" }, untrusted: true }; }
       catch { throw new WelinkMessageReadError("unusable_result"); }
     }
-    if (values.has("--count") || values.has("--group-id") === values.has("--user-account")) throw new Error("Choose exactly one WeLink group or user.");
+    if (values.has("--group-id") === values.has("--user-account")) throw new WelinkMessageReadError("invalid_arguments");
     const direction = Number(values.get("--query-direction") ?? 0), anchor = values.get("--message-id");
-    if (![0, 1].includes(direction) || anchor && !/^\d+$/.test(anchor)) throw new Error("Invalid WeLink direction or message ID.");
+    if (![0, 1].includes(direction) || anchor && !/^\d+$/.test(anchor)) throw new WelinkMessageReadError("invalid_arguments");
     const start = controls.start ? Date.parse(controls.start) : undefined, end = controls.end ? Date.parse(controls.end) : this.now();
-    if (start !== undefined && start >= end) throw new Error("WeLink range start must precede end.");
+    if (start !== undefined && start >= end) throw new WelinkMessageReadError("invalid_arguments");
     const key = keyOf(command, controls.start, controls.end);
     let handle: string, at = 0, readId: string | undefined, cached = false;
     if (controls.read || controls.cursor) {
@@ -147,7 +159,7 @@ export class WelinkMessages {
       if (previous && this.store.get(previous) && this.snapshot(previous).expiresAt >= this.now()) { handle = previous; cached = true; }
       else {
         const query: Query = { id: `${this.prefix}q${++this.queryNumber}`, observed: 0, key, command, capturedAt: this.now(), start, end, direction, count: Math.min(count, 50), conversation: `${values.has("--group-id") ? "group" : "user"}:${values.get("--group-id") ?? values.get("--user-account")}` };
-        handle = await this.fetch(query, signal);
+        handle = await this.fetch(query, signal, undefined, controls.singlePage);
         this.first.set(key, handle); if (this.first.size > 32) this.first.delete(this.first.keys().next().value!);
       }
     }
@@ -168,7 +180,7 @@ export class WelinkMessages {
       if (!saved.next) {
         const key = `${saved.query.id}/${saved.anchor}`;
         let pending = this.pending.get(key);
-        if (!pending) { pending = this.fetch(saved.query, signal, saved.anchor).finally(() => this.pending.delete(key)); this.pending.set(key, pending); }
+        if (!pending) { pending = this.fetch(saved.query, signal, saved.anchor, controls.singlePage).finally(() => this.pending.delete(key)); this.pending.set(key, pending); }
         saved.next = await pending;
       }
       handle = saved.next; saved = this.snapshot(handle); at = 0;

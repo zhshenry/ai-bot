@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { checkWelinkConversations, type ReadOffice, type WelinkProgress } from "./welink-scan.ts";
 import type { ChatToolResult } from "./chat-mcp-tools.ts";
 import { isNativeOfficeWrite } from "../../shared/native-office.ts";
 
@@ -14,22 +15,27 @@ export class WelinkReadBudget {
   private spent = 0;
   private limit?: number;
   private readonly headroom: (() => number) | undefined;
-  constructor(headroom?: () => number) { this.headroom = headroom; }
+  private readonly progress?: WelinkProgress;
+  constructor(headroom?: () => number, progress?: WelinkProgress) { this.headroom = headroom; this.progress = progress; }
   private remaining(): number {
     const value = this.headroom?.() ?? 64_000;
     const available = Number.isFinite(value) ? Math.max(0, Math.floor(value)) : 0;
     this.limit ??= Math.min(16_000, Math.floor(available * 0.6));
     return Math.max(0, Math.min(this.limit - this.spent, available));
   }
-  async run(scope: string | undefined, tool: string, args: Record<string, unknown>, signal: AbortSignal, invoke: () => Promise<ChatToolResult>): Promise<ChatToolResult> {
-    if (!scope || isNativeOfficeWrite(tool) || tool === "WELINK_HELP" || tool === "WELINK_MAIL_STATUS") return invoke();
+  async run(scope: string | undefined, tool: string, args: Record<string, unknown>, signal: AbortSignal, invoke: ReadOffice): Promise<ChatToolResult> {
+    if (!scope || isNativeOfficeWrite(tool) || tool === "WELINK_HELP" || tool === "WELINK_MAIL_STATUS") return invoke(args, signal);
     const previous = this.tail; let release!: () => void;
     this.tail = new Promise<void>(done => { release = done; });
     await previous;
     try {
       signal.throwIfAborted();
       if (this.remaining() < 256) return stopped();
-      const result = await invoke();
+      const batch = args.subcommand === "check-conversations" || args.subcommand === "query-history-message" &&
+        object(args.messages) && ("targets" in args.messages || "mode" in args.messages);
+      const result = tool === "WELINK_READ" && batch
+        ? await checkWelinkConversations(scope, args, signal, invoke, () => this.remaining() * 3, this.progress)
+        : await invoke(args, signal);
       if (!result.ok) return result;
       const room = this.remaining();
       const singleLimit = tool.startsWith("WELINK_MAIL_") || args.service === "mail" ? 8000 : Infinity;

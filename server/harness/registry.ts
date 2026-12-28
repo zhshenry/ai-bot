@@ -12,6 +12,7 @@ import { withUnaskedStops } from "./unasked-stop.ts";
 import { withTurnScope } from "../crash-guard.ts";
 import { createNativeCliInstance, usesNativeCli } from "../native-cli-provider.ts";
 import { createNativeCliApps, nativeWarmOptions } from "../native-cli-apps.ts";
+import { cliTaskScope } from "../native-cli-environment.ts";
 import { nativeApp } from "../../shared/native-cli.ts";
 import { nativeAppPrograms } from "../native-apps.ts";
 import { PI_AGENT_DRIVER } from "../../shared/pi-agent.ts";
@@ -599,6 +600,8 @@ export class ProviderRegistry {
         const inst = entry.live;
         const cli = this.cliByInstance.get(inst.instanceId);
         const snapshot = withWslNotice(await statusOf(inst), cli);
+        const native = inst.nativeConfig?.();
+        const app = native && this.configuredApps()[inst.instanceId];
         return {
           instanceId: inst.instanceId,
           driverKind: inst.driverKind,
@@ -606,7 +609,9 @@ export class ProviderRegistry {
           snapshot,
           models: inst.models,
           ...(inst.modelConnection ? { modelConnection: inst.modelConnection } : {}),
-          ...(inst.nativeConfig ? { nativeConfig: inst.nativeConfig(), cliConnected: this.configuredApps()[inst.instanceId]?.cliConnected === true } : {}),
+          ...(native ? { nativeConfig: { ...native, ...(app?.cliTaskModel && (
+            app.cliTaskModelScope === cliTaskScope(native.modelScope, app.environment) ? { taskModel: app.cliTaskModel } : { taskModelNeedsReview: true }
+          )) }, cliConnected: app?.cliConnected === true } : {}),
           ...(inst.modelsUnconfirmed ? { modelsUnconfirmed: true, ...(inst.modelsUnreadable ? { modelsUnreadable: inst.modelsUnreadable } : {}) } : {}),
           capabilities: {
             computerMcp: inst.adapter.capabilities.computerMcp === true,

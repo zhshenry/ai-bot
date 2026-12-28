@@ -133,7 +133,7 @@ function allowed(kind: SessionKind, method: string): boolean {
       return BROWSER.has(method);
     case "page":
     case "frame":
-      return PAGE.has(method) || PAGE_DOMAINS.some((domain) => domain.test(method));
+      return (kind === "page" && method === "Storage.clearDataForOrigin") || PAGE.has(method) || PAGE_DOMAINS.some((domain) => domain.test(method));
     case "worker":
       return WORKER.has(method);
     case "other":

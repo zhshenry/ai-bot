@@ -9,17 +9,18 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 import { nativeBindings, nativeConversationSource, setNativeBinding } from "./native-conversations.ts";
+import { cliTaskScope } from "./native-cli-environment.ts";
 import { nativeCliConfig } from "./native-cli-config.ts";
 
 vi.mock("./native-cli-provider.ts", () => ({ createNativeCliInstance: (input: DriverCreateInput<unknown>, driver: AnyProviderDriver) => driver.create(input) }));
 const parent: SendTurnInput = { botId: "main-bot", threadId: "main-chat", text: "Person's request", model: "pi-main-model", resumeCursor: "main-pi-session",
   system: "Bot memory and identity", integrations: { agents: { command: "agents", args: [], env: {} }, hooks: { url: "http://127.0.0.1/fixture", token: "fixture" } } };
 
-function setup(stall = false) {
-  const fake = makeFakeDriver({ kind: "claudeAgent" }), create = fake.driver.create;
+function setup(stall = false, kind = "claudeAgent") {
+  const fake = makeFakeDriver({ kind }), create = fake.driver.create;
   const send = vi.fn(), respond = vi.fn(), interrupt = vi.fn();
   fake.driver.create = async (input) => {
-    const instance = await create(input), emit = (event: Record<string, unknown>) => fake.created.get(input.instanceId)!.emit({ eventId: crypto.randomUUID(), provider: "claudeAgent", createdAt: new Date().toISOString(), ...event } as RuntimeEvent);
+    const instance = await create(input), emit = (event: Record<string, unknown>) => fake.created.get(input.instanceId)!.emit({ eventId: crypto.randomUUID(), provider: kind, createdAt: new Date().toISOString(), ...event } as RuntimeEvent);
     instance.adapter.sendTurn = async (turn) => {
       send(turn);
       if (!stall) queueMicrotask(() => {
@@ -33,9 +34,26 @@ function setup(stall = false) {
     return instance;
   };
   const configs: InstanceConfigMap = { claude: { driver: "claudeAgent", cliConnected: true, config: { cli: "fixture-cli" } } };
-  const apps = createNativeCliApps(() => configs, (kind) => kind === "claudeAgent" ? fake.driver : undefined);
+  const apps = createNativeCliApps(() => configs, (driver) => driver === kind ? fake.driver : undefined);
   return { apps, fake, send, respond, interrupt, configs };
 }
+
+it("uses the Codex CLI preference only for new tasks with no explicit model", async () => {
+  const { apps, send, configs } = setup(false, "codex");
+  configs.codex = { driver: "codex", cliConnected: true, cliTaskModel: "fixture-model", environment: { OPENAI_API_KEY: "" }, config: { cli: "fixture-cli" } };
+  const run = (model?: string) => apps.run("codex", "Task", parent, new AbortController().signal, vi.fn(), undefined, undefined,
+    model ? { create: true, projectPath: process.cwd(), model } : undefined);
+  await run();
+  expect(send.mock.calls[0][0].codexNativeSelection).toMatchObject({ model: "fixture-model", application: "codex" });
+  await run("explicit");
+  expect(send.mock.calls[1][0].codexNativeSelection.model).toBe("explicit");
+  configs.codex.cliTaskModelScope = "previous-config";
+  expect(await run()).toMatchObject({ ok: false, text: expect.stringContaining("select the model") });
+  configs.codex.cliTaskModelScope = cliTaskScope(undefined, { OPENAI_API_KEY: "fixture-original" });
+  configs.codex.environment = { OPENAI_API_KEY: "fixture-rotated" };
+  expect(await run()).toMatchObject({ ok: false, text: expect.stringContaining("select the model") });
+  expect(send).toHaveBeenCalledTimes(2);
+});
 
 it.each(["hermes", "hermes-profile", "qoder-cn"])("recovers only the original Bot's %s history on explicit choice", async scenario => {
   const hermes = scenario !== "qoder-cn", id = hermes ? "hermes" : "qoder-cn";

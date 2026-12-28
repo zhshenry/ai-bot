@@ -1,5 +1,6 @@
 import { chmod, lstat } from "node:fs/promises";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { verifyBrowserBundle } from "./prepare-browser.mjs";
@@ -52,6 +53,12 @@ export default async function afterPack(context) {
   if (hasBrowser || context.packager) {
     if (!arch) throw new Error(`Unsupported desktop browser package architecture: ${context.arch}`);
     await verifyBrowserBundle(browserRoot, `${context.electronPlatformName}-${arch}`);
+    if (context.electronPlatformName === "win32" && context.packager) {
+      const builder = createRequire(createRequire(import.meta.url).resolve("electron-builder"));
+      const { extractFile } = createRequire(builder.resolve("app-builder-lib"))("@electron/asar");
+      const pin = extractFile(path.join(resources, "app.asar"), "browser-pins/manifest.json");
+      if (!pin.equals(readFileSync(path.join(browserRoot, "manifest.json")))) throw new Error("Packaged browser manifest differs from its application pin");
+    }
   }
   await validateDuckdb(resources, context.electronPlatformName, arch, Boolean(context.packager));
 

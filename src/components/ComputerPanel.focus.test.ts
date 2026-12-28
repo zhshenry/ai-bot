@@ -26,13 +26,14 @@ vi.mock("./DesktopCapabilities", async (importOriginal) => ({
 
 vi.mock("@/lib/use-owner-or-admin", () => ({ useOwnerOrAdmin: () => true }));
 vi.mock("./CloudScreenPreview", () => ({ CloudScreenPreview: () => null }));
-vi.mock("./BrowserPanel", () => ({ BrowserPanel: () => null }));
+vi.mock("./BrowserPanel", () => ({ BrowserPanel: () => createElement("div", { "data-testid": "browser-viewport" }) }));
 vi.mock("./CloudBackendPicker", () => ({ CloudBackendPicker: () => null }));
 vi.mock("./bot-settings/RoutinesSection", () => ({ RoutinesSection: () => null }));
 vi.mock("./data/DataPanel", () => ({ DataPanel: () => createElement("div", { "data-testid": "data-panel" }) }));
 vi.mock("@/state/store", async (importOriginal) => ({
   ...await importOriginal<typeof import("@/state/store")>(),
   api: async (path: string) => {
+    if (path.startsWith("/api/browser-sites?")) return { running: true, sites: [] };
     if (path.startsWith("/api/bots/scout/computer/control")) return { held: false, helpReason: null };
     if (path.startsWith("/api/bots/scout/computer?")) return { surface: "cloud", backend: "box", configured: true, box: { boxId: "bx_23456789", state: "ready" } };
     return {};
@@ -70,12 +71,12 @@ const value = (): Parameters<typeof BotEditorStore>[0]["value"] => ({
 const settle = async () => {
   for (let i = 0; i < 20; i++) await new Promise((resolve) => setTimeout(resolve, 0));
 };
-const open = async (bot: Bot, strict = false) => {
+const open = async (bot: Bot, strict = false, store = value()) => {
   const container = document.createElement("div");
   document.body.append(container);
   root = createRoot(container);
   const panel = createElement(ComputerPanel, { bot, key: bot.id });
-  flushSync(() => root!.render(createElement(BotEditorStore, { value: value(), children: strict ? createElement(StrictMode, null, panel) : panel })));
+  flushSync(() => root!.render(createElement(BotEditorStore, { value: store, children: strict ? createElement(StrictMode, null, panel) : panel })));
   await settle();
 };
 const runFrames = () => {
@@ -126,6 +127,30 @@ afterEach(() => {
 });
 
 describe("computer panel entry focus", () => {
+  it("opens signed-in sites over the browser and returns Escape to the bottom disclosure", async () => {
+    const store = value();
+    store.state.config = { ...store.state.config, features: { browser: true }, browserEngine: { kind: "engine" } } as AppState["config"];
+    rememberComputerPanelOpen({ botId: "scout", opener: chatButton(), tabs: true, view: "browser" });
+    await open(makeBot({ browser: true }), false, store);
+    runFrames();
+    const viewport = document.querySelector('[data-testid="browser-viewport"]')!;
+    const drawer = document.querySelector<HTMLDetailsElement>("[data-computer-logins]")!;
+    const summary = drawer.querySelector("summary")!;
+    expect(viewport.nextElementSibling).toBe(drawer);
+    expect(drawer.open).toBe(false);
+    drawer.open = true;
+    await settle();
+    const login = drawer.querySelector<HTMLButtonElement>('[data-panel-action="add-login"]')!;
+    expect(drawer.querySelector(":scope > div")?.classList.contains("absolute")).toBe(true);
+    login.focus();
+    expect(document.activeElement).toBe(login);
+    login.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    await settle();
+    expect(drawer.open).toBe(false);
+    expect(document.activeElement).toBe(summary);
+    expect(document.querySelector('[data-testid="browser-viewport"]')).toBe(viewport);
+  });
+
   it("hands the keyboard's open to the active tab, one frame later", async () => {
     rememberComputerPanelOpen({ botId: "scout", opener: chatButton(), tabs: true });
     await open(makeBot());

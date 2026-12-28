@@ -47,7 +47,9 @@ import { loadInstalledPackage, matchingRequestReceipt, rememberRequest } from ".
 import { applyHolds, holdCauses, type AppliedHolds } from "./routine-holds.ts";
 import { cancelUnfinishedRuns, interruptRunTurns, revokeRoutineAppAuthorization } from "./routine-stops.ts";
 import { cloneRoutine, cloneRun, sanitizeInput } from "./routine-input.ts";
-import { applyCheckResult, codedLine, keptRunOutput, routineLine, runLineFields, type RoutineLineCodes, type RoutineTroubleCode } from "./routine-lines.ts";
+import { applyCheckResult, codedLine, keptRunOutput, routineLine, runLineFields, type RoutineLineCodes } from "./routine-lines.ts";
+import type { Routine as SharedRoutine } from "../shared/routines.ts";
+
 import { checkHold, CHECK_BOOT_HOLD_MS, type CheckHold } from "./routine-check-pacing.ts";
 import { resolveRoutineResultsThread, routineBotInstructions, routineRunDefinition, type ResultsThreadAllocation } from "./routine-run-definition.ts";
 
@@ -61,46 +63,9 @@ export type RoutineRunOn = "maus" | "cloud";
 export type RoutineTarget = "bot" | "room-goal";
 export type RoutineGoalStatus = Exclude<GroupGoalRunStatus, "working">;
 
-export interface Routine extends RoutineTroubleCode {
-  appAction?: RoutineAppAction;
-  id: string;
-  name: string;
-  prompt: string;
-  target: RoutineTarget;
-  botId: string;
-  groupId?: string;
-  runOn: RoutineRunOn;
-  enabled: boolean;
-  schedule: RoutineSchedule;
-  timing?: RoutineTiming;
-  resultMode?: "chat" | "silent";
-  durationMinutes: number;
-  timeoutMinutes?: number;
-  attachments?: RoutineContextAttachment[];
-  continuity?: boolean; sameConversation?: boolean;
-  modelSelection?: ModelSelection;
-  overlap?: "skip" | "queue";
-  runOnStartup?: boolean;
-  checks?: RoutineCheck[];
-  access?: RoutineAccess;
-  deliver?: RoutineDelivery;
-  checkedAt?: number;
-  checkTrouble?: string;
-  wakeAt?: number;
-  skippedRuns?: number;
-  lastSkippedAt?: number;
-  failureStreak?: number;
-  /** Its newest runs in a row whose cloud computer did not start, while its scheduled runs are spaced out for it. */
-  noStartStreak?: number;
-  weekRuns?: { ok: number; total: number };
-  warning?: string;
-  heldFor?: RoutineHoldCause;
-  sourceThreadId?: string;
-  resultsThreadId?: string;
+export interface Routine extends SharedRoutine {
+  sameConversation?: boolean;
   installedPackage?: RoutinePackageStamp;
-  nextRunAt: number | null;
-  createdAt: number;
-  updatedAt: number;
 }
 
 export interface RoutinePackageStamp {
@@ -253,6 +218,33 @@ export class RoutineManager {
 
   private available(task: Routine) { return !this.upgrade?.blocked(task, this); }
 
+  private schedulable(task: Routine) { return this.upgrade?.schedulable(task, this, this.now()) ?? true; }
+
+  answerAuthorization(id: string, requestId: string, decision: "once" | "always" | "cancel") {
+    const task = this.routines.find(item => item.id === id);
+    if (!task || !this.upgrade || this.closing || this.historicalWorkspace.routine(id)) return false;
+    const pending = this.upgrade.answerable(task, this, requestId);
+    if (!pending) return false;
+    const now = this.now(), scheduled = pending.trigger === "schedule";
+    const occurrence = scheduled ? planOccurrence(task, now, false, true) : null;
+    const at = occurrence?.scheduledFor ?? pending.at;
+    const expired = now - pending.at > CATCH_UP_MS || scheduled && (pending.at !== at || this.ledger.decided(id, at));
+    if (scheduled && !expired && decision !== "cancel" && (this.options.capSkip?.(task.botId, id) ||
+      (runSpacing(task, this.runs)?.until ?? 0) > now)) return false;
+    if (decision === "always") this.upgrade.remember(task);
+    const allocations: ResultsThreadAllocation[] = [];
+    let run: RoutineRun | undefined;
+    this.commitMutation(() => {
+      delete task.authorizationRequest;
+      if (decision !== "cancel" && !expired) run = this.newRun(task, at, !scheduled, allocations, pending.threadId ?? task.sourceThreadId);
+      if (occurrence && pending.at === at) this.advancePastOccurrence(task, now, occurrence.through);
+    }, () => this.discardResultsThreads(allocations));
+    if (run && decision === "once") this.upgrade.allowOnce(run, task);
+    this.emitRoutine(task);
+    if (run) { this.emitRun(run); queueMicrotask(() => this.tickInBackground()); }
+    return { expired };
+  }
+
   /** Reads routines.json into memory; false while it is there but cannot be read, when nothing in memory is trusted or saved. */
   private load(read = readRoutineFile(this.file, this.now())): boolean {
     const before = this.unreadable;
@@ -321,6 +313,7 @@ export class RoutineManager {
     const success = outcomes.findIndex(run => run.status === "completed");
     const failures = success < 0 ? outcomes.length : success;
     const { installedPackage: _installedPackage, ...visible } = cloneRoutine(routine);
+    if (visible.authorizationRequest && !this.upgrade?.status(routine, this)?.approval) delete visible.authorizationRequest;
     const warning = routineHostWarning(routine), week = weekRuns(this.runs, routine.id, this.now()), spaced = noStartSpacing(routine, this.runs);
     return { ...visible, ...(failures ? { failureStreak: failures } : {}), ...(spaced ? { noStartStreak: spaced.streak } : {}), ...(week ? { weekRuns: week } : {}), ...(warning ? { warning } : {}) };
   }
@@ -356,7 +349,7 @@ export class RoutineManager {
   /** Routines an earlier version had switched off that this start turned back on, handed over once, for a line to their bots. */
   takeTurnedBackOn(): Routine[] { return this.turnedBackOn.splice(0).map(cloneRoutine); }
   /** Each routine with the next run it will really make: one whose runs are spaced out is not due for the occurrences it skips. */
-  private planned(routines: readonly Routine[]): Routine[] { return routines.filter(task => this.available(task)).map((routine) => routine.checks || runsOnce(routine.schedule) ? routine : afterRunSpacing(routine, this.runs, this.now(), nextOccurrence)); }
+  private planned(routines: readonly Routine[]): Routine[] { return routines.filter(task => this.schedulable(task)).map((routine) => routine.checks || runsOnce(routine.schedule) ? routine : afterRunSpacing(routine, this.runs, this.now(), nextOccurrence)); }
   wakeHold(horizonMs = WAKE_HORIZON_MS) { return wakeHoldOf(this.planned(this.routines), this.runs, this.now(), horizonMs); }
   /** A Cloud home's sleep check (server/routine-due.ts). */
   hasActiveRuns(): boolean { return activeRunsOf(this.runs, this.now()); }
@@ -585,6 +578,7 @@ export class RoutineManager {
         // updatedAt doubles as the confirmation cards' optimistic revision: keep it monotonic within one ms.
         updatedAt: Math.max(now, routine.updatedAt + 1),
       });
+      delete routine.authorizationRequest;
       if (patch.enabled !== undefined) delete routine.heldFor;
       for (const key of ["continuity", "sameConversation", "modelSelection", "overlap", "runOnStartup", "access", "deliver"] as const) if (!clean[key]) delete routine[key];
       if (!clean.checks) for (const key of ["checks", "checkedAt", "checkTrouble", "checkTroubleCode", "wakeAt"] as const) delete routine[key];
@@ -675,6 +669,12 @@ export class RoutineManager {
     if (changed) this.saveLater();
   }
 
+  reviewManualRun(id: string, threadId?: string) {
+    const task = this.routines.find(item => item.id === id);
+    return !!task && !this.closing && !this.historicalWorkspace.routine(id) &&
+      (!this.upgrade || this.upgrade.beforeRun(task, this, "manual", this.now(), threadId));
+  }
+
   runNow(id: string, request?: RoutineRequestCommitFor<"run_now">): RoutineRun | null {
     if (this.historicalWorkspace.routine(id)) throw new Error(LEGACY_WORKSPACE_READ_ONLY);
     if (this.closing) return null;
@@ -687,7 +687,9 @@ export class RoutineManager {
     }
     const routine = this.routines.find((r) => r.id === id);
     if (!routine) return null;
-    if (!this.available(routine)) throw new Error("Review this task in your inbox before running it.");
+    if (!this.reviewManualRun(id, request?.threadId)) {
+      throw Object.assign(new Error("Review this task in your inbox before running it."), { status: 409 });
+    }
     let run!: RoutineRun;
     const allocations: ResultsThreadAllocation[] = [];
     const previousDestination = routine.resultsThreadId;
@@ -907,7 +909,7 @@ export class RoutineManager {
     if (this.closing || this.timer) return;
     if (!this.startupRunsQueued) this.startupRunsQueued = this.queueStartupRuns();
     this.timer = startDueTimer({ run: () => this.tick(), now: this.now, onError: (error) => console.error("routines: a scheduler pass failed", error),
-      next: () => this.unreadable ? this.now() + UNREADABLE_RETRY_MS : earliest(schedulerDueOf(this.routines.filter(task => this.available(task)), this.runs, this.now(), this.bootedAt + CHECK_BOOT_HOLD_MS, (routine) => this.targetState(routine) === "missing"), this.ledger.beatDueAt(), this.watch.dueAt(this.runs, this.now())) });
+      next: () => this.unreadable ? this.now() + UNREADABLE_RETRY_MS : earliest(schedulerDueOf(this.routines.filter(task => this.schedulable(task)), this.runs, this.now(), this.bootedAt + CHECK_BOOT_HOLD_MS, (routine) => this.targetState(routine) === "missing"), this.upgrade?.retryAt(this.routines, this.now()) ?? null, this.ledger.beatDueAt(), this.watch.dueAt(this.runs, this.now())) });
   }
 
   stop() {
@@ -973,9 +975,11 @@ export class RoutineManager {
         const over = runOverLimit(run, this.clock, now), ended = wakeRetryEnded(run, now, this.routines.find((routine) => routine.id === run.routineId)); if (ended !== null) { this.failRun(run, ended); continue; }
         if (over) await this.stopRun(Object.assign(run, over.codes), over.text, "limit-reached");
       }
-      const isDue = (routine: Routine) => !this.closing && routine.enabled && this.available(routine) && this.targetState(routine) !== "missing" && (!routine.checks
+      const due = (routine: Routine) => !this.closing && routine.enabled && this.schedulable(routine) && this.targetState(routine) !== "missing" && (!routine.checks
         ? ((routine.nextRunAt ?? Infinity) <= now && this.ledger.decided(routine.id, routine.nextRunAt!)) || (routineDispatchAt(routine, this.runs, now) ?? Infinity) <= now
         : now >= this.bootedAt + CHECK_BOOT_HOLD_MS && [routine.nextRunAt, routine.wakeAt].some((at) => at != null && at <= now));
+      if (this.upgrade) for (const task of this.routines.filter(due)) this.upgrade.beforeRun(task, this, "schedule", now);
+      const isDue = (task: Routine) => due(task) && this.available(task);
       // An unanswered wait gives way to its routine's next occurrence, which would otherwise be skipped behind it.
       for (const routine of this.routines.filter(isDue)) {
         if (routine.checks || runsOnce(routine.schedule) || now - routine.nextRunAt! > CATCH_UP_MS) continue;
@@ -1485,7 +1489,7 @@ export class RoutineManager {
   private notifyRunChanged(run: RoutineRun) {
     try {
       this.options.onRunChanged?.(cloneRun(run));
-      if (!["queued", "running", "waiting"].includes(run.status)) this.upgrade?.finished(this, run.routineId);
+      if (!["queued", "running", "waiting"].includes(run.status)) this.upgrade?.finished(this, run.routineId, run.id);
     } catch (error) {
       console.error("routine: source-thread lifecycle update failed", error);
     }

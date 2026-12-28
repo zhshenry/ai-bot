@@ -153,8 +153,8 @@ export function compile(source: string, binding?: UiProgram["binding"], supporte
       }
       if (tag === "Table" || (tag === "Metric" && ["datasetRef", "aggregate", "filters"].some(k => props.has(k)))) {
         const ref = props.get("datasetRef");
-        assert(binding && ref && ts.isStringLiteral(ref) && ref.text === binding.ref, "该组件缺少数据授权");
-        if (tag === "Metric") assert(binding.ref === "result" && props.has("aggregate") && !props.has("value"),
+        assert(binding?.ref === "result" && ref && ts.isStringLiteral(ref) && ref.text === binding.ref, "该组件缺少数据授权");
+        if (tag === "Metric") assert(props.has("aggregate") && !props.has("value"),
           "不支持该指标查询");
       }
     }

@@ -4,6 +4,8 @@ import { agentEndpointAddress, discoverAgentEndpointModels, hasExplicitModel, is
 import { codexEndpointSchema, codexEndpointUpdateSchema, newCodexEndpoint, updateCodexEndpoint, withCodexEndpointInfo, isCodexEndpoint } from "../codex-endpoints.ts";
 import { userError, userErrorFields } from "../user-errors.ts";
 import { modelManifest } from "../model-manifest/manifest.ts";
+import { readCodexLogin } from "../drivers/codex-login.ts";
+import { cliTaskScope, nativeCliEnvironment } from "../native-cli-environment.ts";
 import { codexStatusPlugin } from "../codex-status-plugin.ts";
 import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
@@ -378,6 +380,25 @@ export function createInstanceRoutes(deps: InstanceRouteDeps): RouteHandler {
     // Each phone has its own sign-in, so it never resumes or reads the computer's, or another phone's.
     const signInOwner = () => auth.kind === "session" ? auth.session.id
       : fromPairedDevice(req, auth) ? `companion:${String(req.headers["x-ai-bot-companion-device"] ?? "")}` : "loopback";
+    const nativeStatus = /^\/api\/instances\/(codex|codex-desktop)\/native-status$/.exec(path);
+    if (nativeStatus && method === "POST") {
+      res.setHeader("cache-control", "no-store");
+      if (hostedModels || !ownerOrAdmin(auth) || isProxied(req) || !isLoopbackHost(req.socket.remoteAddress) || fromPairedDevice(req, auth)) {
+        return json(res, 403, { error: "Check Codex on the local computer." });
+      }
+      if (!/^application\/json(?:;|$)/i.test(String(req.headers["content-type"]))) return json(res, 415, { error: "Expected JSON." });
+      const id = nativeStatus[1], entry = instanceConfigs(cfg)[id], target = registry.cliTarget(id);
+      const instance = registry.get(id);
+      if (entry?.driver !== "codex" || entry.enabled === false || !isNativeConnection(entry.driver, entry.config)
+        || !instance?.nativeConfig || target?.driverKind !== "codex" || !target.cli) return json(res, 409, { error: "Check the native Codex program first." });
+      const snapshot = await instance.snapshot();
+      const config = instance.nativeConfig();
+      const env = nativeCliEnvironment(entry.environment);
+      const external = config.provider && config.provider !== "openai" || !!env.OPENAI_API_KEY;
+      const login = external ? "external" : snapshot.version && !snapshot.notEngineCli ? (await readCodexLogin(target.cli, env)).status : "unknown";
+      if (instance !== registry.get(id)) return json(res, 409, { error: "Codex configuration changed." });
+      return json(res, 200, { login, state: snapshot.state });
+    }
     const statusPlugin = /^\/api\/instances\/(codex|codex-desktop)\/status-plugin$/.exec(path);
     if (statusPlugin && (method === "GET" || method === "POST")) {
       res.setHeader("cache-control", "no-store");
@@ -590,6 +611,26 @@ export function createInstanceRoutes(deps: InstanceRouteDeps): RouteHandler {
         if (!result.ok || !Object.hasOwn(instances, instanceId)) return json(res, 404, { error: `unknown instance "${instanceId}"` });
         const entry = instances[instanceId];
         const wasConnected = entry.cliConnected;
+        if (body.cliTaskModel !== undefined) {
+          if (!ownerOrAdmin(auth)) return json(res, 403, { error: "Only the owner or an administrator can select a CLI task model." });
+          const target = registry.get(instanceId);
+          if (instanceId !== "codex" || entry.driver !== "codex" || !entry.cliConnected || entry.enabled === false ||
+              !isNativeConnection(entry.driver, entry.config) || !target?.nativeConfig || !localConnectorGuard(instanceId, "session")()) {
+            return json(res, 409, { error: "Connect native Codex first." });
+          }
+          const model = body.cliTaskModel;
+          if (model === null) {
+            delete entry.cliTaskModel;
+            delete entry.cliTaskModelScope;
+          } else {
+            const option = target.models.options.find(item => item.id === model);
+            if (!option || option.orgBlocked || option.needsCliUpdate || model === "cli-default" || model.includes("::")) {
+              return json(res, 400, { error: "Choose an available model for this connection." });
+            }
+            entry.cliTaskModel = model;
+            entry.cliTaskModelScope = cliTaskScope(target.nativeConfig().modelScope, entry.environment);
+          }
+        }
         if (body.cliConnected !== undefined) {
           if (!ownerOrAdmin(auth)) return json(res, 403, { error: "Only the owner or an administrator can change CLI application connections." });
           const definition = NATIVE_APPS.find((cli) => cli.instanceId === instanceId && cli.driverKind === entry.driver);
@@ -603,7 +644,11 @@ export function createInstanceRoutes(deps: InstanceRouteDeps): RouteHandler {
           }
           entry.cliConnected = body.cliConnected;
         }
-        if (body.cli !== undefined && NATIVE_APPS.some((cli) => cli.instanceId === instanceId && cli.driverKind === entry.driver)) entry.cliConnected = false;
+        if (body.cli !== undefined && NATIVE_APPS.some((cli) => cli.instanceId === instanceId && cli.driverKind === entry.driver)) {
+          entry.cliConnected = false;
+          delete entry.cliTaskModel;
+          delete entry.cliTaskModelScope;
+        }
         if ((body.configDir !== undefined && entry.driver !== "claudeAgent") || (body.displayName !== undefined && !["claudeAgent", "codex"].includes(entry.driver))) {
           return json(res, 400, { error: "Account settings are available for Claude and ChatGPT accounts only." });
         }

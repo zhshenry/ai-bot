@@ -1,4 +1,7 @@
 import { Window } from "happy-dom";
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { FormWorkflow, formTools, uncheckedFormAction } from "./form-workflow.ts";
 import { TOOL_LIST } from "./tools.ts";
@@ -8,7 +11,7 @@ const fields = ["标题","描述","附件","提出人","责任人","严重程度
 }));
 const checkpoint = { action:"create",scope:"#bug",button:"保存",fields };
 const snapshot = "agent_browser_snapshot", click = "agent_browser_click";
-const fixture = (chrome = true, afterRead?: (document: Window["document"])=>void) => {
+const fixture = (chrome = true, afterRead?: (document: Window["document"])=>void, dataDir?: string, session = "session", personalCurrent?: () => boolean) => {
   const win = new Window({url:"https://cloudreq.example.invalid/newbug"});
   const document = win.document;
   document.body.innerHTML = `
@@ -19,7 +22,7 @@ const fixture = (chrome = true, afterRead?: (document: Window["document"])=>void
     <nav>共 3 条 每页 20 条</nav></section>
     <form id="bug">${fields.map(({label,expected},i)=>'<label for="f'+i+'">'+label+'</label><input id="f'+i+'" value="'+expected+'">').join("")}
     <button id="save">保存</button></form>`;
-  const forms = new FormWorkflow();
+  const forms = new FormWorkflow(undefined, dataDir, personalCurrent);
   const send = vi.fn(async (_request:unknown) => ({ content:[{type:"text",text:"Clicked"}] }));
   const rpc = async (request:unknown) => {
     const {name,arguments:args} = request as {name:string;arguments:Record<string,string>};
@@ -34,14 +37,14 @@ const fixture = (chrome = true, afterRead?: (document: Window["document"])=>void
     expect(args).not.toHaveProperty("checkpoint");
     return send(request);
   };
-  const call = (name:string,args:object = {}) => forms.call("session",chrome,{name,arguments:args},rpc);
+  const call = (name:string,args:object = {}) => forms.call(session,chrome,{name,arguments:args},rpc);
   const read = async (inspect:object) => {
     const r = await call(snapshot,{inspect}) as { content:{text:string}[];isError?:boolean };
     if (r.isError) throw new Error(r.content[0].text);
     return JSON.parse(r.content[0].text);
   };
   after.push(()=>win.close());
-  return { document, call, read, send };
+  return { document, call, read, send, forms };
 };
 const after: (()=>void)[] = [];
 afterEach(()=>{ for (const close of after.splice(0)) close(); });
@@ -131,6 +134,119 @@ describe("record workflow",()=>{
     expect(JSON.stringify(results[1])).toContain("isError");
     expect(await save()).toMatchObject({isError:true});
     expect(send).toHaveBeenCalledTimes(1);
+  });
+  it("holds a lost receipt across agents, driver changes and restarts until the original profile verifies the record", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "form-restart-"));
+    after.push(() => rmSync(dir, { recursive: true, force: true }));
+    const first = fixture(true, undefined, dir);
+    const second = fixture(false, undefined, dir, "other");
+    const list = { table: true, scope: "#list" };
+    await Promise.all([first.read(list), second.read(list)]);
+    first.send.mockRejectedValueOnce(new Error("response lost"));
+    const save = (f: typeof first) => f.call(click, {selector:"#save",checkpoint});
+    await Promise.all([save(first), save(second)]);
+    expect(first.send.mock.calls.length + second.send.mock.calls.length).toBe(1);
+    const files = join(dir, "browser", "pending-writes");
+    expect(readdirSync(files)).toHaveLength(1);
+    expect(readFileSync(join(files, readdirSync(files)[0]), "utf8")).not.toContain("测试内容");
+    const restart = fixture(false, undefined, dir);
+    await restart.read(list);
+    expect(await save(restart)).toMatchObject({ isError: true });
+    expect(restart.send).not.toHaveBeenCalled();
+    for (const f of [second, restart]) {
+      f.document.querySelector("tbody tr:last-child td:nth-child(2)")!.textContent = "测试内容";
+      await f.read({ ...list, recordId: "DTS-11" });
+      expect(readdirSync(files)).toHaveLength(f === second ? 1 : 0);
+    }
+  });
+  it.each(["update","transition"])("locks a lost %s across restarts until verified by the original session", async action => {
+    const dir = mkdtempSync(join(tmpdir(), "form-change-"));
+    after.push(() => rmSync(dir, { recursive: true, force: true }));
+    const open = (session: string) => {
+      const f = fixture(true, undefined, dir, session);
+      f.document.querySelector("form")!.setAttribute("data-record-id","DTS-11");
+      f.document.querySelector("tbody tr:last-child td:nth-child(2)")!.textContent = "测试内容";
+      return f;
+    };
+    const first = open("a");
+    const status = { table:true,scope:"#list",recordId:"DTS-11" };
+    await first.read(status);
+    if (action === "transition") {
+      expect(await first.call(click,{selector:"#save",checkpoint:{...checkpoint,action,recordId:"DTS-11",expectedStatus:"新建"}}))
+        .toMatchObject({structuredContent:{code:"status_required"}});
+      expect(first.send).not.toHaveBeenCalled();
+    }
+    const save = (f: typeof first) => f.call(click,{selector:"#save",checkpoint:{...checkpoint,action,recordId:"DTS-11",expectedStatus:"分析"}});
+    first.send.mockRejectedValueOnce(new Error("lost"));
+    expect(await save(first)).toMatchObject({structuredContent:{code:"write_unknown"}});
+    for (const session of ["b","a"]) {
+      const f = open(session);
+      await f.read(status);
+      expect(f.forms.hasPendingWork()).toBe(true);
+      expect(await save(f)).toMatchObject({structuredContent:{code:"already_attempted"}});
+      expect(f.send).not.toHaveBeenCalled();
+      const inspect = action === "transition" ? {table:true,scope:"#list",recordId:"DTS-11"} :
+        {scope:"#bug",recordId:"DTS-11",labels:fields.map(f => f.label).reverse()};
+      await f.read(inspect);
+      expect(f.forms.hasPendingWork()).toBe(true);
+      f.document.querySelector("tbody tr:last-child td:last-child")!.textContent = "分析";
+      if (action === "update") {
+        for (const field of f.document.querySelectorAll("form input")) field.setAttribute("disabled","");
+        await f.read(inspect);
+        expect(f.forms.hasPendingWork()).toBe(true);
+        f.document.querySelector("form")!.outerHTML = '<section id="bug" data-record-id="DTS-11">' +
+          fields.map(f => '<span data-field-label="' + f.label + '">' + f.expected + '</span>').join("") + '</section>';
+      }
+      await f.read(inspect);
+      expect(f.forms.hasPendingWork()).toBe(session !== "a");
+    }
+  });
+  it.each(["create", "update", "transition"])("retains a detached Chrome %s receipt without blocking unrelated engine changes", async action => {
+    const dir = mkdtempSync(join(tmpdir(), "personal-write-"));
+    after.push(() => rmSync(dir, { recursive: true, force: true }));
+    const list = { table:true, scope:"#list" };
+    const record = action === "create" ? {} : { recordId: "DTS-11" };
+    const save = async (f: ReturnType<typeof fixture>) => {
+      if (action !== "create") f.document.querySelector("form")!.setAttribute("data-record-id", "DTS-11");
+      await f.read({ ...list, ...record });
+      return f.call(click, { selector:"#save", checkpoint:{ ...checkpoint, action, ...record, expectedStatus:"分析" } });
+    };
+    const first = fixture(false, undefined, dir, "personal-guest-first", () => true);
+    first.send.mockRejectedValueOnce(new Error("response lost"));
+    expect(await save(first)).toMatchObject({ structuredContent: { code:"write_unknown" } });
+    expect(first.forms.hasPendingWork()).toBe(true);
+    const other = fixture(false, undefined, dir, "personal-guest-other", () => true);
+    expect(await save(other)).toMatchObject({ structuredContent: { code:"already_attempted" } });
+    expect(other.send).not.toHaveBeenCalled();
+    const builtIn = fixture(true, undefined, dir);
+    expect(builtIn.forms.hasPendingWork(true)).toBe(false);
+    expect(builtIn.forms.hasPendingWork()).toBe(true);
+    expect(await save(builtIn)).toMatchObject({ structuredContent: { code:"already_attempted" } });
+    expect(builtIn.send).not.toHaveBeenCalled();
+    const files = join(dir, "browser", "pending-writes");
+    const file = join(files, readdirSync(files)[0]);
+    expect(readFileSync(file, "utf8")).not.toMatch(/测试内容|personal-guest|cloudreq/);
+    writeFileSync(file, '{"temporaryChrome":true}');
+    expect(builtIn.forms.hasPendingWork(true)).toBe(true);
+  });
+  it("does not reserve or send a Chrome write if the lease expires during the last observation", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "personal-expiry-"));
+    after.push(() => rmSync(dir, { recursive: true, force: true }));
+    let observations = 0;
+    const f = fixture(false, () => { observations++; }, dir, "personal-guest-first", () => observations < 3);
+    await f.read({ table:true, scope:"#list" });
+    expect(await f.call(click, { selector:"#save", checkpoint })).toMatchObject({ structuredContent: { code:"session_changed" } });
+    expect(f.send).not.toHaveBeenCalled();
+    expect(f.forms.hasPendingWork()).toBe(false);
+  });
+  it("does not send if durable registration fails", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "form-no-store-"));
+    after.push(() => rmSync(dir, { recursive: true, force: true }));
+    writeFileSync(join(dir, "browser"), "occupied");
+    const f = fixture(true, undefined, dir);
+    await f.read({table:true,scope:"#list"});
+    expect(await f.call(click, {selector:"#save",checkpoint})).toMatchObject({ isError: true });
+    expect(f.send).not.toHaveBeenCalled();
   });
   it("requires a prior scoped list, rejects an existing title and holds transition until the same row is verified",async()=>{
     const {call,send,read,document}=fixture();

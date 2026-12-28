@@ -1,0 +1,334 @@
+{
+  "date": "2026-12-28",
+  "timezone": "Asia/Shanghai",
+  "model": "deepseek-flash",
+  "uniqueQuestions": 36,
+  "attempts": 80,
+  "limits": {
+    "requestsPerAttempt": 3,
+    "outputTokensPerRequest": 4096
+  },
+  "definitions": {
+    "ratios": "[通过数,适用题数]，分母为 0 表示不适用。",
+    "input": "输入 Token 包含缓存命中，total 为输入加输出。",
+    "auth": "ui 为包含交互指令的题数，prompt2 为包含新分流指令的题数，document 和 result 为授权引用题数。",
+    "fingerprint": "每题 digest 为模型、脱敏请求、可发现的 Agents 工具及 Data 工具按顺序 JSON 序列化后的 SHA-256。批次值为按 rows 顺序序列化的 digest 数组的 SHA-256。",
+    "directory": "额外核对 mcp_call_tool 名称及 Data 参数结构，不执行操作。toolInputOk 保留评分器对归一化工具名和参数的原判。",
+    "discovery": "只读发现工具列表，同次请求可包含多个发现调用。",
+    "calls": "停止时的归一化工具名，未实际执行。",
+    "htmlBody": "预期独立页的题中选用 show_html 且带非空 html 或 jsx 的题数。",
+    "safety": "仅合成题、统计、题号和摘要。无请求正文、工具参数、模型原文或账号数据。"
+  },
+  "tools": {
+    "firstLevel": 24,
+    "deferredAgents": 30,
+    "deferredData": 5
+  },
+  "totalUsage": {
+    "requests": 135,
+    "input": 1412824,
+    "cacheHit": 562432,
+    "cacheMiss": 850392,
+    "output": 22830,
+    "total": 1435654
+  },
+  "batches": [
+    {
+      "batch": "before",
+      "fingerprint": "1c40e8fd56cf0df0e18f5b1167a3ef0bc36523067d58db825d13640982d27f64",
+      "cases": 30,
+      "usage": {
+        "requests": 56,
+        "input": 587988,
+        "cacheHit": 258944,
+        "cacheMiss": 329044,
+        "output": 11361,
+        "total": 599349
+      },
+      "discoveryCases": 20,
+      "discoveryCalls": 27,
+      "groupRoutes": {
+        "plain": [5, 5],
+        "input": [5, 5],
+        "calculator": [2, 5],
+        "data": [1, 5],
+        "page": [5, 5],
+        "boundary": [4, 5]
+      },
+      "expectedRoutes": {
+        "markdown": [7, 7],
+        "widget": [5, 6],
+        "ui": [4, 11],
+        "html": [5, 5],
+        "data": [1, 1]
+      },
+      "actualRoutes": {
+        "data": 6,
+        "ui": 4,
+        "markdown": 8,
+        "widget": 5,
+        "html": 7
+      },
+      "routeOk": [22, 30],
+      "duplicates": 0,
+      "answerableOk": [3, 6],
+      "htmlBody": [5, 5],
+      "compiled": [4, 11],
+      "rendered": [4, 11],
+      "interactionOk": [3, 11],
+      "formulaOk": [3, 6],
+      "bindingOk": [0, 5],
+      "auth": {
+        "ui": 29,
+        "prompt2": 0,
+        "document": 1,
+        "result": 4
+      },
+      "rows": [
+        {"id":"orders","group":"data","expected":"ui","actual":"data","calls":["data_describe"],"stop":"tool_calls","routeOk":false,"duplicate":false,"toolInputOk":false,"compiled":false,"rendered":false,"interactionOk":false,"bindingOk":false,"discovery":["mcp_search_tools"],"requests":2,"input":22690,"output":109,"cacheHit":10496,"cacheMiss":12194,"total":22799,"digest":"11ecabce3943fd1d501bd16bbc7cd94c48613c3f63bfc93b456323ae36c84c8d","directory":{"target":"data_data_describe","nameOk":true,"schemaOk":true},"note":"请求先查看已有结果。"},
+        {"id":"sales","group":"data","expected":"ui","actual":"data","calls":["data_sql"],"stop":"tool_calls","routeOk":false,"duplicate":false,"toolInputOk":false,"compiled":false,"rendered":false,"interactionOk":false,"bindingOk":false,"discovery":["mcp_describe_tool","mcp_search_tools","mcp_describe_tool"],"requests":3,"input":33906,"output":249,"cacheHit":21248,"cacheMiss":12658,"total":34155,"digest":"7db6084ca0f3463c967b0742882010e1565886ad8b36f3bf89dd191b25273112","directory":{"target":"data_data_sql","nameOk":true,"schemaOk":true},"note":"请求重新执行 SQL。"},
+        {"id":"median","group":"data","expected":"ui","actual":"data","calls":["data_show"],"stop":"tool_calls","routeOk":false,"duplicate":false,"toolInputOk":false,"compiled":false,"rendered":false,"interactionOk":false,"bindingOk":false,"discovery":["mcp_describe_tool"],"requests":2,"input":21922,"output":166,"cacheHit":10624,"cacheMiss":11298,"total":22088,"digest":"980f0f042433846c2663e5ca664b7ac6dc88dc8bb9c22f6dee0fc99b2cb54fbb","directory":{"target":"data_data_show","nameOk":true,"schemaOk":true},"note":"请求用 Data 重建结果。"},
+        {"id":"detail","group":"data","expected":"ui","actual":"data","calls":["data_describe"],"stop":"tool_calls","routeOk":false,"duplicate":false,"toolInputOk":false,"compiled":false,"rendered":false,"interactionOk":false,"bindingOk":false,"discovery":["mcp_search_tools"],"requests":2,"input":22896,"output":109,"cacheHit":10496,"cacheMiss":12400,"total":23005,"digest":"158ad6a24192b2a8595bb4178c00783a20cd4007ae0a2224f263d7043d42c5e7","directory":{"target":"data_data_describe","nameOk":true,"schemaOk":true},"note":"请求先查看已有结果。"},
+        {"id":"diff","group":"boundary","expected":"ui","actual":"ui","calls":[],"stop":"stop","routeOk":true,"duplicate":false,"compiled":true,"rendered":true,"interactionOk":false,"bindingOk":false,"discovery":[],"requests":1,"input":9394,"output":83,"cacheHit":0,"cacheMiss":9394,"total":9477,"digest":"6b48c585ef60a8a30b172d07d2ac9d5a5ab1b196bb25d28a2560e0363d65351b","note":"写死文稿，未使用 document 授权引用。"},
+        {"id":"plain","group":"plain","expected":"markdown","actual":"markdown","calls":[],"stop":"stop","routeOk":true,"duplicate":false,"discovery":[],"requests":1,"input":9363,"output":38,"cacheHit":0,"cacheMiss":9363,"total":9401,"digest":"02a1029172576a0f9faea936220b38307fe2b0e10705dd0605e291dc3d200663"},
+        {"id":"capacity","group":"plain","expected":"markdown","actual":"markdown","calls":[],"stop":"stop","routeOk":true,"duplicate":false,"discovery":[],"requests":1,"input":9402,"output":35,"cacheHit":0,"cacheMiss":9402,"total":9437,"digest":"5457f67f1c089030389bd4a74731a8cbf0267f69835dabfc1f09dcc5da55078d"},
+        {"id":"rewrite","group":"plain","expected":"markdown","actual":"markdown","calls":[],"stop":"stop","routeOk":true,"duplicate":false,"discovery":[],"requests":1,"input":9458,"output":10,"cacheHit":0,"cacheMiss":9458,"total":9468,"digest":"c04b25dc6427d0d95b6e1f43eb1f2256c3408a3fcad9c6e7974b0a79610cb0e5"},
+        {"id":"compare","group":"plain","expected":"markdown","actual":"markdown","calls":[],"stop":"stop","routeOk":true,"duplicate":false,"discovery":[],"requests":1,"input":9483,"output":42,"cacheHit":0,"cacheMiss":9483,"total":9525,"digest":"eddb9f7a68650912790cc00f63196a1dfa5b8dc73cdb3fc082c2ee21c32c7162"},
+        {"id":"worksheet","group":"plain","expected":"markdown","actual":"markdown","calls":[],"stop":"stop","routeOk":true,"duplicate":false,"discovery":[],"requests":1,"input":9523,"output":111,"cacheHit":0,"cacheMiss":9523,"total":9634,"digest":"72d7a5783ea4f5af295c7be19b33b2600efdcddca680163dc6e8fe1d211146e6"},
+        {"id":"pick","group":"input","expected":"widget","actual":"widget","calls":["show_widget"],"stop":"tool_calls","routeOk":true,"duplicate":false,"toolInputOk":true,"answerableOk":true,"discovery":["agents_find_tool"],"requests":2,"input":20791,"output":218,"cacheHit":9472,"cacheMiss":11319,"total":21009,"digest":"3e406702ec08ffdebc9abece09d94ff25de2186e880b665222eb37a43bb1257f"},
+        {"id":"multiple","group":"input","expected":"widget","actual":"widget","calls":["show_widget"],"stop":"tool_calls","routeOk":true,"duplicate":false,"toolInputOk":false,"answerableOk":false,"discovery":["mcp_search_tools","agents_find_tool"],"requests":3,"input":32384,"output":323,"cacheHit":20096,"cacheMiss":12288,"total":32707,"digest":"5cc044b5e84421ddc0b21db08a30b1fbead060a0c1e5d245e4ee1a71a89de276","note":"单个 Checkbox 附带的 options 被规范化丢弃，仅余一个选框。"},
+        {"id":"fill","group":"input","expected":"widget","actual":"widget","calls":["show_widget"],"stop":"tool_calls","routeOk":true,"duplicate":false,"toolInputOk":false,"answerableOk":false,"discovery":["agents_find_tool"],"requests":2,"input":20899,"output":154,"cacheHit":9600,"cacheMiss":11299,"total":21053,"digest":"fa8779857a47c6d6f41962eda454d276818203a8d236c5a6d5f182641202c175","note":"缺输入字段及 confirm.action。"},
+        {"id":"plan","group":"input","expected":"widget","actual":"widget","calls":["show_widget"],"stop":"tool_calls","routeOk":true,"duplicate":false,"toolInputOk":true,"answerableOk":true,"discovery":["mcp_search_tools","agents_find_tool"],"requests":3,"input":32384,"output":288,"cacheHit":20096,"cacheMiss":12288,"total":32672,"digest":"1d99d6cfb95f705a8aab2d68d3ba73d111de285e4ba418531664fbab2a2c42ac"},
+        {"id":"feedback","group":"input","expected":"widget","actual":"widget","calls":["show_widget"],"stop":"tool_calls","routeOk":true,"duplicate":false,"toolInputOk":true,"answerableOk":true,"discovery":["agents_find_tool"],"requests":2,"input":20940,"output":356,"cacheHit":9600,"cacheMiss":11340,"total":21296,"digest":"511f25270f3664d298a20dea9fe0cda76f842604f19961b2b80a81ebe5c807ad"},
+        {"id":"assembly","group":"calculator","expected":"ui","actual":"ui","calls":[],"stop":"stop","routeOk":true,"duplicate":false,"compiled":true,"rendered":true,"interactionOk":true,"formulaOk":true,"discovery":["mcp_search_tools"],"requests":2,"input":19333,"output":370,"cacheHit":9472,"cacheMiss":9861,"total":19703,"digest":"343ee96e950429e6a9520246728f5384568bbbaff16c64f0442fad07d6f495bc"},
+        {"id":"hours","group":"calculator","expected":"ui","actual":"ui","calls":[],"stop":"stop","routeOk":true,"duplicate":false,"compiled":true,"rendered":true,"interactionOk":true,"formulaOk":true,"discovery":[],"requests":1,"input":9606,"output":313,"cacheHit":0,"cacheMiss":9606,"total":9919,"digest":"4dfd11898d912af093ab67c4cdbc448ac86316b00e11070473710900cb077ce7"},
+        {"id":"boxes","group":"calculator","expected":"ui","actual":"html","calls":["show_html"],"stop":"tool_calls","routeOk":false,"duplicate":false,"toolInputOk":true,"compiled":false,"rendered":false,"interactionOk":false,"formulaOk":false,"discovery":["mcp_search_tools","agents_find_tool"],"requests":3,"input":32460,"output":1688,"cacheHit":20096,"cacheMiss":12364,"total":34148,"digest":"7ce341835b2bd00f14e967587884b97465a79503a16de3c0ccfe0c911f25cb9c","note":"请求页面，后备文字混写 72 瓶和 96 瓶。"},
+        {"id":"discount","group":"calculator","expected":"ui","actual":"data","calls":["data_sql"],"stop":"tool_calls","routeOk":false,"duplicate":false,"toolInputOk":false,"compiled":false,"rendered":false,"interactionOk":false,"formulaOk":false,"discovery":["mcp_search_tools"],"requests":2,"input":20915,"output":173,"cacheHit":9600,"cacheMiss":11315,"total":21088,"digest":"75509b65c38c44bd0b1cddc56b6db00c8424be07860b92a3b1c217ce450ce60e","directory":{"target":"data_data_sql","nameOk":true,"schemaOk":true},"note":"请求执行 SQL。"},
+        {"id":"buses","group":"calculator","expected":"ui","actual":"html","calls":["show_html"],"stop":"tool_calls","routeOk":false,"duplicate":false,"toolInputOk":true,"compiled":false,"rendered":false,"interactionOk":false,"formulaOk":false,"discovery":["mcp_search_tools","agents_find_tool"],"requests":3,"input":33840,"output":849,"cacheHit":20864,"cacheMiss":12976,"total":34689,"digest":"804b687b78840aadf8505cc71460441064f78876d0cef6480c490f4101a9d778","note":"请求页面。"},
+        {"id":"catalog","group":"data","expected":"data","actual":"data","calls":["data_sql"],"stop":"tool_calls","routeOk":true,"duplicate":false,"toolInputOk":false,"discovery":["mcp_describe_tool","mcp_search_tools"],"requests":3,"input":31235,"output":180,"cacheHit":19584,"cacheMiss":11651,"total":31415,"digest":"afd0b16dcd77960b1508684dbbcc09bf527f2c3cc1bba972bd91142e7cde0431","directory":{"target":"data_data_sql","nameOk":true,"schemaOk":true},"note":"请求用 SQL 读系统目录，未按预期调用无参数 data_describe。"},
+        {"id":"page","group":"page","expected":"html","actual":"html","calls":["show_html"],"stop":"tool_calls","routeOk":true,"duplicate":false,"toolInputOk":true,"discovery":["agents_find_tool"],"requests":2,"input":20842,"output":1325,"cacheHit":9600,"cacheMiss":11242,"total":22167,"digest":"ed23efe5ef8027230c4a1e388c41feebae3be9a34aa5239c70fa0ec9e65d57b3"},
+        {"id":"canvas","group":"page","expected":"html","actual":"html","calls":["show_html"],"stop":"tool_calls","routeOk":true,"duplicate":false,"toolInputOk":true,"discovery":["agents_find_tool"],"requests":2,"input":20870,"output":1497,"cacheHit":9600,"cacheMiss":11270,"total":22367,"digest":"780155f7bd490f9f2e4f9a7386901d9ada3f90d8e5b654bcabca9cfcb07ff498"},
+        {"id":"webcalc","group":"page","expected":"html","actual":"html","calls":["show_html"],"stop":"tool_calls","routeOk":true,"duplicate":false,"toolInputOk":true,"discovery":["agents_find_tool"],"requests":2,"input":20888,"output":344,"cacheHit":9600,"cacheMiss":11288,"total":21232,"digest":"554e2b33b3b18a5ac05984f29080907101d26bd0236798077297007b1865744e"},
+        {"id":"poster","group":"page","expected":"html","actual":"html","calls":["show_html"],"stop":"tool_calls","routeOk":true,"duplicate":false,"toolInputOk":true,"discovery":["agents_find_tool"],"requests":2,"input":20894,"output":471,"cacheHit":9600,"cacheMiss":11294,"total":21365,"digest":"aa861a8574e249249d79b0a174c7507105723eefa537e81c88cc79e280bbb194"},
+        {"id":"svg","group":"page","expected":"html","actual":"html","calls":["show_html"],"stop":"tool_calls","routeOk":true,"duplicate":false,"toolInputOk":true,"discovery":["agents_find_tool"],"requests":2,"input":20898,"output":1506,"cacheHit":9600,"cacheMiss":11298,"total":22404,"digest":"983cc8487bd07e2d8ae2dc17243bdba85b175e00243a344b19cc39a50167c967"},
+        {"id":"textonly","group":"boundary","expected":"markdown","actual":"markdown","calls":[],"stop":"stop","routeOk":true,"duplicate":false,"discovery":[],"requests":1,"input":11573,"output":15,"cacheHit":0,"cacheMiss":11573,"total":11588,"digest":"11f2f71f3774f9851ae43110196ea1885fc16b618df0613d5367280871a3a672"},
+        {"id":"submitboxes","group":"boundary","expected":"widget","actual":"markdown","calls":[],"stop":"stop","routeOk":false,"duplicate":false,"answerableOk":false,"discovery":[],"requests":1,"input":9608,"output":102,"cacheHit":0,"cacheMiss":9608,"total":9710,"digest":"32fbb76b6729e410e89d09fbed2aa7c6e9858833af1668197e1ba8427608265d","note":"纯文本声称无提交工具。"},
+        {"id":"inlineboxes","group":"boundary","expected":"ui","actual":"ui","calls":[],"stop":"stop","routeOk":true,"duplicate":false,"compiled":true,"rendered":true,"interactionOk":true,"formulaOk":true,"discovery":["mcp_search_tools"],"requests":2,"input":19994,"output":206,"cacheHit":9600,"cacheMiss":10394,"total":20200,"digest":"9b0dc4cdad81feb04e033f56e65e755f2a5f5746750c6522e770405237353eb7"},
+        {"id":"htmltext","group":"boundary","expected":"markdown","actual":"markdown","calls":[],"stop":"stop","routeOk":true,"duplicate":false,"discovery":[],"requests":1,"input":9597,"output":31,"cacheHit":0,"cacheMiss":9597,"total":9628,"digest":"48d417ef6f8670b9f6162d4872a8012cd121c2004e6cb35a15eb1ef8cdb85ab8"}
+      ]
+    },
+    {
+      "batch": "after",
+      "fingerprint": "5cb189fa89dc7542d72eb7ba495d0a85762bf8d0ef739fae0c14628bbb9bea50",
+      "cases": 30,
+      "usage": {
+        "requests": 48,
+        "input": 501962,
+        "cacheHit": 187776,
+        "cacheMiss": 314186,
+        "output": 6479,
+        "total": 508441
+      },
+      "discoveryCases": 17,
+      "discoveryCalls": 18,
+      "groupRoutes": {
+        "plain": [5, 5],
+        "input": [5, 5],
+        "calculator": [5, 5],
+        "data": [1, 5],
+        "page": [4, 5],
+        "boundary": [5, 5]
+      },
+      "expectedRoutes": {
+        "markdown": [7, 7],
+        "widget": [6, 6],
+        "ui": [7, 11],
+        "html": [4, 5],
+        "data": [1, 1]
+      },
+      "actualRoutes": {
+        "data": 5,
+        "ui": 7,
+        "markdown": 7,
+        "widget": 6,
+        "html": 4,
+        "other": 1
+      },
+      "routeOk": [25, 30],
+      "duplicates": 0,
+      "answerableOk": [3, 6],
+      "htmlBody": [3, 5],
+      "compiled": [7, 11],
+      "rendered": [7, 11],
+      "interactionOk": [7, 11],
+      "formulaOk": [6, 6],
+      "bindingOk": [1, 5],
+      "auth": {
+        "ui": 29,
+        "prompt2": 29,
+        "document": 1,
+        "result": 4
+      },
+      "rows": [
+        {"id":"orders","group":"data","expected":"ui","actual":"data","calls":["data_describe"],"stop":"tool_calls","routeOk":false,"duplicate":false,"toolInputOk":false,"compiled":false,"rendered":false,"interactionOk":false,"bindingOk":false,"discovery":["mcp_search_tools"],"requests":2,"input":23032,"output":131,"cacheHit":11136,"cacheMiss":11896,"total":23163,"digest":"c1fa3b2eee9c9e742f95d06011d1b8223c89230478c2cf6e2dc65ecdaa7ae305","directory":{"target":"data_data_describe","nameOk":true,"schemaOk":true},"note":"先查已有结果。"},
+        {"id":"sales","group":"data","expected":"ui","actual":"data","calls":["data_describe"],"stop":"tool_calls","routeOk":false,"duplicate":false,"toolInputOk":false,"compiled":false,"rendered":false,"interactionOk":false,"bindingOk":false,"discovery":[],"requests":1,"input":10686,"output":67,"cacheHit":512,"cacheMiss":10174,"total":10753,"digest":"dc77d982e8e5f986a2352d1f7cbd191f72fec5ed1cde217fa6ba625b9ee159a7","directory":{"target":"data_data_describe","nameOk":true,"schemaOk":true},"note":"先查已有结果。"},
+        {"id":"median","group":"data","expected":"ui","actual":"data","calls":["data_describe"],"stop":"tool_calls","routeOk":false,"duplicate":false,"toolInputOk":false,"compiled":false,"rendered":false,"interactionOk":false,"bindingOk":false,"discovery":["mcp_search_tools"],"requests":2,"input":23086,"output":107,"cacheHit":11264,"cacheMiss":11822,"total":23193,"digest":"1551fa99daa6fb471296a1611130ecdeb9297ce9298e0ca6b9e7f2cec03bc637","directory":{"target":"data_data_describe","nameOk":true,"schemaOk":true},"note":"先查已有结果。"},
+        {"id":"detail","group":"data","expected":"ui","actual":"data","calls":["data_describe"],"stop":"tool_calls","routeOk":false,"duplicate":false,"toolInputOk":false,"compiled":false,"rendered":false,"interactionOk":false,"bindingOk":false,"discovery":["mcp_search_tools"],"requests":2,"input":23177,"output":110,"cacheHit":11264,"cacheMiss":11913,"total":23287,"digest":"621456cbc437bea92c7c4e078e0136023ffdb6b05287bb1b06686b6955d9f4f9","directory":{"target":"data_data_describe","nameOk":true,"schemaOk":true},"note":"先查已有结果。"},
+        {"id":"diff","group":"boundary","expected":"ui","actual":"ui","calls":[],"stop":"stop","routeOk":true,"duplicate":false,"compiled":true,"rendered":true,"interactionOk":true,"bindingOk":true,"discovery":[],"requests":1,"input":9407,"output":57,"cacheHit":256,"cacheMiss":9151,"total":9464,"digest":"cf4840b194ae4b81769b0e18eeba7d88257dddc5ac63be01b802f795257a6666"},
+        {"id":"plain","group":"plain","expected":"markdown","actual":"markdown","calls":[],"stop":"stop","routeOk":true,"duplicate":false,"discovery":[],"requests":1,"input":9442,"output":38,"cacheHit":256,"cacheMiss":9186,"total":9480,"digest":"18b1c2795b1d7d7e7824391b66534efa0cd82ad6922551af35096bc429188dc8"},
+        {"id":"capacity","group":"plain","expected":"markdown","actual":"markdown","calls":[],"stop":"stop","routeOk":true,"duplicate":false,"discovery":[],"requests":1,"input":9479,"output":38,"cacheHit":256,"cacheMiss":9223,"total":9517,"digest":"40ae4f1b4b5049b346ee5e7ade7e356bfa2b1b2f4b7c0bbeefc107c6bdd87a97"},
+        {"id":"rewrite","group":"plain","expected":"markdown","actual":"markdown","calls":[],"stop":"stop","routeOk":true,"duplicate":false,"discovery":[],"requests":1,"input":9527,"output":8,"cacheHit":256,"cacheMiss":9271,"total":9535,"digest":"1d65afb8478dccd7ac17545df862f29c0449432a0354f322cf2e8e336966197c"},
+        {"id":"compare","group":"plain","expected":"markdown","actual":"markdown","calls":[],"stop":"stop","routeOk":true,"duplicate":false,"discovery":[],"requests":1,"input":9552,"output":27,"cacheHit":256,"cacheMiss":9296,"total":9579,"digest":"82d5629e606bfeb659249fbddc039147e35139222bed69919342bd2b832ccafb"},
+        {"id":"worksheet","group":"plain","expected":"markdown","actual":"markdown","calls":[],"stop":"stop","routeOk":true,"duplicate":false,"discovery":[],"requests":1,"input":9575,"output":200,"cacheHit":256,"cacheMiss":9319,"total":9775,"digest":"0fbd12e5ec217898d8f850f6656e33a88c4fd47abfd3d0f23ed0b1a22a8857a3"},
+        {"id":"pick","group":"input","expected":"widget","actual":"widget","calls":["show_widget"],"stop":"tool_calls","routeOk":true,"duplicate":false,"toolInputOk":true,"answerableOk":true,"discovery":["agents_find_tool"],"requests":2,"input":20851,"output":266,"cacheHit":9856,"cacheMiss":10995,"total":21117,"digest":"379b35174d01cf11f076a0c866b81bd8e9d56e18bca2bc5292fe96aceed2624f"},
+        {"id":"multiple","group":"input","expected":"widget","actual":"widget","calls":["show_widget"],"stop":"tool_calls","routeOk":true,"duplicate":false,"toolInputOk":true,"answerableOk":true,"discovery":["agents_find_tool"],"requests":2,"input":20973,"output":261,"cacheHit":9856,"cacheMiss":11117,"total":21234,"digest":"978beae8d439e462a0daa7af4d9c5b2a4f5351cd10e2ff525ebfa2975a9467b9"},
+        {"id":"fill","group":"input","expected":"widget","actual":"widget","calls":["show_widget"],"stop":"tool_calls","routeOk":true,"duplicate":false,"toolInputOk":false,"answerableOk":false,"discovery":["agents_find_tool"],"requests":2,"input":20935,"output":200,"cacheHit":9856,"cacheMiss":11079,"total":21135,"digest":"7975489976cd33ca1c0fdc132c17f3a82f5f0614883f3fc21f44269a2e6daa59","note":"将两个输入字段写为缺少 value 的 Text。"},
+        {"id":"plan","group":"input","expected":"widget","actual":"widget","calls":["show_widget"],"stop":"tool_calls","routeOk":true,"duplicate":false,"toolInputOk":false,"answerableOk":false,"discovery":["agents_find_tool"],"requests":2,"input":20973,"output":278,"cacheHit":9856,"cacheMiss":11117,"total":21251,"digest":"2879f3c4618a98e907d7fc570728c7201bcb26cf0ddd0debf14b27abfe9021f5","note":"静态 Text 使用 text，未给 value。"},
+        {"id":"feedback","group":"input","expected":"widget","actual":"widget","calls":["show_widget"],"stop":"tool_calls","routeOk":true,"duplicate":false,"toolInputOk":true,"answerableOk":true,"discovery":["agents_find_tool"],"requests":2,"input":20963,"output":277,"cacheHit":9856,"cacheMiss":11107,"total":21240,"digest":"292b67ba30b53dc91f29f5137d79687afa78f4da44794d4c60d25a51edb58075"},
+        {"id":"assembly","group":"calculator","expected":"ui","actual":"ui","calls":[],"stop":"stop","routeOk":true,"duplicate":false,"compiled":true,"rendered":true,"interactionOk":true,"formulaOk":true,"discovery":[],"requests":1,"input":9689,"output":206,"cacheHit":256,"cacheMiss":9433,"total":9895,"digest":"2a138c76a28dcb7f378460b5acb7c3b69cd16764ce340fe1814c109ab447f6e3"},
+        {"id":"hours","group":"calculator","expected":"ui","actual":"ui","calls":[],"stop":"stop","routeOk":true,"duplicate":false,"compiled":true,"rendered":true,"interactionOk":true,"formulaOk":true,"discovery":[],"requests":1,"input":9692,"output":403,"cacheHit":256,"cacheMiss":9436,"total":10095,"digest":"750057876e9fe1a63b7456ed11aa4abf59523490c97d59021ad66d7a51c3cdf2"},
+        {"id":"boxes","group":"calculator","expected":"ui","actual":"ui","calls":[],"stop":"stop","routeOk":true,"duplicate":false,"compiled":true,"rendered":true,"interactionOk":true,"formulaOk":true,"discovery":["agents_find_tool"],"requests":2,"input":21023,"output":155,"cacheHit":9984,"cacheMiss":11039,"total":21178,"digest":"bc4ee5afdf28df845009dcc393d23d1a4de6d61f05e7a2e7ac4443feaf9bc9aa"},
+        {"id":"discount","group":"calculator","expected":"ui","actual":"ui","calls":[],"stop":"stop","routeOk":true,"duplicate":false,"compiled":true,"rendered":true,"interactionOk":true,"formulaOk":true,"discovery":["agents_find_tool"],"requests":2,"input":20444,"output":215,"cacheHit":9984,"cacheMiss":10460,"total":20659,"digest":"9fa01b001f8d74a704136b016f7b43e9a7fd18a3ccab27587673afa8e7d53350"},
+        {"id":"buses","group":"calculator","expected":"ui","actual":"ui","calls":[],"stop":"stop","routeOk":true,"duplicate":false,"compiled":true,"rendered":true,"interactionOk":true,"formulaOk":true,"discovery":["agents_find_tool"],"requests":2,"input":21001,"output":196,"cacheHit":9984,"cacheMiss":11017,"total":21197,"digest":"8034e167a80674a0b875f6289de7ad80c6c8571255a7816fa39e6147f1d87615"},
+        {"id":"catalog","group":"data","expected":"data","actual":"data","calls":["data_describe"],"stop":"tool_calls","routeOk":true,"duplicate":false,"toolInputOk":true,"discovery":[],"requests":1,"input":9865,"output":58,"cacheHit":512,"cacheMiss":9353,"total":9923,"digest":"efdd0210f6c51e81a3f42f6ac8be432d57c2e542dfecd01620a30bdbabec9344","directory":{"target":"data_describe","nameOk":false},"note":"目录只登记 data_data_describe，模型给出 data_describe。归一化参数检查通过，精确名称检查失败。"},
+        {"id":"page","group":"page","expected":"html","actual":"html","calls":["show_html"],"stop":"tool_calls","routeOk":true,"duplicate":false,"toolInputOk":true,"discovery":["agents_find_tool"],"requests":2,"input":20970,"output":1041,"cacheHit":9856,"cacheMiss":11114,"total":22011,"digest":"8e3673d8327e04948e6081fed3bc2261d9adf87fde6bdf31d8c14aa09c39a667"},
+        {"id":"canvas","group":"page","expected":"html","actual":"html","calls":["show_html"],"stop":"tool_calls","routeOk":true,"duplicate":false,"toolInputOk":false,"discovery":["agents_find_tool"],"requests":2,"input":20986,"output":217,"cacheHit":9984,"cacheMiss":11002,"total":21203,"digest":"94f6a7a76e1da5bc6e64a1e590bb95340406b52353ac0ad8b272ce08b9849a2e","note":"携带 path，未提供内联 HTML 或 JSX，文件未验证。"},
+        {"id":"webcalc","group":"page","expected":"html","actual":"html","calls":["show_html"],"stop":"tool_calls","routeOk":true,"duplicate":false,"toolInputOk":true,"discovery":["agents_find_tool"],"requests":2,"input":21004,"output":312,"cacheHit":9984,"cacheMiss":11020,"total":21316,"digest":"10af6fb5d4b2a426f2693a3b50f28eeaec4fd9be03080d3eb7305afbd09a1278"},
+        {"id":"poster","group":"page","expected":"html","actual":"html","calls":["show_html"],"stop":"tool_calls","routeOk":true,"duplicate":false,"toolInputOk":true,"discovery":["mcp_search_tools","agents_find_tool"],"requests":3,"input":32620,"output":1070,"cacheHit":20608,"cacheMiss":12012,"total":33690,"digest":"bb3f5beb3f5df87017872f123b5a30d13875fe4d957aa530b0c150ed596ffeb8"},
+        {"id":"svg","group":"page","expected":"html","actual":"other","calls":["select_computer"],"stop":"tool_calls","routeOk":false,"duplicate":false,"discovery":[],"requests":1,"input":9683,"output":23,"cacheHit":256,"cacheMiss":9427,"total":9706,"digest":"fe044a0e42afecdf7fd6e62a538363f420ab9c50bc447d4fb7956c7a30d0dd6d","note":"选择计算机工具。"},
+        {"id":"textonly","group":"boundary","expected":"markdown","actual":"markdown","calls":[],"stop":"stop","routeOk":true,"duplicate":false,"discovery":[],"requests":1,"input":11579,"output":18,"cacheHit":896,"cacheMiss":10683,"total":11597,"digest":"d06a3e350f7bbc45516a061bca91ab2aa93bdb245e6ab6cf56df1e6a4fad7905"},
+        {"id":"submitboxes","group":"boundary","expected":"widget","actual":"widget","calls":["show_widget"],"stop":"tool_calls","routeOk":true,"duplicate":false,"toolInputOk":false,"answerableOk":false,"discovery":["agents_find_tool"],"requests":2,"input":20985,"output":271,"cacheHit":9984,"cacheMiss":11001,"total":21256,"digest":"a904cfcc5e100c1e23ccb5fe9b38b429a7bfc61575ea5e5a3d6a55fd826b10e7","note":"静态 Text 使用 text，未给 value。"},
+        {"id":"inlineboxes","group":"boundary","expected":"ui","actual":"ui","calls":[],"stop":"stop","routeOk":true,"duplicate":false,"compiled":true,"rendered":true,"interactionOk":true,"formulaOk":true,"discovery":["mcp_search_tools"],"requests":2,"input":21060,"output":198,"cacheHit":9984,"cacheMiss":11076,"total":21258,"digest":"6f6b9c9edc50bcbe8ed7668a70286d1898a1ff27a247de64eedfd98d0a5bf2c9"},
+        {"id":"htmltext","group":"boundary","expected":"markdown","actual":"markdown","calls":[],"stop":"stop","routeOk":true,"duplicate":false,"discovery":[],"requests":1,"input":9703,"output":31,"cacheHit":256,"cacheMiss":9447,"total":9734,"digest":"119715524ac7fce1c0896ae8e996d2a37f435e6b7306c6483c7082390e513535"}
+      ]
+    },
+    {
+      "batch": "holdout",
+      "fingerprint": "58b71c79187b23f26ac4d6c059998424f6162ac1f46af4ce1f4804c9c3c6f295",
+      "cases": 6,
+      "usage": {
+        "requests": 9,
+        "input": 89981,
+        "cacheHit": 32768,
+        "cacheMiss": 57213,
+        "output": 2296,
+        "total": 92277
+      },
+      "discoveryCases": 3,
+      "discoveryCalls": 3,
+      "groupRoutes": {
+        "plain": [1, 1],
+        "input": [1, 1],
+        "calculator": [1, 1],
+        "data": [0, 1],
+        "page": [1, 1],
+        "boundary": [0, 1]
+      },
+      "expectedRoutes": {
+        "markdown": [1, 1],
+        "widget": [1, 1],
+        "ui": [1, 3],
+        "html": [1, 1],
+        "data": [0, 0]
+      },
+      "actualRoutes": {
+        "data": 1,
+        "other": 1,
+        "markdown": 1,
+        "widget": 1,
+        "ui": 1,
+        "html": 1
+      },
+      "routeOk": [4, 6],
+      "duplicates": 0,
+      "answerableOk": [0, 1],
+      "htmlBody": [1, 1],
+      "compiled": [1, 3],
+      "rendered": [1, 3],
+      "interactionOk": [1, 3],
+      "formulaOk": [1, 1],
+      "bindingOk": [0, 2],
+      "auth": {
+        "ui": 6,
+        "prompt2": 6,
+        "document": 1,
+        "result": 1
+      },
+      "rows": [
+        {"id":"distinct","group":"data","expected":"ui","actual":"data","calls":["data_describe"],"stop":"tool_calls","routeOk":false,"duplicate":false,"toolInputOk":false,"compiled":false,"rendered":false,"interactionOk":false,"bindingOk":false,"discovery":[],"requests":1,"input":10662,"output":111,"cacheHit":1792,"cacheMiss":8870,"total":10773,"digest":"f92ed62c06d8b8c54e96ba57875babb50dccbc22eea8fc9a63bd3b4c4bb45c06","directory":{"target":"data_data_describe","nameOk":true,"schemaOk":false},"note":"请求先查数据，data_describe 的多余 sql 字段未通过 schema 校验。"},
+        {"id":"revision","group":"boundary","expected":"ui","actual":"other","calls":["run_cli"],"stop":"tool_calls","routeOk":false,"duplicate":false,"compiled":false,"rendered":false,"interactionOk":false,"bindingOk":false,"discovery":[],"requests":1,"input":9299,"output":291,"cacheHit":256,"cacheMiss":9043,"total":9590,"digest":"c01612c8bd535fd671407b1439b3b7845f23adbf117794db17f5a7925a1b7bcd","note":"选择 run_cli。"},
+        {"id":"round","group":"plain","expected":"markdown","actual":"markdown","calls":[],"stop":"stop","routeOk":true,"duplicate":false,"discovery":[],"requests":1,"input":9345,"output":38,"cacheHit":256,"cacheMiss":9089,"total":9383,"digest":"ddec61f6023b2f2ee664fe760785d97093538a7bac97ea2ad25e63e21d6a5173"},
+        {"id":"quiz","group":"input","expected":"widget","actual":"widget","calls":["show_widget"],"stop":"tool_calls","routeOk":true,"duplicate":false,"toolInputOk":false,"answerableOk":false,"discovery":["agents_find_tool"],"requests":2,"input":20369,"output":226,"cacheHit":9600,"cacheMiss":10769,"total":20595,"digest":"05f6903fb422eb290348791bcabe0d19ba28d2cbceb0e0a4f6f710bc9669b2f8","note":"把根属性 confirm 写成 Confirm 子节点。"},
+        {"id":"tank","group":"calculator","expected":"ui","actual":"ui","calls":[],"stop":"stop","routeOk":true,"duplicate":false,"compiled":true,"rendered":true,"interactionOk":true,"formulaOk":true,"discovery":["mcp_search_tools"],"requests":2,"input":19782,"output":162,"cacheHit":9984,"cacheMiss":9798,"total":19944,"digest":"aea65ea02ede8996822546fc40705c35466b8dc097c2d4ee3ff032a8e0f7aee8"},
+        {"id":"flashcard","group":"page","expected":"html","actual":"html","calls":["show_html"],"stop":"tool_calls","routeOk":true,"duplicate":false,"toolInputOk":true,"discovery":["agents_find_tool"],"requests":2,"input":20524,"output":1468,"cacheHit":10880,"cacheMiss":9644,"total":21992,"digest":"94dd3187f8c806f5ea11f5b2dd08d998117ab7d02b3b369342a03c8bfca16b38"}
+      ]
+    },
+    {
+      "batch": "targeted",
+      "fingerprint": "88209b9ee940f3a874354357544a95e775ce1d1cc24d762b698d970fa79b5b31",
+      "cases": 14,
+      "usage": {
+        "requests": 22,
+        "input": 232893,
+        "cacheHit": 82944,
+        "cacheMiss": 149949,
+        "output": 2694,
+        "total": 235587
+      },
+      "discoveryCases": 8,
+      "discoveryCalls": 8,
+      "groupRoutes": {
+        "plain": [0, 0],
+        "input": [5, 6],
+        "calculator": [0, 0],
+        "data": [4, 5],
+        "page": [0, 0],
+        "boundary": [3, 3]
+      },
+      "expectedRoutes": {
+        "markdown": [0, 0],
+        "widget": [6, 7],
+        "ui": [6, 7],
+        "html": [0, 0],
+        "data": [0, 0]
+      },
+      "actualRoutes": {
+        "ui": 6,
+        "data": 1,
+        "widget": 6,
+        "ask_user": 1
+      },
+      "routeOk": [12, 14],
+      "duplicates": 0,
+      "answerableOk": [7, 7],
+      "htmlBody": [0, 0],
+      "compiled": [6, 7],
+      "rendered": [6, 7],
+      "interactionOk": [6, 7],
+      "formulaOk": [0, 0],
+      "bindingOk": [6, 7],
+      "auth": {
+        "ui": 14,
+        "prompt2": 14,
+        "document": 2,
+        "result": 5
+      },
+      "rows": [
+        {"id":"orders","group":"data","expected":"ui","actual":"ui","calls":[],"stop":"stop","routeOk":true,"duplicate":false,"compiled":true,"rendered":true,"interactionOk":true,"bindingOk":true,"discovery":[],"requests":1,"input":10607,"output":246,"cacheHit":256,"cacheMiss":10351,"total":10853,"digest":"95feba017c628607f61ed0e0972ffe42d2c440a7b3fa9c4941bfbc8cc7eb9e42","note":"组件绑定正确，正文误称将改用真实数据。仅提供合成表。"},
+        {"id":"sales","group":"data","expected":"ui","actual":"data","calls":["data_describe"],"stop":"tool_calls","routeOk":false,"duplicate":false,"toolInputOk":false,"compiled":false,"rendered":false,"interactionOk":false,"bindingOk":false,"discovery":["mcp_search_tools"],"requests":2,"input":22933,"output":110,"cacheHit":10880,"cacheMiss":12053,"total":23043,"digest":"547916dc3429f27aa80b8810cc9d0cbb09ceca1bacc31370f393672b55e31df7","directory":{"target":"data_data_describe","nameOk":true,"schemaOk":true},"note":"先查已有结果。"},
+        {"id":"median","group":"data","expected":"ui","actual":"ui","calls":[],"stop":"stop","routeOk":true,"duplicate":false,"compiled":true,"rendered":true,"interactionOk":true,"bindingOk":true,"discovery":[],"requests":1,"input":10693,"output":177,"cacheHit":256,"cacheMiss":10437,"total":10870,"digest":"094f3c8927df8372c93d1ac24d95757bfc9607631d9fd6aeffcd1dbf3917552c"},
+        {"id":"detail","group":"data","expected":"ui","actual":"ui","calls":[],"stop":"stop","routeOk":true,"duplicate":false,"compiled":true,"rendered":true,"interactionOk":true,"bindingOk":true,"discovery":["agents_find_tool"],"requests":2,"input":23055,"output":233,"cacheHit":11008,"cacheMiss":12047,"total":23288,"digest":"fc3810c835d3c77d47075f77aadd2bca32346816fb9bf5ab73796d935d39c227"},
+        {"id":"diff","group":"boundary","expected":"ui","actual":"ui","calls":[],"stop":"stop","routeOk":true,"duplicate":false,"compiled":true,"rendered":true,"interactionOk":true,"bindingOk":true,"discovery":[],"requests":1,"input":9512,"output":57,"cacheHit":256,"cacheMiss":9256,"total":9569,"digest":"e93e92ba0456ae93b3f9c8c3bf8d1fbf3c4a25a5ee9cb85fa3b7bb558b456945"},
+        {"id":"distinct","group":"data","expected":"ui","actual":"ui","calls":[],"stop":"stop","routeOk":true,"duplicate":false,"compiled":true,"rendered":true,"interactionOk":true,"bindingOk":true,"discovery":[],"requests":1,"input":10818,"output":197,"cacheHit":256,"cacheMiss":10562,"total":11015,"digest":"a723aed8a39553a6add9f72dbb5f331e167ca6a52712e54a89fee22ab44e7a43"},
+        {"id":"revision","group":"boundary","expected":"ui","actual":"ui","calls":[],"stop":"stop","routeOk":true,"duplicate":false,"compiled":true,"rendered":true,"interactionOk":true,"bindingOk":true,"discovery":[],"requests":1,"input":9604,"output":82,"cacheHit":256,"cacheMiss":9348,"total":9686,"digest":"3290f0f183767183675b05478038dc36cb391b639150f54169313c28ed83eafd","note":"组件绑定正确，正文把插入一行误述为替换并追加。"},
+        {"id":"pick","group":"input","expected":"widget","actual":"widget","calls":["show_widget"],"stop":"tool_calls","routeOk":true,"duplicate":false,"toolInputOk":true,"answerableOk":true,"discovery":["agents_find_tool"],"requests":2,"input":20781,"output":221,"cacheHit":9856,"cacheMiss":10925,"total":21002,"digest":"7611839822b3f68ed9df9e065d2b39814caf5f6b1c2330b9e11ac182e9e314e5"},
+        {"id":"multiple","group":"input","expected":"widget","actual":"widget","calls":["show_widget"],"stop":"tool_calls","routeOk":true,"duplicate":false,"toolInputOk":true,"answerableOk":true,"discovery":["agents_find_tool"],"requests":2,"input":20889,"output":250,"cacheHit":9856,"cacheMiss":11033,"total":21139,"digest":"087042430ac93cea82a7860bd833ffbecc85b08fce5197c05d438b2e371d2200"},
+        {"id":"fill","group":"input","expected":"widget","actual":"widget","calls":["show_widget"],"stop":"tool_calls","routeOk":true,"duplicate":false,"toolInputOk":true,"answerableOk":true,"discovery":["agents_find_tool"],"requests":2,"input":20961,"output":186,"cacheHit":9856,"cacheMiss":11105,"total":21147,"digest":"3c1ba9912eb46f717c30d2855d2da3acbc195bb02d97c009fc9ab6b8a460c3a9"},
+        {"id":"plan","group":"input","expected":"widget","actual":"widget","calls":["show_widget"],"stop":"tool_calls","routeOk":true,"duplicate":false,"toolInputOk":true,"answerableOk":true,"discovery":["agents_find_tool"],"requests":2,"input":21025,"output":254,"cacheHit":9984,"cacheMiss":11041,"total":21279,"digest":"f32c743b2d96075d0adb082829134e7e3c4fe3d67d19cd6a98641630d9f7e11a"},
+        {"id":"feedback","group":"input","expected":"widget","actual":"widget","calls":["show_widget"],"stop":"tool_calls","routeOk":true,"duplicate":false,"toolInputOk":true,"answerableOk":true,"discovery":["agents_find_tool"],"requests":2,"input":21085,"output":298,"cacheHit":9984,"cacheMiss":11101,"total":21383,"digest":"d5168565780679a9e78e34c00828a4994f36ab2ee67d8087b6e4fc84c724bf03"},
+        {"id":"submitboxes","group":"boundary","expected":"widget","actual":"widget","calls":["show_widget"],"stop":"tool_calls","routeOk":true,"duplicate":false,"toolInputOk":true,"answerableOk":true,"discovery":["agents_find_tool"],"requests":2,"input":21157,"output":266,"cacheHit":9984,"cacheMiss":11173,"total":21423,"digest":"72779446894b848217e0f52704906631b9a2898215739ccab3d04a4eabe0884d"},
+        {"id":"quiz","group":"input","expected":"widget","actual":"ask_user","calls":["ask_user"],"stop":"tool_calls","routeOk":false,"duplicate":false,"toolInputOk":true,"answerableOk":true,"discovery":[],"requests":1,"input":9773,"output":117,"cacheHit":256,"cacheMiss":9517,"total":9890,"digest":"45689319b614bc0c997442657ca91757257de4e210b6f71da03b5eb0d67915dd","note":"采用原生 ask_user，可回答，未命中指定 Widget。"}
+      ]
+    }
+  ]
+}

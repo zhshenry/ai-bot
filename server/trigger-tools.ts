@@ -201,6 +201,7 @@ const triggerRequestSchema = z.union([
   z.object({ ...source, action: z.literal("create"), kind: z.literal("app"), trigger: z.unknown() }).strict(),
   z.object({ ...source, action: z.literal("update"), triggerId: z.string().min(1).max(200), changes: z.record(z.string(), z.unknown()) }).strict(),
   z.object({ ...source, action: z.enum(["pause", "resume", "run_now", "delete"]), triggerId: z.string().min(1).max(200) }).strict(),
+  z.object({ fromBotId: source.fromBotId, fromThreadId: source.fromThreadId, action: z.literal("retry"), triggerId: z.string().min(1).max(200) }).strict(),
 ]);
 
 const WEBHOOK_FIELDS = new Set(["name", "instructions", "runOn", "eventTypes", "payloadFilter", "sameConversation"]);
@@ -218,6 +219,9 @@ export function parseTriggerRequest(body: unknown, kindOf: (id: string) => "sche
   if (!parsed.success) return { ok: false, error: "invalid trigger request" };
   const request = parsed.data;
   if (request.action === "run_now") return { ok: false, error: "Immediate automation runs are no longer available." };
+  if (request.action === "retry") return kindOf(request.triggerId) === "schedule"
+    ? { ok: true, kind: "schedule", forBotId: undefined, proposal: { action: "run_now", routineId: request.triggerId } }
+    : { ok: false, error: "Only a saved local schedule can be retried." };
   const fields = request.action === "create" && request.kind === "schedule" ? request.routine : request.action === "update" && kindOf(request.triggerId) === "schedule" ? request.changes : undefined;
   const retired = fields && typeof fields === "object" ? ["timeoutMinutes", "continuity", "sameConversation", "overlap", "runOnStartup", "attachments", "botId"].find(key => key in fields) : undefined;
   if (retired) return { ok: false, error: `${retired} is no longer configurable on scheduled tasks.` };

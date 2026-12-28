@@ -6,6 +6,7 @@ import { createContext, useCallback, useEffect, useMemo, useSyncExternalStore } 
 
 import type { RuntimeEvent } from "../../shared/runtime-events";
 import { isClientCancellation } from "../../shared/client-cancel";
+import { distinctUiBlocks } from "../../shared/intelligent-ui";
 import { redactSecretsInText } from "../../shared/redact";
 import { isPureLeakedSystemHarnessMessage } from "../../shared/system-message-guard";
 import { stableStreamText } from "@/lib/markdown-stream-blocks";
@@ -390,20 +391,23 @@ function standInFor(shape: LiveRowShape, speaker?: LiveSpeaker): Message | null 
 
 export function withoutRepeatedCards(rows: Message[]): Message[] {
   if (!rows.some(row => row.blocks?.length)) return rows;
-  const shown: { title: string; turnId?: string }[] = [];
   let result: Message[] | undefined;
-  for (let i = rows.length - 1; i >= 0; i--) {
+  let end = 0;
+  let shown: Message[] = [];
+  for (let i = 0; i < rows.length; i++) {
     const row = rows[i]!;
-    if (row.role === "user") { shown.length = 0; continue; }
-    if (row.from || row.automation) continue;
-    const title = row.kind === "app" ? row.app?.title : row.kind === "widget" ? row.widget?.root?.title : undefined;
-    if (typeof title === "string" && title.trim()) shown.push({ title: title.trim(), turnId: row.turnId });
-    if (!shown.length || !row.blocks) continue;
-    const blocks = row.blocks.filter(block => block.kind !== "interactive" || typeof block.title !== "string" ||
-      !shown.some(tool => tool.title === block.title.trim() && (!tool.turnId || !row.turnId || tool.turnId === row.turnId)));
-    if (blocks.length === row.blocks.length) continue;
+    if (!row.blocks || row.role !== "bot" || row.from || row.automation) continue;
+    if (i >= end) {
+      let start = i;
+      while (start > 0 && rows[start-1]!.role !== "user") start--;
+      end = i+1;
+      while (end < rows.length && rows[end]!.role !== "user") end++;
+      shown = rows.slice(start,end).filter(m => m.kind === "app" || m.kind === "widget");
+    }
+    const blocks = distinctUiBlocks(row.blocks, row.turnId, shown);
+    if (blocks === row.blocks) continue;
     result ??= rows.slice();
-    result[i] = { ...row, blocks: blocks.some(block => block.kind === "interactive") ? blocks : undefined };
+    result[i] = { ...row, blocks };
   }
   return result ?? rows;
 }

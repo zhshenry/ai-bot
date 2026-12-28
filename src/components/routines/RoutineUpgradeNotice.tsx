@@ -21,7 +21,7 @@ export function useRoutineUpgrade() {
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [revision, setRevision] = useState(0);
   const [dismissed, setDismissed] = useState(false);
-  const version = useStoreSelector(state => state.routines?.map(row => row.id + row.updatedAt).join(","));
+  const version = useStoreSelector(state => state.routines?.map(row => row.id + row.updatedAt + (row.authorizationRequest?.id ?? "")).join(","));
   const modes = useStoreSelector(state => state.bots?.map(bot => bot.approvalMode).join(","));
   const refresh = useCallback(() => setRevision(value => value + 1), []);
   useEffect(() => {

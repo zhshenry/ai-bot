@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { LogOut } from "lucide-react";
 import { api } from "@/state/store";
 import { t } from "@/lib/i18n";
@@ -15,19 +15,27 @@ export function SignedInSites({ target, scope = {}, sharedBy, disabled = false, 
   disabled?: boolean;
   bare?: boolean;
 }) {
+  const [confirm, setConfirm] = useState<string | null>();
+  const returnFocus = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    if (confirm !== undefined || !returnFocus.current) return;
+    returnFocus.current.focus();
+    returnFocus.current = null;
+  }, [confirm]);
   const [sites, setSites] = useState<SignedInSite[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
   const run = async (request: () => Promise<SignedInSitesAnswer>) => {
+    setConfirm(undefined);
     setBusy(true);
     setError("");
     try { setSites((await request()).sites); }
-    catch (cause) { setError(cause instanceof Error && cause.message ? cause.message : t("settings.sites.error")); }
+    catch (cause) { setSites(null); setError(cause instanceof Error && cause.message ? cause.message : t("settings.sites.error")); }
     finally { setBusy(false); }
   };
   const load = () => run(() => api(`/api/browser-sites?${new URLSearchParams({ ...target, ...scope }).toString()}`));
-  const signOut = (site?: string) => run(() => api("/api/browser-sites/sign-out", {
+  const signOut = (site?: string) => sharedBy.length > 1 && confirm !== (site ?? null) ? setConfirm(site ?? null) : run(() => api("/api/browser-sites/sign-out", {
     method: "POST",
     body: JSON.stringify({ ...target, ...scope, ...(site ? { site } : {}) }),
   }));
@@ -43,6 +51,14 @@ export function SignedInSites({ target, scope = {}, sharedBy, disabled = false, 
   const list = (
       <div className={bare ? "flex min-w-0 flex-col gap-2" : "mt-2 flex flex-col gap-2"} aria-busy={busy}>
         {sharedBy.length > 1 && <p className="text-[11px] leading-relaxed text-ink-secondary">{t("settings.sites.shared", { names: sharedBy.join(", ") })}</p>}
+        {confirm !== undefined && <div className="flex flex-wrap items-center gap-2 rounded-lg bg-inset p-2 text-[12px]">
+          <span className="min-w-0 break-all">{confirm ? t("settings.sites.signOutOf", { site: confirm }) : t("settings.sites.signOutAll")}</span>
+          <button type="button" autoFocus className={buttonClass} onClick={() => setConfirm(undefined)}>{t("common.cancel")}</button>
+          <button type="button" data-confirm-signout disabled={locked} className={`${buttonClass} text-danger`} onClick={event => {
+            returnFocus.current = event.currentTarget.closest("details")?.querySelector("summary") ?? null;
+            void signOut(confirm ?? undefined);
+          }}>{t("settings.sites.signOut")}</button>
+        </div>}
         {sites === null && !error && <p className="text-[12px] text-ink-secondary">{t("settings.sites.loading")}</p>}
         {sites?.length === 0 && <p className="text-[12px] text-ink-secondary">{t("settings.sites.none")}</p>}
         {!!sites?.length && (
@@ -50,7 +66,10 @@ export function SignedInSites({ target, scope = {}, sharedBy, disabled = false, 
             {sites.map((entry) => (
               <li key={entry.site} className="flex min-w-0 items-center gap-2 py-1.5">
                 <span className="min-w-0 flex-1 truncate text-[13px] text-ink" title={entry.site}>{entry.site}</span>
-                <button type="button" disabled={locked} onClick={() => void signOut(entry.site)} aria-label={t("settings.sites.signOutOf", { site: entry.site })} className={buttonClass}>
+                <button type="button" disabled={locked || confirm !== undefined} onClick={event => {
+                  if (sharedBy.length > 1) returnFocus.current = event.currentTarget;
+                  void signOut(entry.site);
+                }} aria-label={t("settings.sites.signOutOf", { site: entry.site })} className={buttonClass}>
                   <LogOut size={13} />{t("settings.sites.signOut")}
                 </button>
               </li>
@@ -58,7 +77,10 @@ export function SignedInSites({ target, scope = {}, sharedBy, disabled = false, 
           </ul>
         )}
         {!!sites?.length && (
-          <button type="button" disabled={locked} onClick={() => void signOut()} className={`${buttonClass} self-start`}>
+          <button type="button" disabled={locked || confirm !== undefined} onClick={event => {
+            if (sharedBy.length > 1) returnFocus.current = event.currentTarget;
+            void signOut();
+          }} className={`${buttonClass} self-start`}>
             <LogOut size={13} />{t("settings.sites.signOutAll")}
           </button>
         )}

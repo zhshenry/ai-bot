@@ -9,6 +9,7 @@ import { localDay } from "@/lib/transcript-derivations";
 import { isCommunicationActivity } from "./communication-card-data";
 import { applicationRequest } from "../../shared/application-task";
 import { weclawCreations } from "./application-sessions";
+import { toolSurfaceKind } from "../../shared/tool-surface";
 
 export type ActivityTranscriptItem =
   | { kind: "message"; message: Message; queries?: Message[] }
@@ -16,6 +17,7 @@ export type ActivityTranscriptItem =
 
 export type TranscriptItem =
   | ActivityTranscriptItem
+  | { kind: "browser"; id: string; messages: Message[] }
   | { kind: "turn"; id: string; turnId: string; label: string; messages: Message[] };
 
 export function statusActivity(message: Message): { kind: "recovery" | "notice" | "stopped"; text: string } | null {
@@ -44,6 +46,11 @@ export function isToolStep(message: Message): message is Message & { tool: NonNu
 
 function foldable(message: Message): boolean {
   return isToolStep(message) && message.tool.ok === true;
+}
+
+export function isBrowserStep(message: Message): boolean {
+  return message.role === "bot" && !message.from && !message.relay && !message.inbox &&
+    isToolStep(message) && toolSurfaceKind(message.tool.name) === "browser";
 }
 
 type TurnFold = Extract<TranscriptItem, { kind: "turn" }>;
@@ -112,7 +119,7 @@ function assistantTurnFolds(messages: Message[]) {
 
 /** A conversation keeps the bot's own progress lines and folds only its finished tool steps. */
 function toolStepFolds(messages: Message[]) {
-  return settledTurnFolds(messages, (message, turnId) => message.turnId === turnId && foldable(message));
+  return settledTurnFolds(messages, (message, turnId) => message.turnId === turnId && foldable(message) && !isBrowserStep(message));
 }
 
 export function roomTurnFolds(messages: Message[]): {
@@ -147,7 +154,20 @@ function group(messages: Message[], foldAssistantTurns: boolean): TranscriptItem
     else for (const message of run) items.push({ kind: "message", message });
     run = [];
   };
+  let browser: Extract<TranscriptItem, { kind: "browser" }> | undefined;
   for (const message of messages) {
+    if (foldAssistantTurns && isBrowserStep(message)) {
+      flush();
+      const first = browser?.messages[0];
+      if (!browser || !first || !message.turnId || first.turnId !== message.turnId ||
+          first.requestMessageId !== message.requestMessageId || localDay(first.at) !== localDay(message.at)) {
+        browser = { kind: "browser", id: `browser:${message.id}`, messages: [] };
+        items.push(browser);
+      }
+      browser.messages.push(message);
+      continue;
+    }
+    browser = undefined;
     const turn = folds.byAnchorId.get(message.id);
     if (turn) {
       flush();

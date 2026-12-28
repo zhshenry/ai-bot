@@ -190,8 +190,8 @@ describe("profileMenuItems", () => {
     ...patch,
   });
 
-  it("shows the available highlight version immediately above Help in both modes", () => {
-    const highlights = { key: "highlights", label: "更新亮点", value: "0.2.4", onSelect: noop };
+  it("shows the highlight entry immediately above Help in both modes", () => {
+    const highlights = { key: "highlights", label: "更新亮点", onSelect: noop };
     for (const simple of [undefined, { tools: [] }]) {
       const items = build({ highlights, simple });
       expect(items.slice(-2).map(item => item.key)).toEqual(["highlights", "support"]);

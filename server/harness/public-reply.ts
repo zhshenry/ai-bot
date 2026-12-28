@@ -8,6 +8,7 @@ import type { UiAnswer } from "../../shared/intelligent-ui.ts";
 
 export type InteractiveTurn = {
   prompt: string;
+  binding?: "result" | "document";
   project: (itemId: string, text: string, final: boolean, alreadyShown: boolean) => UiAnswer | undefined;
 };
 

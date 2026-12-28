@@ -6,6 +6,12 @@ import { splitContracts } from "./contract-shards.mjs";
 import { CONTRACTS, fullWindowsMatrix, phaseSteps, preflightChanges, preflightSteps, requiredConsumers, runPreflight, selectedContracts, SOURCE_GUARDS } from "./preflight.mjs";
 
 const roots: string[] = [];
+it("checks intelligent UI across the agent environment, packaged runtime and legacy charts", () => {
+  for (const file of ["shared/intelligent-ui.ts", "server/intelligent-ui/binding.ts", "server/drivers/agents-mcp-env.ts", "src/components/widget/WidgetMessage.tsx", "src/intelligent-ui/visuals.tsx"]) {
+    expect(preflightSteps([file]).find(step => step.name === "affected-contracts")!.args)
+      .toEqual(expect.arrayContaining(["server/agents-bridge.e2e.test.ts", "server/drivers/agents-mcp-env.test.ts", "server/bot-box/env.test.ts", "scripts/testing/packaged-intelligent-ui.test.ts", "src/intelligent-ui/legacy-chart.test.ts"]));
+  }
+});
 it("checks automatic check-in recovery across the scheduler, vault and application UI", () => {
   for (const file of ["server/checkin-recovery.ts", "server/routines.ts", "server/vault-store.ts", "src/components/CheckinRecovery.tsx"]) {
     expect(preflightSteps([file]).find(step => step.name === "affected-contracts")!.args)
@@ -85,6 +91,8 @@ it("uses all critical contracts when a base cannot be read, including deleted an
 });
 
 it.each([
+  ["src/components/browser/BrowserSession.tsx", ["server/browser/temporary-chrome.e2e.test.ts", "server/browser/account-check.e2e.test.ts", "src/components/browser/BrowserSession.dom.test.ts"]],
+  ["src/components/BrowserActivityCard.tsx", ["src/components/BrowserActivityCard.dom.test.ts", "src/lib/activity-runs.test.ts"]],
   ["server/browser/form-recovery.ts", ["server/browser/engines.test.ts", "scripts/testing/browser-input.e2e.test.ts", "server/host/handoff-requests.test.ts", "server/host/sign-in-settle.test.ts"]],
   ["server/browser/form-workflow.ts", ["server/browser/form-workflow.test.ts", "server/browser/engines.test.ts", "server/drivers/chat-mcp-tools.test.ts"]],
   ["server/browser/batch.ts", ["server/browser/engines.test.ts", "server/host/browser.test.ts", "server/browser/form-workflow.test.ts", "server/drivers/pi-visible-reply.test.ts", "scripts/testing/browser-input.e2e.test.ts"]],
@@ -114,6 +122,8 @@ it.each([
   ["server/memory-navigation.ts", ["server/memory-navigation.test.ts", "server/memory-internal-read.e2e.test.ts", "server/recall.test.ts", "server/delete-bot-memory.e2e.test.ts"]],
   ["server/memory-capture-queue.ts", ["server/memory-continuity.test.ts", "server/memory-capture-restart.e2e.test.ts", "server/memory-context.e2e.test.ts", "server/context-compaction.e2e.test.ts"]],
   ["server/memory-write-policy.ts", ["server/memory-layer.e2e.test.ts", "server/memory-upkeep.test.ts", "server/memory-boundary.test.ts", "server/routes/bot-memory.test.ts"]],
+  ["server/routine-upgrade.ts", ["server/routine-authorization.e2e.test.ts", "server/pi-tool-review.e2e.test.ts", "server/routine-upgrade.e2e.test.ts"]],
+  ["server/drivers/agents-call-triggers.ts", ["server/routine-authorization.e2e.test.ts", "src/components/routines/RoutineAuthorization.dom.test.ts"]],
   ["server/routine-progress.ts", ["server/routine-progress.test.ts", "server/routine-authorization.e2e.test.ts", "server/profile-requests.test.ts", "server/routine-state.e2e.test.ts"]],
   ["server/local-upgrades.ts", ["server/routine-upgrade.e2e.test.ts", "src/components/routines/RoutineUpgradeNotice.dom.test.ts", "server/memory-upgrade.test.ts", "server/routes/bot-memory.test.ts", "src/components/bot-panel/MemoryPage.dom.test.ts"]],
   ["src/components/SidebarProfileMenu.tsx", ["src/components/announcements/UpgradeHighlights.dom.test.ts", "src/components/SidebarProfileMenu.test.ts"]],
@@ -172,6 +182,8 @@ it.each([
     ["scripts/release/connector-publish.ts", ["server/connector-packages/publisher.test.ts"]],
   ["shared/connector-packages.ts", ["server/connector-packages/packages.e2e.test.ts", "server/im-channels/connector-switch.test.ts", "server/desktop-apps/connector.test.ts", "src/components/ConnectorPackage.dom.test.ts"]],
   ["shared/welink-mail.ts", ["server/native-office/welink-mail-data.test.ts", "server/native-office/welink-mail.e2e.test.ts", "server/email/host.test.ts"]],
+  ["server/drivers/welink-scan.ts", ["server/native-office/welink-messages.e2e.test.ts", "server/drivers/welink-read-budget.test.ts", "server/routine-state.test.ts"]],
+  ["server/native-office/welink-query-policy.ts", ["server/drivers/welink-scan.test.ts", "server/native-office/welink-messages.e2e.test.ts"]],
   ["server/native-office/welink-bodies.ts", ["server/native-office/welink-messages.e2e.test.ts", "src/components/WeLinkCommunication.dom.test.ts"]],
   ["src/components/WeLinkBody.tsx", ["server/native-office/welink-mail-host.test.ts", "src/lib/communication-card-data.test.ts"]],
   ["server/desktop-apps/codeai-coding.ts", ["server/codeai.e2e.test.ts", "src/lib/application-sessions.test.ts", "src/components/ApplicationSessions.dom.test.ts"]],

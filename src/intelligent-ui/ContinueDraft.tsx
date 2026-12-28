@@ -17,7 +17,7 @@ function visibleConditions(view: Frame): string {
   return [...new Set(conditions)].filter(Boolean).join(" · ");
 }
 
-export function ContinueDraft({ threadId, view }: { threadId: string; view: Frame }) {
+export function ContinueDraft({ threadId, view, onAdded }: { threadId: string; view: Frame; onAdded?: () => void }) {
   const values = visibleConditions(view);
   if (!threadId || !values || values.length > 1000) return null;
   const add = (button: HTMLButtonElement) => {
@@ -26,6 +26,7 @@ export function ContinueDraft({ threadId, view }: { threadId: string; view: Fram
     const draftId = input?.dataset.composerDraft;
     if (!input?.isConnected || input.disabled || input.readOnly || !draftId || input.dataset.composerThread !== threadId) return;
     appendComposerDraftOnce(draftId, t("intelligentUi.conditions", { values }));
+    onAdded?.();
     requestAnimationFrame(() => {
       if (!input.isConnected || input.disabled || input.readOnly || input.dataset.composerDraft !== draftId) return;
       input.focus();

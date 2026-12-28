@@ -112,10 +112,9 @@ import { CodexOverviewCard } from "./CodexOverviewCard";
 import { groupTranscript, isStatusActivity, turnDurations, workedLabel } from "@/lib/activity-runs";
 import { StatusActivityRow } from "@/components/StatusActivityRow";
 import { CancelledTurnRow } from "./CancelledTurnRow";
-import { ActivityRun } from "./ActivityRun";
+import { TranscriptActivityGroup } from "./TranscriptActivityGroup";
 import { isCommunicationActivity } from "@/lib/communication-card-data";
 import { applicationRequest } from "../../shared/application-task";
-import { TurnNarrationRun } from "./TurnNarrationRun";
 import { BubbleEditor } from "./BubbleEditor";
 import { ReplyBlocks } from "./ReplyBlocks";
 import { webhookMessageView } from "@/lib/webhook-message";
@@ -138,6 +137,7 @@ import { formattedReplyWidth, isFormattedReply, splitReplyBlocks } from "@/lib/f
 import { otherSpeaker } from "@/lib/own-profile"; import { useSharedRun } from "./SharedQueueLine";
 import { latestFailure, latestReply, type TranscriptSnapshot } from "@/lib/transcript-announcer";
 import { pendingApprovals } from "./PendingApproval";
+import { RoutineAuthorizationCards } from "./routines/RoutineAuthorizationCards";
 import { TranscriptAnnouncer } from "./TranscriptAnnouncer";
 import { JumpToLatestButton } from "./JumpToLatestButton";
 import { BOT_BUBBLE_FINISH, isBotTextRow, joinedCorners, needsStamp, quietRow, simpleRowLayout, SIMPLE_BOT_BUBBLE, SIMPLE_BUBBLE_MAX, SIMPLE_BUBBLE_TEXT, SIMPLE_STACKED, SIMPLE_USER_BUBBLE, type BubbleJoin } from "./chat-bubble";
@@ -572,6 +572,7 @@ const MessagesList = memo(function MessagesList({
   editingId,
   lastBotTextId,
   emergingId,
+  canPreviewBrowser,
   canRetryLast,
   engine,
   unreadDividerId,
@@ -582,6 +583,7 @@ const MessagesList = memo(function MessagesList({
   onReply,
 }: {
   messages: Message[];
+  canPreviewBrowser?: boolean;
   /** The oldest row this commit draws; the rows above it keep their places for the next. */
   drawFrom?: string;
   transcript: Message[];
@@ -601,7 +603,7 @@ const MessagesList = memo(function MessagesList({
   onRegenerate: () => void;
   onReply: (message: Message) => void;
 }) {
-  const { botId, threadId, botName, botColor, bots, hasMore, focus, showToolCalls, locale, simple = false } = useChatRows(), busy = use(ChatBusyContext);
+  const { botId, threadId, botName, botColor, bots, hasMore, focus, showToolCalls, locale, phone, simple = false } = useChatRows(), busy = use(ChatBusyContext);
   const liveMessages = useLiveTranscriptLayout(threadId, saved, transcript), forked = useForkedMessages("bot", botId, threadId), beta = useStoreSelector(s => s.config?.features?.intelligentUi === true);
   const messages = useMemo(() => liveMessages.filter((message) => !botExecutionLine(message)), [liveMessages]);
   const exchanges = useMemo(() => groupBotExchanges(messages, { id: botId, name: botName, color: botColor, threadId }, bots), [messages, botId, botName, botColor, threadId, bots]);
@@ -612,7 +614,6 @@ const MessagesList = memo(function MessagesList({
     botColor: bots.find((one) => one.id === m.inbox?.from.botId)?.color ?? botColor, threadId,
     asker: bots.find((one) => one.id === (m.inbox?.from.botId ?? botId)), receipts: receipts.get(m.id), approvals: approvals.get(m.id), bots });
   const reviews = useMemo(() => groupApprovalReviews(messages, showToolCalls, [drawFrom, unreadDividerId]), [messages, showToolCalls, drawFrom, unreadDividerId]);
-  // A finished turn keeps the bot's progress lines and folds only its tool steps under "Worked for", in both modes.
   const items = useMemo(() => groupTranscript(messages), [messages, locale]);
   const drawnFrom = useMemo(() => drawFrom ? Math.max(0, items.findIndex((item) => item.kind === "message" ? item.message.id === drawFrom || item.queries?.some(row => row.id === drawFrom) : item.messages.some((row) => row.id === drawFrom))) : 0, [items, drawFrom]);
   const newestMessageId = messages.at(-1)?.id;
@@ -625,7 +626,6 @@ const MessagesList = memo(function MessagesList({
   let dividerPlaced = false;
   const layout = useMemo(() => simple ? simpleRowLayout(items, { botId, showToolCalls, unreadIds }) : null, [simple, items, unreadIds, showToolCalls, botId]);
   const durations = useMemo(() => simple ? turnDurations(messages) : null, [messages, simple]);
-  const stepChip = useCallback((step: Message) => <div key={step.id} className="contents" data-mid={step.id}><ActivityChip message={step} place={place} /></div>, [place]);
   const dividerAbove = (rows: readonly Message[]) => {
     if (!unreadIds || dividerPlaced || !rows.some((row) => unreadIds.has(row.id))) return null;
     dividerPlaced = true;
@@ -640,18 +640,12 @@ const MessagesList = memo(function MessagesList({
         const newDay = needsStamp(prev, first, simple);
         const divider = dividerAbove(item.kind === "message" ? item.queries ?? [item.message] : item.messages);
         if (i < drawnFrom) return null;
-        if (item.kind === "turn" || item.kind === "run") {
-          if (!showToolCalls) return divider && <div key={item.id} className="contents">{divider}</div>;
-          const forceOpen = item.messages.some((step) => step.id === focusedId);
-          return (
-            <div key={item.id} className="contents">
-              {newDay && <DaySeparator at={first.at} today={today} simple={simple} />}
-              {divider}
-              {item.kind === "turn"
-                ? <TurnNarrationRun label={item.label} title={t("chat.run.showSteps")} forceOpen={forceOpen} steps={item.messages} step={stepChip} />
-                : <ActivityRun messages={item.messages} forceOpen={forceOpen}>{item.messages.map(stepChip)}</ActivityRun>}
-            </div>
-          );
+        if (item.kind !== "message") {
+          return <TranscriptActivityGroup
+            key={item.id} item={item} place={place}
+            date={newDay && <DaySeparator at={first.at} today={today} simple={simple} />}
+            divider={divider} focusedId={focusedId} canPreviewBrowser={canPreviewBrowser}
+          />;
         }
         const m = item.message;
         const tools = runApprovals.get(m.id);
@@ -684,7 +678,7 @@ const MessagesList = memo(function MessagesList({
               return optionRow(m);
             case "widget":
             case "app":
-              return <RichMessageRow botId={botId} botName={botName} threadId={threadId} message={m} />;
+              return <RichMessageRow botId={botId} botName={botName} threadId={threadId} message={m} intelligentUi={beta && !phone} />;
             case "routine.run":
               return <RoutineRunRow message={m} />;
             case "call":
@@ -1096,6 +1090,7 @@ export const ChatView = memo(function ChatView({ bot: profile, inForkPanel = fal
           <ChatRowsContext.Provider value={rows}><TeamMemorySavesContext value={savesToTeamMemory(bot, Boolean(team))}><LiveToolsContext value={liveTools}><ChatBusyContext value={busy}><PagePaneContext value={pagePane}>
             <MessagesList
               messages={windowedMessages} drawFrom={drawFrom}
+              canPreviewBrowser={canWrite === true && !inForkPanel && !isIslandChat() && !islandHistoryThrough}
               transcript={messages}
               pinnedSignInIds={pinnedSignInIds}
               lookups={lookups}
@@ -1114,6 +1109,7 @@ export const ChatView = memo(function ChatView({ bot: profile, inForkPanel = fal
               onReply={selectReply}
             />
             {showPeerWork && !laterCount && <><RoutineProgress bot={bot} messages={windowedMessages} /><PeerWorkRequests bot={bot} /></>}
+            {showPeerWork && !laterCount && <RoutineAuthorizationCards botId={bot.id} threadId={bot.threadId} main={profile.threadId === bot.threadId} />}
           </PagePaneContext></ChatBusyContext></LiveToolsContext></TeamMemorySavesContext></ChatRowsContext.Provider>
           {stopNoticeDue(messages, stoppedAt, busy) && <CancelledTurnRow name={PERSON_STOPPED_TURN_NAME} />}
           {laterCount > 0 && (

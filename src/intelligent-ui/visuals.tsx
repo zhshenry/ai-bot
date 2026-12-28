@@ -1,22 +1,60 @@
-import { useId } from "react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
 import { t } from "../lib/i18n";
 import { lineDiff } from "../../shared/line-diff.ts";
 import type { ChartSpec } from "../../shared/data-surface.ts";
 import type { ChartProps, View } from "./validate.ts";
+import "./plot.css";
 
 const number = new Intl.NumberFormat("zh-CN", {maximumFractionDigits: 6});
 const palette = ["var(--blue)", "#0e998c", "#d58a29", "#9168cd", "#de6179", "#629841"];
 const kinds = {bar:"intelligentUi.chart.bar", line:"intelligentUi.chart.line", pie:"intelligentUi.chart.pie", scatter:"intelligentUi.chart.scatter"} as const;
 
-export function Chart({chart, slider}: {chart: ChartProps; slider?: Extract<View,{type:"Slider"}>["p"]}) {
+type Slider = Extract<View,{type:"Slider"}>["p"];
+
+function sliderAxis(rows: {name:string}[], slider: Slider) {
+  const { min, max, step } = slider;
+  const full = slider.unit?.trim() ?? "";
+  const unit = rows[0].name.trim().endsWith(full) ? full : full.split("/")[0].trim() || full;
+  const axis = rows.map(({name}) => {
+    const label = name.trim();
+    if (!label.endsWith(unit)) return NaN;
+    const raw = label.slice(0, label.length-unit.length).trim();
+    return /^-?(?:0|[1-9]\d*)(?:\.\d+)?$/.test(raw) ? Number(raw) : NaN;
+  });
+  if (axis[0] !== min || axis.at(-1) !== max || !axis.every((v,i) => Math.abs((v-min)/step-i) < 1e-7)) return;
+  return {axis, unit};
+}
+
+export function Chart({chart, slider, onSelect}: {chart: ChartProps; slider?: Slider; onSelect?: (value:number)=>void}) {
   const {type, data, xKey, yKey, unit = ""} = chart;
+  const [hover, setHover] = useState<number>();
+  const [focus, setFocus] = useState<number>();
   const spec = {type, x:xKey, y:yKey} satisfies ChartSpec;
   const rows = data.map(r => ({name:String(r[spec.x]), value:Number(r[spec.y])}));
-  if (!rows.length) return <small>{t("intelligentUi.chart.empty")}</small>;
   const kind = t(kinds[type]);
-  const unitLabel = slider?.unit?.split("/")[0] ?? "";
-  const linked = slider && slider.min + slider.step * (rows.length-1) === slider.max &&
-    rows.every((r,i) => r.name.replace(/\s/g, "") === (slider.min + slider.step * i) + unitLabel);
+  const linked = rows.length && slider && (type === "bar" || type === "line") ? sliderAxis(rows, slider) : undefined;
+  const axis = linked?.axis;
+  const selected = axis && slider ? Math.round((slider.value - slider.min) / slider.step) : undefined;
+  const scroll = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const viewport = scroll.current;
+    if (!viewport || selected === undefined) return;
+    const reveal = () => {
+      const target = viewport.querySelector<HTMLElement>('.point[aria-current="true"]');
+      if (!target) return;
+      const point = target.getBoundingClientRect(), clip = viewport.getBoundingClientRect();
+      if (point.right > clip.right) viewport.scrollLeft += Math.ceil(point.right - clip.right);
+      else if (point.left < clip.left) viewport.scrollLeft -= Math.ceil(clip.left - point.left);
+    };
+    reveal();
+    const observer = new ResizeObserver(reveal);
+    observer.observe(viewport);
+    return () => observer.disconnect();
+  }, [selected, rows.length]);
+  if (!rows.length) return <small>{t("intelligentUi.chart.empty")}</small>;
+  const cursor = focus !== undefined && rows[focus] ? focus : selected;
+  const active = hover !== undefined && rows[hover] ? hover : cursor;
+  const label = (i:number) => rows[i].name + " · " + number.format(rows[i].value) + unit;
   const values = rows.map(r => r.value);
   const high = Math.max(0,...values), low = Math.min(0,...values);
   const y = (value: number) => 108 - (value - low) * 100 / (high - low || 1);
@@ -47,14 +85,17 @@ export function Chart({chart, slider}: {chart: ChartProps; slider?: Extract<View
     return palette[i % palette.length] + " " + start + "% " + sum / total * 100 + "%";
   });
   return <figure className="plot" aria-label={kind}>
-    <figcaption>{linked ? t("intelligentUi.chart.axes", {x: unitLabel, y: yKey}) : kind}{unit && " · " + unit}</figcaption>
+    <figcaption>
+      <span>{linked ? t("intelligentUi.chart.axes", {x: linked.unit || xKey, y: yKey}) : kind}{unit && " · " + unit}</span>
+      {!pie && active !== undefined && rows[active] && <strong className="plot-value">{label(active)}</strong>}
+    </figcaption>
     {slices ? <div className="pie">
       <div aria-hidden="true" style={{background:"conic-gradient(" + slices.join(",") + ")"}}/>
       <ul>{rows.map(({name,value},i) => <li key={i}>
         <i style={{background:palette[i % palette.length]}}/>{name}
         <b>{number.format(value)}{unit} · {number.format(Math.round(value / total * 1000) / 10)}%</b>
       </li>)}</ul>
-    </div> : <div className="plot-scroll" tabIndex={0} role="group" aria-label={t("intelligentUi.chart.data")}>
+    </div> : <div className="plot-scroll" ref={scroll} role="group" aria-label={t("intelligentUi.chart.data")}>
       <div className="series" style={{minWidth: rows.length * (rows.some(r=>r.name.length>6) ? 116 : 57)}}>
         <svg aria-hidden="true" viewBox={`0 0 ${rows.length * 80} 124`} preserveAspectRatio="none">
           {[8,58,108].map(n=><line key={n} x1="0" x2="100%" y1={n} y2={n} stroke="var(--line)" strokeDasharray="4 4"/>)}
@@ -62,15 +103,30 @@ export function Chart({chart, slider}: {chart: ChartProps; slider?: Extract<View
           {type === "line" && <polyline fill="none" stroke="var(--blue)" strokeWidth={2.5} vectorEffect="non-scaling-stroke"
             points={values.map((v,i) => (i*80+40)+","+y(v)).join(" ")}/>}
         </svg>
-        {rows.map(({name,value},i) => <div className="point" key={i} title={name+" · "+value+unit}
-          aria-current={linked ? slider.value === slider.min + slider.step * i : undefined}>
-          <div className="mark">
-            {type === "bar" ? <i style={{top:Math.min(y(value),y(0)),height:Math.abs(y(0)-y(value))}}/> :
-              <i className="dot" style={{top:y(value)-4}}/>}
-            <b style={{top:y(value)+(value<0 ? 2 : -23)}}>{number.format(value)}</b>
-          </div>
-          <span>{name}</span>
-        </div>)}
+        {rows.map(({name,value},i) => {
+          const Point = axis && onSelect ? "button" : "div";
+          return <Point className="point" key={i}
+            {...(axis && onSelect ? {type:"button" as const, onClick:() => onSelect(axis[i])} : {role:"group"})}
+            aria-label={label(i)} aria-current={axis ? selected === i : undefined}
+            tabIndex={(cursor ?? 0) === i ? 0 : -1}
+            onFocus={() => setFocus(i)} onBlur={() => setFocus(undefined)}
+            onPointerEnter={e => {if (e.pointerType !== "touch") setHover(i);}}
+            onPointerLeave={() => setHover(undefined)}
+            onKeyDown={event => {
+              const index = {ArrowLeft:i-1, ArrowRight:i+1, Home:0, End:rows.length-1}[event.key];
+              if (typeof index !== "number") return;
+              event.preventDefault();
+              setHover(undefined);
+              event.currentTarget.parentElement?.querySelectorAll<HTMLElement>(".point")[index]?.focus();
+            }}>
+            <span className="mark">
+              {type === "bar" ? <i style={{top:Math.min(y(value),y(0)),height:Math.abs(y(0)-y(value))}}/> :
+                <i className="dot" style={{top:y(value)-4}}/>}
+              <b style={{top:y(value)+(value<0 ? 2 : -23)}}>{number.format(value)}</b>
+            </span>
+            <span>{name}</span>
+          </Point>;
+        })}
       </div>
     </div>}
   </figure>;

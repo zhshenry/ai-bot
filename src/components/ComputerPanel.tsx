@@ -22,6 +22,7 @@ import { SimpleVpsChoices } from "./SimpleVpsChoices";
 import { placeManagedBy, worksOnChoices, worksOnSelected } from "./WorksOnGrid";
 import { useDesktopCapabilities } from "./DesktopCapabilities";
 import { BrowserPanel, type BrowserSignIn } from "./BrowserPanel";
+import { useBrowserSession } from "./browser/BrowserSession";
 import { BrowserLogins } from "./bot-panel/browser-logins";
 import { usePanelPage, type PanelPage } from "@/lib/page-open";
 const DataPanel = lazy(() => import("./data/DataPanel").then((module) => ({ default: module.DataPanel })));
@@ -1072,6 +1073,7 @@ export function ComputerPanel({
     setError(null);
     dispatch({ type: "updateBot", botId: profileBot.id, patch: { browser: false } });
   };
+  const session = useBrowserSession(bot, state.config, panelView === "browser" && browserEnabled);
   const browserSwitchRow = (
     <div data-testid="browser-switch-row" className="flex min-h-12 shrink-0 items-center gap-2.5 border-b border-hairline/40 py-3">
       <Globe size={16} className="shrink-0 text-ink-secondary" aria-hidden="true" />
@@ -1079,6 +1081,7 @@ export function ComputerPanel({
         <div className="break-words text-[13px] text-ink">{t("computer.browserSwitch.title", { name: bot.name })}</div>
         {!browserCanTurnOn && <div className="text-[12px] text-ink-secondary">{browserUnavailableReason(state.config)}</div>}
       </div>
+      {session.button}
       <span className="flex shrink-0 justify-end"><Switch
         checked={browserEnabled}
         disabled={browserTurningOn || (!browserEnabled && !browserCanTurnOn)}
@@ -1203,10 +1206,20 @@ export function ComputerPanel({
     error: bot.computer === "cloud" && (cloudRefused || placeBlocked(cloudView)) ? cloudView.line : t("computer.phase.error"),
   } satisfies Record<Exclude<Phase, "ready" | "local" | "vm">, string>;
 
+  useEffect(() => { setLoginsOpen(false); }, [panelTargetKey, panelView, browserEnabled, profileBot.browserProfile, state.config?.browserEngine?.engine]);
   const browserLogins = (
-    <details data-computer-logins open={loginsOpen} onToggle={(event) => setLoginsOpen(event.currentTarget.open)} className="max-h-[45%] shrink-0 overflow-y-auto border-b border-hairline/40">
+    <details data-computer-logins open={loginsOpen} onToggle={(event) => setLoginsOpen(event.currentTarget.open)}
+      onKeyDown={(event) => {
+        if (loginsOpen && event.key === "Escape") {
+          event.stopPropagation();
+          setLoginsOpen(false);
+          event.currentTarget.querySelector("summary")?.focus();
+        }
+      }} className="relative h-10 shrink-0">
       <summary className="cursor-pointer py-3 text-[13px] text-ink-secondary">{t("settings.sites.title")}</summary>
-      {loginsOpen && <BrowserLogins bot={profileBot} browserEnabled={browserEnabled} onOpenBrowser={() => { setLoginsOpen(false); focusComputerPanelEntry(panelRef.current); }} />}
+      {loginsOpen && <div className={cn("absolute inset-x-0 z-20 max-h-[min(38vh,320px)] overflow-y-auto rounded-xl border border-hairline bg-card p-2 shadow-xl", browserEnabled ? "bottom-20" : "top-full")}>
+        <BrowserLogins key={`${profileBot.id}:${profileBot.browserProfile}:${state.config?.browserEngine?.engine}`} bot={profileBot} browserEnabled={browserEnabled} onOpenBrowser={() => { setLoginsOpen(false); focusComputerPanelEntry(panelRef.current); }} />
+      </div>}
     </details>
   );
 
@@ -1283,9 +1296,12 @@ export function ComputerPanel({
       {panelView === "browser" && browserEnabled ? (
         <div {...tabPanelProps("browser")} className={cn("flex min-h-0 flex-1 flex-col px-4 pb-4", TAB_PANEL_FOCUS)}>
           {browserSwitchRow}
-          {browserLogins}
-          {signInHelp?.place === "browser" && <div className="-mt-1 mb-3">{signInBanner()}</div>}
-          <BrowserPanel bot={bot} signIn={signInRequest} page={pageRequest} />
+          {session.notice}
+          {!session.personal && signInHelp?.place === "browser" && <div className="-mt-1 mb-3">{signInBanner()}</div>}
+          {session.personal
+            ? <BrowserPanel key={session.personal.view} bot={{ ...bot, browserProfile: session.personal.profile }} personalView={session.personal.view} />
+            : <BrowserPanel bot={bot} signIn={signInRequest} page={pageRequest} onReady={session.setReady} />}
+          {!session.personal && browserLogins}
           {errorText && (
             <div role="alert" className="mt-2 rounded-lg border border-danger/30 bg-danger/10 px-3 py-2 text-[12px] text-danger">
               {errorText}

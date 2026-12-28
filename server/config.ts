@@ -131,6 +131,8 @@ const instanceConfigSchema = z.object({
   ]).optional(),
   environment: z.record(z.string(), z.string()).optional(),
   enabled: z.boolean().optional(), hidden: z.boolean().optional(), cliConnected: z.boolean().optional(),
+  cliTaskModel: z.string().min(1).max(200).optional(),
+  cliTaskModelScope: z.string().optional(),
   access: z.enum(["subscription", "custom", "api"]).optional(),
   config: z.json().optional(),
 });

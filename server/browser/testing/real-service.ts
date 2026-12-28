@@ -1,5 +1,6 @@
 // The browser service on the real Chrome the driver's suites use (AI_BOT_CDP_CHROME, or AI_BOT_CDP_E2E=1 for the installed
 // one): pages from a loopback fixture server, a calibrated identity, and a data folder of its own.
+import { ChromeLauncher } from "../chrome/launcher.ts";
 import { mkdtempSync } from "node:fs";
 import { join } from "node:path";
 
@@ -47,13 +48,20 @@ export async function startService({ screen, egressPort, display, displayFailed,
   if (!CHROME) throw new Error("No Chrome to test with.");
   const executablePath = CHROME;
   const sandbox = !sandboxDisabled(process.env);
-  await identityOf(executablePath, sandbox);
+  const shell = process.env.AI_BOT_TEST_BUNDLED_SHELL === "1";
+  if (!shell) await identityOf(executablePath, sandbox);
   const dataDir = mkdtempSync(join(testRoot(), "aibot-browser-service-"));
   const registry = registered ? new ProcessRegistry(browserRoot(dataDir)) : null;
+  const launcher = shell ? new ChromeLauncher({ dataDir, wrapper: false, engine: () => ({ managed: true }) }) : null;
   const backend = new LocalBackend({
     dataDir,
     host: HOST,
-    binary: async () => ({ path: executablePath, identity: await identityOf(executablePath, sandbox) }),
+    binary: async () => {
+      if (!launcher) return { path: executablePath, identity: await identityOf(executablePath, sandbox) };
+      const binary = await launcher.binary();
+      if (binary.source !== "bundled" || binary.path !== executablePath) throw new Error("Expected the verified Windows browser bundle");
+      return { path: binary.path, identity: { ...binary.identity, product: binary.product }, bundledShell: true };
+    },
     screen: async () => screen ?? { width: 1920, height: 1080, deviceScaleFactor: 1 },
     locale: () => "en-US",
     egressPort: egressPort ?? (async () => null),

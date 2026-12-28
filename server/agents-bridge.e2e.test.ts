@@ -30,6 +30,30 @@ it.each(["chat", "room"])("discovers and executes deferred Pi tools by default i
   } finally { await fixture.close(); }
 }, 90_000);
 
+it("changes the card guidance only for interactive turns in the same Pi conversation", async () => {
+  const fixture = await launchVerificationServer({}, undefined, undefined, undefined, undefined, { scripted: true });
+  const { request, turn } = localFixtureClient(fixture.info.url);
+  try {
+    const { bot } = await request("POST", "/api/bots", { name: "Card routing" }, 201);
+    const plan = join(fixture.info.dataDir, "room-plan.json");
+    const steps = ["show_widget", "show_html"].map(query => ({ tool: "find_tool", arguments: { query } }));
+    writeFileSync(plan, JSON.stringify({ [bot.id]: { steps, reply: "Tool details checked." } }));
+    await request("PATCH", "/api/config", { features: { intelligentUi: true, llmThreadTitles: false } });
+    await turn(bot, "Compare plans with a slider.");
+    await turn(bot, "Plain text only. Explain the difference.");
+    await request("PATCH", "/api/config", { features: { intelligentUi: false } });
+    await turn(bot, "Compare the two plans again.");
+    const rows = readFileSync(plan + ".evidence.jsonl", "utf8").trim().split("\n").map(line => JSON.parse(line));
+    expect(rows.map(row => row.system.includes("Use show_widget for a submitted answer"))).toEqual([true, false, false]);
+    for (const row of rows) expect(row.evidence).toHaveLength(2);
+    for (const i of [0, 1]) {
+      expect(rows[0].evidence[i].event.output).toContain("aibot-ui");
+      expect(rows[1].evidence[i].event.output).not.toContain("aibot-ui");
+      expect(rows[2].evidence[i].event.output).toBe(rows[1].evidence[i].event.output);
+    }
+  } finally { await fixture.close(); }
+}, 90_000);
+
 it("keeps the tool scope and Chief-only catalog boundary on the actual Pi SDK", async () => {
   const fixture = await launchVerificationServer({}, undefined, undefined, undefined, undefined, { scripted: true });
   const { request, turn } = localFixtureClient(fixture.info.url);

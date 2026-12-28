@@ -62,20 +62,40 @@ function draftLength(text: string, request: string): number {
   return text.slice(0, LIMIT).length - lead.length + end;
 }
 
+const scanStarts = ["unchanged.", "no updates.", "no changes.", "same as before.", "nothing relevant here.", "empty.",
+  "continue", "next conversation.", "moving on.", "all ", "没动。", "无变化。", "无更新。", "空群。", "继续。", "下一个。"];
+const scanStep = /^(?:(?:unchanged|no updates|no changes|same as before|nothing relevant here|empty)\.\s*|(?:没动|无变化|无更新|空群)。\s*)?(?:continue[.!]|moving on\.|next conversation\.|继续。|下一个。|continue:\s*\d{6,}(?:[ ,，]+\d{6,})*\.?|all \d+ checked\.\s*now report\.)(?=\s|$|[\u3400-\u9fff])\s*/iu;
+
+function scanPrefix(text: string, request: string, tools: boolean) {
+  const lead = text.trimStart();
+  let rest = lead;
+  for (;;) {
+    const part = scanStep.exec(rest)?.[0];
+    if (!part || request.includes(part.trim())) break;
+    rest = rest.slice(part.length);
+  }
+  if (rest === lead) return 0;
+  if (!tools && (!rest || !/now report\.|continue:\s*\d{6}|(?:continue\.|继续。).*(?:continue\.|继续。)/is.test(lead.slice(0, lead.length - rest.length)))) return 0;
+  return text.length - rest.length;
+}
+
 export function piVisibleReply(request: string, person: boolean) {
   let pending = "", released = false, cut = 0, awaitingTool = false;
+  let previousStatus = "";
+  const scan = !/解释|翻译|逐字|原文|示例|引用|代码|翻成|复述|\b(?:translate|quote|explain|example|verbatim|code)\b/i.test(request);
   return {
     push(delta: string) {
       if (released) return delta;
       pending += delta;
       if (awaitingTool) return "";
       const prefix = pending.trimStart().slice(0, 24).toLowerCase();
-      if (pending.length <= LIMIT && (candidate(prefix, starts) || candidate(prefix, browserStarts))) return "";
+      const possibleScan = scan && candidate(prefix, scanStarts) && !/^all \D/.test(prefix);
+      if (pending.length <= LIMIT && (candidate(prefix, starts) || candidate(prefix, browserStarts) || possibleScan)) return "";
       if (pending.length > LIMIT && candidate(prefix, browserStarts) && browserDraft(pending.slice(0,LIMIT), request)) {
         awaitingTool = true;
         return "";
       }
-      if (pending.length > LIMIT) cut = draftLength(pending, request);
+      if (pending.length > LIMIT) cut = draftLength(pending, request) || (scan ? scanPrefix(pending, request, false) : 0);
       released = true;
       const visible = pending.slice(cut);
       pending = "";
@@ -84,7 +104,11 @@ export function piVisibleReply(request: string, person: boolean) {
     finish(message: AssistantMessage) {
       const text = message.content.flatMap(part => part.type === "text" ? [part.text] : []).join("");
       const tools = message.content.some(part => part.type === "toolCall");
-      if (!released) cut = draftLength(text, request) || (tools && candidate(text.trimStart().slice(0, 24).toLowerCase(),browserStarts) ? browserDraft(text, request) : 0);
+      if (!released) cut = draftLength(text, request) || (scan ? scanPrefix(text, request, tools) : 0)
+        || (tools && candidate(text.trimStart().slice(0, 24).toLowerCase(),browserStarts) ? browserDraft(text, request) : 0);
+      const status = tools && scan && /^(?:unchanged\.|no updates\.|no changes\.|没动。|无变化。|无更新。)$/i.test(text.trim()) ? text.trim() : "";
+      if (!released && status && status === previousStatus && !request.includes(status)) cut = text.length;
+      previousStatus = status;
       if (!tools && !(person && message.stopReason === "stop") && !text.slice(cut).trim()) cut = 0;
       const visible = text.slice(cut);
       if (cut) {

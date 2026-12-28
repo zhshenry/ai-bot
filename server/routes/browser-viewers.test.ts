@@ -77,7 +77,8 @@ afterEach(async () => {
   for (const folder of folders.splice(0)) await removeTempDir(folder);
 });
 
-async function serve({ attach, current = () => true, download, audience = () => "team", action = async () => ({ ok: true }), inputLog, desktopView = true, hold = () => null, authorize = async () => null }: {
+async function serve({ attach, current = () => true, download, audience = () => "team", action = async () => ({ ok: true }), inputLog, desktopView = true, hold = () => null, authorize = async () => null, personal }: {
+  personal?: BrowserViewerRouteDeps["personal"];
   desktopView?: boolean;
   attach?: (options: ViewerOptions, push: (output: ViewerOutput) => void) => Promise<Viewer>;
   current?: () => boolean;
@@ -103,6 +104,7 @@ async function serve({ attach, current = () => true, download, audience = () => 
   const desktops = new DesktopViews({ desktop: async () => "pictures" });
   const upgrades = createUpgrades();
   const deps: BrowserViewerRouteDeps = {
+    ...(personal ? { personal } : {}),
     upgrades,
     dataDir: fixture.dataDir,
     person: (auth) => (auth.kind === "session" ? `person-of-${auth.session.id}` : "local-owner"),
@@ -387,6 +389,22 @@ describe("the v2 stream", () => {
 });
 
 describe("the v1 live view", () => {
+  it("pins a temporary view to its thread and never falls back to a persistent session", async () => {
+    let live = true;
+    const fixture = await serve({ personal: async (bot, thread, view) =>
+      live && bot === "pepper" && thread === "t1" && view === "granted"
+        ? { session: "personal-test", spec: { command: "agent-browser", env: {} }, current: () => live } : null });
+    const url = `http://${fixture.origin}/api/bots/pepper/browser/live?personalView=granted`;
+    expect((await fetch(url)).status).toBe(409);
+    expect((await fetch(url + "&threadId=t2")).status).toBe(409);
+    expect((await fetch(url + "&threadId=t1")).status).toBe(204);
+    expect(fixture.isCurrent?.()).toBe(true);
+    live = false;
+    expect(fixture.isCurrent?.()).toBe(false);
+    expect((await fetch(url + "&threadId=t1")).status).toBe(409);
+    expect(fixture.opened).toEqual([]);
+  });
+
   const act = (fixture: Fixture, body: Record<string, unknown>) => fetch(`http://${fixture.origin}/api/bots/pepper/browser/action`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
 
   it("logs one line with a reason code for each action it refuses, and none for one it took", async () => {

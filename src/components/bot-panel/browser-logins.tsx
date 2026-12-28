@@ -37,9 +37,10 @@ export function BrowserLogins({ bot, browserEnabled, onOpenBrowser }: {
       ) : (
         <>
           {/* Security: reading and clearing a browser's sign-ins is the owner's or an admin's; the server refuses anyone else. */}
+          {ownerOrAdmin === false && <NoteRow>{t("settings.profiles.ownerOnly")}</NoteRow>}
           {ownerOrAdmin !== false && (profileId === "" || profile) && (
             <ColRow>
-              <SignedInSites bare key={`${bot.id}:${profileId}`} target={{ bot: bot.id }} sharedBy={sharedBy} disabled={Boolean(bot.busy)} />
+              <SignedInSites bare key={`${bot.id}:${profileId}:${bot.threadId}`} scope={browserScope(state.config?.team, bot.threadId)} target={{ bot: bot.id }} sharedBy={sharedBy} disabled={Boolean(bot.busy)} />
             </ColRow>
           )}
           <NoteRow>{t("botSettings.simple.loginsHint", { name: bot.name })}</NoteRow>

@@ -1,0 +1,67 @@
+.cd-detail {
+  container-type:inline-size;
+  min-width:0;
+  font-size:15px;
+  color:var(--color-ink);
+  overflow-wrap:anywhere;
+}
+.cd-heading,.cd-action,.cd-tabs,.cd-tabs button,.cd-state,.cd-capability,.cd-settings summary,.cd-method,.cd-icon,.cd-step {
+  display:flex;align-items:center;gap:10px;
+}
+.cd-heading { position:relative;flex-wrap:wrap;gap:16px }
+.cd-launch { margin-inline-start:auto }
+.cd-action,.cd-setting > button {
+  display:inline-flex;justify-content:center;align-items:center;
+  padding:0 14px;min-height:34px;font-size:13px;font-weight:500;
+  border-radius:99px;white-space:nowrap;border:1px solid var(--color-hairline);background:var(--color-menu);
+}
+.cd-action:hover,.cd-setting > button:hover,.cd-settings summary:hover { background:var(--color-raised) }
+.cd-primary,.cd-primary:hover { background:var(--color-ink);color:var(--color-panel);border-color:transparent }
+.cd-primary:hover { opacity:.88 }
+.cd-detail button:disabled { opacity:.55;cursor:default }
+.cd-launch > button { min-height:38px;font-size:14px;padding-inline:18px }
+.cd-badge { border-radius:999px;background:var(--color-control);padding:4px 11px }
+.cd-badge[data-active=true] { background:color-mix(in srgb,#10b981 12%,transparent) }
+.cd-state { flex:none;font-size:13px;gap:5px;color:var(--color-ink-secondary) }
+.cd-state[data-state=ready],.cd-badge[data-active=true],.cd-step[data-stage=done] svg { color:var(--color-success) }
+.cd-state[data-state=attention],.cd-state[data-state=unknown] { color:var(--color-warning) }
+.cd-menu,.cd-card { background:var(--color-menu);border:1px solid var(--color-hairline);border-radius:16px;padding-inline:18px }
+.cd-menu {
+  position:absolute;inset-inline-end:0;top:calc(100% + 8px);z-index:5;box-shadow:0 12px 36px #0002;
+  width:min(440px,100%);max-height:min(370px,55dvh);overflow-y:auto;scrollbar-gutter:stable;padding-block:12px;
+}
+.cd-method { flex-wrap:wrap;justify-content:space-between;padding-block:13px;border-top:1px solid var(--color-hairline);font-size:14px }
+.cd-tabs { margin:22px 0;gap:18px;border-bottom:1px solid var(--color-hairline);overflow-x:auto }
+.cd-tabs button { padding:10px 5px 12px;white-space:nowrap;gap:7px;color:var(--color-ink-secondary);border-bottom:2px solid transparent }
+.cd-tabs button[aria-selected=true] { color:var(--color-ink);border-color:currentColor;font-weight:600 }
+.cd-tabs button:focus-visible { outline-offset:-3px }
+.cd-capability { min-height:78px;padding-block:12px;gap:14px }
+.cd-icon { justify-content:center;width:40px;height:40px;flex:none;border-radius:12px;background:var(--color-control);color:var(--color-ink-secondary) }
+.cd-capability + .cd-capability,.cd-setting { border-top:1px solid var(--color-hairline) }
+.cd-settings { overflow:hidden }
+.cd-settings summary { margin-inline:-18px;padding:0 18px;min-height:58px;cursor:pointer;list-style:none;font-weight:600 }
+.cd-settings[open] summary svg:last-child { transform:rotate(180deg) }
+.cd-setting,.cd-model { display:grid;grid-template-columns:100px minmax(0,1fr) 106px;align-items:center;gap:10px;min-height:58px;font-size:14px }
+.cd-setting > button { width:100%;overflow:hidden;padding-inline:4px }
+.cd-model { padding-block:12px }
+.cd-model > button { color:var(--color-accent-text);font-size:13px }
+.cd-step { min-height:48px;font-size:14px }
+.cd-step[data-stage=current] { color:var(--color-accent-text);font-weight:600 }
+.cd-step[data-stage=waiting] { color:var(--color-ink-secondary) }
+[data-app-detail]:has(.cd-detail) { scrollbar-gutter:stable }
+@container (max-width:520px) {
+  .cd-capability { gap:8px }
+  .cd-tabs { gap:8px;font-size:13px }
+  .cd-tabs button { padding-inline:1px;gap:4px }
+  .cd-card,.cd-menu { padding-inline:10px }
+  .cd-settings summary { margin-inline:-10px;padding-inline:10px }
+  .cd-setting,.cd-model { grid-template-columns:76px minmax(0,1fr) 90px;gap:5px;font-size:13px }
+  .cd-setting > button { font-size:12px }
+  .cd-heading { gap:8px }
+}
+@container (max-width:365px) {
+  .cd-icon { display:none }
+  .cd-heading .cd-launch { width:100%;display:flex;justify-content:flex-end }
+  .cd-setting,.cd-model { grid-template-columns:60px minmax(0,1fr) 78px }
+  .cd-method > div:nth-child(2) { margin-inline-start:auto }
+}

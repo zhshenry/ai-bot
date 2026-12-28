@@ -101,7 +101,8 @@ function handshake(transport: CdpTransport, exited: Promise<ChromeExit>, timeout
 
 /** Starts Chrome on --remote-debugging-pipe (fd 3 to Chrome, fd 4 back) and waits until it answers. */
 export async function launchChrome(options: LaunchOptions): Promise<ChromeProcess> {
-  const argv = chromeArgs({ ...options, smallShm: options.smallShm ?? devShmIsSmall() });
+  const angle = (options.env ?? process.env).AGENT_BROWSER_ARGS?.match(/^--use-angle=([a-z0-9_-]+)$/im)?.[1];
+  const argv = chromeArgs({ angleBackend: angle, ...options, smallShm: options.smallShm ?? devShmIsSmall() });
   const env = chromeEnv(options.env ?? process.env, {
     host: options.host,
     timezone: options.timezone ?? null,

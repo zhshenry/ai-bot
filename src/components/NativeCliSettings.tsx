@@ -16,7 +16,7 @@ function nativeCandidates(instance: InstanceInfo): string[] {
   return (instance.cliCandidates ?? []).filter((path) => !app || nativeCliInstallationSource(instance.driverKind, path) === app.source);
 }
 
-function setupCommand(instance: InstanceInfo): string {
+function setupCommand(instance: InstanceInfo, args?: readonly string[]): string {
   const definition = nativeCli(instance.driverKind)!;
   const cli = DESKTOP_NATIVE_KINDS.includes(definition.driverKind) && (!instance.cli || instance.cli === definition.command)
     ? nativeCandidates(instance)[0] || instance.cliDefault || definition.command : instance.cli || instance.cliDefault || definition.command;
@@ -24,7 +24,7 @@ function setupCommand(instance: InstanceInfo): string {
   const node = definition.driverKind === "cursorAgent" ? cursorDesktopNode(cli) : undefined;
   const programs = node ? [node, cli] : [cli];
   const quoted = windows ? `& ${programs.map((word) => `'${word.replaceAll("'", "''")}'`).join(" ")}` : programs.map((word) => `'${word.replaceAll("'", "'\\''")}'`).join(" ");
-  return [quoted, ...definition.setupArgs].join(" ");
+  return [quoted, ...(args ?? definition.setupArgs)].join(" ");
 }
 
 function sourceLabel(kind: string, path: string): string {
@@ -72,9 +72,10 @@ export function useNativeCliSetup(instance: InstanceInfo, onHost = false) {
     await refreshInstances();setEditing(false);setMessage(t("nativeCli.pathSaved"));
   };
   const rescan = () => refreshInstances({ reportErrors: true });
-  const terminal = async () => {
-    const opened = !onHost && window.ogb?.openInstallTerminal ? await window.ogb.openInstallTerminal(command) : false;
-    if (!opened) await copyText(command);
+  const terminal = async (args?: readonly string[]) => {
+    const text = args ? setupCommand(instance, args) : command;
+    const opened = !onHost && window.ogb?.openInstallTerminal ? await window.ogb.openInstallTerminal(text) : false;
+    if (!opened) await copyText(text);
     setMessage(t(opened ? "nativeCli.terminalOpened" : "nativeCli.commandCopied"));
   };
   const readModels = async () => {
@@ -188,11 +189,36 @@ export function NativeCliSetup({ instance, className, onHost = false }: { instan
 const MODEL_LIST = "grid max-h-40 min-w-0 grid-cols-1 gap-x-4 overflow-y-auto [scrollbar-gutter:stable] @min-[480px]/rows:grid-cols-2";
 const ROW_FORM_BUTTON = "ui-button ui-button-xs shrink-0";
 
+export function NativeModelList({ setup, listOnly = false }: { setup: ReturnType<typeof useNativeCliSetup>; listOnly?: boolean }) {
+  const { app, detected, busy, readingModels, configuredModel, models, act, readModels } = setup;
+  const bundledCodex = app?.instanceId === "codex-desktop";
+  return <>
+    {!listOnly && <ConnectionValue label={t("nativeCli.model")} sub={detected ? undefined : t(bundledCodex ? "nativeCli.modelsNeedDesktop" : "nativeCli.modelsNeedCli")}
+      actions={<button type="button" className={ROW_BUTTON} disabled={busy || !detected} aria-busy={readingModels || undefined} onClick={() => void act(readModels)}>
+        {readingModels && <Loader2 size={12} aria-hidden="true" className="animate-spin" />}{t("nativeCli.readModels")}</button>}>
+      {t(bundledCodex ? "nativeCli.followDesktop" : "model.followCli")}{configuredModel ? <> → {configuredModel}</> : null}
+      {detected && <span className="connection-sub"> · <span data-native-model-count>{t("nativeCli.modelCount", { count: String(models.length) })}</span></span>}
+    </ConnectionValue>}
+    {detected && models.length === 0 && <p data-native-models-empty className="connection-value-body">{t(bundledCodex ? "nativeCli.noDesktopModels" : "nativeCli.noModels")}</p>}
+    {detected && models.length > 0 && <ul data-native-models className={cn(MODEL_LIST, "connection-value-body")}>
+      {models.map((model) => <li key={model.id} data-native-model={model.id} className="flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-1 py-1.5">
+        <div className="min-w-0 max-w-full" title={model.id}>
+          <p className="truncate text-[13px] leading-[18px] text-ink">{model.label}</p>
+          {model.label !== model.id && <p className="truncate font-mono text-[11px] leading-4 text-ink-secondary">{model.id}</p>}
+        </div>
+        {(model.id === configuredModel || model.orgBlocked || model.needsCliUpdate) && <span className="max-w-full text-[11px] text-ink-secondary">{model.orgBlocked ? t("nativeCli.modelBlocked")
+          : model.needsCliUpdate ? t(bundledCodex ? "nativeCli.desktopNeedsUpdate" : "nativeCli.modelNeedsUpdate")
+          : t(bundledCodex ? "nativeCli.desktopDefault" : "nativeCli.defaultModel")}</span>}
+      </li>)}
+    </ul>}
+  </>;
+}
+
 export function NativeCliRows({ instance, onHost = false }: { instance: InstanceInfo; onHost?: boolean }) {
   const pathId = useId();
   const setup = useNativeCliSetup(instance, onHost);
-  const { definition, desktop, name, app, candidates, selectedProgram, path, setPath, editing, setEditing, busy, readingModels, error, message,
-    directory, canOpen, detected, configuredModel, models, references, act, savePath, rescan, terminal, readModels } = setup;
+  const { definition, desktop, name, app, candidates, selectedProgram, path, setPath, editing, setEditing, busy, error, message,
+    directory, canOpen, detected, references, act, savePath, rescan, terminal } = setup;
   const found = !!instance.snapshot.version;
   const version = instance.snapshot.version?.match(/\d+\.\d+(?:\.\d+)?(?:[-+][\w.-]+)?/)?.[0];
   const program = desktop ? selectedProgram : instance.cli || instance.cliDefault;
@@ -217,24 +243,7 @@ export function NativeCliRows({ instance, onHost = false }: { instance: Instance
     <ConnectionValue label={t("nativeCli.signIn")} actions={<button type="button" className={ROW_BUTTON} disabled={busy || onHost || !detected} onClick={() => void act(terminal)}>{t("nativeCli.terminal")}</button>}>
       {t(bundledCodex ? "nativeCli.desktopSignIn" : "nativeCli.signInTerminal")}
     </ConnectionValue>
-    <ConnectionValue label={t("nativeCli.model")} sub={detected ? undefined : t(bundledCodex ? "nativeCli.modelsNeedDesktop" : "nativeCli.modelsNeedCli")}
-      actions={<button type="button" className={ROW_BUTTON} disabled={busy || !detected} aria-busy={readingModels || undefined} onClick={() => void act(readModels)}>
-        {readingModels && <Loader2 size={12} aria-hidden="true" className="animate-spin" />}{t("nativeCli.readModels")}</button>}>
-      {t(bundledCodex ? "nativeCli.followDesktop" : "model.followCli")}{configuredModel ? <> → {configuredModel}</> : null}
-      {detected && <span className="connection-sub"> · <span data-native-model-count>{t("nativeCli.modelCount", { count: String(models.length) })}</span></span>}
-    </ConnectionValue>
-    {detected && models.length === 0 && <p data-native-models-empty className="connection-value-body">{t(bundledCodex ? "nativeCli.noDesktopModels" : "nativeCli.noModels")}</p>}
-    {detected && models.length > 0 && <ul data-native-models className={cn(MODEL_LIST, "connection-value-body")}>
-      {models.map((model) => <li key={model.id} data-native-model={model.id} className="flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-1 py-1.5">
-        <div className="min-w-0 max-w-full" title={model.id}>
-          <p className="truncate text-[13px] leading-[18px] text-ink">{model.label}</p>
-          {model.label !== model.id && <p className="truncate font-mono text-[11px] leading-4 text-ink-secondary">{model.id}</p>}
-        </div>
-        {(model.id === configuredModel || model.orgBlocked || model.needsCliUpdate) && <span className="max-w-full text-[11px] text-ink-secondary">{model.orgBlocked ? t("nativeCli.modelBlocked")
-          : model.needsCliUpdate ? t(bundledCodex ? "nativeCli.desktopNeedsUpdate" : "nativeCli.modelNeedsUpdate")
-          : t(bundledCodex ? "nativeCli.desktopDefault" : "nativeCli.defaultModel")}</span>}
-      </li>)}
-    </ul>}
+    <NativeModelList setup={setup} />
     {references.length > 0 && <ConnectionRow title={t("nativeCli.referenceModels")} caption={t("nativeCli.referenceHint")} tone="neutral" label={t("nativeCli.modelCount", { count: String(references.length) })}>
       <ul data-native-model-references className={MODEL_LIST}>
         {references.map((model) => <li key={model.id} data-native-model-reference={model.id} className="min-w-0 py-1.5" title={model.id}>

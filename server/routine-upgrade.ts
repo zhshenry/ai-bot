@@ -1,9 +1,16 @@
+import { isDeepStrictEqual } from "node:util";
+import { randomUUID } from "node:crypto";
+import { nextOccurrence } from "./routine-schedules.ts";
+import { CATCH_UP_MS, planOccurrence } from "./routine-catch-up.ts";
+import { routineDiff, updatedDefinition } from "./routine-change.ts";
 import type { WireMessage } from "../shared/wire.ts";
+import type { DecisionRow } from "./decision-log.ts";
 import { localUpgrades } from "./local-upgrades.ts";
 import { routineFingerprint, type createCloudRoutineAuthors } from "./cloud-lending.ts";
 import { approvalShape, createdShape } from "./cloud-routine-level.ts";
-import { asSchedule } from "./routine-requests.ts";
-import type { Routine, RoutineManager } from "./routines.ts";
+import { asSchedule, routineSnapshot } from "./routine-requests.ts";
+import { routineRequestCardDataSchema } from "./routine-request-schemas.ts";
+import type { Routine, RoutineManager, RoutineRun } from "./routines.ts";
 
 export function verifiedCreation(task: Routine, lines: readonly WireMessage[]) {
   if (!task.sourceThreadId || task.createdAt !== task.updatedAt) return false;
@@ -49,23 +56,65 @@ type Authors = ReturnType<typeof createCloudRoutineAuthors>;
 const eligible = (task: Routine) => task.runOn === "maus" && task.target === "bot" && !task.checks && !task.appAction &&
   ["cron", "daily", "interval"].includes(task.schedule.type);
 
+function verifiedUpdates(task: Routine, lines: readonly WireMessage[], decisions: readonly DecisionRow[], authors: Authors) {
+  let revision = task.updatedAt;
+  let expected = routineSnapshot(task);
+  if (!expected || task.groupId) return false;
+  for (let i = lines.length - 1; i >= 0; i--) {
+    const line = lines[i], card = line.card, group = card?.routineRequest;
+    if (line.role !== "bot" || line.from || line.automation || !card || !group || group.version !== 1 ||
+        card.expired || card.stopped || card.undone || card.held || card.answered !== "allow" ||
+        group.requestId !== card.requestId || group.botId !== task.botId || group.threadId !== task.sourceThreadId || !group.appliedAt) continue;
+    const entries = group.batch ?? [{ request: group, detail: card.subtitle, error: undefined, undone: false }];
+    const item = entries.find(entry => entry.request.resultId === task.id && entry.request.undo?.appliedUpdatedAt === revision);
+    if (!item) continue;
+    const req = item.request, op = req.operation, before = req.undo?.before;
+    if (item.error || item.undone || !routineRequestCardDataSchema.safeParse(req).success || !req.appliedAt ||
+        req.botId !== task.botId || req.threadId !== task.sourceThreadId || op.action !== "update" || op.forBot ||
+        op.routineId !== task.id || op.expectedUpdatedAt >= revision || op.expectedUpdatedAt < task.createdAt ||
+        !before || before.target || before.groupId || before.appAction || before.runOn !== "maus" ||
+        !isDeepStrictEqual(updatedDefinition(before, op.changes), expected)) return false;
+    const after = expected;
+    const zone = after.schedule.type === "cron" ? after.schedule.timeZone : Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (!item.detail || !card.subtitle?.includes(item.detail) || ![false, true].some(zh => {
+      const diff = routineDiff(before, after, zone, zh).text;
+      return diff && item.detail?.endsWith("\n\n" + diff);
+    })) return false;
+    const approved = decisions.some(row => row.requestId === group.requestId && row.botId === task.botId &&
+      row.threadId === task.sourceThreadId && row.tool === "manage_routine" && row.summary === card.subtitle &&
+      (card.autoApplied ? row.source === "auto-review" && row.decision === "auto-approved"
+        : group.reviewRequired && card.answeredBy?.kind === "loopback" && row.source === "user" && row.decision === "user-approved"));
+    if (!approved) return false;
+    if (authors.authored(task.id, { ...task, prompt: before.instructions, schedule: before.schedule })) return true;
+    expected = before;
+    revision = op.expectedUpdatedAt;
+  }
+  return false;
+}
+
 export class RoutineUpgrade {
+  private readonly singleRuns = new Map<string, { taskId: string; fingerprint: string }>();
   private batch?: Batch;
   private entries = new Map<string, Batch["data"]["tasks"][number]>();
   private busy = new Set<string>();
+  private readonly deferredUpdates = new Set<string>();
   private readonly file: string;
   private readonly authors: Authors;
   private readonly auto: (id: string) => boolean;
   private readonly history: (id: string, thread: string) => readonly WireMessage[];
-  constructor(file: string, authors: Authors, auto: (id: string) => boolean, history: (id: string, thread: string) => readonly WireMessage[]) {
+  private readonly decisions: (from: number) => readonly DecisionRow[];
+  constructor(file: string, authors: Authors, auto: (id: string) => boolean, history: (id: string, thread: string) => readonly WireMessage[],
+    decisions: (from: number) => readonly DecisionRow[] = () => []) {
     this.file = file;
     this.authors = authors;
     this.auto = auto;
     this.history = history;
+    this.decisions = decisions;
   }
 
   start(manager: RoutineManager) {
     if (manager.schedulerState().unreadable) return;
+    this.repairUpdates(manager);
     try {
       this.batch = localUpgrades.routinesV1(this.file, () => ({
         version: 1,
@@ -77,6 +126,25 @@ export class RoutineUpgrade {
       this.busy.clear();
       if (this.batch.pending.size) this.settle(manager, this.batch);
     } catch { console.error("Could not finish the local task upgrade. Existing permissions still apply."); }
+  }
+
+  private repairUpdates(manager: RoutineManager, id?: string) {
+    if (!this.authors.readable) return;
+    let decisions: readonly DecisionRow[] | undefined;
+    const tasks = manager.listRoutines().filter(task => (!id || task.id === id) && eligible(task) && this.authors.recorded(task.id) &&
+      !this.authors.writer(task.id) && !this.authors.authored(task.id, task));
+    if (!tasks.length) return;
+    const since = Math.min(...tasks.map(task => task.createdAt));
+    const active = new Set(manager.listRuns().filter(run => ["queued", "running", "waiting"].includes(run.status)).map(run => run.routineId));
+    for (const task of tasks) {
+      if (!task.sourceThreadId) continue;
+      if (active.has(task.id)) { this.deferredUpdates.add(task.id); continue; }
+      try {
+        if (verifiedUpdates(task, this.history(task.botId, task.sourceThreadId), decisions ??= this.decisions(since), this.authors)) {
+          this.authors.record(task.id, task);
+        }
+      } catch { console.error("Could not verify the saved routine update. Review the task before running it."); }
+    }
   }
 
   private settle(manager: RoutineManager, batch: Batch) {
@@ -103,14 +171,16 @@ export class RoutineUpgrade {
     batch.flush();
   }
 
-  finished(manager: RoutineManager, id: string) {
+  finished(manager: RoutineManager, id: string, runId?: string) {
+    if (runId) this.singleRuns.delete(runId);
+    if (this.deferredUpdates.delete(id)) this.repairUpdates(manager, id);
     if (this.batch?.pending.has(id)) this.settle(manager, this.batch);
   }
 
   status(task: Routine, manager: RoutineManager) {
     const row = this.entries.get(task.id);
-    if (!row || this.busy.has(task.id) || !eligible(task)) return;
-    const unchanged = row.fingerprint === routineFingerprint(task);
+    if (this.busy.has(task.id) || !eligible(task)) return;
+    const unchanged = row && row.fingerprint === routineFingerprint(task);
     const files = unchanged ? legacyProgress(task.prompt) : [];
     const approval = this.auto(task.botId) && !this.authors.authored(task.id, task);
     if (!unchanged && !approval) return;
@@ -125,6 +195,80 @@ export class RoutineUpgrade {
   blocked(task: Routine, manager: RoutineManager) {
     const status = this.status(task, manager);
     return Boolean(status?.approval || status?.progress);
+  }
+
+  schedulable(task: Routine, manager: RoutineManager, now: number) {
+    const status = this.status(task, manager);
+    if (status?.progress) return false;
+    const pending = task.authorizationRequest;
+    return !status?.approval || pending?.trigger !== "schedule" || !this.matches(task, pending)
+      || (pending.retryAt ?? Infinity) <= now;
+  }
+
+  retryAt(tasks: readonly Routine[], now: number) {
+    let next: number | null = null;
+    for (const task of tasks) {
+      const at = task.authorizationRequest?.retryAt;
+      if (task.enabled && at && at > now && (!next || at < next)) next = at;
+    }
+    return next;
+  }
+
+  private matches(task: Routine, pending: NonNullable<Routine["authorizationRequest"]>) {
+    return pending.fingerprint === routineFingerprint(task) && pending.updatedAt === task.updatedAt;
+  }
+
+  beforeRun(task: Routine, manager: RoutineManager, trigger: "schedule" | "manual", now: number, threadId?: string) {
+    const status = this.status(task, manager);
+    if (status?.progress) return false;
+    if (!status?.approval) return true;
+    if (this.authors.recorded(task.id)) this.repairUpdates(manager, task.id);
+    else if (task.createdAt === task.updatedAt && task.sourceThreadId && this.authors.readable && !this.authors.writer(task.id)) {
+      try {
+        if (verifiedCreation(task, this.history(task.botId, task.sourceThreadId))) this.authors.record(task.id, task);
+      } catch { console.error("Could not verify the saved task creation."); }
+    }
+    const previous = task.authorizationRequest;
+    if (this.authors.authored(task.id, task)) {
+      manager.adopt(() => { delete task.authorizationRequest; return [task]; });
+      return true;
+    }
+    if (previous && this.matches(task, previous) && (trigger === "manual" && now - previous.at <= CATCH_UP_MS ||
+        trigger === "schedule" && previous.trigger === "schedule" && (previous.retryAt ?? Infinity) > now)) return false;
+    const scheduled = trigger === "schedule";
+    const at = scheduled ? planOccurrence(task, now, false, true).scheduledFor : now;
+    const retryAt = scheduled ? nextOccurrence(task.schedule, Math.max(now, at)) : null;
+    manager.adopt(() => {
+      task.authorizationRequest = { id: randomUUID(), trigger, at, threadId, updatedAt: task.updatedAt,
+        fingerprint: routineFingerprint(task), ...(retryAt !== null ? { retryAt } : {}) };
+      return [task];
+    });
+    return false;
+  }
+
+  answerable(task: Routine, manager: RoutineManager, id: string) {
+    const pending = task.authorizationRequest;
+    if (!pending || pending.id !== id || !this.matches(task, pending) || !Number.isFinite(pending.at) ||
+      (pending.trigger !== "schedule" && pending.trigger !== "manual")) return;
+    const status = this.status(task, manager);
+    if (!status?.approval || status.progress || manager.listRuns().some(r => r.routineId === task.id &&
+      ["queued", "running", "waiting"].includes(r.status))) return;
+    if (pending.trigger === "schedule" && (!task.enabled || task.nextRunAt === null)) return;
+    return pending;
+  }
+
+  remember(task: Routine) {
+    if (!this.authors.readable || this.authors.writer(task.id)) throw new Error("Cannot save local task authorization.");
+    this.authors.record(task.id, task);
+  }
+
+  allowOnce(run: RoutineRun, task: Routine) {
+    this.singleRuns.set(run.id, { taskId: task.id, fingerprint: routineFingerprint(task) });
+  }
+
+  allowedOnce(run: RoutineRun, task: Routine) {
+    const saved = this.singleRuns.get(run.id);
+    return saved?.taskId === task.id && run.routineId === task.id && saved.fingerprint === routineFingerprint(task);
   }
 
   list(manager: RoutineManager, visible: (task: Routine) => boolean) {

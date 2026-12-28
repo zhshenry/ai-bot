@@ -1,4 +1,4 @@
-import { initialProgress, routineStorageNotice, mergeRoutineUpdates, reserveRoutineChanges, routineDiff, routineGrant, RoutineUnchanged, type RoutineReview } from "./routine-change.ts";
+import { effectiveSchedule, updatedDefinition, initialProgress, routineStorageNotice, mergeRoutineUpdates, reserveRoutineChanges, routineDiff, routineGrant, RoutineUnchanged, type RoutineReview } from "./routine-change.ts";
 import { cardCopy } from "./routine-card-copy.ts";
 export { scheduleText } from "./routine-card-copy.ts";
 export { consequenceLine } from "./routine-request-consequence.ts";
@@ -120,7 +120,7 @@ export interface RoutineRequestServiceOptions {
 }
 
 export interface ProposeRoutineRequestArgs {
-  onCreated?: (routine: Routine) => void;
+  onSaved?: (routine: Routine, previous?: Routine) => boolean;
   botId: string;
   threadId: string;
   /** Untrusted model output; normalized by routineProposalSchema in propose(). */
@@ -453,36 +453,6 @@ function schedulePatch(
   };
 }
 
-function effectiveSchedule(
-  current: RoutineRequestSchedule,
-  incoming: RoutineRequestScheduleChanges,
-): RoutineRequestSchedule {
-  if (incoming.type === "cron" || incoming.type === "limit_reset") return { ...incoming };
-  if (incoming.type !== "interval") {
-    return incoming.type === "once"
-      ? { type: "once", at: incoming.at }
-      : { ...incoming, weekdays: [...incoming.weekdays] };
-  }
-  const previous = current.type === "interval" ? current : undefined;
-  const merged: Extract<RoutineRequestSchedule, { type: "interval" }> = {
-    type: "interval",
-    everyMinutes: incoming.everyMinutes,
-    ...(incoming.timeZone ?? previous?.timeZone ? { timeZone: incoming.timeZone ?? previous?.timeZone } : {}),
-    ...(incoming.anchorAt !== undefined
-      ? { anchorAt: incoming.anchorAt }
-      : previous?.anchorAt !== undefined
-        ? { anchorAt: previous.anchorAt }
-        : {}),
-  };
-  const weekdays = incoming.weekdays === undefined ? previous?.weekdays : incoming.weekdays;
-  if (weekdays !== undefined && weekdays !== null) merged.weekdays = [...weekdays];
-  const window = incoming.window === undefined ? previous?.window : incoming.window;
-  if (window !== undefined && window !== null) merged.window = { ...window };
-  const endsAt = incoming.endsAt === undefined ? previous?.endsAt : incoming.endsAt;
-  if (endsAt !== undefined && endsAt !== null) merged.endsAt = endsAt;
-  return merged;
-}
-
 /** Names an engine and says when its usage limit resets, for a limit-reset routine's card. */
 export interface LimitResetEngines {
   name(engine: string): string;
@@ -543,17 +513,7 @@ function effectiveDefinition(operation: RoutineRequestOperation, manager: Routin
   const existing = manager.listRoutines().find((routine) => routine.id === operation.routineId);
   if (!existing) return null;
   const base = savedDefinition(existing);
-  if (operation.action !== "update") return base;
-  const { schedule, timeoutMinutes, ...changes } = operation.changes;
-  const merged: RoutineRequestDefinition = {
-    ...base,
-    ...changes,
-    ...(schedule === undefined ? {} : { schedule: effectiveSchedule(base.schedule, schedule) }),
-  };
-  if (timeoutMinutes === null) delete merged.timeoutMinutes;
-  else if (timeoutMinutes !== undefined) merged.timeoutMinutes = timeoutMinutes;
-  if (runsOnce(merged.schedule)) delete merged.runOnStartup;
-  return merged;
+  return operation.action === "update" ? updatedDefinition(base, operation.changes) : base;
 }
 
 function inputFromDefinition(definition: RoutineRequestDefinition, botId: string, now: number): RoutineInput {
@@ -744,7 +704,7 @@ function revalidateOperation(operation: RoutineRequestOperation, manager: Routin
   }
 }
 
-function routineSnapshot(routine: Routine): RoutineRequestSnapshot | undefined {
+export function routineSnapshot(routine: Routine): RoutineRequestSnapshot | undefined {
   if (routine.attachments?.length) return undefined;
   if (redactSecretsInText(routine.name) !== routine.name || redactSecretsInText(routine.prompt) !== routine.prompt) return undefined;
   const snapshot: RoutineRequestSnapshot = {
@@ -847,13 +807,13 @@ export class RoutineRequestService {
       routineRequest: { ...payload, requestId, ...(!automatic ? { reviewRequired: true } : {}), batch } };
     const message = this.store.appendMessage(threadId, messageInput);
     if (automatic) {
-      const result = this.resolve({ botId, threadId, requestId, behavior: "allow", onCreated: drafts.every(d => d.grant === "auto-review") ? args.onCreated : undefined });
+      const result = this.resolve({ botId, threadId, requestId, behavior: "allow", onSaved: drafts.every(d => d.grant === "auto-review") ? args.onSaved : undefined });
       if (result.state !== "reviewed") throw new RoutineRequestError(result.state === "invalid" ? result.error : "Check the routine results before proceeding.", 409);
     }
     return { requestId, messageId: message.id, detail, appliedBy: drafts[0].grant, state: automatic ? "reviewed" as const : "confirmation-required" as const };
   }
 
-  private resolveBatch(args: { botId: string; threadId: string; requestId: string; behavior?: string; onCreated?: ProposeRoutineRequestArgs["onCreated"] },
+  private resolveBatch(args: { botId: string; threadId: string; requestId: string; behavior?: string; onSaved?: ProposeRoutineRequestArgs["onSaved"] },
     messageId: string, card: RoutineRequestOptionCard, group: RoutineRequestCardData): ResolveRoutineRequestResult {
     const { threadId, botId } = args;
     const invalid = (error: string): ResolveRoutineRequestResult => ({ claimed: true, state: "invalid", status: 409, error });
@@ -900,11 +860,11 @@ export class RoutineRequestService {
         const previous = committed.get(req.requestId);
         if (committed.size && !previous) throw new RoutineRequestError("Interrupted. Verify the saved schedule before retrying.");
         const before = !previous && op.action === "update" ? this.snapshotOf(op.routineId, botId) : undefined;
-        const id = previous ?? this.apply(req, messageId, routineRequestFingerprint(req, messageId), args.onCreated);
+        const id = previous ?? this.apply(req, messageId, routineRequestFingerprint(req, messageId), args.onSaved);
         req.resultId = id;
         req.appliedAt = this.now();
         const after = ownedRoutine(this.routines, id, botId);
-        if (after && !previous) req.undo = { name: after.name, appliedUpdatedAt: after.updatedAt, ...(before ? { before } : {}) };
+        if (after && !previous) req.undo ??= { name: after.name, appliedUpdatedAt: after.updatedAt, ...(before ? { before } : {}) };
       } catch (error) {
         const receipt = this.routines.routineRequestReceipt(req.requestId);
         if (receipt?.messageId === messageId && receipt.fingerprint === routineRequestFingerprint(req, messageId)) {
@@ -1027,7 +987,7 @@ export class RoutineRequestService {
     if (!automatic) return proposal;
     let result: ResolveRoutineRequestResult;
     try {
-      result = this.resolve({ botId, threadId, requestId, behavior: "allow", onCreated: grant === "auto-review" ? args.onCreated : undefined });
+      result = this.resolve({ botId, threadId, requestId, behavior: "allow", onSaved: grant === "auto-review" ? args.onSaved : undefined });
     } catch (error) {
       result = { claimed: true, state: "invalid", error: error instanceof Error ? error.message : String(error), status: error instanceof RoutineRequestError ? error.status : 400 };
     }
@@ -1066,6 +1026,7 @@ export class RoutineRequestService {
       const routineId = payload.operation.action === "create" ? payload.resultId : payload.operation.routineId;
       const after = routineId ? this.routines.listRoutines().find((routine) => routine.id === routineId) : undefined;
       const undo: RoutineRequestUndo = {
+        ...(payload.undo?.ownersBefore ? { ownersBefore: true } : {}),
         name: redactSecretsInText(after?.name ?? definition?.name ?? before?.name ?? "routine"),
         ...(action === "create" || action === "update" || action === "resume"
           ? { schedule: after ? requestSchedule(after.schedule) : structuredClone(definition?.schedule) }
@@ -1081,7 +1042,7 @@ export class RoutineRequestService {
     }
   }
 
-  undo(args: { botId: string; threadId: string; requestId: string }): UndoRoutineRequestResult {
+  undo(args: { botId: string; threadId: string; requestId: string; onSaved?: ProposeRoutineRequestArgs["onSaved"] }): UndoRoutineRequestResult {
     const message = this.store
       .messagesFor(args.threadId)
       .find(({ card }) => card?.routineRequest && (card.requestId === args.requestId || card.routineRequest.batch?.some(item => item.request.requestId === args.requestId)));
@@ -1128,7 +1089,11 @@ export class RoutineRequestService {
           const patch = operation.action === "update"
             ? restorePatch(undo.before!, now)
             : { enabled: operation.action === "pause" };
-          if (!this.routines.update(routineId, patch, patch.appAction ? { ...requestCommit(payload, message.id), action: "update", appActionConfirmed: true } : undefined)) return stale;
+          const restored = this.routines.update(routineId, patch, patch.appAction ? { ...requestCommit(payload, message.id), action: "update", appActionConfirmed: true } : undefined);
+          if (!restored) return stale;
+          if (operation.action === "update" && !operation.forBot && undo?.ownersBefore && undo.before &&
+              restored.prompt === undo.before.instructions && restored.runOn === undo.before.runOn &&
+              isDeepStrictEqual(requestSchedule(restored.schedule), undo.before.schedule)) args.onSaved?.(restored, current);
           break;
         }
         case "delete": {
@@ -1193,7 +1158,7 @@ export class RoutineRequestService {
 
   /** Claims a card even after it settled: a duplicate click must never fall through to a provider that did not create the request id. */
   resolve(args: {
-    onCreated?: ProposeRoutineRequestArgs["onCreated"];
+    onSaved?: ProposeRoutineRequestArgs["onSaved"];
     botId: string;
     threadId: string;
     requestId: string;
@@ -1294,11 +1259,11 @@ export class RoutineRequestService {
       const manual = !card.dismissed && payload.reviewRequired && !payload.operation.forBot && payload.operation.action !== "run_now";
       const before = manual && (payload.operation.action === "update" || payload.operation.action === "delete") ? this.snapshotOf(payload.operation.routineId, args.botId) : undefined;
       savingGrant = isRoutineAppAuthorization(payload);
-      const resultId = this.apply(payload, message.id, fingerprint, args.onCreated);
+      const resultId = this.apply(payload, message.id, fingerprint, args.onSaved);
       savingGrant = false;
       const after = manual && ownedRoutine(this.routines, resultId, args.botId);
       if (manual && before && !before.appAction && payload.operation.action === "delete") payload.undo = { name: before.name, before };
-      if (after) payload.undo = { name: after.name, appliedUpdatedAt: after.updatedAt, ...(before ? { before } : {}) };
+      if (after) payload.undo ??= { name: after.name, appliedUpdatedAt: after.updatedAt, ...(before ? { before } : {}) };
       return this.settleApplied(args.threadId, message.id, card, payload, resultId);
     } catch (error) {
       const status = error instanceof RoutineRequestError ? error.status : 400;
@@ -1381,7 +1346,7 @@ export class RoutineRequestService {
     }
   }
 
-  private apply(payload: RoutineRequestCardData, messageId: string, fingerprint: string, onCreated?: ProposeRoutineRequestArgs["onCreated"]): string {
+  private apply(payload: RoutineRequestCardData, messageId: string, fingerprint: string, onSaved?: ProposeRoutineRequestArgs["onSaved"]): string {
     const operation = payload.operation;
     const confirmationAt = this.now();
     switch (operation.action) {
@@ -1395,7 +1360,7 @@ export class RoutineRequestService {
           ...(operation.routine.appAction ? { appActionConfirmed: true as const } : {}),
           fingerprintVersion: ROUTINE_REQUEST_FINGERPRINT_VERSION, fingerprint,
         }, operation.routine.initialStateJson);
-        if (!operation.forBot) onCreated?.(routine);
+        if (!operation.forBot) onSaved?.(routine);
         return routine.id;
       }
       case "update": {
@@ -1415,6 +1380,9 @@ export class RoutineRequestService {
           },
         );
         if (!updated) throw new RoutineRequestError("That routine no longer exists", 404);
+        if (!operation.forBot && onSaved?.(updated, current)) {
+          payload.undo = { name: updated.name, appliedUpdatedAt: updated.updatedAt, before: routineSnapshot(current), ownersBefore: true };
+        }
         return updated.id;
       }
       case "pause":

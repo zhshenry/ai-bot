@@ -5,7 +5,7 @@ import { installRetiredPhoneAccess } from "./retired-phone-access.mjs";
 import { colorDotIcons, createCloudLook, lookFile } from "./server-look.mjs";
 import { launchRecord } from "./launch-record-main.mjs"; import { app, autoUpdater as nativeAutoUpdater, BrowserWindow, Tray, WebContentsView, clipboard, desktopCapturer, dialog, ipcMain, Menu, nativeImage, Notification, net, powerMonitor, powerSaveBlocker, safeStorage, screen, session, shell, utilityProcess, nativeTheme } from "electron"; import { createBrowserPanes, fromAppWindow } from "./browser-pane-main.mjs";
 import { createRequire } from "node:module";
-import { randomBytes, randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -543,6 +543,8 @@ async function startServerOn(port, dataDir = runningDataDir ?? startupEnvironmen
     ...(app.isPackaged ? {
       AI_BOT_STATIC_DIR: path.join(process.resourcesPath, "ui"),
       AI_BOT_RESOURCES_PATH: process.resourcesPath,
+      AI_BOT_BROWSER_MANIFEST_SHA256: process.platform === "win32" && fs.existsSync(path.join(__dirname, "../browser-pins/manifest.json"))
+        ? createHash("sha256").update(fs.readFileSync(path.join(__dirname, "../browser-pins/manifest.json"))).digest("hex") : "",
       AI_BOT_SKILLS_DIR: path.join(process.resourcesPath, "skills"),
     } : {}),
     AI_BOT_PORT: String(port),

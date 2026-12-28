@@ -1,5 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
-import type { RoutineRequestDefinition, RoutineRequestOperation } from "../shared/routine-request.ts";
+import { runsOnce } from "../shared/limit-reset.ts";
+import type { RoutineRequestDefinition, RoutineRequestOperation, RoutineRequestChanges, RoutineRequestSchedule, RoutineRequestScheduleChanges } from "../shared/routine-request.ts";
 import { RoutineRequestError, routineProposalSchema, type RoutineToolDefinitionInput } from "./routine-request-schemas.ts";
 import { scheduleText } from "./routine-card-copy.ts";
 import { parseRoutineProgress } from "./routine-state.ts";
@@ -62,6 +63,49 @@ function normalized(value: Definition) {
     sameConversation: false, overlap: "skip", runOnStartup: false, ...value })) as Definition;
 }
 
+export function effectiveSchedule(
+  current: RoutineRequestSchedule,
+  incoming: RoutineRequestScheduleChanges,
+): RoutineRequestSchedule {
+  if (incoming.type === "cron" || incoming.type === "limit_reset") return { ...incoming };
+  if (incoming.type !== "interval") {
+    return incoming.type === "once"
+      ? { type: "once", at: incoming.at }
+      : { ...incoming, weekdays: [...incoming.weekdays] };
+  }
+  const previous = current.type === "interval" ? current : undefined;
+  const merged: Extract<RoutineRequestSchedule, { type: "interval" }> = {
+    type: "interval",
+    everyMinutes: incoming.everyMinutes,
+    ...(incoming.timeZone ?? previous?.timeZone ? { timeZone: incoming.timeZone ?? previous?.timeZone } : {}),
+    ...(incoming.anchorAt !== undefined
+      ? { anchorAt: incoming.anchorAt }
+      : previous?.anchorAt !== undefined
+        ? { anchorAt: previous.anchorAt }
+        : {}),
+  };
+  const weekdays = incoming.weekdays === undefined ? previous?.weekdays : incoming.weekdays;
+  if (weekdays !== undefined && weekdays !== null) merged.weekdays = [...weekdays];
+  const window = incoming.window === undefined ? previous?.window : incoming.window;
+  if (window !== undefined && window !== null) merged.window = { ...window };
+  const endsAt = incoming.endsAt === undefined ? previous?.endsAt : incoming.endsAt;
+  if (endsAt !== undefined && endsAt !== null) merged.endsAt = endsAt;
+  return merged;
+}
+
+export function updatedDefinition(base: RoutineRequestDefinition, patch: RoutineRequestChanges): RoutineRequestDefinition {
+  const { schedule, timeoutMinutes, ...changes } = patch;
+  const merged: RoutineRequestDefinition = {
+    ...base,
+    ...changes,
+    ...(schedule === undefined ? {} : { schedule: effectiveSchedule(base.schedule, schedule) }),
+  };
+  if (timeoutMinutes === null) delete merged.timeoutMinutes;
+  else if (timeoutMinutes !== undefined) merged.timeoutMinutes = timeoutMinutes;
+  if (runsOnce(merged.schedule)) delete merged.runOnStartup;
+  return merged;
+}
+
 export function routineDiff(before: Definition, after: Definition, zone: string, zh: boolean) {
   const from = normalized(before), to = normalized(after);
   const fields = (Object.keys(labels) as Field[]).filter(key => !isDeepStrictEqual(from[key], to[key]));
@@ -94,6 +138,11 @@ const intent = {
   resume: /恢复|启用|重启|重新开启|\b(?:resume|enable|restart)\b/i,
   run_now: /立即|现在|跑一次|执行一次|\brun(?:_now)?\b/i,
 };
+
+export function requestsRetry(text: string) {
+  return !discussion.test(text) && !/不用|先别|别再|取消|不要|无需|暂停|停止|\b(?:never|cancel|stop|not)\b/i.test(text)
+    && /重试|重跑|重新(?:运行|执行|跑)|再(?:运行|执行|跑)(?:一遍|一次|下)|\b(?:retry|rerun|run again)\b/i.test(text);
+}
 
 export async function routineGrant(operation: RoutineRequestOperation, definition: Definition | null, before: Definition | null,
   request: string | undefined, full: boolean, review?: RoutineReview) {

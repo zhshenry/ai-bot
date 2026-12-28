@@ -47,7 +47,7 @@ export function heavyPrompt(sections: readonly PromptSection[]): boolean {
 // runs of a bot and not others) and an automation run's reply rule ("automation-reply"), which otherwise makes every
 // routine run write a new cached prefix.
 const VOLATILE_SECTIONS = new Set(["memory", "mentions", "outstanding", "teammate-questions", "long-waits", "recent", "availability", "active-routines",
-  "plan", "assignment", "routine-execution", "automation-reply", "skill-instructions", "playbooks", "managed-apps", "device-place", "files", "tool-bridge"]);
+  "plan", "assignment", "routine-execution", "automation-reply", "skill-instructions", "playbooks", "managed-apps", "device-place", "files", "tool-bridge", "interactive-binding"]);
 /** In the stable half, so it is not sent again whenever availability changes, but no part of what a per-thread process is
  * keyed on: a warm process gets a changed roster as a note instead of a relaunch (SendTurnInput.systemRoster). */
 const ROSTER_SECTION = "roster";
@@ -287,8 +287,12 @@ export function longCommandsPrompt(computer: ComputerPromptKind | null): string 
 }
 export const THREADS_PROMPT =
   " Use coordinate_bots to assign work or ask existing teammates for advice, then end your turn for their results to return automatically. Keep the person's conversation here. list_threads reads existing work records and historical chats; it does not create chats. Do not offer new sidebar conversations or separate chats for independent jobs.";
-export const WIDGET_PROMPT =
-  " Ask only for details you cannot find or sensibly default, one question at a time unless the person requests a bundled clarification. For choices use show_widget with RadioGroup, Checkbox or a selectable ListView, at most six choices and a confirm action. Buttons perform operations. Prefill existing values when editing a setting; use multiple fields only when necessary. Ask yes or no in text. Data and comparisons go in a markdown table.";
+const QUESTION_GUIDANCE =
+  " Ask only for details you cannot find or sensibly default, one question at a time unless the person requests a bundled clarification.";
+export const WIDGET_PROMPT = QUESTION_GUIDANCE +
+  " For choices use show_widget with RadioGroup, Checkbox or a selectable ListView, at most six choices and a confirm action. Buttons perform operations. Prefill existing values when editing a setting; use multiple fields only when necessary. Ask yes or no in text. Data and comparisons go in a markdown table.";
+export const INTERACTIVE_WIDGET_PROMPT = QUESTION_GUIDANCE +
+  ' Use show_widget for a submitted answer that should arrive as the next chat message. Use one RadioGroup or a separate named Checkbox for each option. Example widget: {"type":"Card","caption":"Your choice","children":[{"type":"Input","name":"subject","label":"Subject"}],"confirm":{"label":"Submit","action":{"type":"answer"}}}. Put confirm on the root, never in children. Text requires value and is display only. Use ask_user for a blocking clarification. Ask yes or no in text. For local exploration use aibot-ui. Keep static comparisons in Markdown.';
 const APPLIED_RESULT_PROMPT =
   " Follow the tool result: permitted changes to your skills, profile/model or another same-account bot's name/standing instructions apply immediately at every access level, with Undo. Continue without reconfirming. Only a pending result (a Cloud conversation its owner did not drive) waits for the owner: end the turn. Never claim success before an applied result; report failures honestly. Full Access does not grant another bot broader permissions.";
 const AUTOMATION_COMPLETION_PROMPT =

@@ -1,15 +1,13 @@
-// Which Chrome the bots' browser runs. The person's installed Google Chrome comes first, unless an organization manages it:
-// its policies can switch off remote debugging or force extensions in. Then Chrome for Testing, pinned and downloaded once,
-// or Microsoft Edge on Windows where no Chrome for Testing is pinned. A machine with none keeps the engine's own browser,
-// and that stays its choice; nothing switches browsers mid-session.
+// Enterprise policies can disable remote debugging or force extensions into an installed browser.
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { posix, resolve, win32 } from "node:path";
 
+import { windowsBundle } from "./bundled.ts";
 import { chromeForTestingExecutable, chromeForTestingPin, type ChromeForTestingPin } from "./install.ts";
 
-export type ChromeSource = "installed" | "downloaded" | "named" | "agent-browser";
+export type ChromeSource = "bundled" | "installed" | "downloaded" | "named" | "agent-browser";
 
 export interface FoundChrome { path: string; source: ChromeSource }
 
@@ -18,7 +16,7 @@ export type ChromePlan =
   | { kind: "chrome"; chrome: FoundChrome; fallback: ChromeForTestingPin | null }
   | { kind: "download"; pin: ChromeForTestingPin }
   /** `noChrome`: the engine keeps its own browser, Chromium's headless shell, only because no Google Chrome is installed. */
-  | { kind: "legacy"; reason: string; noChrome?: true };
+  | { kind: "legacy"; reason: string; noChrome?: true; bundled?: true };
 
 export interface ChromeHost {
   platform: NodeJS.Platform;
@@ -147,6 +145,12 @@ export function resolveChromePlan(host: ChromeHost, engine: ChromeEngine | null,
   const { env, platform } = host;
   if (env.AI_BOT_BROWSER_LEGACY_SHELL?.trim() === "1") return { kind: "legacy", reason: "AI_BOT_BROWSER_LEGACY_SHELL=1" };
   const named = env.AI_BOT_CHROME_PATH?.trim() || env.AGENT_BROWSER_EXECUTABLE_PATH?.trim();
+  if (platform === "win32" && host.arch === "x64" && env.AI_BOT_RESOURCES_PATH && engine?.managed) {
+    const bundle = windowsBundle(env.AI_BOT_RESOURCES_PATH);
+    if (!named || [bundle.chrome, bundle.launcher].some(path => path.toLowerCase() === resolve(named).toLowerCase())) {
+      return { kind: "chrome", chrome: { path: bundle.launcher, source: "bundled" }, fallback: null };
+    }
+  }
   if (named) {
     if (isHeadlessShell(named)) return { kind: "legacy", reason: "the named browser is a headless shell" };
     if (!host.exists(named)) return { kind: "legacy", reason: `${named} does not exist` };

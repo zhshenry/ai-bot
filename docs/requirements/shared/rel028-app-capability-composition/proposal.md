@@ -1,5 +1,15 @@
 # REL028 · 应用通用能力组合与动态化架构升级
 
+## 应用详情与连接方式模板
+
+**第 5 步已在本地接入 Codex 桌面客户端和命令行工具。** [开发验证与边界](evidence/connection-templates-dev.md)。其他应用留在原有流程，逐项迁移另验。 以 Codex 为样板，统一应用头部与页签，按桌面客户端、命令行工具、网页版、MCP 服务、开发接口（API）和本地服务（Local）复用连接流程与设置。各应用声明实际能力和厂商差异，保留既有账号、授权和任务隔离。
+
+[连接方式统一高保真](prototype/connection-templates/index.html#apps) · [评审与复验记录](evidence/connection-templates-review.md) · [设计方案与样例](design/connection-templates.md) · [六步实施与验收](tasks.md#连接方式模板实施顺序) · [Codex 登录样板](../rel006-native-cli-and-desktop-connections/proposal.md#codex-命令行工具登录)
+
+设计稿统一维护上述原型及同目录依赖。[接口配置](prototype/connection-templates/index.html?settings#api-ready)与[令牌认证的 MCP 服务](prototype/connection-templates/index.html?settings#mcp-token)共用地址与令牌编辑弹窗。模型选择已选用[浅底选择区](design/connection-templates.md#模型选择)。[运行概览与历史会话](design/connection-templates.md#运行概览与历史会话)按能力复用。本轮不新增多账号管理。重新登录时账号不符、模型不可用及安装中断的[处理选择](design/connection-templates.md#交互边界与处理选择)已纳入离线原型。
+
+## 已有版本与阶段记录
+
 [v0.4.0-rc.2](../rel002-release-and-issue-workflow/release-v0.4.0-rc.2-20261228.md#rc-发行结果) 包含兼容版本选择与网页版应用增强 BETA 设置。公网签发和内网部署另验。
 
 0.4.0-rc.2 候选将公网版本选择收敛到一个签名目录，继续为旧客户端生成原地址的兼容清单。BETA 页新增「启用网页版应用增强能力」，使用自研 Chrome 时默认开启。[分发与验证范围](evidence/rc2-distribution.md)。

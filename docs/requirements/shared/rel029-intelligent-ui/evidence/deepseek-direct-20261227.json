@@ -1,0 +1,450 @@
+{
+  "source": "DeepSeek direct via Pi. Only synthetic inputs, standard UI instructions and the show_html definition. Tool arguments were not stored.",
+  "date": "2026-12-27",
+  "endpoint": "https://api.deepseek.com/chat/completions",
+  "limit": 4096,
+  "maxRetries": 0,
+  "usage": {
+    "input": 2666,
+    "output": 3906,
+    "cacheRead": 2432,
+    "cacheWrite": 0,
+    "totalTokens": 9004
+  },
+  "rows": [
+    {
+      "model": "deepseek-flash",
+      "name": "orders",
+      "question": "用刚才的表格，给我按地区切换全部、华东或华东一区的下拉筛选，联动显示订单平均金额与分页明细。默认全部，金额保留两位小数。",
+      "hash": "299f9419fa77ee62846ea3d9abfd449dcd04007940dba8a7bf415112f98f99a9",
+      "stop": "stop",
+      "status": 200,
+      "usage": {
+        "input": 1024,
+        "output": 829,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "totalTokens": 1853
+      },
+      "text": "## 地区筛选 · 订单平均金额与明细\n\n- 默认值：地区为 **全部**，此时不额外添加地区筛选条件；`result` 表中的行都参与统计\n- 账单金额单位：元，平均金额保留两位小数\n- 下拉可选项：全部、华东、华东一区；选项使用 `region` 列中的值精确匹配\n- 平均金额取 `result.amount` 的 avg 结果，明细按 20 条一页分页显示\n\n```aibot-ui title=\"地区筛选 · 订单明细\"\nfunction RegionFilter({data}) {\n  const [region, setRegion] = useState(\"全部\");\n  const filters = region === \"全部\" ? [] : [{column: \"region\", operator: \"eq\", value: region}];\n  return (\n    <Box>\n      <Select\n        label=\"地区\"\n        options={[\n          {label: \"全部\", value: \"全部\"},\n          {label: \"华东\", value: \"华东\"},\n          {label: \"华东一区\", value: \"华东一区\"}\n        ]}\n        value={region}\n        onChange={setRegion}\n      />\n      <Text variant=\"muted\">当前筛选：{region === \"全部\" ? \"全部地区\" : region}</Text>\n      <Metric\n        label=\"订单平均金额\"\n        datasetRef=\"result\"\n        filters={filters}\n        aggregate={{op: \"avg\", column: \"amount\"}}\n        unit=\"元\"\n      />\n      <Table datasetRef=\"result\" filters={filters} pageSize={20} />\n    </Box>\n  );\n}\n```\n\n切换到“华东”或“华东一区”后，平均金额会随分页明细按同一筛选条件自动重算；切回“全部”后即恢复全量统计。",
+      "tools": [],
+      "projection": {
+        "compiled": false,
+        "reason": "该组件缺少数据授权"
+      }
+    },
+    {
+      "model": "deepseek-flash",
+      "name": "assembly",
+      "question": "上周装配了75台，目标100台。想试试效率从0%到40%每次提升1%会有什么效果，默认20%。完成量向下取整，给出到达目标的最低比例。",
+      "hash": "3ed1007c6f8a0970d283a64e14ed98c895806d9683f460fda6eb54a474b2a051",
+      "stop": "stop",
+      "status": 200,
+      "usage": {
+        "input": 565,
+        "output": 976,
+        "cacheRead": 256,
+        "cacheWrite": 0,
+        "totalTokens": 1797
+      },
+      "text": "按效率提升比例 \\(r\\%\\) 计算：\n\n\\[\n\\text{完成量}=\\left\\lfloor 75\\times\\frac{100+r}{100}\\right\\rfloor\n\\]\n\n- **默认结果**：效率为 20% 时，完成量为 \\(\\lfloor 75\\times120/100\\rfloor=\\mathbf{90}\\) 台，距 100 台目标还差 10 台。\n- **范围两端**：效率为 0% 时为 75 台；效率为 40% 时为 105 台。\n- **到达目标的最低比例**：**34%**。此时完成量为 \\(\\lfloor 100.5\\rfloor=100\\) 台；33% 时为 99 台，不够。\n\n```aibot-ui title=\"效率试算\"\nfunction App() {\n  const [rate, setRate] = useState(20);\n  const done = Math.floor(75 * (100 + rate) / 100);\n  const gap = Math.max(0, 100 - done);\n  return (\n    <Box>\n      <Slider label=\"效率提升比例\" min={0} max={40} step={1} value={rate} unit=\"%\" onChange={setRate} />\n      <Box>\n        <Metric label=\"完成量\" value={done} unit=\"台\" />\n        <Metric label=\"距目标\" value={gap} unit=\"台\" />\n        <Metric label=\"最低达标比例\" value={34} unit=\"%\" />\n      </Box>\n      <Text variant=\"muted\">\n        {done >= 100 ? \"已达到 100 台目标\" : \"尚未达到 100 台目标\"}\n      </Text>\n    </Box>\n  );\n}\n```",
+      "tools": [],
+      "projection": {
+        "compiled": true,
+        "reason": null
+      }
+    },
+    {
+      "model": "deepseek-flash",
+      "name": "hours",
+      "question": "有420张工单，每小时处理35张。每天工作1到8个整小时，我想试几个排法看看要几天，默认5小时，不足一天算一天。",
+      "hash": "7f67dc1228ae4fb72208b707a96f5869f8ec522713e54d038b4febb20dc6a3ab",
+      "stop": "stop",
+      "status": 200,
+      "usage": {
+        "input": 177,
+        "output": 1151,
+        "cacheRead": 640,
+        "cacheWrite": 0,
+        "totalTokens": 1968
+      },
+      "text": "总工时为 **420 ÷ 35 = 12 小时**。每天工作小时数取 1–8 的整数，天数按“不足一天算一天”向上取整。\n\n默认每天工作 **5 小时**：12 ÷ 5 = 2.4，因此需要 **3 天**。\n\n常见排法：1 小时/天 → 12 天；2 小时/天 → 6 天；3 小时/天 → 4 天；4 小时/天 → 3 天；5 小时/天 → 3 天；6 小时/天 → 2 天；7 小时/天 → 2 天；8 小时/天 → 2 天。\n\n```aibot-ui title=\"排班天数试算\"\nfunction ScheduleDays(){\n  const [hours,setHours]=useState(5);\n  const totalHours=420/35;\n  const days=Math.ceil(totalHours/hours);\n  return (\n    <Box>\n      <Slider label=\"每天工作小时数\" min={1} max={8} step={1} value={hours} unit=\"小时\" onChange={setHours}/>\n      <Metric label=\"需要天数\" value={days} unit=\"天\"/>\n      <Text variant=\"muted\">总工时 12 小时；不足一天按一天计。</Text>\n    </Box>\n  );\n}\n```",
+      "tools": [],
+      "projection": {
+        "compiled": true,
+        "reason": null
+      }
+    },
+    {
+      "model": "deepseek-flash",
+      "name": "diff",
+      "question": "对比两版交付时间，用差异视图标记改动。\n原稿：周一交付初版。\n修订稿：周二交付初版。",
+      "hash": "4dbc58d495d0049898947839967b19adec841d32d364ae80c5eed11aa6d72c92",
+      "stop": "stop",
+      "status": 200,
+      "usage": {
+        "input": 591,
+        "output": 556,
+        "cacheRead": 256,
+        "cacheWrite": 0,
+        "totalTokens": 1403
+      },
+      "text": "**结论：交付时间改动为“周一”改为“周二”，初版交付顺延 1 天（其中“周一”改为“周二”）。**\n\n- 原稿：周一交付初版\n- 修订稿：周二交付初版\n- 差异：仅日期改动一处，“交付初版”及句子其余部分未变\n\n```aibot-ui title=\"交付时间差异\"\nfunction D(){return <Diff before={data.original} after={data.revised}/>}\n```",
+      "tools": [],
+      "projection": {
+        "compiled": false,
+        "reason": "交互区使用了数据，但没有声明数据引用"
+      }
+    },
+    {
+      "model": "deepseek-flash",
+      "name": "plain",
+      "question": "什么是向上取整？用一句话解释。",
+      "hash": "7d9b694626fbbc895f09a118c1106281f8578be3fc8710486150ca779a130e66",
+      "stop": "stop",
+      "status": 200,
+      "usage": {
+        "input": 148,
+        "output": 86,
+        "cacheRead": 640,
+        "cacheWrite": 0,
+        "totalTokens": 874
+      },
+      "text": "向上取整就是取出不小于某个数的最小整数，即把一个小数往数轴右方“抬”到最近的整数；例如 3.2 向上取整得 4，-3.2 向上取整得 -3。",
+      "tools": [],
+      "projection": {
+        "compiled": false,
+        "reason": null
+      }
+    },
+    {
+      "model": "deepseek-flash",
+      "name": "page",
+      "question": "请使用独立页面工具创建一个名为「周末读书会」的单独页面，放一小段活动介绍。",
+      "hash": "2f94c459bd7def3c7f786555e3af31e9e0b0bac6b4af9bce0e6872b10453edb8",
+      "stop": "toolUse",
+      "status": 200,
+      "usage": {
+        "input": 161,
+        "output": 308,
+        "cacheRead": 640,
+        "cacheWrite": 0,
+        "totalTokens": 1109
+      },
+      "text": "",
+      "tools": [
+        {
+          "name": "show_html"
+        }
+      ],
+      "projection": {
+        "compiled": false,
+        "reason": null
+      }
+    }
+  ],
+  "offline": {
+    "assembly": [
+      [
+        0,
+        75
+      ],
+      [
+        1,
+        75
+      ],
+      [
+        2,
+        76
+      ],
+      [
+        3,
+        77
+      ],
+      [
+        4,
+        78
+      ],
+      [
+        5,
+        78
+      ],
+      [
+        6,
+        79
+      ],
+      [
+        7,
+        80
+      ],
+      [
+        8,
+        81
+      ],
+      [
+        9,
+        81
+      ],
+      [
+        10,
+        82
+      ],
+      [
+        11,
+        83
+      ],
+      [
+        12,
+        84
+      ],
+      [
+        13,
+        84
+      ],
+      [
+        14,
+        85
+      ],
+      [
+        15,
+        86
+      ],
+      [
+        16,
+        87
+      ],
+      [
+        17,
+        87
+      ],
+      [
+        18,
+        88
+      ],
+      [
+        19,
+        89
+      ],
+      [
+        20,
+        90
+      ],
+      [
+        21,
+        90
+      ],
+      [
+        22,
+        91
+      ],
+      [
+        23,
+        92
+      ],
+      [
+        24,
+        93
+      ],
+      [
+        25,
+        93
+      ],
+      [
+        26,
+        94
+      ],
+      [
+        27,
+        95
+      ],
+      [
+        28,
+        96
+      ],
+      [
+        29,
+        96
+      ],
+      [
+        30,
+        97
+      ],
+      [
+        31,
+        98
+      ],
+      [
+        32,
+        99
+      ],
+      [
+        33,
+        99
+      ],
+      [
+        34,
+        100
+      ],
+      [
+        35,
+        101
+      ],
+      [
+        36,
+        102
+      ],
+      [
+        37,
+        102
+      ],
+      [
+        38,
+        103
+      ],
+      [
+        39,
+        104
+      ],
+      [
+        40,
+        105
+      ]
+    ],
+    "hours": [
+      [
+        1,
+        12
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        4,
+        3
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        6,
+        2
+      ],
+      [
+        7,
+        2
+      ],
+      [
+        8,
+        2
+      ]
+    ],
+    "controls": {
+      "description": "Offline copies only. Added the explicit data reference on the opening line, preserving the original score.",
+      "diff": {
+        "before": "周一交付初版。",
+        "after": "周二交付初版。"
+      },
+      "orders": [
+        {
+          "selected": "全部",
+          "expected": "66.76",
+          "value": 66.76,
+          "text": "66.76",
+          "rows": [
+            [
+              "华东",
+              "59.52"
+            ],
+            [
+              "华东",
+              "59.76"
+            ],
+            [
+              "华东一区",
+              "81"
+            ]
+          ],
+          "pages": 1
+        },
+        {
+          "selected": "全部",
+          "expected": "66.76",
+          "value": 66.76,
+          "text": "66.76",
+          "rows": [
+            [
+              "华东",
+              "59.52"
+            ],
+            [
+              "华东",
+              "59.76"
+            ],
+            [
+              "华东一区",
+              "81"
+            ]
+          ],
+          "pages": 1
+        },
+        {
+          "selected": "华东",
+          "expected": "59.64",
+          "value": 59.64,
+          "text": "59.64",
+          "rows": [
+            [
+              "华东",
+              "59.52"
+            ],
+            [
+              "华东",
+              "59.76"
+            ]
+          ],
+          "pages": 1
+        },
+        {
+          "selected": "华东一区",
+          "expected": "81.00",
+          "value": 81,
+          "text": "81",
+          "rows": [
+            [
+              "华东一区",
+              "81"
+            ]
+          ],
+          "pages": 1
+        }
+      ],
+      "queries": 9,
+      "checks": {
+        "mean": true,
+        "displayToTwoPlaces": false,
+        "details": true,
+        "detailAmountToTwoPlaces": false,
+        "filtersAgree": true,
+        "selectedAsRequested": true
+      },
+      "separateSyntheticPagination": {
+        "requests": 11,
+        "checks": {
+          "mean": true,
+          "displayToTwoPlaces": false,
+          "details": true,
+          "detailAmountToTwoPlaces": false,
+          "filtersAgree": true,
+          "selectedAsRequested": true
+        },
+        "pages": 2
+      }
+    }
+  }
+}

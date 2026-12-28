@@ -38,6 +38,23 @@ it("shows the current instructions even inside an older run and confirms only th
   expect(host.querySelector("button")).toBeNull();
 });
 
+it.each([["取消", "cancel"], ["仅运行一次", "once"], ["总是允许", "always"]])("binds %s to this scheduled request", async (label, decision) => {
+  api.mockResolvedValueOnce(current).mockResolvedValueOnce({ expired: false });
+  const pending: Routine = { ...routine, name: "每日签到", schedule: { type: "daily", time: "09:30", weekdays: [0,1,2,3,4,5,6] },
+    authorizationRequest: { id: "pending", at: 100, trigger: "schedule", updatedAt: 42, fingerprint: "current" } };
+  await act(async () => root.render(createElement(RoutineAuthorization, { routine: pending, shownPrompt: "" })));
+  expect(host.textContent).toContain("每日签到");
+  expect(host.textContent).toContain("09:30");
+  expect(host.textContent).toContain(routine.prompt);
+  const buttons = [...host.querySelectorAll("button")];
+  expect(buttons.map(b => b.textContent)).toEqual(["取消", "仅运行一次", "总是允许"]);
+  await act(async () => buttons.find(b => b.textContent === label)!.click());
+  expect(api).toHaveBeenLastCalledWith("/api/routines/monitor/authorization", {
+    method: "POST", body: JSON.stringify({ fingerprint: "current", updatedAt: 42, requestId: "pending", decision }),
+  });
+  expect(host.querySelector("button")).toBeNull();
+});
+
 it("cannot confirm stale details or show success on conflicts", async () => {
   api.mockResolvedValueOnce(current).mockRejectedValueOnce({ status: 409 });
   await render();

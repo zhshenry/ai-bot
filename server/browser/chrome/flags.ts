@@ -66,6 +66,8 @@ export interface ChromeFlagsInput {
   smallShm?: boolean;
   /** Null when session restore reopens the profile's tabs. */
   startUrl?: string | null;
+  bundledShell?: boolean;
+  angleBackend?: string;
   /** A window only: where it opens, e.g. parked off-screen. */
   windowPosition?: { x: number; y: number } | null;
   /** A window only: it fills this display from its top left corner, with no window manager to place it. */
@@ -96,6 +98,7 @@ export function chromeArgs(input: ChromeFlagsInput): string[] {
   const headless = input.mode === "headless";
   const args = [
     "--remote-debugging-pipe",
+    ...(input.bundledShell ? ["--site-per-process", `--use-angle=${input.angleBackend ?? "default"}`] : []),
     `--user-data-dir=${input.userDataDir}`,
     ...(headless ? ["--headless=new"] : []),
     "--no-first-run",

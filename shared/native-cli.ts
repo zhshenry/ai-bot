@@ -72,6 +72,8 @@ export interface NativeCliConfigInfo {
   state: "detected" | "missing" | "unknown";
   defaultModel?: string;
   resolvedDefaultModel?: string;
+  taskModel?: string;
+  taskModelNeedsReview?: boolean;
   models?: Array<{ id: string; label: string }>;
   /** Opaque configuration revision; a discovered model list belongs to this connection. */
   modelScope?: string;

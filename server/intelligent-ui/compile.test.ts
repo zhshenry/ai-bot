@@ -92,14 +92,16 @@ describe("intelligent reply compilation", () => {
 
   it("uses only the declared grant, including its revision when reusing a compiled answer", () => {
     const stream = {final:true, compiled:new Map<string,UiProgram>()};
-    const raw = fence(panel('<Table datasetRef="sales:1" filters={[]}/>'), 'data="sales:1"');
-    const sales = {...grant, ref:"sales:1"};
+    const raw = fence(panel('<Table datasetRef="result" filters={[]} decimals={{amount:2}}/>'), 'data="result"');
     const parse = (binding?: UiProgram["binding"]) => first(parseAnswer(raw, binding, names, stream))?.program;
-    expect(parse(sales)?.binding).toEqual(sales);
-    expect(parse({...sales,revision:"v2"})?.binding?.revision).toBe("v2");
-    expect(parse({...sales,sourceMessageId:"m2"})?.binding?.sourceMessageId).toBe("m2");
+    expect(parse(grant)?.binding).toEqual(grant);
+    expect(parse({...grant,revision:"v2"})?.binding?.revision).toBe("v2");
+    expect(parse({...grant,sourceMessageId:"m2"})?.binding?.sourceMessageId).toBe("m2");
     expect(parse()).toBeUndefined();
-    expect(parse(grant)).toBeUndefined();
+    expect(parse({...grant,ref:"sales:1"})).toBeUndefined();
+    for (const ref of ["document","sales:1"]) {
+      expect(() => compile(panel('<Table datasetRef="' + ref + '"/>'), {...grant,ref})).toThrow("缺少数据授权");
+    }
     expect(() => compile(panel('<Table datasetRef="other"/>'), grant)).toThrow();
     expect(() => compile(panel("<Text>{data.value}</Text>"))).toThrow();
   });

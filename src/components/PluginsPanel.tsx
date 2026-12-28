@@ -45,6 +45,7 @@ import { AppsSection } from "./AppsSection";
 import { NativeCliAppCard, NativeCliCapabilities, NativeCliProductIcon, nativeCliTips } from "./NativeCliAppCard";
 import { DesktopAppCapabilities, DesktopAppCard, DesktopAppIcon, desktopAppTips } from "./DesktopAppCard";
 import { ConnectionHeader, ConnectionList, ConnectionTips } from "./DesktopConnections";
+import { CodexConnectionDetail } from "./CodexConnectionDetail";
 import { AppDetailAfterStatus, AppDetailSection } from "./AppDetailSection";
 import { DESKTOP_APPS, type DesktopAppId } from "../../shared/desktop-apps";
 import { nativeCliName } from "@/lib/native-cli-name";
@@ -658,7 +659,10 @@ export function PluginsPanel() {
           <AppDetailAfterStatus.Provider value={activeLocalSlots}>
           <LegacyConnectionsContext.Provider value={connections}>
           <ProductSources.Provider value={sourceGroup}>
-          {sourceGroup && product ? <div data-app-tile={product.id} className="flex min-w-0 flex-col gap-5">
+          {detail.kind === "native" && product?.id === "codex" ?
+            <CodexConnectionDetail key={packageId} product={product} initial={packageId} enabled={packages?.public} onChange={record}
+              onHost={window.ogb?.remoteClient?.active === true}>{activeLocalSlots}</CodexConnectionDetail>
+          : sourceGroup && product ? <div data-app-tile={product.id} className="flex min-w-0 flex-col gap-5">
             <ConnectionHeader name={product.name} sub={<ProductWays sources={sourceGroup.sources} />}
               icon={external ? <DesktopAppIcon id={external.id} /> : <NativeCliProductIcon instance={product.preferred.instance} />} />
             <AppDetailSection kind="capabilities">

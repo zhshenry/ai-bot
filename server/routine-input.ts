@@ -131,6 +131,7 @@ export function sanitizeInput(input: RoutineInput, after: number, validateCadenc
 export function cloneRoutine(routine: Routine): Routine {
   return {
     ...routine,
+    ...(routine.authorizationRequest ? { authorizationRequest: { ...routine.authorizationRequest } } : {}),
     ...(routine.appAction ? { appAction: { ...routine.appAction } } : {}),
     schedule: cloneSchedule(routine.schedule),
     ...(routine.timing ? { timing: { ...routine.timing } } : {}),

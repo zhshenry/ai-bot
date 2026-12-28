@@ -111,6 +111,9 @@ export interface InstanceConfig {
   enabled?: boolean;
   /** Explicit permission to delegate work to this local CLI application. Omitted means disconnected. */
   cliConnected?: boolean;
+  /** Default for new delegated CLI tasks only. Never overrides a bound native session. */
+  cliTaskModel?: string;
+  cliTaskModelScope?: string;
   /** Left out of every model list, picker and automatic choice; the engine itself (its CLI and sign-in) is untouched. */
   hidden?: boolean;
   /** Picker group over the driver's default: an `openai-compat` instance on a provider's own key is "api". */
@@ -215,6 +218,7 @@ export interface SendTurnInput {
   preloadBrowserTools?: boolean;
   /** Per-bot integrations the driver may hand to the agent as tools. */
   integrations?: {
+    welinkProgress?: ReturnType<import("./routine-state.ts").RoutineStates["welinkProgress"]>;
     /** Stdio connection to a computer MCP server. `scope` is set only for the host desktop, so host-only approval rules never apply elsewhere. */
     localComputer?: {
       command: string;

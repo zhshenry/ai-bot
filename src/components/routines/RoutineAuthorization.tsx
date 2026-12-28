@@ -3,6 +3,7 @@ import { Pencil, ShieldCheck } from "lucide-react";
 import { api } from "@/state/api";
 import { t } from "@/lib/i18n";
 import type { Routine } from "@/lib/routines";
+import { scheduleLabel } from "@/lib/schedule-label";
 
 type Authorization = { effective?: string; authorized: boolean; fingerprint: string; updatedAt: number };
 
@@ -14,14 +15,20 @@ export function RoutineAuthorization({ routine, shownPrompt, upgradeBot }: { rou
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<string>();
   const review = upgradeBot !== undefined;
+  const pending = routine.authorizationRequest;
+  const [outcome, setOutcome] = useState<string>();
   useEffect(() => {
     let active = true;
+    setRecord(undefined);
+    setOutcome(undefined);
+    setError(false);
     api<Authorization>(path).then(value => { if (active) setRecord(value); }, cause => {
       if (active && (review || cause?.status !== 403 && cause?.status !== 404)) setError(true);
     });
     return () => { active = false; };
-  }, [path, review]);
+  }, [path, review, pending?.id, routine.updatedAt]);
 
+  if (outcome) return <p role="status" className="text-[13px] text-ink-secondary">{outcome}</p>;
   if (error || record && record.updatedAt !== routine.updatedAt) return <p role="alert" className="text-[13px] text-warning">{t("routines.authorization.refresh")}</p>;
   if (!record) return review ? <p role="status">{t("routines.loading")}</p> : null;
   if (record.authorized) return <p className="flex items-center gap-1.5 text-[13px] text-ink-secondary" role="status">
@@ -42,6 +49,37 @@ export function RoutineAuthorization({ routine, shownPrompt, upgradeBot }: { rou
   };
   const secondary = "inline-flex min-h-9 items-center gap-1.5 rounded-full bg-raised px-4 font-medium hover:bg-raised-hover disabled:opacity-50";
   const primary = "min-h-9 rounded-full bg-accent px-4 font-semibold text-accent-ink hover:brightness-110 disabled:opacity-50";
+  if (pending) {
+    if (pending.fingerprint !== record.fingerprint || pending.updatedAt !== record.updatedAt) {
+      return <p role="alert">{t("routines.authorization.refresh")}</p>;
+    }
+    const respond = async (decision: "cancel" | "once" | "always") => {
+      if (busy) return;
+      setBusy(true);
+      try {
+        const body = { fingerprint: pending.fingerprint, updatedAt: pending.updatedAt, requestId: pending.id, decision };
+        const result = await api<{ expired: boolean }>(path, { method: "POST", body: JSON.stringify(body) });
+        setOutcome(t(decision === "cancel" ? "routines.authorization.cancelled" : result.expired ? "routines.authorization.expired" : "routines.authorization.accepted"));
+        window.dispatchEvent(new Event("routine-upgrade-changed"));
+      } catch { setError(true); } finally { setBusy(false); }
+    };
+    return <section aria-label={t("routines.authorization.run")} className={review ? "space-y-3" : "w-full max-w-[560px] space-y-3 rounded-3xl border border-hairline/60 bg-card p-4 text-[14px] text-ink"}>
+      <h3 className="flex items-center gap-2 text-[16px] font-semibold"><ShieldCheck size={19} className="text-warning" />{t("routines.authorization.run")}</h3>
+      {!review && <div><div className="font-semibold [overflow-wrap:anywhere]">{routine.name}</div>
+        <div className="mt-0.5 text-[13px] text-ink-secondary">{scheduleLabel(routine.schedule)}</div></div>}
+      <div tabIndex={0} className="max-h-44 overflow-auto whitespace-pre-wrap rounded-xl bg-inset px-3 py-2.5 leading-relaxed [overflow-wrap:anywhere]">
+        {original}{routine.attachments?.map(file => <div key={file.id}>{file.name}</div>)}
+      </div>
+      <p className="text-[13px] leading-relaxed text-ink-secondary">
+        {t(pending.trigger === "schedule" ? "routines.authorization.schedule" : "routines.authorization.manual")} {t("routines.authorization.scope")}
+      </p>
+      <div className="flex flex-wrap items-center justify-end gap-2 border-t border-hairline/40 pt-3 text-[14px]">
+        <button type="button" className="me-auto min-h-9 px-1 text-ink-secondary hover:text-ink disabled:opacity-50" disabled={busy} onClick={() => respond("cancel")}>{t("common.cancel")}</button>
+        <button type="button" className={secondary} disabled={busy} onClick={() => respond("once")}>{t("routines.authorization.once")}</button>
+        <button type="button" className={primary} disabled={busy} onClick={() => respond("always")}>{t("routines.authorization.always")}</button>
+      </div>
+    </section>;
+  }
   if (editing) return <form className="space-y-2" onSubmit={event => {
     event.preventDefault();
     const value = String(new FormData(event.currentTarget).get("instruction") ?? "").trim();

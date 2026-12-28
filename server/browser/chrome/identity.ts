@@ -40,8 +40,13 @@ function text(value: unknown, what: string): string {
 /** What a headless launch read, as that binary reports it headed. A build that names itself headless anywhere else, such as
  * the headless shell, cannot be made to look like Chrome and is refused. */
 export function headedIdentity(read: { userAgent: unknown; hints: Record<string, unknown> | null | undefined }): ChromeIdentity {
-  const userAgent = text(read.userAgent, "user agent").replace("HeadlessChrome/", "Chrome/");
-  if (!/ Chrome\/\d+\.0\.0\.0 /u.test(userAgent) || /headless/iu.test(userAgent)) throw new Error(`the browser's user agent is not Chrome's: ${userAgent}`);
+  return browserIdentity(read);
+}
+
+export function browserIdentity(read: { userAgent: unknown; hints: Record<string, unknown> | null | undefined }, shellVersion?: string): ChromeIdentity {
+  const raw = text(read.userAgent, "user agent");
+  const userAgent = shellVersion ? raw : raw.replace("HeadlessChrome/", "Chrome/");
+  if (!shellVersion && (!/ Chrome\/\d+\.0\.0\.0 /u.test(userAgent) || /headless/iu.test(userAgent))) throw new Error(`the browser's user agent is not Chrome's: ${userAgent}`);
   const hints = read.hints ?? {};
   const metadata: UserAgentMetadata = {
     brands: brands(hints.brands, "brands"),
@@ -56,14 +61,20 @@ export function headedIdentity(read: { userAgent: unknown; hints: Record<string,
     wow64: hints.wow64 === true,
     formFactors: Array.isArray(hints.formFactors) ? hints.formFactors.filter((value): value is string => typeof value === "string") : [],
   };
-  if ([...metadata.brands, ...metadata.fullVersionList].some(({ brand }) => /headless/iu.test(brand))) throw new Error("the browser reports a headless brand");
+  if (shellVersion) {
+    if (!userAgent.includes(` HeadlessChrome/${shellVersion} `) || metadata.fullVersion !== shellVersion
+      || !metadata.brands.some(item => item.brand === "HeadlessChrome" && item.version === shellVersion.split(".")[0])
+      || !metadata.fullVersionList.some(item => item.brand === "HeadlessChrome" && item.version === shellVersion)) {
+      throw new Error("Unexpected bundled Chromium identity");
+    }
+  } else if ([...metadata.brands, ...metadata.fullVersionList].some(({ brand }) => /headless/iu.test(brand))) throw new Error("the browser reports a headless brand");
   return { userAgent, userAgentMetadata: metadata };
 }
 
-export function isChromeIdentity(value: unknown): value is ChromeIdentity {
+export function isChromeIdentity(value: unknown, shellVersion?: string): value is ChromeIdentity {
   try {
     const identity = value as ChromeIdentity;
-    const again = headedIdentity({ userAgent: identity.userAgent, hints: { ...identity.userAgentMetadata, uaFullVersion: identity.userAgentMetadata.fullVersion } });
+    const again = browserIdentity({ userAgent: identity.userAgent, hints: { ...identity.userAgentMetadata, uaFullVersion: identity.userAgentMetadata.fullVersion } }, shellVersion);
     return JSON.stringify(again) === JSON.stringify(identity);
   } catch {
     return false;

@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
-import { mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync, mkdirSync } from "node:fs";
+import { mkdtempSync, readFileSync, realpathSync, renameSync, statSync, writeFileSync, mkdirSync } from "node:fs";
+import { rm } from "node:fs/promises";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
@@ -10,7 +11,7 @@ import { DriverError, isUnanswered } from "../cdp/errors.ts";
 import { IDENTITY_PROBE, type Identity, type IdentityProbe } from "../cdp/identity.ts";
 import type { CdpPage } from "../cdp/page.ts";
 import type { HostKind } from "./flags.ts";
-import { headedIdentity, isChromeIdentity } from "./identity.ts";
+import { browserIdentity, isChromeIdentity } from "./identity.ts";
 import { FIRST_START_MS, launchChrome } from "./launch.ts";
 import { browserRoot } from "./profile.ts";
 
@@ -58,6 +59,7 @@ function lostFirstNavigation(error: unknown): boolean {
 }
 
 export interface CalibrateOptions {
+  shellVersion?: string;
   executablePath: string;
   host: HostKind;
   /** The browser's environment; its HOME is always the account's real one. */
@@ -69,27 +71,24 @@ export interface CalibrateOptions {
   handshakeTimeoutMs?: number;
 }
 
-/**
- * Reads what this binary reports about itself, headless, with no override and
- * no gate: the user agent with "HeadlessChrome" made "Chrome" (what it sends
- * headed) and its own client-hint metadata, read in the isolated world. A build
- * that names itself headless anywhere else, such as the headless shell, is refused.
- */
+/** Only the pinned Shell keeps its native HeadlessChrome identity. Full Chrome uses its headed identity. */
 export async function calibrateIdentity(options: CalibrateOptions): Promise<CalibratedIdentity> {
   const fingerprint = chromeFingerprint(options.executablePath);
   const userDataDir = mkdtempSync(join(options.tmpRoot ?? tmpdir(), "aibot-calibrate-"));
+  const cleanup = () => rm(userDataDir, { recursive: true, force: true, maxRetries: 8, retryDelay: 100 });
   const page = await loopbackPage();
   const chrome = await launchChrome({
     executablePath: options.executablePath,
+    bundledShell: !!options.shellVersion,
     userDataDir,
     mode: "headless",
     host: options.host,
     ...(options.env ? { env: options.env } : {}),
     ...(options.sandbox === undefined ? {} : { sandbox: options.sandbox }),
     handshakeTimeoutMs: options.handshakeTimeoutMs ?? FIRST_START_MS,
-  }).catch((error: unknown) => {
+  }).catch(async (error: unknown) => {
     page.close();
-    rmSync(userDataDir, { recursive: true, force: true });
+    await cleanup().catch(() => console.warn("browser: unable to remove temporary calibration directory after launch failure"));
     throw error;
   });
   try {
@@ -97,21 +96,23 @@ export async function calibrateIdentity(options: CalibrateOptions): Promise<Cali
     const tab = await browser.waitForPage(() => true, options.timeoutMs ?? 15_000);
     await openOwnPage(tab, page.url, options.timeoutMs ?? 15_000);
     const probe = await tab.evaluate(IDENTITY_PROBE) as IdentityProbe;
-    const identity = headedIdentity({ userAgent: probe.userAgent, hints: probe.high });
+    const identity = browserIdentity({ userAgent: probe.userAgent, hints: probe.high }, options.shellVersion);
+    if (options.shellVersion && chrome.version.product !== `HeadlessChrome/${options.shellVersion}`) throw new Error("Unexpected bundled Chromium version");
     await browser.close();
-    return { ...identity, product: chrome.version.product.replace("HeadlessChrome/", "Chrome/"), fingerprint, calibratedAt: new Date().toISOString() };
+    return { ...identity, product: options.shellVersion ? chrome.version.product : chrome.version.product.replace("HeadlessChrome/", "Chrome/"), fingerprint, calibratedAt: new Date().toISOString() };
   } finally {
     await chrome.close(3_000);
     page.close();
-    rmSync(userDataDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+    await cleanup();
   }
 }
 
-function readCalibration(file: string, fingerprint: string): CalibratedIdentity | null {
+function readCalibration(file: string, fingerprint: string, shellVersion?: string): CalibratedIdentity | null {
   try {
     const stored = JSON.parse(readFileSync(file, "utf8")) as CalibratedIdentity;
     const usable = stored.fingerprint === fingerprint && typeof stored.product === "string"
-      && isChromeIdentity({ userAgent: stored.userAgent, userAgentMetadata: stored.userAgentMetadata });
+      && (!shellVersion || stored.product === `HeadlessChrome/${shellVersion}`)
+      && isChromeIdentity({ userAgent: stored.userAgent, userAgentMetadata: stored.userAgentMetadata }, shellVersion);
     return usable ? stored : null;
   } catch {
     return null;
@@ -126,7 +127,7 @@ export async function loadOrCalibrateIdentity(
 ): Promise<{ identity: CalibratedIdentity; file: string; calibrated: boolean }> {
   const fingerprint = chromeFingerprint(options.executablePath);
   const file = identityFile(dataDir, options.executablePath);
-  const stored = readCalibration(file, fingerprint);
+  const stored = readCalibration(file, fingerprint, options.shellVersion);
   if (stored) return { identity: stored, file, calibrated: false };
   const identity = { ...await calibrate(options), fingerprint };
   mkdirSync(join(browserRoot(dataDir), "identity"), { recursive: true, mode: 0o700 });

@@ -112,6 +112,10 @@ describe("authorized data_show bindings", () => {
     const grant = ui.grant("thread", "请分析季度订单")!;
     expect(grant.binding).toMatchObject({ ref: "result", sourceMessageId: "msg-0" });
     expect(grant.prompt).toContain("product");
+    expect(grant.prompt).toContain('```aibot-ui data="result"');
+    expect(grant.prompt).toContain('datasetRef="result"');
+    expect(grant.prompt).toContain('decimals={{price:2}}');
+    expect(grant.prompt).not.toContain('data="document"');
     expect(grant.prompt).not.toMatch(/华东|手机|SELECT|c_1/);
     const result = await call(pathFor("季度订单"));
     expect(result).toMatchObject({ status: 200, body: { total: 4, columns: ["region", "product", "sales", "customer"] } });
@@ -216,6 +220,8 @@ describe("authorized data_show bindings", () => {
       const { binding, prompt } = ui.grant("thread", text, request.id)!;
       expect(binding).toMatchObject({ ref: "document", sourceMessageId: request.id });
       expect(prompt).toContain("data.original");
+      expect(prompt).toContain('```aibot-ui data="document"');
+      expect(prompt).not.toContain('data="result"');
       expect(prompt).not.toMatch(/首段|第二段|最终稿/);
       const path = "/api/threads/thread/intelligent-ui/user-1?revision=" + binding.revision;
       expect(await call(path)).toEqual({ status: 200, body: { original: "首段\n第二段", revised: "最终稿" } });

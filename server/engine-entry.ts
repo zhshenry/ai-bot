@@ -4,10 +4,10 @@ import type { InstanceConfigMap } from "./contracts.ts";
 
 type Entry = InstanceConfigMap[string];
 
-const withoutHidden = ({ hidden: _hidden, ...rest }: Entry) => rest;
+const engineSettings = ({ hidden: _hidden, cliTaskModel: _cliTaskModel, cliTaskModelScope: _scope, ...rest }: Entry) => rest;
 
 export function sameEngineEntry(a: Entry | undefined, b: Entry | undefined): boolean {
-  return a !== undefined && b !== undefined && isDeepStrictEqual(withoutHidden(a), withoutHidden(b));
+  return a !== undefined && b !== undefined && isDeepStrictEqual(engineSettings(a), engineSettings(b));
 }
 
 export function keepsLoadedEngine(instanceId: string, saved: InstanceConfigMap, before: Entry | undefined, after: Entry | undefined): boolean {

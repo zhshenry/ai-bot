@@ -1,5 +1,6 @@
 import { rmSync } from "node:fs";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import * as config from "../config.ts";
 
 import { CONFIG_PATCH_FIELDS, DATA_DIR } from "../config.ts";
 import type { RequestAuth } from "../request-auth.ts";
@@ -60,7 +61,7 @@ describe("saving config and the engines' status", () => {
 
   const auth = { kind: "owner", via: "loopback", scopes: ["admin", "client"] } as unknown as RequestAuth;
 
-  function routes() {
+  function routes(overrides: Partial<ConfigRouteDeps> = {}) {
     let forgotten = 0, broadcasts = 0;
     const busy = () => ({ get: () => false, set: () => {} });
     const deps = {
@@ -104,19 +105,76 @@ describe("saving config and the engines' status", () => {
       reloadProviders: async () => {},
       broadcast: () => { broadcasts += 1; },
       drainQueuedSends: () => {},
+      ...overrides,
     } as unknown as ConfigRouteDeps;
     const route = createConfigRoutes(deps);
+    const errors: string[] = [];
     const save = async (body: Record<string, unknown>) => {
       const replies: number[] = [];
       await route({
         req: {}, res: {}, url: new URL("http://host/api/config"), path: "/api/config", method: "PUT", auth,
-        json: (_res: unknown, status: number) => { replies.push(status); },
+        json: (_res: unknown, status: number, result?: { error?: string }) => {
+          replies.push(status);
+          if (result?.error) errors.push(result.error);
+        },
         readBody: async () => body,
       } as unknown as Parameters<typeof route>[0]);
       return replies;
     };
-    return { save, forgotten: () => forgotten, broadcasts: () => broadcasts, cfg: deps.cfg };
+    return { save, errors, forgotten: () => forgotten, broadcasts: () => broadcasts, cfg: deps.cfg };
   }
+
+  it("publishes staged browsers only after the engine preference is durable", async () => {
+    const events: string[] = [];
+    const { save } = routes({
+      prepareBrowserSwitch: async next => {
+        events.push("prepare " + next);
+        return {
+          commit: () => { events.push("saved " + config.loadConfig().browserEngine?.engine); },
+          rollback: async () => { events.push("rollback"); },
+        };
+      },
+      browserEngineSwitched: () => { events.push("switched"); },
+    });
+    expect(await save({ browserEngine: { engine: "chrome" } })).toEqual([200]);
+    expect(events).toEqual(["prepare chrome", "saved chrome", "switched"]);
+  });
+
+  it.each([false, true])("awaits recovery on a failed save and reports any affected session (partial %s)", async partial => {
+    const commit = vi.fn();
+    let recovered = false;
+    const { save, errors, cfg } = routes({
+      prepareBrowserSwitch: async () => ({
+        commit,
+        rollback: async () => {
+          await new Promise(resolve => setTimeout(resolve, 5));
+          recovered = true;
+          if (partial) throw new Error("请重新打开工作浏览器。");
+        },
+      }),
+      browserEngineSwitched: commit,
+    });
+    const write = vi.spyOn(config, "saveConfig").mockImplementationOnce(() => { throw new Error("disk full"); });
+    try {
+      expect(await save({ browserEngine: { engine: "chrome" } })).toEqual([500]);
+      expect(errors[0]).toContain(partial ? "工作浏览器" : "已保留原设置");
+      expect(recovered).toBe(true);
+      expect(commit).not.toHaveBeenCalled();
+      expect(cfg.browserEngine?.engine).not.toBe("chrome");
+      expect(config.loadConfig().browserEngine?.engine).not.toBe("chrome");
+    } finally { write.mockRestore(); }
+  });
+
+  it("abandons a staged switch if another window changes the browser settings before saving", async () => {
+    const rollback = vi.fn(async () => {});
+    const { cfg, save } = routes({ prepareBrowserSwitch: async () => {
+      cfg.browserEngine = { engine: "agent-browser", enhancedWeb: false };
+      return { commit: () => { throw new Error("unexpected commit"); }, rollback };
+    } });
+    expect(await save({ browserEngine: { engine: "chrome" } })).toEqual([409]);
+    expect(rollback).toHaveBeenCalledOnce();
+    expect(cfg.browserEngine).toEqual({ engine: "agent-browser", enhancedWeb: false });
+  });
 
   it("keeps every engine's status through a save of what the app shows", async () => {
     const { save, forgotten, broadcasts, cfg } = routes();

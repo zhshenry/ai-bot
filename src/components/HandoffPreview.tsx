@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Hand, Loader2, Monitor } from "lucide-react";
+import { Hand, Loader2, Monitor, PanelRightOpen } from "lucide-react";
 
 import type { Surface } from "../../shared/wire";
 import { cn } from "@/lib/cn";
@@ -18,7 +18,7 @@ export type PreviewPhase = "connecting" | "live" | "frame" | "none";
  * The place a handoff names, live at the card's width: the bot's browser as a watch-only stream (it neither sizes the
  * page nor takes control), else the newest screen frame the bot's work sent. The whole picture is the Take over button.
  */
-export function HandoffPreview({ botId, threadId, place, label, onOpen, disabled = false, still }: {
+export function HandoffPreview({ botId, threadId, place, label, onOpen, disabled = false, still, watchOnly = false, onHeld }: {
   botId: string;
   threadId: string;
   place: Surface;
@@ -26,6 +26,8 @@ export function HandoffPreview({ botId, threadId, place, label, onOpen, disabled
   label: string;
   onOpen: () => void;
   disabled?: boolean;
+  watchOnly?: boolean;
+  onHeld?: (held: boolean) => void;
   /** A fixed picture instead of a live one (previews of the card itself). */
   still?: string | null;
 }) {
@@ -45,13 +47,17 @@ export function HandoffPreview({ botId, threadId, place, label, onOpen, disabled
     const painter = createPreviewFramePainter(canvas.current, () => setPhase("live"));
     const client = createPreviewStreamClient(
       { access: browserStreamAccess(botId, window.location, browserScope(team, threadId)), maxWidth: 1120, maxHeight: 700, interactive: false },
-      { onFrame: (jpeg) => painter.paint(jpeg), onViewport: () => undefined, onConnectedChange: () => undefined, onUnauthorized: () => setPhase((now) => (now === "live" ? now : "none")) },
+      { onFrame: (jpeg) => painter.paint(jpeg), onViewport: () => undefined,
+        onControl: control => onHeld?.(!!control.owned || control.controller === "you"),
+        onConnectedChange: connected => { if (!connected && watchOnly) setPhase("none"); },
+        onUnauthorized: () => setPhase("none") },
     );
-    return () => { client.stop(); painter.stop(); };
-  }, [streaming, botId, threadId, team]);
+    return () => { client.stop(); painter.stop(); onHeld?.(false); };
+  }, [streaming, botId, threadId, team, watchOnly, onHeld]);
 
   const seen = useStoreSelector((state) => {
-    const row = state.bots.find((bot) => bot.id === botId)?.messages.findLast((one) => one.kind === "screen" && one.png);
+    if (watchOnly) return null;
+    const row = state.bots.find((bot) => bot.id === botId && bot.threadId === threadId)?.messages.findLast((one) => one.kind === "screen" && one.png);
     return row?.png ? `data:${row.mime ?? "image/png"};base64,${row.png}` : null;
   });
   useEffect(() => {
@@ -72,16 +78,16 @@ export function HandoffPreview({ botId, threadId, place, label, onOpen, disabled
   }, [live, still, place, botId, threadId]);
 
   useEffect(() => {
-    if (live || still !== undefined) return;
+    if (live || still !== undefined || (watchOnly && (!visible || panelOpen))) return;
     const surface = place === "browser" ? "browser" : "computer";
     const stop = listenLiveFrames({ screens: true, onFrame: (next) => {
-      if (next.kind !== "screen" || next.botId !== botId || next.threadId !== threadId || (next.surface && next.surface !== surface)) return;
+      if (next.kind !== "screen" || next.botId !== botId || next.threadId !== threadId || ((watchOnly || next.surface) && next.surface !== surface)) return;
       setFrame(`data:${next.mime ?? "image/png"};base64,${next.png}`);
       setPhase("frame");
     } });
     const settle = setTimeout(() => setPhase((now) => (now === "connecting" ? "none" : now)), 8_000);
     return () => { stop(); clearTimeout(settle); };
-  }, [live, still, place, botId, threadId]);
+  }, [live, still, place, botId, threadId, watchOnly, visible, panelOpen]);
 
   return (
     <button
@@ -90,16 +96,16 @@ export function HandoffPreview({ botId, threadId, place, label, onOpen, disabled
       disabled={disabled}
       aria-label={label}
       data-preview-phase={phase}
-      className="group relative block aspect-[16/10] w-full overflow-hidden bg-black text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus disabled:cursor-wait"
+      className={cn("group relative block aspect-[16/10] w-full overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus disabled:cursor-wait", watchOnly && "mt-2 rounded-2xl border border-hairline", watchOnly && (phase === "connecting" || phase === "none") ? "bg-card text-ink-secondary" : "bg-black text-white")}
     >
       {live && <canvas ref={canvas} aria-hidden="true" className={cn("absolute inset-0 h-full w-full object-contain", phase !== "live" && "opacity-0")} />}
       {!live && frame && <img src={frame} alt="" className="absolute inset-0 h-full w-full object-contain" />}
       {live && !streaming && phase !== "live" ? (
-        <span className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-[13px] text-white/70">
+        <span className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-[13px] opacity-70">
           <Monitor size={20} aria-hidden="true" />{t(panelOpen ? "handoff.inPanel" : "handoff.noPicture")}
         </span>
       ) : (phase === "connecting" || phase === "none") && (
-        <span className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-[13px] text-white/70">
+        <span className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-[13px] opacity-70">
           {phase === "connecting"
             ? <><Loader2 size={18} aria-hidden="true" className="motion-safe:animate-spin" />{t("handoff.connecting")}</>
             : <><Monitor size={20} aria-hidden="true" />{t("handoff.noPicture")}</>}
@@ -107,7 +113,7 @@ export function HandoffPreview({ botId, threadId, place, label, onOpen, disabled
       )}
       <span aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 transition-[opacity,background-color] duration-[120ms] ease-out group-hover:bg-black/40 group-hover:opacity-100 group-focus-within:bg-black/40 group-focus-within:opacity-100 touch:opacity-100 motion-reduce:transition-none">
         <span className="inline-flex h-8 items-center gap-1.5 rounded-full bg-black/70 px-3 text-[13px] font-medium text-white">
-          <Hand size={14} />{t("handoff.takeOver")}
+          {watchOnly ? <><PanelRightOpen size={14} />{label}</> : <><Hand size={14} />{t("handoff.takeOver")}</>}
         </span>
       </span>
     </button>

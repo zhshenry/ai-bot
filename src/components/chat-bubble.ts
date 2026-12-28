@@ -1,6 +1,6 @@
 import { cn } from "@/lib/cn";
 import { failedTurnCause } from "@/lib/failed-turn";
-import { isStatusActivity } from "@/lib/activity-runs";
+import { isBrowserStep, isStatusActivity } from "@/lib/activity-runs";
 import { applicationRequest } from "../../shared/application-task";
 import { automationNote } from "@/lib/automation-note";
 import { peerLine, peerRequest } from "@/lib/peer-message";
@@ -66,7 +66,7 @@ export function isBotTextRow(message: Message, botId: string): boolean {
 export function quietRow(message: Message, showToolCalls: boolean): boolean {
   if (message.reaction || message.helperFollowup) return true;
   if (message.kind === "digest") return !showToolCalls;
-  if (message.kind !== "activity" || showToolCalls) return false;
+  if (message.kind !== "activity" || showToolCalls || isBrowserStep(message)) return false;
   if (message.tool?.gitReceipt || message.tool?.codexOverview || message.dataResult || message.comm || message.threadRef || message.relay || message.checkBack || isStatusActivity(message) || applicationRequest(message)) return false;
   return !(message.tool && failedTurnCause(message.tool.name) !== null);
 }
@@ -130,7 +130,7 @@ export function simpleRowLayout(items: readonly TranscriptItem[], { botId, showT
   const slots = items.map((item, i): TranscriptSlot => {
     const previous = items[i - 1];
     const stamped = needsStamp(previous && rowsOf(previous).at(-1), rowsOf(item)[0]!, true) && i > 0 || i === dividerAt;
-    if (item.kind !== "message") return { group: null, hidden: !showToolCalls, breakBefore: stamped || i === 0, breakAfter: false, stamped };
+    if (item.kind !== "message") return { group: null, hidden: item.kind !== "browser" && !showToolCalls, breakBefore: stamped || i === 0, breakAfter: false, stamped };
     const m = item.message;
     const group = isCancelledTranscriptRow(m) ? null : bubbleGroup(m, botId);
     const hidden = !group && (quietRow(m, showToolCalls) || (m.role === "bot" && m.kind === "text" && !m.publishedPage && !m.template && !peerRequest(m, botId) && isPureLeakedSystemHarnessMessage(m.text) && !m.attachments?.length));

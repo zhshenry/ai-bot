@@ -4,6 +4,9 @@
 import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
 
+import { CHROME_VERSION } from "../../browser-bundle-release.ts";
+import { verifyWindowsBundle } from "./bundled.ts";
+import { reserveShellProfile } from "./profile.ts";
 import { browserEngineStatus } from "../../browser-engine.ts";
 import { attachesToChrome, ownsBrowserViewport, type BrowserLaunch } from "../../browser-runtime.ts";
 import { DATA_DIR } from "../../config.ts";
@@ -27,6 +30,7 @@ type State =
 type LaunchSpec = { command: string; env?: Record<string, string | undefined> };
 
 const SOURCES: Record<FoundChrome["source"], string> = {
+  bundled: "AI Bot",
   installed: "installed",
   downloaded: "downloaded",
   named: "named by AI_BOT_CHROME_PATH or AGENT_BROWSER_EXECUTABLE_PATH",
@@ -114,7 +118,11 @@ export class ChromeLauncher implements BrowserLaunch {
   plan(): ChromePlan {
     // Once a download has started, a browser agent-browser's PATH shows later must not switch a session's launcher.
     const downloading = this.state.kind === "preparing" || this.state.kind === "downloading";
-    return resolveChromePlan(this.host, this.options.engine ? this.options.engine() : this.managedEngine(), { downloading });
+    const plan = resolveChromePlan(this.host, this.options.engine ? this.options.engine() : this.managedEngine(), { downloading });
+    if (this.options.wrapper !== false && plan.kind === "chrome" && plan.chrome.source === "bundled") {
+      return { kind: "legacy", reason: "AI Bot bundled Chromium", bundled: true };
+    }
+    return plan;
   }
 
   /** agent-browser runs its own headless shell, which many sites refuse, only because no Google Chrome is installed here. */
@@ -186,7 +194,7 @@ export class ChromeLauncher implements BrowserLaunch {
     if (this.state.kind === "failed" || (this.state.kind === "ready" && this.fresh(this.state))) return Promise.resolve();
     const plan = this.plan();
     if (plan.kind === "legacy") return Promise.resolve();
-    const previous = this.state.kind === "ready" ? this.state : null;
+    const previous = this.state.kind === "ready" && this.state.chrome.source !== "bundled" ? this.state : null;
     if (!previous) this.state = { kind: "preparing" };
     this.preparing = this.prepareFor(plan).then((ready) => {
       this.state = ready;
@@ -195,12 +203,25 @@ export class ChromeLauncher implements BrowserLaunch {
     }, (error: unknown) => {
       // A launcher that already works is kept as it is: switching browsers under a running session would lose its pages.
       this.state = previous ? { ...previous, fingerprint: this.fingerprintOr(previous) } : { kind: "failed", reason: message(error), cause: error };
-      this.log(`browser: Chrome could not be prepared (${message(error)}); ${previous ? "keeping the browser already set up" : "bots keep the engine's own browser"}`);
+      const action = previous ? "keeping the browser already set up"
+        : plan.kind === "chrome" && plan.chrome.source === "bundled" ? "the next call will retry the same driver" : "bots keep the engine's own browser";
+      this.log(`browser: Chrome could not be prepared (${message(error)}); ${action}`);
     }).finally(() => { this.preparing = null; });
     return this.preparing;
   }
 
   async ready(spec: LaunchSpec): Promise<void> {
+    const env = spec.env;
+    if (env && !attachesToChrome(env) && this.host.platform === "win32" && this.host.arch === "x64" && this.host.env.AI_BOT_RESOURCES_PATH) {
+      const plan = this.plan();
+      if (plan.kind === "legacy" && this.managedEngine()?.managed) {
+        if (!plan.bundled && this.host.env.AI_BOT_BROWSER_LEGACY_SHELL?.trim() !== "1") throw new Error(plan.reason);
+        const bundle = verifyWindowsBundle(this.host.env);
+        if (env.AGENT_BROWSER_EXECUTABLE_PATH !== bundle.launcher || spec.command !== bundle.engine) throw new Error("内置浏览器启动路径与安装包不一致。");
+        if (env.AGENT_BROWSER_PROFILE) reserveShellProfile(env.AGENT_BROWSER_PROFILE, env.AGENT_BROWSER_SESSION!, CHROME_VERSION, true);
+        return;
+      }
+    }
     if (!this.uses(spec)) return;
     let timer: NodeJS.Timeout | undefined;
     const done = await Promise.race([
@@ -322,7 +343,9 @@ export class ChromeLauncher implements BrowserLaunch {
       }
       : calibrateIdentity;
     const host = this.options.platform === "linux" && existsSync("/.dockerenv") ? "container" : "desktop";
-    const options = { executablePath: chrome.path, host, env, sandbox: this.options.sandbox ?? !needsNoSandbox(env) } as const;
+    const shell = chrome.source === "bundled";
+    if (shell) verifyWindowsBundle(env);
+    const options = { executablePath: chrome.path, host, env, ...(shell ? { shellVersion: CHROME_VERSION } : {}), sandbox: this.options.sandbox ?? !needsNoSandbox(env) } as const;
     return (await loadOrCalibrateIdentity(this.options.dataDir, options, calibrate)).identity;
   }
 
@@ -330,6 +353,10 @@ export class ChromeLauncher implements BrowserLaunch {
   async binary(): Promise<{ path: string; identity: ChromeIdentity; product: string; source: FoundChrome["source"] }> {
     const plan = this.plan();
     if (plan.kind === "legacy") throw new Error(`no Chrome to run here (${plan.reason})`);
+    if (plan.kind === "chrome" && plan.chrome.source === "bundled") {
+      verifyWindowsBundle(this.host.env);
+      if (this.state.kind === "failed") this.state = { kind: "idle" };
+    }
     let timer: NodeJS.Timeout | undefined;
     const done = await Promise.race([
       this.prepare().then(() => true),
@@ -364,6 +391,7 @@ export class ChromeLauncher implements BrowserLaunch {
 }
 
 function product(chrome: FoundChrome, identity?: ChromeIdentity): string {
+  if (chrome.source === "bundled") return "Chromium Headless Shell";
   if (identity?.userAgentMetadata.brands.some(({ brand }) => brand === "Google Chrome")) return "Google Chrome";
   if (identity?.userAgentMetadata.brands.some(({ brand }) => brand === "Microsoft Edge")) return "Microsoft Edge";
   if (chrome.source === "installed") return /msedge\.exe$/iu.test(chrome.path) ? "Microsoft Edge" : "Google Chrome";

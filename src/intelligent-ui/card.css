@@ -28,11 +28,36 @@ small,.muted,.hint,.live p { color: var(--muted); font-size: 14px; }
   background: var(--bg);
   border-radius: var(--radius-2xl);
   padding: 18px 24px 21px;
-  box-shadow: 0 2px 7px #172f5c06, 0 0 0 .4px #172f5c0c;
 }
+.card-stage[popover] {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  border: 0;
+  padding: clamp(10px, 4vmin, 44px);
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  box-sizing: border-box;
+  color: var(--text);
+  background: color-mix(in srgb, var(--color-ink) 24%, transparent);
+  overflow: auto;
+  overscroll-behavior: contain;
+  container-type: inline-size;
+}
+.card-stage[popover] .card {
+  max-width: 1100px;
+  margin: 0 auto;
+  min-height: 100%;
+  padding: clamp(16px, 4vmin, 40px);
+}
+.card-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; color: var(--muted); }
+.card-actions button { min-width: 32px; min-height: 32px; padding: 6px; }
+.card-heading h2 { overflow-wrap: anywhere; min-width: 0; }
 .card-heading { margin-bottom: 24px; }
 .card-heading h2 svg { color: var(--blue); width: 27px; height: 27px; stroke-width: 2.3; }
-.reset { color: var(--blue-ink); margin: 0 -8px 0 0; }
+.reset { color: var(--blue-ink); }
 .reset svg { width: 16px; height: 16px; }
 .surface { font-variant-numeric: tabular-nums; }
 .surface :is(.body,.muted) { white-space: pre-wrap; }
@@ -97,6 +122,10 @@ input[type="range"]:active::-webkit-slider-thumb { box-shadow: 0 0 0 6px var(--t
 .Row > .metric + .metric:before { content: ""; position: absolute; left: -10px; top: 3px; bottom: 4px; border-left: 1px solid var(--line); }
 .metric b { display: block; margin-top: 5px; color: var(--text); font-size: 34px; font-weight: 640; letter-spacing: -.025em; line-height: 1.23; }
 .metric em { margin-left: 7px; font-size: .75em; font-style: normal; font-weight: 600; }
+@media (prefers-reduced-motion: no-preference) {
+  .metric b { animation: ui-value-change 150ms ease-out; }
+}
+@keyframes ui-value-change { from { opacity: .68; } to { opacity: 1; } }
 .Row:has(> :nth-child(3)) b { font-size: 25px; }
 .progress { display: grid; grid-template-columns: 1fr auto; gap: 2px 22px; align-items: center; color: var(--muted); font-size: 15px; }
 .progress span { grid-column: 1/-1; }

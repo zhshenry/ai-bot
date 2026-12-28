@@ -6,6 +6,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { OfficeOperationError, officeFailure } from "./errors.ts";
 import { readWelinkAuth, type WelinkAuth } from "./welink-auth.ts";
 import { isWelinkMessageRead, WELINK_MESSAGE_OPTIONS } from "./welink-messages.ts";
+import { queryMode, queryTargets, welinkQueryPolicy } from "./welink-query-policy.ts";
 
 const READS: Record<string, readonly string[]> = {
   im: ["query-recent-conversation", "query-history-message", "query-group-member"],
@@ -27,15 +28,26 @@ const readFlags: Record<string, readonly string[]> = {
   "search/person": ["--text", "--page-size"], "search/group": ["--text", "--type"], "contact/detail": [], "contact/favorite_list": ["--pageIndex", "--pageSize"],
 };
 const blockedFlag = /^(?:--(?:config|config-file|profile|env|environment|base-url|url|host|endpoint|server|token|access-token|refresh-token|password|credential|credentials|proxy|help|version)|-[hV])(?:=|$)/i;
-export const WELINK_TOOLS = [
-  { name: "WELINK_HELP", description: "Read the supported WeLink commands, exact read flags and operation examples before calling WELINK_READ or WELINK_WRITE. No platform request is made.", inputSchema: { type: "object", properties: {}, additionalProperties: false }, annotations: { readOnlyHint: true, openWorldHint: false } },
-  { name: "WELINK_READ", description: "Read WeLink messages, people, calendar, meetings and OneBox. For WeLink mail use WELINK_MAIL_* directly. Do not guess --format or fall back to a different mailbox. IM history returns short previews; messages.cursor pages the same query, messages.read opens a returned ref, messages.offset continues its text. For a full day or range set messages.start/end (ISO with timezone, end exclusive). Follow nextCursor automatically with unchanged args/range until coverage.complete, budget, failure or no progress. Do not ask between pages. messages.refresh gets new or edited messages; messages.repeat explicitly rereads, within the turn budget. For broad history, summarize each batch with message IDs and expand only relevant bodies. Report checked chats and uncovered ranges. Recent chats are limited to 50, never the entire account. Distinguish new messages from unread and inferred action items. Use messages.read, never bodyKey. Commands: " + JSON.stringify(READS), inputSchema: { type: "object", properties: { service: { type: "string", enum: Object.keys(READS) }, subcommand: { type: "string" }, args: { type: "array", items: { type: "string" }, maxItems: 100 }, messages: WELINK_MESSAGE_OPTIONS }, required: ["service", "subcommand"], additionalProperties: false }, annotations: { readOnlyHint: true, openWorldHint: true } },
-  { name: "WELINK_WRITE", description: "Perform one explicitly confirmed WeLink send, meeting/calendar change, mail operation or OneBox file operation. Every call asks the user, including Full access. Show the exact recipient, content, files and arguments. For IM use --receiver (user) or --group-id (group) and --text. Report only the returned state. A success receipt or similar history is not delivery or read evidence. Never automatically resend. Commands: " + JSON.stringify(WRITES), inputSchema: { type: "object", properties: { service: { type: "string", enum: Object.keys(WRITES) }, subcommand: { type: "string" }, args: { type: "array", items: { type: "string" }, maxItems: 100 } }, required: ["service", "subcommand"], additionalProperties: false }, annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true } },
-];
+export function welinkTools() {
+  const policy = welinkQueryPolicy();
+  const messages = policy ? { ...WELINK_MESSAGE_OPTIONS, properties: {
+    ...WELINK_MESSAGE_OPTIONS.properties, ...z.toJSONSchema(z.object({ mode: queryMode, targets: queryTargets }), { target: "draft-7", io: "input" }).properties,
+  } } : WELINK_MESSAGE_OPTIONS;
+  const im = policy?.help ?? "IM query-recent-conversation --count lists candidates only. For query-history-message use --query-count with --group-id or --user-account. Refresh for updates. Follow messages.cursor with unchanged args/range. Use messages.read for a ref.";
+  return [
+    { name: "WELINK_HELP", description: "Read the supported WeLink commands, exact read flags and operation examples before calling WELINK_READ or WELINK_WRITE. No platform request is made.", inputSchema: { type: "object", properties: {}, additionalProperties: false }, annotations: { readOnlyHint: true, openWorldHint: false } },
+    { name: "WELINK_READ", description: "Read WeLink IM, people, calendar, meetings and OneBox. Mail: WELINK_MAIL_* only. No --format. " + im + " Report gaps. Commands: " + JSON.stringify(READS), inputSchema: { type: "object", properties: { service: { type: "string", enum: Object.keys(READS) }, subcommand: { type: "string" }, args: { type: "array", items: { type: "string" }, maxItems: 100 }, messages }, required: ["service", "subcommand"], additionalProperties: false }, annotations: { readOnlyHint: true, openWorldHint: true } },
+    { name: "WELINK_WRITE", description: "Perform one explicitly confirmed WeLink send, meeting/calendar change, mail operation or OneBox file operation. Every call asks the user, including Full access. Show the exact recipient, content, files and arguments. For IM use --receiver (user) or --group-id (group) and --text. Report only the returned state. A success receipt or similar history is not delivery or read evidence. Never automatically resend. Commands: " + JSON.stringify(WRITES), inputSchema: { type: "object", properties: { service: { type: "string", enum: Object.keys(WRITES) }, subcommand: { type: "string" }, args: { type: "array", items: { type: "string" }, maxItems: 100 } }, required: ["service", "subcommand"], additionalProperties: false }, annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true } },
+  ];
+}
 export function welinkHelp() {
+  const policy = welinkQueryPolicy();
   return { readCommands: READS, readOptions: readFlags, writeCommands: WRITES,
     notes: ["Use real w3account from search person for messaging and attendees. A numeric employee number is not necessarily a message account.", "Use WELINK_MAIL_STATUS and the structured WELINK_MAIL_* tools for email. Legacy mail commands use the same host, permissions, reading budget and durable submission records. This reported mail build has no --format. Reply, forwarding, move, mark and delete remain unverified.", "Calendar dates use YYYY-MM-DD; end is exclusive. Meeting query-list/create times use millisecond timestamps.", "args is an argv array. Pass text as one element, without replacing its quotes. The adapter orders --tz/--timezone before the subcommand.", "Local file paths refer to this Windows host. Mail attachments use returned refs and a managed destination. Other file operations require confirmation and an explicitly selected path.", "Only use returned data for facts. Check receipt outcomes; never repeat an unknown send, booking or file operation automatically."],
     examples: [
+      ...(policy ? [{ service: "im", subcommand: "query-history-message", messages: { targets: ["user:peer", "group:123"], mode: "latest" } }] : []),
+      { service: "im", subcommand: "query-recent-conversation", args: ["--count", "20"] },
+      { service: "im", subcommand: "query-history-message", args: ["--user-account", "<w3account>", "--query-count", "5"], messages: { refresh: true } },
       { service: "search", subcommand: "person", args: ["--text", "name"] },
       { service: "mail", subcommand: "get", args: ["--item-id", "<ItemId>"] },
       { service: "calendar", subcommand: "list", args: ["--tz", "China Standard Time", "--start", "YYYY-MM-DD", "--end", "YYYY-MM-DD"] },

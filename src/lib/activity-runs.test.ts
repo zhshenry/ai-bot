@@ -13,6 +13,24 @@ const running = (name: string): Message =>
   ({ id: `t${++seq}`, at: seq, role: "bot", kind: "activity", tool: { name } });
 const text = (body: string): Message => ({ id: `m${++seq}`, at: seq, role: "bot", kind: "text", text: body });
 
+describe("browser transcript", () => {
+  it("keeps failures with adjacent steps but splits at turns, requests and folded tools", () => {
+    const open = { ...tool("mcp__browser__agent_browser_open"), turnId: "one" };
+    const click = { ...tool("agent_browser_click", false), turnId: "one" };
+    const other = { ...tool("computer_browser_click"), turnId: "one" };
+    const read = { ...tool("agent_browser_snapshot"), turnId: "one" };
+    const requested = { ...tool("agent_browser_fill"), turnId: "one", requestMessageId: "different" };
+    const end = { ...text("Answer"), turnId: "one", turnTerminal: true };
+    const next = { ...running("browser__agent_browser_fill"), turnId: "two" };
+    expect(groupTranscript([open, click, other, read, requested, end, next])).toMatchObject([
+      { kind: "browser", messages: [open, click] }, { kind: "turn", messages: [other] },
+      { kind: "browser", messages: [read] }, { kind: "browser", messages: [requested] },
+      { kind: "message", message: end }, { kind: "browser", messages: [next] },
+    ]);
+    expect(groupActivityRuns([open, click])).toMatchObject([{ kind: "message", message: open }, { kind: "message", message: click }]);
+  });
+});
+
 describe("peer approval reminders", () => {
   const threadRef = { botId: "scout", threadId: "work", title: "QA" };
   const timeout: Message = { ...tool("Missed", false), threadRef, tool: { name: "Missed", peerApproval: { status: "timeout" } } };

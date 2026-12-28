@@ -117,6 +117,7 @@ export class ManagedApps extends AppManagement {
   private legacyDiscoveryByScopeKey = new Map<string, LegacyDiscoveryWatermark>();
   private sessionRegistry = new Map<string, SessionBinding>();
   private readonly sessionRegistryPath: string;
+  private readonly webWriteDir: string;
   private readonly sessionRegistryBackupPath: string;
   private readonly sessionRegistryCorruptPath: string;
   private sessionRegistryDegraded = false;
@@ -127,6 +128,7 @@ export class ManagedApps extends AppManagement {
 
   constructor(dataDir: string, version: string, bots: () => AppBot[], options?: AppHostOptions) {
     super(dataDir, bots);
+    this.webWriteDir = dataDir;
     this.sessionRegistryPath = join(dataDir, "managed-app-sessions.json");
     this.sessionRegistryBackupPath = join(dataDir, "managed-app-sessions.json.bak");
     this.sessionRegistryCorruptPath = join(dataDir, "managed-app-sessions.json.corrupt");
@@ -749,12 +751,12 @@ export class ManagedApps extends AppManagement {
     const matching = packageCapabilities(pkg).filter(c => isAction(c.id) && app.authorizedCapabilities.includes(c.id)
       && (pkg.type === "mcp" ? c.tools : c.actions)?.includes(tool));
     const cap = matching.length === 1 ? matching[0] : undefined;
-    const approve = async (details: object) => {
+    const approve = async (details: object, manual = false) => {
       if (!turn.approval) return this.confirm(key, details, turn, valid);
       if (!cap || !turn.threadId) return false;
       return appApproval(this.approvals, turn.approval, {
         threadId: turn.threadId, bot: turn.bot, signal: turn.signal, host: app.host, key,
-        cap: pkg.type === "web" && pkg.config.network?.write?.attachment ? { ...cap, confirmation: "always" } : cap,
+        cap: manual || pkg.type === "web" && pkg.config.network?.write?.attachment ? { ...cap, confirmation: "always" } : cap,
         tool, details, valid,
       });
     };
@@ -814,7 +816,11 @@ export class ManagedApps extends AppManagement {
     if (!app.canInvoke(request.action) || !valid()) throw Error("Unauthorized capability or stale execution selection");
     const browser = await turn.browser(app.browserProfileId);
     try {
-      const result = await runWeb({ ...browser, approve, origins: pkg.origins, fileRoots: turn.fileRoots,
+      const result = await runWeb({ ...browser, approve, origins: pkg.origins, fileRoots: turn.fileRoots, writeDir: this.webWriteDir,
+        reviewReceipt: async details => app.authorizedWebActions.includes("submit") && await approve({
+          action: "请在原账号核对以下时间的提交。仅在确认已成功时允许，无法确定请拒绝。本次只记录核对结果，不会再次提交。",
+          ...details,
+        }, true),
         enhancedWeb: app.host.enhancedWeb,
         grant: () => valid() ? {
           url: pkg.config.url,

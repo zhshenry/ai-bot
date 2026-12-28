@@ -47,10 +47,11 @@ function tabsOf(value: unknown): BrowserTab[] {
  * it, else over the v1 live view. Security: a new connection never replays old input. Only the server gives this view a
  * hold: one of the same person's, when none of their views uses it or when they take it over here.
  */
-export function LiveBrowser({ bot, signIn, page }: { bot: Bot; signIn?: BrowserSignIn; page?: BrowserPage }) {
+type BrowserProps = { bot: Bot; signIn?: BrowserSignIn; page?: BrowserPage; personalView?: string; onReady?: (ready: boolean) => void };
+export function LiveBrowser({ bot, signIn, page, personalView, onReady }: BrowserProps) {
   const { state } = useStore();
   const [fallback, setFallback] = useState(false);
-  const stream = state.config?.browserEngine?.engine === "chrome" && !fallback;
+  const stream = !personalView && state.config?.browserEngine?.engine === "chrome" && !fallback;
   const [noDesktop, setNoDesktop] = useState(false);
   const desktopView = stream && state.config?.browserEngine?.desktopView === true && !noDesktop;
   // The desktop app shows this browser natively over the page area; the stream underneath shows through any overlay.
@@ -101,7 +102,7 @@ export function LiveBrowser({ bot, signIn, page }: { bot: Bot; signIn?: BrowserS
   const pageNow = useRef<string | null>(null);
   const latest = useRef({ openSignInPage: () => {}, takeControl: () => {} });
   const signInOpen = state.computerControl?.[bot.id]?.help?.place === "browser";
-  const scopedThread = browserScope(state.config?.team, bot.threadId).threadId;
+  const scopedThread = personalView ? bot.threadId : browserScope(state.config?.team, bot.threadId).threadId;
   const profileName = bot.browserProfile === "guest" ? t("browser.panel.temporary")
     : state.config?.browserProfiles?.find((profile) => profile.id === bot.browserProfile)?.name ?? t("browser.panel.ownBrowser", { name: bot.name });
   useEffect(() => { if (showProfiles) profilesDialog.current?.showModal(); else profilesDialog.current?.close(); }, [showProfiles]);
@@ -131,6 +132,7 @@ export function LiveBrowser({ bot, signIn, page }: { bot: Bot; signIn?: BrowserS
 
   const connect = useCallback<SurfaceConnect>((target, events) => {
     const scope: Record<string, string> = scopedThread ? { threadId: scopedThread } : {};
+    if (personalView) scope.personalView = personalView;
     // The desktop view shows the page, so the stream beside it carries no pictures.
     if (stream) return createPreviewStreamClient({ access: browserStreamAccess(bot.id, window.location, desktopView ? { ...scope, frames: "0" } : scope), ...target }, events);
     const key = `${bot.id}\n${bot.browserProfile ?? ""}${scopedThread ? `\n${scopedThread}` : ""}`;
@@ -139,7 +141,7 @@ export function LiveBrowser({ bot, signIn, page }: { bot: Bot; signIn?: BrowserS
       // 120 s matches the server's browser requestTimeoutMs.
       method: "POST", body: JSON.stringify({ ...body, viewerId }), timeoutMs: 120_000,
     }), resume.current, scope, { width: target.width, height: target.height });
-  }, [bot.id, bot.browserProfile, scopedThread, stream, desktopView]);
+  }, [bot.id, bot.browserProfile, scopedThread, stream, desktopView, personalView]);
 
   const interact = useCallback((input: PreviewStreamInput) => {
     if (controlRef.current?.controller === "another-viewer") {
@@ -311,6 +313,10 @@ export function LiveBrowser({ bot, signIn, page }: { bot: Bot; signIn?: BrowserS
 
   const heldElsewhere = control?.controller === "another-viewer";
   const commandsReady = connected && !heldElsewhere;
+  useEffect(() => {
+    onReady?.(commandsReady && !starting && !gone && !asleep);
+    return () => onReady?.(false);
+  }, [onReady, commandsReady, starting, gone, asleep]);
   const you = connected && control?.controller === "you";
   const canTake = commandsReady && control?.canOperate && !you && !starting && !asleep && !gone;
   const takeDesktop = desktopView && canTake ? takeControl : undefined;
@@ -405,7 +411,7 @@ export function LiveBrowser({ bot, signIn, page }: { bot: Bot; signIn?: BrowserS
       }}
       onFullscreen={toggleFullscreen}
       onMaximize={toggleMaximize}
-      onProfiles={() => { browserControl.current?.handBack(); setShowProfiles(true); }}
+      onProfiles={() => { if (personalView) setError(t("browser.session.manage")); else { browserControl.current?.handBack(); setShowProfiles(true); } }}
       menu={<>{stream ? <ExtensionsMenu
         ready={connected && you}
         extensions={extensions}
@@ -500,7 +506,7 @@ export function LiveBrowser({ bot, signIn, page }: { bot: Bot; signIn?: BrowserS
   </div>;
 }
 
-export function BrowserPanel({ bot, signIn, page }: { bot: Bot; signIn?: BrowserSignIn; page?: BrowserPage }) {
+export function BrowserPanel({ bot, signIn, page, personalView, onReady }: BrowserProps) {
   const { state } = useStore();
   const engine = state.config?.browserEngine;
   const [requested, setRequested] = useState(false);
@@ -515,7 +521,7 @@ export function BrowserPanel({ bot, signIn, page }: { bot: Bot; signIn?: Browser
     finally { setRequested(false); }
   };
   if (bot.browser === false) return <div className="p-5 text-[13px] text-ink-secondary">{t("browser.panel.enableBot")}</div>;
-  if (engine?.kind === "engine" && !installing && !engine.installError) return <LiveBrowser key={bot.id} bot={bot} signIn={signIn} page={page} />;
+  if (personalView || (engine?.kind === "engine" && !installing && !engine.installError)) return <LiveBrowser key={bot.id} bot={bot} signIn={signIn} page={page} personalView={personalView} onReady={onReady} />;
   return <div data-browser-setup className="mx-auto flex min-h-0 w-full max-w-[16rem] flex-1 flex-col items-center overflow-y-auto px-4 py-10 text-center">
     <AppWindow size={22} className="shrink-0 text-ink-tertiary" aria-hidden="true" />
     <div className="mt-3 text-[14px] font-medium text-ink">{engine?.kind === "engine" ? t("browser.panel.installIncomplete") : t("browser.panel.engineNotInstalled")}</div>

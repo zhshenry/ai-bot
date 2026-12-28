@@ -361,8 +361,13 @@ export function createBotMessageRoutes(deps: BotMessageRouteDeps): RouteHandler 
       if (pressKey) pressesInFlight.set(pressKey, sendId);
       const ownWindowSettled = ownWindowSend ? ownWindowSendStarting(threadId, sendId, text) : undefined;
       try {
+        const personalView = req.headers["x-ai-bot-personal-view"];
+        if (personalView !== undefined && (!ownWindowSend || typeof personalView !== "string" || !personalView)) {
+          throw new DirectSendRefused(409, { error: "请在连接 Chrome 的桌面对话中重新发起操作。" });
+        }
         const receipt = await acceptDirectSend({
           botId: bot.id, threadId, text, sendId, replyTo, sender, trigger, dataContext, ...(app ? { app } : {}),
+          ...(personalView ? { personalView } : {}),
           personPresent, admin: owners.admin(auth), ...(followUp ? { followUp } : {}),
           ...(mentions?.length && !press && !appSent ? { mentions } : {}),
         }, guardedStart);

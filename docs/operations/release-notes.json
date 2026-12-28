@@ -1,80 +1,427 @@
 {
-  "version": "0.4.0-rc.5",
-  "date": "2026-12-28",
-  "tag": "v0.4.0-rc.4",
-  "base": "82461b6f4f3e29a48aacccc3e19e65b640f10040",
+  "version": "0.4.0-rc.6",
+  "date": "2026-12-29",
+  "tag": "v0.4.0-rc.5",
+  "base": "ccb10e3884f828f659332c286edf215484086bfd",
   "stable": "v0.2.4",
   "handoffs": [
     {
-      "requirement": "REL025",
-      "scope": "Codex 桌面与 CLI 连接器独立字段适配、运行总览与会话快照",
-      "receiptSha256": "8b87c6de488414ffbef8b26aa587378d500aabdd5d51d742a46abeab38963b0f",
+      "requirement": "REL028",
+      "scope": "六种连接方式公共展示框架，Codex 桌面及 CLI 接入、连接管理和模型偏好。多人工作区中的共享预检、契约、语言及需求总表按整文件核对，其他需求的功能由各自交接。",
+      "receiptSha256": "f24a26a188a44fbabc797ea37df7f651b25facc217ff0a407f5a92397a509101",
       "files": [
-        "server/connector-packages/app-catalog.test.ts",
-        "server/codex-adapter.ts",
-        "server/codex-adapter.test.ts",
-        "server/connector-adapter.worker.ts",
-        "server/connector-packages/adapter.ts",
-        "server/connector-packages/store.ts",
-        "server/connector-packages/codex-isolation.test.ts",
-        "server/codex-conversations.ts",
-        "server/codex-conversations.test.ts",
-        "server/coding-overview.ts",
-        "server/coding-overview.test.ts",
-        "server/native-cli-apps.ts",
-        "server/native-cli-control.ts",
-        "server/connector-capabilities.ts",
-        "server/connector-capabilities.test.ts",
-        "server/drivers/pi-agent.ts",
+        "server/claude-accounts.ts",
+        "server/config.ts",
         "server/contracts.ts",
+        "server/harness/registry.ts",
+        "server/routes/instances.ts",
+        "server/routes/instances.test.ts",
+        "server/engine-entry.ts",
+        "server/engine-entry.test.ts",
+        "server/native-cli-apps.ts",
+        "server/native-cli-apps.test.ts",
+        "shared/native-cli.ts",
+        "src/components/AppConnectionDetail.tsx",
+        "src/components/ConnectionDetail.css",
+        "src/components/CodexConnectionDetail.tsx",
+        "src/components/CodexConnectionDetail.dom.test.ts",
+        "src/components/ConnectorPackage.tsx",
+        "src/components/NativeCliAppCard.tsx",
+        "src/components/NativeCliSettings.tsx",
+        "src/components/PluginsPanel.tsx",
+        "src/components/PluginsPanel.native.test.ts",
+        "server/connector-packages/codex-isolation.test.ts",
         "scripts/release/preflight.mjs",
-        "shared/codex-overview.ts",
-        "shared/wire-tool.ts",
-        "server/host/message-pages.ts",
-        "server/host/message-pages.test.ts",
-        "src/lib/activity-runs.ts",
-        "src/components/chat-bubble.ts",
-        "src/components/CodexOverviewCard.tsx",
-        "src/components/ChatView.connector-cards.dom.test.ts",
-        "src/components/ChatView.tsx",
-        "src/state/store.tsx",
-        "src/locales/en.json",
-        "src/locales/zh.json",
-        "src/locales/source-hashes.json",
-        "connector-sources/apps/codex/connectors/cli/adapter.js",
-        "connector-sources/apps/codex/connectors/cli/package.json",
-        "connector-sources/apps/codex/connectors/desktop/adapter.js",
-        "connector-sources/apps/codex/connectors/desktop/package.json",
-        "docs/requirements/README.md",
+        "docs/requirements/shared/rel028-app-capability-composition/proposal.md",
+        "docs/requirements/shared/rel028-app-capability-composition/tasks.md",
+        "docs/requirements/shared/rel028-app-capability-composition/design/connection-templates.md",
+        "docs/requirements/shared/rel028-app-capability-composition/evidence/connection-templates-dev.md",
         "docs/requirements/shared/README.md",
-        "docs/requirements/shared/rel025-native-agent-connection-parity/proposal.md",
-        "docs/requirements/shared/rel025-native-agent-connection-parity/spec.md",
-        "docs/requirements/shared/rel025-native-agent-connection-parity/tasks.md",
-        "docs/requirements/shared/rel025-native-agent-connection-parity/evidence/codex-rc5.md",
-        "server/native-cli-control.e2e.test.ts"
+        "docs/requirements/shared/rel028-app-capability-composition/prototype/connection-templates/index.html",
+        "docs/requirements/shared/rel028-app-capability-composition/prototype/connection-templates/experience.js",
+        "docs/requirements/shared/rel028-app-capability-composition/prototype/connection-templates/controls.css",
+        "docs/requirements/shared/rel028-app-capability-composition/prototype/connection-templates/controls.js",
+        "docs/requirements/shared/rel028-app-capability-composition/prototype/connection-templates/style.css",
+        "docs/requirements/shared/rel028-app-capability-composition/prototype/connection-templates/workbuddy.png",
+        "docs/requirements/shared/rel028-app-capability-composition/evidence/connection-templates-review.md",
+        "server/native-cli-environment.ts"
       ],
       "releaseNotes": {
         "items": [
           {
             "category": "体验优化",
-            "text": "查看 Codex 运行总览时，按来源展示已核实的任务和暂时无法确认的状态。实时信息取决于可访问的共享服务。"
+            "text": "在「应用」中打开 Codex，可分别查看桌面客户端和命令行工具的能力、连接状态，单独添加或管理连接。",
+            "highlight": true
+          },
+          {
+            "category": "新增功能",
+            "text": "可为新委派给 Codex 命令行工具的任务选择模型。已有会话和 Bot 的授权保持不变。"
+          }
+        ]
+      }
+    },
+    {
+      "requirement": "REL019",
+      "scope": "内置浏览器双引擎、切换失败恢复、账号核验与个人 Chrome 临时授权",
+      "receiptSha256": "79207455a722f726776d10031dddfb1959f78d88b709b818ff2636265409a583",
+      "files": [
+        "docs/requirements/shared/rel019-tool-approval-and-file-protection/proposal.md",
+        "docs/requirements/shared/rel019-tool-approval-and-file-protection/qa.md",
+        "docs/requirements/shared/rel019-tool-approval-and-file-protection/tasks.md",
+        "docs/requirements/shared/rel019-tool-approval-and-file-protection/windows-bundled-browser-plan.md",
+        "electron-builder.yml",
+        "electron/main.mjs",
+        "native/browser-launcher/Program.cs",
+        "scripts/after-pack.mjs",
+        "scripts/release/preflight.mjs",
+        "scripts/release/preflight.test.ts",
+        "server/browser-engine.test.ts",
+        "server/browser-engine.ts",
+        "server/browser-sites.ts",
+        "server/browser/account-check.e2e.test.ts",
+        "server/browser/account-check.test.ts",
+        "server/browser/account-check.ts",
+        "server/browser/backends.ts",
+        "server/browser/cdp/policy.ts",
+        "server/browser/cdp/testing/real-chrome.ts",
+        "server/browser/checklist.e2e.test.ts",
+        "server/browser/chrome/bundled.test.ts",
+        "server/browser/chrome/bundled.ts",
+        "server/browser/chrome/calibrate.ts",
+        "server/browser/chrome/flags.ts",
+        "server/browser/chrome/identity.ts",
+        "server/browser/chrome/launch.ts",
+        "server/browser/chrome/launcher.ts",
+        "server/browser/chrome/processes.ts",
+        "server/browser/chrome/profile.ts",
+        "server/browser/chrome/resolve.ts",
+        "server/browser/chrome/shell-profile.test.ts",
+        "server/browser/engines.test.ts",
+        "server/browser/engines.ts",
+        "server/browser/form-observation.ts",
+        "server/browser/form-workflow.test.ts",
+        "server/browser/form-workflow.ts",
+        "server/browser/pending-write.test.ts",
+        "server/browser/pending-write.ts",
+        "server/browser/service.ts",
+        "server/browser/temporary-chrome.e2e.test.ts",
+        "server/browser/temporary-chrome.test.ts",
+        "server/browser/temporary-chrome.ts",
+        "server/browser/testing/real-service.ts",
+        "server/connector-packages/managed-apps.ts",
+        "server/connector-packages/web.ts",
+        "server/direct-send.ts",
+        "server/host/browser-access.ts",
+        "server/host/browser-switch.ts",
+        "server/host/browser.test.ts",
+        "server/host/browser.ts",
+        "server/index.ts",
+        "server/routes/bot-messages.ts",
+        "server/routes/browser-viewers.test.ts",
+        "server/routes/browser-viewers.ts",
+        "server/routes/config-engine-effect.test.ts",
+        "server/routes/config.ts",
+        "src/components/bot-panel/browser-logins.tsx",
+        "src/components/browser/BrowserSession.dom.test.ts",
+        "src/components/browser/BrowserSession.tsx",
+        "src/components/BrowserPanel.tsx",
+        "src/components/BrowserSettingsRows.test.ts",
+        "src/components/BrowserSettingsRows.tsx",
+        "src/components/ComputerPanel.focus.test.ts",
+        "src/components/ComputerPanel.tsx",
+        "src/components/SignedInSites.test.ts",
+        "src/components/SignedInSites.tsx",
+        "src/state/personal-browser.ts",
+        "src/state/store.tsx"
+      ],
+      "releaseNotes": {
+        "items": [
+          {
+            "category": "新增功能",
+            "text": "在本机单聊中，可临时授权 Bot 使用个人 Chrome 已打开的网页。关闭浏览器面板或切换对话即可断开，例行任务不会继承这次授权。",
+            "highlight": true
+          },
+          {
+            "category": "体验优化",
+            "text": "Windows 内置浏览器的两种控制引擎都可使用随应用安装的 Chromium。切换前可查看受影响的 Bot，切换后需核对原账号。"
           },
           {
             "category": "问题修复",
-            "text": "修复 Codex 内部审核会话占满列表，导致普通项目会话难以找到的问题。"
+            "text": "展开已登录站点列表时，网页显示区域不再缩小。"
           }
         ]
+      }
+    },
+    {
+      "requirement": "REL019",
+      "scope": "单聊浏览器操作卡片与侧栏预览联动",
+      "receiptSha256": "7c2cf59dc47fc5e9387c670604c13e8b32f8730b07a5da14b5c38431f1cd49c7",
+      "files": [
+        "src/components/TranscriptActivityGroup.tsx",
+        "docs/requirements/shared/rel019-tool-approval-and-file-protection/proposal.md",
+        "docs/requirements/shared/rel019-tool-approval-and-file-protection/windows-bundled-browser-plan.md",
+        "docs/requirements/shared/rel019-tool-approval-and-file-protection/tasks.md",
+        "docs/requirements/shared/rel019-tool-approval-and-file-protection/qa.md",
+        "docs/requirements/shared/rel019-tool-approval-and-file-protection/prototype/browser-activity-card/index.html",
+        "docs/requirements/shared/rel019-tool-approval-and-file-protection/prototype/browser-activity-card/overview.png",
+        "docs/requirements/shared/rel019-tool-approval-and-file-protection/prototype/browser-activity-card/mobile.png",
+        "docs/requirements/shared/rel019-tool-approval-and-file-protection/prototype/browser-activity-card/side.png",
+        "scripts/release/preflight.mjs",
+        "scripts/release/preflight.test.ts",
+        "src/components/BrowserActivityCard.dom.test.ts",
+        "src/components/BrowserActivityCard.tsx",
+        "src/components/ChatView.screen.test.ts",
+        "src/components/ChatView.tsx",
+        "src/components/HandoffPreview.tsx",
+        "src/components/chat-bubble.ts",
+        "src/lib/activity-runs.ts",
+        "src/lib/activity-runs.test.ts"
+      ],
+      "releaseNotes": {
+        "items": [
+          {
+            "category": "体验优化",
+            "text": "单聊中连续的浏览器操作会合并成一张卡片。可展开预览或打开侧栏，提交结果不明时会提醒你先核对。"
+          }
+        ]
+      }
+    },
+    {
+      "requirement": "REL025",
+      "scope": "聊天中按应用和项目展示只读运行概览，区分活动、超时和历史会话",
+      "receiptSha256": "f1b7bb58cceee15e97bdc439da9ee07fbee4ff977a473b078abf1a8d4ae77ea4",
+      "files": [
+        "shared/codex-overview.ts",
+        "src/components/CodexOverviewCard.tsx",
+        "src/components/ChatView.connector-cards.dom.test.ts",
+        "server/host/message-pages.test.ts",
+        "docs/requirements/shared/rel025-native-agent-connection-parity/proposal.md",
+        "docs/requirements/shared/rel025-native-agent-connection-parity/tasks.md"
+      ],
+      "releaseNotes": {
+        "items": [
+          {
+            "category": "体验优化",
+            "text": "在聊天中查看应用运行概览时，可按项目展开或收起会话。待审批任务排在前面，查询超时会提示状态未核实。"
+          }
+        ]
+      }
+    },
+    {
+      "requirement": "REL029",
+      "scope": "RC2 冻结后智能 UI 分流、授权数据和金额、图表交互与旧卡片兼容、真实工具目录评测及准入记录。",
+      "receiptSha256": "f390eef8be55e042ec206570eef054d69b17a930e8a039bc59a359cc65377a87",
+      "files": [
+        "docs/requirements/shared/rel029-intelligent-ui/beta.md",
+        "docs/requirements/shared/rel029-intelligent-ui/proposal.md",
+        "docs/requirements/shared/rel029-intelligent-ui/tasks.md",
+        "scripts/release/preflight.mjs",
+        "scripts/release/preflight.test.ts",
+        "server/agents-bridge.e2e.test.ts",
+        "server/bot-box/env.ts",
+        "server/drivers/agents-app-tools.ts",
+        "server/drivers/agents-bridge.test.ts",
+        "server/drivers/agents-catalog-profile.ts",
+        "server/drivers/agents-catalog.ts",
+        "server/drivers/agents-chat-card-tools.ts",
+        "server/drivers/agents-mcp-env.ts",
+        "server/drivers/agents-widget-tools.ts",
+        "server/harness/public-reply.ts",
+        "server/index.ts",
+        "server/intelligent-ui/binding.test.ts",
+        "server/intelligent-ui/binding.ts",
+        "server/intelligent-ui/compile.test.ts",
+        "server/intelligent-ui/compile.ts",
+        "server/intelligent-ui/reply.test.ts",
+        "server/intelligent-ui/reply.ts",
+        "server/system-prompt.ts",
+        "shared/intelligent-ui.ts",
+        "src/components/ChatView.tsx",
+        "src/components/RichMessageRow.tsx",
+        "src/components/widget/WidgetMessage.tsx",
+        "src/intelligent-ui/ContinueDraft.tsx",
+        "src/intelligent-ui/card.css",
+        "src/intelligent-ui/card.tsx",
+        "src/intelligent-ui/runtime.test.ts",
+        "src/intelligent-ui/validate.ts",
+        "src/intelligent-ui/visuals.tsx",
+        "src/state/live-reply.test.ts",
+        "src/state/live-reply.ts",
+        "docs/requirements/shared/rel029-intelligent-ui/design/card-routing.md",
+        "docs/requirements/shared/rel029-intelligent-ui/evidence/deepseek-direct-20261227.json",
+        "docs/requirements/shared/rel029-intelligent-ui/evidence/rc-deepseek-20261227.md",
+        "docs/requirements/shared/rel029-intelligent-ui/evidence/routing-20261228.json",
+        "docs/requirements/shared/rel029-intelligent-ui/evidence/routing-20261228.md",
+        "docs/requirements/shared/rel029-intelligent-ui/evidence/rollout-20261228.md",
+        "docs/requirements/shared/rel029-intelligent-ui/prototype/decisions-chart/README.md",
+        "docs/requirements/shared/rel029-intelligent-ui/prototype/decisions-chart/index.html",
+        "docs/requirements/shared/rel029-intelligent-ui/prototype/decisions-chart/verify.mjs",
+        "src/intelligent-ui/InlinePlot.tsx",
+        "src/intelligent-ui/card.dom.test.ts",
+        "src/intelligent-ui/legacy-chart.test.ts",
+        "src/intelligent-ui/legacy-chart.ts",
+        "src/intelligent-ui/plot.css",
+        "src/intelligent-ui/visuals.dom.test.ts",
+        "tests/evals/intelligent-ui/routing-cases.ts",
+        "tests/evals/intelligent-ui/routing-fixture.ts",
+        "tests/evals/intelligent-ui/routing-score.test.ts",
+        "tests/evals/intelligent-ui/routing-score.ts",
+        "tests/evals/intelligent-ui/routing.ts"
+      ],
+      "releaseNotes": {
+        "items": [
+          {
+            "category": "体验优化",
+            "text": "开启智能 UI 后，单聊试算和筛选更贴合问题。可在图表上查看数值、选择项目或放大查看。",
+            "highlight": true
+          },
+          {
+            "category": "问题修复",
+            "text": "减少同一回答中重复显示的卡片，修正授权数据表试算中的金额精度问题。"
+          }
+        ]
+      }
+    },
+    {
+      "requirement": "REL012",
+      "scope": "本机例行任务修改后刷新授权，触发与重试时核实历史记录，按当前任务选择仅运行一次或总是允许",
+      "receiptSha256": "bf170e0145c3ffc2c087c6dff37120142f7e6be27d7ac5d636510fe724b25f35",
+      "files": [
+        "server/index.ts",
+        "server/routine-requests.ts",
+        "server/routine-change.ts",
+        "server/routine-upgrade.ts",
+        "server/routine-authorization.e2e.test.ts",
+        "server/routine-requests.test.ts",
+        "server/testing/restartable-server.ts",
+        "scripts/release/preflight.mjs",
+        "scripts/release/preflight.test.ts",
+        "docs/requirements/shared/rel012-routine-scheduling-alignment/proposal.md",
+        "docs/requirements/shared/rel012-routine-scheduling-alignment/qa.md",
+        "server/drivers/agents-call-triggers.ts",
+        "server/drivers/agents-catalog.ts",
+        "server/drivers/agents-proxy.test.ts",
+        "server/drivers/agents-catalog-goldens/full.tools-list.json",
+        "server/drivers/agents-catalog-goldens/profiles.json",
+        "server/routes/routine-state.ts",
+        "server/routine-input.ts",
+        "server/routine-upgrade.test.ts",
+        "server/routines.ts",
+        "server/trigger-tools.ts",
+        "server/trigger-tools.test.ts",
+        "shared/routines.ts",
+        "src/components/ChatView.tsx",
+        "src/components/routines/RoutineAuthorization.dom.test.ts",
+        "src/components/routines/RoutineAuthorization.tsx",
+        "src/components/routines/RoutineAuthorizationCards.tsx",
+        "src/components/routines/RoutineFailureActions.tsx",
+        "src/components/routines/RoutineUpgradeNotice.tsx",
+        "src/state/store.tsx"
+      ],
+      "releaseNotes": {
+        "items": [
+          {
+            "category": "重要调整",
+            "text": "已授权的例行任务在聊天中确认修改后会同步更新授权。运行前也会核对旧任务的审批记录。",
+            "impact": "若无法核实原授权，可在任务卡上选择「仅运行一次」或「总是允许」。敏感操作仍会单独审核。"
+          }
+        ]
+      }
+    },
+    {
+      "requirement": "REL002",
+      "scope": "去掉个人菜单中「更新亮点」入口右侧的版本号，保留入口及弹窗版本切换。",
+      "receiptSha256": "9678825e588e87e938545526b6ce6c1e8b45b8a57c9be8c80af9c3dd238ac6ba",
+      "files": [
+        "src/components/SidebarProfileMenu.tsx",
+        "src/components/SidebarProfileMenu.test.ts",
+        "docs/requirements/shared/rel002-release-and-issue-workflow/proposal.md"
+      ],
+      "releaseNotes": {
+        "items": [
+          {
+            "category": "体验优化",
+            "text": "去掉个人菜单中「更新亮点」右侧的版本号。"
+          }
+        ]
+      }
+    },
+    {
+      "requirement": "REL021",
+      "scope": "Pi 连续调用工具时的工作便笺识别和流式、历史、日志验证",
+      "receiptSha256": "823566b744faa19b91c160534f3cb8cd2fdba3099cbea8b8f1d51f5251ff13b1",
+      "files": [
+        "server/drivers/pi-visible-reply.ts",
+        "server/drivers/pi-visible-reply.test.ts",
+        "server/pi-empty-reply.e2e.test.ts",
+        "docs/requirements/shared/rel021-model-context-budget/proposal.md",
+        "docs/requirements/shared/rel021-model-context-budget/qa.md"
+      ],
+      "releaseNotes": {
+        "items": [
+          {
+            "category": "问题修复",
+            "text": "减少 Bot 连续使用工具时在对话和工作日志中留下的重复便笺，保留有用进度和最终答复。"
+          }
+        ]
+      }
+    },
+    {
+      "requirement": "REL022",
+      "scope": "WeLink 消息按时间翻页、批量查询和增量巡检，保留旧包单会话查询",
+      "receiptSha256": "4bc1638d7e24423b4da2e3d4d9e9547e8effcb24d5b16d2d9afe4dabe1ff72ff",
+      "files": [
+        "server/drivers/welink-scan.ts",
+        "server/drivers/welink-scan.test.ts",
+        "server/drivers/welink-read-budget.ts",
+        "server/drivers/chat-mcp-tools.ts",
+        "server/native-office/welink-messages.ts",
+        "server/native-office/welink-messages.test.ts",
+        "server/native-office/welink-messages.e2e.test.ts",
+        "server/native-office/tools.ts",
+        "server/routine-state.ts",
+        "server/contracts.ts",
+        "server/index.ts",
+        "scripts/release/preflight.mjs",
+        "scripts/release/preflight.test.ts",
+        "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/proposal.md",
+        "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/tasks.md",
+        "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/qa.md",
+        "server/native-office-mcp.ts",
+        "server/native-office/enterprise.ts",
+        "server/native-office/welink-query-policy.ts",
+        "server/testing/welink-query.ts"
+      ],
+      "releaseNotes": {
+        "items": [
+          {
+            "category": "新增功能",
+            "text": "配合企业版 WeLink CLI 1.1.0 连接器，可一次查询多个会话、按时间范围翻页。例行巡检会记住已读到的位置，减少重复消息。"
+          }
+        ]
+      }
+    },
+    {
+      "requirement": "REL002",
+      "scope": "本批共享语言资源与需求总表",
+      "receiptSha256": "8d88c41bb892972d5c11d8cff996f1ee7a5e71fcd2a0ed9c75b932237675e3e7",
+      "files": [
+        "src/locales/zh.json",
+        "src/locales/en.json",
+        "src/locales/source-hashes.json",
+        "docs/requirements/README.md"
+      ],
+      "releaseNotes": {
+        "internalReason": "汇总共享文件，功能说明保留在各需求交接。"
       }
     }
   ],
   "previous": [
-    "应用连接按来源和权限管理，编程助手可将后台任务与原生会话关联。",
+    "可以按来源和权限管理应用连接，编程助手的后台任务可关联原生会话。",
+    "可查看 Codex 主任务和子会话，无法向共享服务确认的运行状态会单独标明。",
     "邮件发送后可查看服务器接受和拒收的人数，员工助手任务卡会按核实结果更新。"
   ],
-  "excludedRequirements": {
-    "REL002": "上一 RC 的发行与安装证据归档，仅更新文档",
-    "REL022": "上一 RC 的应用验收记录收尾，仅更新文档"
-  },
-  "cumulativeSha256": "e75c01c90ed41d05b611520469cfa6864028ed830206fa505bcab6188ac19af9",
-  "reviewed": "dfb3a388f180922b301778b86d72db146cc981f00e9d8738c56b89740c81528f"
+  "excludedRequirements": {},
+  "cumulativeSha256": "98cddff11f42e6e7c4f87480486a89ea9dc3798426a2dabaa5b44e1ac240a4d4",
+  "reviewed": "985777c07221dab9c44fd57c282e2792307c7ce15b6a5b16ab172111751bf1d9"
 }

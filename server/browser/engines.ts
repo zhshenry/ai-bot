@@ -70,8 +70,11 @@ export interface ChromeEngineOptions {
 }
 
 /** Each start of a profile's browser picks again, so turning the pane on or off takes effect at the next start. */
-export function backendFor(local: Backend, pane: ChromeEngineOptions["pane"]): Backend {
-  return pane && pane.wanted() && pane.backend.available ? pane.backend : local;
+export function backendFor(local: Backend, pane: ChromeEngineOptions["pane"], requirePane = false): Backend {
+  if (!pane?.wanted()) return local;
+  if (pane.backend.available) return pane.backend;
+  if (requirePane) throw new Error("请恢复 AI Bot 桌面窗口后重试，当前登录环境暂时不可用。");
+  return local;
 }
 
 /** The new engine: one Chrome launcher (no agent-browser wrapper), the browser service, its live views and its sweep. */
@@ -85,6 +88,7 @@ export class ChromeEngine {
   readonly #targets = new Map<string, string>();
   readonly #registry: ProcessRegistry;
   readonly #options: ChromeEngineOptions;
+  readonly #requirePane: boolean;
   #timer: ReturnType<typeof setInterval> | null = null;
   #inUse = false;
   #cleared = false;
@@ -113,7 +117,7 @@ export class ChromeEngine {
       platform,
       binary: async () => {
         const binary = await this.launcher.binary();
-        return { path: binary.path, identity: { ...binary.identity, product: binary.product } };
+        return { path: binary.path, bundledShell: binary.source === "bundled", identity: { ...binary.identity, product: binary.product } };
       },
       screen: () => (screen ??= displayScreen(options.host, { platform, env })),
       locale,
@@ -130,11 +134,12 @@ export class ChromeEngine {
       },
       ...(options.log ? { log: options.log } : {}),
     });
-    options.pane?.backend.fallBackTo(backend);
+    this.#requirePane = platform === "win32" && process.arch === "x64" && !!env.AI_BOT_RESOURCES_PATH;
+    if (!this.#requirePane) options.pane?.backend.fallBackTo(backend);
     const maxRunning = Number(env.AI_BOT_BROWSER_MAX_RUNNING) || MAX_RUNNING[options.host];
     this.service = new BrowserService({
       dataDir: options.dataDir,
-      backend: () => backendFor(backend, options.pane),
+      backend: () => backendFor(backend, options.pane, this.#requirePane),
       maxRunning,
       idleMs: options.idleMs,
       held: options.held,
@@ -160,7 +165,10 @@ export class ChromeEngine {
   /** Where a profile's browser takes an imported sign-in: its pane partition, or its launched Chrome (started for it). */
   cookieSink(target: BrowserTarget): CookieSink {
     const pane = this.#options.pane;
-    if (pane && pane.wanted() && pane.backend.available) return pane.backend.cookieSink(target.key);
+    if (pane?.wanted()) {
+      if (pane.backend.available) return pane.backend.cookieSink(target.key);
+      if (this.#requirePane) throw new Error("请恢复 AI Bot 桌面窗口后再导入登录信息。");
+    }
     return cdpSink(async (method, params) => (await this.service.running(this.service.profile(target))).browser.connection.root.send(method, params));
   }
 
@@ -246,6 +254,7 @@ export class ChromeEngine {
 }
 
 export interface RuntimeRouterOptions {
+  writeDir?: string;
   /** What a tool call is told instead of reaching either engine, or null to run it. */
   refusal?(session: string, spec: BrowserSpawnSpec, params: unknown): string | null;
   /** Asked next, before an opt-in engine's tool call that may open the session's browser: what it is told while the server
@@ -273,7 +282,19 @@ class ClaimRefused extends Error {}
 
 /** BrowserRuntime's API, each call going to the engine its session runs on. */
 export class RuntimeRouter {
-  readonly #forms = new FormWorkflow((session,ref) => browserSteps.refs(session).get(ref));
+  readonly #forms: FormWorkflow;
+  #personal?: { session: string; forms: FormWorkflow };
+  attachPersonalChrome(session: string): void {
+    if (this.#personal?.session === session) return;
+    this.#personal = { session, forms: this.#forms.personalLease(() => this.#personal?.session === session) };
+  }
+  detachPersonalChrome(session: string): void {
+    if (this.#personal?.session === session) this.#personal = undefined;
+  }
+  hasPendingFormWork(): boolean {
+    // A revoked lease can never acknowledge its own writes. Its durable locks still block duplicate submissions.
+    return this.#forms.hasPendingWork(!this.#personal) || !!this.#personal?.forms.hasPendingWork();
+  }
   readonly #recovery = new FormRecovery();
   readonly #old: BrowserRuntime;
   readonly #chrome: ChromeEngine;
@@ -285,6 +306,7 @@ export class RuntimeRouter {
   readonly #log: BrowserInputLog;
 
   constructor(old: BrowserRuntime, chrome: ChromeEngine, options: RuntimeRouterOptions = {}) {
+    this.#forms = new FormWorkflow((session,ref) => browserSteps.refs(session).get(ref), options.writeDir);
     this.#log = options.inputLog ?? browserInputLog;
     this.#old = old;
     this.#chrome = chrome;
@@ -324,7 +346,12 @@ export class RuntimeRouter {
     let result: unknown;
     try {
       const rpc = (request: unknown) => target ? this.#chrome.service.agentRpc(target, method, request, dispatch) : this.#old.agentRpc(session, spec, method, request, dispatch, ctx);
-      const call = () => this.#forms.call(session, Boolean(target), params, rpc);
+      let forms = this.#forms;
+      if (session.startsWith("personal-guest-") && attachesToChrome(spec.env)) {
+        if (this.#personal?.session !== session) return refuse("临时 Chrome 连接已变化。");
+        forms = this.#personal.forms;
+      }
+      const call = () => forms.call(session, Boolean(target), params, rpc);
       result = method === "tools/list" ? formTools(await rpc(params))
         : ctx && typeof request?.name === "string" ? await this.#recovery.run(session,ctx,request.name,request.arguments,call) : await call();
       if (method === "tools/list" && !attachesToChrome(spec.env)) result = withBatchTool(result);

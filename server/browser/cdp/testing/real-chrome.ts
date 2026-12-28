@@ -110,6 +110,7 @@ export async function startChrome(label: string, { launch = {}, browser: browser
   const dir = mkdtempSync(join(testRoot(), "aibot-cdp-"));
   const chrome = await launchChrome({
     executablePath: CHROME,
+    bundledShell: process.env.AI_BOT_TEST_BUNDLED_SHELL === "1",
     userDataDir: join(dir, "profile"),
     mode: "headless",
     host: HOST,

@@ -436,6 +436,8 @@ describe("which backend a profile's browser starts on", () => {
     expect(backendFor(local, undefined)).toBe(local);
     expect(backendFor(local, { backend: pane(true), wanted: () => false })).toBe(local);
     expect(backendFor(local, { backend: pane(false), wanted: () => true })).toBe(local);
+    expect(() => backendFor(local, { backend: pane(false), wanted: () => true }, true)).toThrow("桌面窗口");
+    expect(backendFor(local, { backend: pane(false), wanted: () => false }, true)).toBe(local);
     const shown = pane(true);
     expect(backendFor(local, { backend: shown, wanted: () => true })).toBe(shown);
   });

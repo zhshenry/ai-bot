@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 /** Every Chrome-related file AI Bot keeps lives under `<data dir>/browser`. */
@@ -138,6 +138,46 @@ export function ensureProfile(dataDir: string, key: string, { acceptLanguages = 
   mergePreferences(dir, profilePreferences(acceptLanguages));
   writeProfileRecord(dir, record);
   return { dir, record, created: true };
+}
+
+export function checkShellProfile(dir: string, key: string, version: string, legacy = false): boolean {
+  const refuse = () => { throw new Error("原浏览器登录目录版本或归属无法确认。请保留原目录并选择兼容配置。"); };
+  const marker = join(dir, "aibot-shell-version.json");
+  if (existsSync(dir)) {
+    if (!lstatSync(dir).isDirectory()) refuse();
+    for (const name of ["Default", "Local State", "Last Version", RECORD_FILE, "aibot-shell-version.json"]) {
+      const entry = join(dir, name);
+      if (existsSync(entry) && lstatSync(entry).isSymbolicLink()) return refuse();
+    }
+    const record = readProfileRecord(dir);
+    if (legacy && existsSync(join(dir, RECORD_FILE))) return refuse();
+    const prior = readJson(marker) as { key?: string; version?: string } | null;
+    const versions: unknown[] = [];
+    if (existsSync(marker)) {
+      if (prior?.key !== key) refuse();
+      versions.push(prior?.version);
+    }
+    if (!legacy && existsSync(join(dir, RECORD_FILE))) {
+      if (!record || record.key !== key || record.backend !== "local") return refuse();
+      if (record.chromeVersion || !prior) versions.push(record.chromeVersion);
+    }
+    if (!prior && !record && readdirSync(dir).length) return refuse();
+    const last = join(dir, "Last Version");
+    if (existsSync(last)) versions.push(readFileSync(last, "utf8").trim());
+    if (!versions.length && readdirSync(dir).length) refuse();
+    for (const value of versions) {
+      if (typeof value !== "string" || !/^\d+\.\d+\.\d+\.\d+$/.test(value)) return refuse();
+      if (compareVersions(value, version) > 0) throw new Error(`登录目录由更高版本的浏览器 ${value} 写入，不能用 ${version} 打开。请使用兼容配置。`);
+    }
+    if (prior?.version === version) return false;
+  }
+  return true;
+}
+
+export function reserveShellProfile(dir: string, key: string, version: string, legacy = false): void {
+  if (!checkShellProfile(dir, key, version, legacy)) return;
+  // A process may write to the directory before it answers the DevTools handshake.
+  writeAtomic(join(dir, "aibot-shell-version.json"), JSON.stringify({ key, version }));
 }
 
 export function compareVersions(a: string, b: string): number {

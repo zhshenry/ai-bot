@@ -5,9 +5,14 @@ import type { Routine, RoutineRun } from "./routines.ts";
 const MAX_STATE = 32_768, MAX_LOG = 131_072, MAX_ENTRIES = 500;
 const object = z.record(z.string(), z.unknown());
 const row = z.object({ key: z.string().trim().min(1).max(160), data: object });
+const welinkHeads = z.record(z.string().regex(/^[a-f0-9]{64}$/), z.array(z.object({
+  id: z.string().regex(/^\d+$/).max(128), version: z.string().min(1).max(128),
+})).max(3));
+export type WelinkHeads = z.infer<typeof welinkHeads>;
 const snapshot = z.object({
   routineId: z.string(), botId: z.string(), revision: z.string(), updatedAt: z.number(),
   state: object, log: z.array(row).max(MAX_ENTRIES),
+  welink: welinkHeads.optional(),
 });
 export type RoutineSnapshot = z.infer<typeof snapshot>;
 type Draft = { base: string | null; value: RoutineSnapshot; dirty: boolean; invalid?: boolean };
@@ -79,6 +84,24 @@ export class RoutineStates {
     this.replace(routine.id, { routineId: routine.id, botId: routine.botId, revision: randomUUID(), updatedAt: Date.now(), state, log });
   }
 
+  welinkProgress(run: RoutineRun) {
+    return {
+      read: () => {
+        this.call(run, "routine_state_read", {});
+        return this.drafts.get(run.id)!.value.welink ?? {};
+      },
+      stage: (updates: WelinkHeads) => {
+        const draft = this.drafts.get(run.id);
+        if (!draft || draft.invalid) return false;
+        const merged = { ...draft.value.welink, ...updates };
+        if (bytes(merged) > MAX_STATE || !welinkHeads.safeParse(merged).success) return false;
+        draft.value.welink = merged;
+        draft.dirty = true;
+        return true;
+      },
+    };
+  }
+
   call(run: RoutineRun, tool: string, args: unknown) {
     const saved = this.get({ id: run.routineId, botId: run.botId });
     let draft = this.drafts.get(run.id);
@@ -88,6 +111,7 @@ export class RoutineStates {
         draft = { base: saved?.revision ?? null, dirty: false, value: {
           routineId: run.routineId, botId: run.botId, revision: randomUUID(), updatedAt: 0,
           state: saved?.state ?? {}, log: [...(saved?.log ?? [])],
+          ...(saved?.welink && { welink: saved.welink }),
         } };
         this.drafts.set(run.id, draft);
       }

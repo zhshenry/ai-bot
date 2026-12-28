@@ -9,7 +9,7 @@ import type { HostedCardsProps } from "./McpServersPanel";
 const fixture = vi.hoisted(() => ({
   state: { pluginsSurface: "apps", bots: [], instances: [] as InstanceInfo[], config: null },
   admin: true, weixin: false, discovery: false, reads: [] as string[],
-  packages: {} as Record<string, unknown>, packageCalls: [] as string[],
+  newPermissions: false, packages: {} as Record<string, unknown>, packageCalls: [] as string[],
   dynamic: [] as unknown[], workbuddy: false,
   sessions: [] as { path: string; body?: Record<string, unknown> }[], bound: false,
   connected: {} as Record<string, boolean>, email: false, x: false, postiz: false,
@@ -34,9 +34,10 @@ vi.mock("@/state/api", () => ({ api: vi.fn(async (path: string, init?: RequestIn
   if (path.startsWith("/api/connector-packages/")) {
     const id = path.split("/")[3];
     if (init?.body) {
-      const { action } = JSON.parse(String(init.body));
+      const { action, expectedVersion } = JSON.parse(String(init.body));
+      if (action === "prepare" && id === "codex-desktop") expect(expectedVersion).toBe("1.1.0");
       fixture.packageCalls.push(id + ":" + action);
-      if (action === "prepare") return { token: "mock", source: "Fixture", version: "1.2.3", permissions: [], addedPermissions: [], dependencies: [], changes: "", bytes: 100 };
+      if (action === "prepare") return { token: "mock", source: "Fixture", version: "1.2.3", permissions: [], addedPermissions: fixture.newPermissions ? ["read"] : [], dependencies: [], changes: "", bytes: 100 };
       if (action === "install") return { configured: true, installed: { version: "1.2.3", enabled: true, revoked: false } };
     }
     return fixture.packages[id] ?? { configured: true };
@@ -109,7 +110,7 @@ beforeEach(() => {
   fixture.state = { pluginsSurface: "apps", bots: [], instances: [], config: null };
   fixture.connected = Object.fromEntries(HOSTED_MCP_APPS.map(app => [app.id, false])); fixture.email = false; fixture.x = false; fixture.postiz = false; fixture.refresh = [];
   fixture.admin = true; fixture.weixin = false; fixture.reads = []; fixture.discovery = false;
-  fixture.packages = {}; fixture.packageCalls = []; fixture.dynamic = []; fixture.workbuddy = false;
+  fixture.newPermissions = false; fixture.packages = {}; fixture.packageCalls = []; fixture.dynamic = []; fixture.workbuddy = false;
   fixture.sessions = []; fixture.bound = false;
   fixture.office = { welink: false, weclaw: false, tmeet: false };
   fixture.dispatch.mockClear(); vi.mocked(api).mockClear();
@@ -498,24 +499,26 @@ it("counts updates once per visible product and updates only the selected connec
   expect(host.querySelectorAll("[data-hosted-app]")).toHaveLength(0);
   await click('[data-app-tile="cli-codex"]');
   expect(host.querySelector("select[data-product-source]")).toBeNull();
-  expect([...host.querySelectorAll('[data-app-detail-section="status"] [data-connector-note]')].map(el => el.textContent))
-    .toEqual([t("package.versionNote", { version: "1.0.1" }) + " → v1.2.3", t("package.versionNote", { version: "1.1.0" }) + " → v1.2.3"]);
+  await click("[data-connector-manager]");
+  expect([...host.querySelectorAll('.cd-menu [data-connector-note]')].map(el => el.textContent))
+    .toEqual([t("package.versionNote", { version: "1.1.0" }) + " → v1.2.3", t("package.versionNote", { version: "1.0.1" }) + " → v1.2.3"]);
   const desktopUpdate = '[data-connection-id="codex-desktop"] [data-package-update]';
   expect(host.querySelectorAll("[data-package-update]")).toHaveLength(2);
   expect(fixture.packageCalls).toEqual([]);
+  fixture.newPermissions = true;
   await click(desktopUpdate);
   expect(fixture.packageCalls).toEqual(["codex-desktop:prepare"]);
   await act(async () => { document.querySelector<HTMLButtonElement>('[aria-labelledby="connector-download-title"] button')!.click(); });
   expect(fixture.packageCalls).toEqual(["codex-desktop:prepare", "codex-desktop:cancel"]);
+  fixture.newPermissions = false;
+  await click("[data-connector-manager]");
   await click(desktopUpdate);
-  await act(async () => {
-    const dialog = document.querySelector('[aria-labelledby="connector-download-title"]')!;
-    dialog.querySelectorAll<HTMLButtonElement>("button")[2].click();
-  });
+  expect(document.querySelector("#connector-download-title")).toBeNull();
   expect(fixture.packageCalls.slice(-2)).toEqual(["codex-desktop:prepare", "codex-desktop:install"]);
+  if (!host.querySelector(".cd-menu")) await click("[data-connector-manager]");
   expect(host.querySelector(desktopUpdate)).toBeNull();
-  expect(way("codex-desktop").querySelector("[data-connector-note]")?.textContent).toBe(t("package.versionNote", { version: "1.2.3" }));
-  expect(way("codex").querySelector("[data-package-update]")).not.toBeNull();
+  expect(host.querySelector('[data-connection-id="codex-desktop"] [data-connector-note]')?.textContent).toBe(t("package.versionNote", { version: "1.2.3" }));
+  expect(host.querySelector('[data-connection-id="codex"] [data-package-update]')).not.toBeNull();
   await click("[data-apps-back]");
   expect(host.querySelector(filter)?.getAttribute("aria-pressed")).toBe("true");
   expect(host.querySelector("input")!.value).toBe("Codex");
@@ -694,9 +697,9 @@ it.each(["codex", "codex-desktop"])("opens %s from highlights without starting a
     snapshot: { state: "available", version: "0.173.0" }, nativeConfig: { directory: "C:/fixture/.codex", directoryExists: true, state: "detected" },
     models: { default: CLI_DEFAULT_MODEL, options: [{ id: CLI_DEFAULT_MODEL, label: "Follow CLI" }] } } as InstanceInfo];
   await draw();
-  expect(host.querySelector('[data-app-detail="native"] [data-native-cli-setup="codex"]')).not.toBeNull();
+  expect(host.querySelector("[data-native-cli-setup]")?.getAttribute("data-native-cli-setup")).toBe(pluginsDetail);
   expect(host.querySelector("#plugins-title")?.textContent).toBe("Codex");
-  expect(host.querySelectorAll('[data-app-detail-section="status"] [data-connection-block]')).toHaveLength(2);
+  expect(host.querySelectorAll('.cd-tabs [role="tab"]')).toHaveLength(2);
   expect(api).not.toHaveBeenCalled();
   await click("[data-apps-back]");
   expect(host.querySelector<HTMLElement>("[data-apps-list]")!.hidden).toBe(false);
@@ -717,13 +720,13 @@ it("keeps the catalog compact and opens native setup in a separate page without 
   expect(host.querySelector<HTMLElement>("[data-apps-list]")!.hidden).toBe(true);
   const detail = host.querySelector('[data-app-detail="native"]')!;
   expect(detail.textContent).toContain("0.173.0");
-  expect(detail.querySelector('[data-native-cli-setup="codex"]')).not.toBeNull();
+  expect(detail.querySelector('[data-native-cli-setup="codex-desktop"]')).not.toBeNull();
   const capabilities = detail.querySelector('[data-app-detail-section="capabilities"]')!;
-  expect([...capabilities.querySelectorAll("[data-native-cli-capabilities]")].map(line => line.querySelectorAll("[data-capability-name]").length)).toEqual([1]);
-  expect(capabilities.querySelector("[data-native-cli-capabilities]")?.textContent).toContain(t("appDetails.tasks"));
-  expect([...detail.querySelectorAll("[data-app-detail-section] > h4")].map(heading => heading.textContent)).toEqual([t("apps.detail.capabilities"), t("apps.detail.status"), t("apps.detail.tips")]);
-  for (const part of t("nativeCli.details.capability.codex").split(" · ")) expect(capabilities.textContent).toContain(part);
-  await click('[data-app-detail-section="tips"] button');
+  expect(capabilities.querySelectorAll(".cd-capability .cd-state")).toHaveLength(3);
+  expect(detail.querySelector("[data-native-cli-capabilities]")?.textContent).toContain(t("appDetails.tasks"));
+  expect(detail.querySelector(".cd-settings summary")?.textContent).toBe(t("connectionDetail.settings"));
+  expect(detail.querySelector(".cd-setting [title='C:/fixture/.codex']")?.closest("button")).toBeNull();
+  for (const part of t("nativeCli.details.capability.codex").split(" · ")) expect(detail.textContent).toContain(part);
   expect(detail.querySelector('[data-app-detail-section="tips"]')!.textContent).toContain(t("nativeCli.details.desktopConnection"));
   expect(host.querySelector("[data-apps-back]")).toBe(document.activeElement);
   expect(api).not.toHaveBeenCalled();
@@ -760,7 +763,7 @@ it.each(["en", "zh"])("describes live and background controls on the CLI pages i
       const detail = host.querySelector("[data-app-detail]")!;
       expect(detail.textContent).toContain(t(capability));
       expect(detail.textContent).toContain(t(limit));
-      await click('[data-app-detail-section="tips"] button');
+      await click(app === "codex" ? ".cd-tabs button:first-child" : '[data-app-detail-section="tips"] button');
       expect(detail.textContent).toContain(t("nativeCli.details.desktopConnection"));
       await click("[data-apps-back]");
     }
@@ -769,14 +772,17 @@ it.each(["en", "zh"])("describes live and background controls on the CLI pages i
 
 it("keeps native connection errors in the detail page and sends mutations only from its action", async () => {
   fixture.state.instances = [{ instanceId: "codex-desktop", driverKind: "codex", displayName: "Codex Desktop", cliConnected: false,
-    snapshot: { state: "available", version: "0.173.0" }, nativeConfig: { directory: "C:/fixture/.codex", directoryExists: true, state: "detected" },
+    snapshot: { state: "available", version: "0.173.0", authenticated: true }, nativeConfig: { directory: "C:/fixture/.codex", directoryExists: true, state: "detected" },
     models: { default: CLI_DEFAULT_MODEL, options: [] } } as InstanceInfo];
   vi.mocked(api).mockRejectedValueOnce(new Error("Synthetic connection refused"));
   await draw(); await click('[data-app-tile="cli-codex"]');
   expect(api).not.toHaveBeenCalled();
+  await click("[data-connector-manager]");
   await click('[data-app-detail] [data-connection-id="codex-desktop"] [data-cli-connect]');
-  expect(api).toHaveBeenCalledExactlyOnceWith("/api/instances/codex-desktop", { method: "PATCH", body: JSON.stringify({ cliConnected: true }) });
-  expect(host.querySelector('[data-app-detail] [role="alert"]')!.textContent).toBe("Synthetic connection refused");
+  expect(api).not.toHaveBeenCalled();
+  await act(async () => document.querySelector<HTMLButtonElement>('[role="dialog"] footer .ui-button-primary')!.click());
+  expect(api).toHaveBeenCalledExactlyOnceWith("/api/instances/codex-desktop", { method: "PATCH", body: JSON.stringify({ cliConnected: true }), signal: expect.any(AbortSignal) });
+  expect(document.querySelector('[role="dialog"] [role="alert"]')!.textContent).toBe("Synthetic connection refused");
   expect(host.querySelector("[data-apps-back]")).not.toBeNull();
 });
 

@@ -7,10 +7,10 @@ import type { Identity } from "./cdp/identity.ts";
 import { webSocketTransport } from "./cdp/transport.ts";
 import { fitPage, pageLimit, type BrowserMode, type HostKind, type ScreenSpec } from "./chrome/flags.ts";
 import { ChromeLaunchError, launchChrome, type ChromeProcess, type LaunchOptions } from "./chrome/launch.ts";
-import { clearSingleton, staleSingletonLock, type ProcessRegistry } from "./chrome/processes.ts";
+import { clearSingleton, processAlive, staleSingletonLock, type ProcessRegistry } from "./chrome/processes.ts";
 import { languageList } from "./chrome/wrapper.ts";
 import type { DesktopDisplay } from "./desktop/displays.ts";
-import { downgradeRefusal, ensureProfile, forgetOpenTabs, markCleanExit, profileDir, profileHash, recordOpenedBy, versionOf, workspaceId } from "./chrome/profile.ts";
+import { reserveShellProfile, readProfileRecord, downgradeRefusal, ensureProfile, forgetOpenTabs, markCleanExit, profileDir, profileHash, recordOpenedBy, versionOf, workspaceId } from "./chrome/profile.ts";
 
 export type BackendKind = "local" | "my-chrome" | "cdp-url" | "pane";
 
@@ -72,6 +72,7 @@ export interface Backend {
 }
 
 export interface ResolvedBinary {
+  bundledShell?: boolean;
   path: string;
   identity: Identity;
 }
@@ -128,7 +129,11 @@ export class LocalBackend implements Backend {
   async open(request: OpenRequest): Promise<OpenedBrowser> {
     const options = this.#options;
     const platform = options.platform ?? process.platform;
-    const release = options.registry?.reserve(profileDir(options.dataDir, request.key));
+    const dir = profileDir(options.dataDir, request.key);
+    if (options.registry?.reserved(dir) || options.registry?.list().some(entry => entry.userDataDir === dir && processAlive(entry.pid))) {
+      throw new Error("Browser profile in use. Wait for it to close before retrying.");
+    }
+    const release = options.registry?.reserve(dir);
     try {
       try {
         return await this.#open(request, platform, true);
@@ -147,8 +152,15 @@ export class LocalBackend implements Backend {
   async #open(request: OpenRequest, platform: NodeJS.Platform, onDisplay: boolean): Promise<OpenedBrowser> {
     const options = this.#options;
     const binary = await options.binary();
-    const { dir, record, created } = ensureProfile(options.dataDir, request.key, { acceptLanguages: options.acceptLanguages?.() ?? "en-US,en" });
     const binaryVersion = versionOf(binary.identity.product);
+    const target = profileDir(options.dataDir, request.key);
+    const existing = readProfileRecord(target);
+    if (existing) {
+      const reason = downgradeRefusal(existing, binaryVersion);
+      if (reason) throw new Error(reason);
+    }
+    if (binary.bundledShell) reserveShellProfile(target, request.key, binaryVersion);
+    const { dir, record, created } = ensureProfile(options.dataDir, request.key, { acceptLanguages: options.acceptLanguages?.() ?? "en-US,en" });
     const refusal = downgradeRefusal(record, binaryVersion);
     if (refusal) throw new Error(refusal);
     if (staleSingletonLock(dir)) clearSingleton(dir);
@@ -173,7 +185,8 @@ export class LocalBackend implements Backend {
       locale,
       egressPort,
       sandbox: options.sandbox ?? true,
-      startUrl: request.fresh || created ? "about:blank" : null,
+      ...(binary.bundledShell ? { bundledShell: true } : {}),
+      startUrl: binary.bundledShell || request.fresh || created ? "about:blank" : null,
       viewport,
       timezone: options.timezone?.() ?? null,
       sandboxHelper: options.sandboxHelper ?? null,
@@ -188,6 +201,7 @@ export class LocalBackend implements Backend {
     });
     const version = versionOf(chrome.version.product);
     try {
+      if (binary.bundledShell && chrome.version.product !== binary.identity.product) throw new Error("内置浏览器版本与校准结果不一致。");
       recordOpenedBy(dir, version);
       const browserOptions: BrowserOptions = {
         identity: headless ? binary.identity : null,

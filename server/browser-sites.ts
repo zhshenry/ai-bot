@@ -24,6 +24,7 @@ export interface SignedInSites {
 }
 
 export interface BrowserSitesTarget {
+  liveSites?: (site: string | null | undefined) => Promise<SignedInSites>;
   binaryPath: string;
   session: string;
   env: Record<string, string | undefined>;
@@ -246,6 +247,45 @@ function originOf(url: string): string | null {
   } catch { return null; }
 }
 
+export async function chromeSites(browser: import("./browser/cdp/browser.ts").CdpBrowser, site?: string | null): Promise<SignedInSites> {
+  const root = browser.connection.root;
+  const read = async () => {
+    const { cookies } = await root.send<{ cookies: Cookie[] }>("Storage.getCookies");
+    const origins: SavedOrigin[] = [];
+    for (const page of browser.pages()) {
+      const origin = originOf(page.url());
+      if (origin && await page.evaluate("!!(localStorage.length || sessionStorage.length)", { world: "isolated" })) {
+        origins.push({ origin, localStorage: [true] });
+      }
+    }
+    return { cookies, sites: signedInSites(cookies, origins) };
+  };
+  const current = await read();
+  if (site === undefined) return { running: true, sites: current.sites };
+  if (site !== null && !current.sites.some(item => item.site === site)) throw new Error("请刷新并重新选择登录站点。");
+  const matches = (host: string) => site === null || inSite(host, site);
+  const tab = browser.activePage;
+  if (!tab) throw new Error("请先打开浏览器。");
+  const origins = new Set<string>();
+  for (const cookie of current.cookies) {
+    const host = hostOfCookie(cookie);
+    if (!matches(host)) continue;
+    await tab.session.send("Network.deleteCookies", {
+      name: cookie.name, domain: cookie.domain, path: cookie.path,
+      ...(cookie.partitionKey ? { partitionKey: cookie.partitionKey } : {}),
+    });
+    for (const scheme of ["https", "http"]) origins.add(`${scheme}://${host}`);
+  }
+  for (const page of browser.pages()) {
+    const origin = originOf(page.url());
+    if (!origin || !matches(new URL(origin).hostname)) continue;
+    origins.add(origin);
+    await page.evaluate(`if (location.origin === ${JSON.stringify(origin)}) sessionStorage.clear()`, { world: "isolated" });
+  }
+  for (const origin of origins) await tab.session.send("Storage.clearDataForOrigin", { origin, storageTypes: ORIGIN_STORAGE });
+  return { running: true, sites: (await read()).sites };
+}
+
 async function signOutLive(cdp: Cdp, site: string | null, live: SavedState): Promise<void> {
   const open = await pages(cdp);
   const first = open[0];
@@ -326,6 +366,7 @@ export function signOutOfSites(target: BrowserSitesTarget, site: string | null, 
 }
 
 async function visit(target: BrowserSitesTarget, deps: BrowserSitesDeps, site: string | null, signOut: boolean): Promise<SignedInSites> {
+  if (target.liveSites) return target.liveSites(signOut ? site : undefined);
   const directory = directoryOf(target);
   const listed = (sites: SignedInSite[]) => site === null || sites.some((entry) => entry.site === site);
   const stopped = (): SignedInSites => {

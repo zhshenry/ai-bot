@@ -4,6 +4,16 @@ import { beginReply } from "./reply.ts";
 const fence = '```aibot-ui title="产能"\nfunction Size(){return <Metric label="装配量" value={170}/>;}\n```';
 const raw = "按当前效率能装配 170 台。\n" + fence + "\n还可调整。";
 
+it("offers one matching example and separates a local adjustment from a submitted answer", () => {
+  const turn = beginReply(undefined, () => true);
+  expect(turn.prompt).toContain("show_widget");
+  expect(turn.prompt).toContain("show_html");
+  expect(turn.prompt).toContain("NO tool lookup");
+  expect(turn.prompt).not.toContain('data="result"');
+  const example = turn.prompt.slice(turn.prompt.indexOf("```aibot-ui"));
+  expect(turn.project("example", example, true, false)?.blocks?.[0]).toMatchObject({program:{version:1}});
+});
+
 it("keeps partially streamed source private and only executes the completed block on the client", () => {
   const turn = beginReply(undefined, () => true);
   const [line, ...rest] = raw.split("\n");

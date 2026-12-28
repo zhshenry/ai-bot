@@ -33,6 +33,10 @@ it.each(["app", "widget"] as const)("keeps prose and distinct results when a mat
     ? { app: { title: " 工时试算 " } } : { widget: { v: 1, root: { type: "Card", id: "n1", title: "工时试算" } } }) } as Message;
   const next: Message = { id: "next", role: "user", kind: "text", text: "继续", at: 3 };
   expect(withoutRepeatedCards([reply, tool])[0]).toMatchObject({ text, blocks: [blocks[0], blocks[2]] });
+  expect(withoutRepeatedCards([tool, reply])[1]).toMatchObject({ text, blocks: [blocks[0], blocks[2]] });
+  for (const rows of [[tool, next, reply], [{ ...tool, turnId: "other" }, reply], [tool, { ...reply, blocks: [blocks[2]] }]]) {
+    expect(withoutRepeatedCards(rows)).toBe(rows);
+  }
   expect(withoutRepeatedCards([reply, { ...tool, turnId: "other" }, { ...tool, turnId: "first" }])[0]?.blocks).toEqual([blocks[0], blocks[2]]);
   expect(withoutRepeatedCards([{ ...reply, blocks: blocks.slice(0, 2) }, tool])[0]?.blocks).toBeUndefined();
   for (const rows of [[reply, next, tool], [reply, { ...tool, turnId: "other" }], [reply, next]]) {

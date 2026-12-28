@@ -20,7 +20,7 @@ export function richRowKind(message: Message): Message["kind"] {
 }
 
 /** `room`: shown to everyone in a room, view-only. */
-export function RichMessageRow({ botId, botName, threadId, message, room }: { botId: string; botName: string; threadId?: string; message: Message; room?: boolean }) {
+export function RichMessageRow({ botId, botName, threadId, message, room, intelligentUi }: { botId: string; botName: string; threadId?: string; message: Message; room?: boolean; intelligentUi?: boolean }) {
   return (
     <MessageBoundary fallbackText={message.text ?? ""}>
       {message.settingsCard
@@ -33,7 +33,7 @@ export function RichMessageRow({ botId, botName, threadId, message, room }: { bo
           ? <GoalRunRow botId={botId} threadId={threadId} message={message} />
           : message.kind === "app"
             ? <AppMessage botId={botId} botName={botName} threadId={threadId} message={message} room={room} />
-            : <WidgetMessage botId={botId} threadId={threadId} message={message} viewOnly={room} />}
+            : <WidgetMessage botId={botId} threadId={threadId} message={message} viewOnly={room} intelligentUi={intelligentUi} />}
     </MessageBoundary>
   );
 }

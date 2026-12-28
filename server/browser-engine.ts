@@ -180,6 +180,7 @@ async function closeOnce(binaryPath: string, env: NodeJS.ProcessEnv, session: st
 export async function startBrowserSession(binaryPath: string, env: NodeJS.ProcessEnv, timeoutMs = 30_000): Promise<boolean> {
   const session = env.AGENT_BROWSER_SESSION;
   if (!session || !/^[A-Za-z0-9_.-]{1,96}$/.test(session)) return false;
+  env = { ...env, AGENT_BROWSER_CONFIG: ensureManagedBrowserConfig(env) };
   await releaseBrowserProfile(env.AGENT_BROWSER_PROFILE, binaryPath, env.AGENT_BROWSER_EXECUTABLE_PATH);
   return (await runBrowserCommand(binaryPath, env, ["open", "--json", "--no-webmcp"], Date.now() + timeoutMs)).ok;
 }
@@ -424,7 +425,7 @@ export function resolveAgentBrowserBinary(options: BrowserLookupOptions = {}): s
   const override = env.AI_BOT_AGENT_BROWSER_PATH?.trim();
   if (override) return resolve(override) && exists(resolve(override)) ? resolve(override) : null;
   const bundle = packagedBrowser(options);
-  if (bundle && exists(bundle.directory)) return completePackage(bundle, exists) ? bundle.engine : null;
+  if (bundle && (platform === "win32" || exists(bundle.directory))) return completePackage(bundle, exists) ? bundle.engine : null;
   const pinned = pinnedBinaryPath(options.dataDir, platform, options.arch);
   if (exists(pinned)) return pinned;
   if (options.managedOnly) return null;
@@ -567,7 +568,7 @@ export function browserEngineStatus(options: BrowserLookupOptions = {}): Browser
     warnVersionOnce(binaryPath, version, warning);
     return { kind: "ready", binaryPath, version, managed, ...(warning ? { warning } : {}) };
   }
-  if (bundle && (options.exists ?? existsSync)(bundle.directory)) {
+  if (bundle && ((options.platform ?? process.platform) === "win32" || (options.exists ?? existsSync)(bundle.directory))) {
     return { kind: "unavailable", reason: "The desktop browser bundle is incomplete. Reinstall or update AI Bot to repair it.", installable: false };
   }
   const platform = options.platform ?? process.platform;

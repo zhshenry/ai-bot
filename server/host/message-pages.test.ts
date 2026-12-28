@@ -10,6 +10,29 @@ const step = (output: string | undefined, extra: Partial<Message> = {}): Message
 } as Message);
 
 describe("pageMessage", () => {
+  it("keeps folder aliases local to each product without leaking paths or merging namesakes", () => {
+    const source = (application: string, paths: string[]) => ({
+      application, complete: true, observedAt: "2026-12-28T12:30:00Z",
+      sessions: paths.map(project => ({ project, state: "idle", evidence: "original-runtime" })),
+    });
+    const output = JSON.stringify({ coverage: { complete: true }, sources: [
+      source("codex", ["C:/a/demo", "D:/b/demo", "E:/c/demo (2)"]),
+      source("codex-desktop", ["C:\\a\\demo\\"]),
+      source("claude", ["D:/b/demo"]),
+    ] });
+    const get = (application: string) => {
+      const input = JSON.stringify({ action: "overview", application });
+      const page = pageMessage(step(output, { tool: { name: "coding_threads", input, output, ok: true } })) as Message;
+      return page.tool?.codexOverview?.sources.map(item => item.sessions.map(row => row.project));
+    };
+    const folders = get("all")!;
+    expect(new Set(folders[0]).size).toBe(3);
+    expect(folders.slice(1)).toEqual([["demo"], ["demo"]]);
+    expect(JSON.stringify(folders)).not.toMatch(/[\\/]/);
+    expect(get("claude")).toEqual([["demo"]]);
+    expect(get("unsupported")).toBeUndefined();
+  });
+
   it.each(["codex_threads", "coding_threads"])("projects short and clipped %s snapshots before paging without changing history", name => {
     const input = JSON.stringify({ action: "overview", application: "all" });
     const row = { title: "Compile", project: "C:/private/project", state: "running", evidence: "shared-local-server", threadId: "private-id" };

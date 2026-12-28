@@ -70,6 +70,32 @@ const found = async (bridge: ReturnType<typeof createToolBridge>, query: string)
 const reportedAs = (name: string) => [name, `mcp__agents__${name}`, `agents__${name}`, `agents_${name}`];
 
 describe("what a bridged turn is listed", () => {
+  it("routes only submitted answers and independent pages to cards during an interactive turn", async () => {
+    const build = (flag?: string, off?: string) => createToolBridge(availableTools(catalogProfileFromEnv({
+      AI_BOT_AGENTS_INTELLIGENT_UI: flag, AI_BOT_TOOLS_OFF: off,
+    })));
+    const standard = build();
+    const interactive = build("1");
+    expect(interactive.listed).toEqual(standard.listed);
+    expect(names(interactive.hidden)).toEqual(names(standard.hidden));
+    for (const tool of interactive.hidden) {
+      const original = standard.hidden.find(t => t.name === tool.name)!;
+      if (tool.name !== "show_widget" && tool.name !== "show_html") {
+        expect(tool).toEqual(original);
+        continue;
+      }
+      expect({ ...tool, description: original.description }).toEqual(original);
+      const match = (await found(interactive, tool.name)).matches[0]!;
+      expect(match.description).toContain("aibot-ui");
+      expect(match.description).toContain(tool.name === "show_html" ? "standalone" : "confirm");
+      expect((await found(standard, tool.name)).matches[0]!.description).not.toContain("aibot-ui");
+    }
+    expect(names(interactive.hidden)).toEqual(expect.arrayContaining(["show_widget", "show_html"]));
+    expect(build("0").hidden).toEqual(standard.hidden);
+    expect(build("true").hidden).toEqual(standard.hidden);
+    expect(names(build("1", "pages").hidden)).not.toContain("show_html");
+  });
+
   it("keeps the hot tools, in catalog order, then find_tool and use_tool", () => {
     // A bot that is not a Chief, with nothing optional on: the smallest turn.
     expect(names(bridgeFor().listed)).toEqual([

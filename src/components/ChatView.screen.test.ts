@@ -33,6 +33,17 @@ const bot = (messages: Message[]): Bot => ({
 });
 const render = (b: Bot) => renderToStaticMarkup(createElement(ChatView, { bot: b }));
 
+it("keeps the browser log in the chat after the turn settles without publishing input or output", () => {
+  const markup = render(bot([greeting,
+    { id: "open", role: "bot", kind: "activity", turnId: "a", at: 2, parentId: "hi", tool: { name: "mcp__browser__agent_browser_open", ok: true, input: "secret-url" } },
+    { id: "fill", role: "bot", kind: "activity", turnId: "a", at: 3, parentId: "open", tool: { name: "agent_browser_fill", ok: true, output: "secret-email" } },
+    { id: "reply", role: "bot", kind: "text", turnId: "a", turnTerminal: true, at: 4, parentId: "fill", text: "Answer" },
+  ]));
+  expect(markup.match(/data-browser-activity="ended"/g)).toHaveLength(1);
+  expect(markup).toContain("Pepper’s browser");
+  expect(markup).not.toMatch(/secret-url|secret-email|data-preview-phase/);
+});
+
 describe("ChatView screenshot", () => {
   it("loads a screenshot from a paged transcript through the image route", () => {
     const markup = render(bot([greeting,

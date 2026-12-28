@@ -110,7 +110,10 @@ export function observationScript(request: ObservationRequest) {
       path = ":root > " + parts.join(" > ");
       if (document.querySelector(path) !== target[0]) return fail("target_not_unique");
     }
-    return {origin,ticket,fields:values,recordId:id,button:name, navigate,path,
+    const detail = !!(recordId && !selector && !root.closest('form,[role=form]') &&
+      !root.querySelector('form,[role=form],button,[role=button],input,select,textarea,[contenteditable=true]') &&
+      fields.length && fields.every(({el}) => el.hasAttribute("data-field-label") && !el.isContentEditable));
+    return {origin,ticket,fields:values,recordId:id,button:name, navigate,path,...(detail && {detail:true}),
       submit:!!(button?.type === "submit" && (button.form || button.hasAttribute("type")))};
   })()`;
 }

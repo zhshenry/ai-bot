@@ -146,6 +146,8 @@ export function isCountedSkip(run: Pick<RoutineRun, "skipped">): boolean {
 export type RoutineRunStatusFilter = "all" | "problems" | RoutineRunStatus;
 
 export interface Routine {
+  /** A pending decision before dispatch. Its id cannot authorize a run on its own. */
+  authorizationRequest?: { id: string; trigger: "manual" | "schedule"; threadId?: string; at: number; retryAt?: number; updatedAt: number; fingerprint: string };
   appAction?: RoutineAppAction;
   id: string;
   name: string;

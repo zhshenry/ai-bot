@@ -1196,7 +1196,7 @@
     },
     {
       "name": "trigger",
-      "description": "Create or change only explicitly requested tasks after trigger_info. Merge edits; respect approvals. Update, pause or resume routines. Use task state for progress and deduplication. Reuse matching WorkBuddy, Qoder CN or TRAE CN check-in schedules. Confirm new grants. Use one schedule per app; never give one app another app's grant. Local related schedules: ALWAYS group create/update calls in action=batch items, with app_action for check-ins. Wait for results. Get time/IDs via trigger_info. Use check_back for follow-ups. Keep webhook URLs private. Delete only on request via delete_trigger.",
+      "description": "Create, change or retry only explicitly requested tasks after trigger_info. Merge edits; respect approvals. Update, pause or resume routines. Retry by name or quoted failure only. Use task state for progress and deduplication. Reuse matching WorkBuddy, Qoder CN or TRAE CN check-in schedules. Confirm new grants. Use one schedule per app; never give one app another app's grant. Local related schedules: ALWAYS group create/update calls in action=batch items, with app_action for check-ins. Wait for results. Time/IDs via trigger_info. Use check_back for follow-ups. Keep webhook URLs private. Delete only on request via delete_trigger.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -1208,6 +1208,7 @@
               "update",
               "pause",
               "resume",
+              "retry",
               "batch"
             ]
           },

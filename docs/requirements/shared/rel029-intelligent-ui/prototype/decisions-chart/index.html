@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Bot · 工时与天数</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#fafbfc;--surface:#fff;--ink:#191e28;--mute:#606b7b;--line:#e1e6ee;--accent:#0865ee;--light:#a7c7fc;--softer:#edf4ff;--track:#e8edf4;--green:#007665}
+:root.dark{color-scheme:dark;--bg:#131518;--surface:#1d2025;--ink:#eff2fa;--mute:#b7c0ce;--line:#393f48;--accent:#81b7ff;--light:#455e88;--softer:#263958;--track:#323946;--green:#69d1bc}
+body{margin:0;background:var(--bg);font:15px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+button,input,textarea,a{font:inherit;color:inherit}
+button,a{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:6px 9px;background:none;cursor:pointer;border:none;border-radius:9px;font-size:14px;color:var(--accent);text-decoration:none}
+button:hover,a:hover{background:var(--softer)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;stroke-width:1.8}
+p,h2,figure{margin:0}small,figcaption,.ticks,.note{color:var(--mute);font-size:14px}
+header,.between,nav,.actions,h2,figcaption,.metrics,.two,.summary{display:flex;align-items:center;gap:10px}
+header,.between,figcaption,.summary{justify-content:space-between}
+header{max-width:1096px;margin:auto;padding:18px 24px}
+header strong{letter-spacing:-.4px;font-size:18px}
+nav{padding:3px;border-radius:12px;background:var(--track);gap:2px}
+nav a{color:var(--mute);padding:6px 14px}
+nav a[aria-current]{color:var(--ink);font-weight:600;background:var(--surface);box-shadow:0 1px 4px #172d5518}
+header button{color:var(--mute)}
+main{width:min(804px,100% - 40px);margin:18px auto 36px}
+.intro{margin-bottom:16px;font-size:16px}
+.intro b{font-weight:650}
+.card,textarea{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:20px;box-shadow:0 2px 6px #11285206}
+.card{padding:18px 24px 15px}
+h2{font-size:19px;line-height:1.4;letter-spacing:-.4px}
+h2 svg{color:var(--accent);width:26px;height:26px;stroke-width:2.3}
+.actions{gap:2px;margin-right:-7px}
+.actions button+button{color:var(--mute)}
+.grid{display:grid;gap:21px;margin-top:21px;grid-template-columns:minmax(0,1fr)}
+.panel{display:grid;gap:18px;align-content:start}
+output{color:var(--accent);font-size:22px;font-weight:650}
+input{width:100%;display:block;cursor:pointer;margin:8px 0;accent-color:var(--accent)}
+input[type=range]{appearance:none;height:20px;background:none}
+input::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--accent) var(--fill),var(--track) var(--fill));height:7px;border-radius:5px}
+input::-webkit-slider-thumb{appearance:none;border:2px solid var(--accent);width:20px;height:20px;border-radius:50%;background:var(--surface);margin-top:-6.5px;box-shadow:0 1px 5px #11285226}
+.ticks{font-size:13px}
+.metrics{padding-top:18px;border-top:1px solid var(--line)}
+.metrics>div,.two>div{flex:1;min-width:0}
+.metrics>div+div{border-left:1px solid var(--line);padding-left:22px}
+.metrics b{display:block;font-size:24px;font-weight:620;line-height:1.3;margin-top:4px}
+.metrics span{font-size:32px}
+progress{appearance:none;width:100%;height:11px;border:none}
+progress::-webkit-progress-bar{background:var(--track);border-radius:7px}
+progress::-webkit-progress-value{background:var(--accent);border-radius:7px;transition:width .18s ease-out}
+#rate,#preview{color:var(--accent);white-space:nowrap;font-size:14px;font-weight:600}
+#rate{min-width:45px;text-align:right}
+figure{min-width:0}
+figcaption{flex-wrap:wrap;gap:4px;min-height:24px}
+#plot{display:flex;position:relative;height:192px;padding:0;margin-top:3px;--h:116px}
+#plot:before{content:"";position:absolute;inset:auto 0 38px;height:var(--h);background:repeating-linear-gradient(0deg,var(--line) 0 1px,transparent 1px calc(100% / 3));border-top:1px solid var(--line)}
+#plot button{position:relative;flex:1;min-width:0;flex-direction:column;justify-content:flex-end;color:var(--mute);padding:0;font-size:13px;gap:0}
+#plot button:focus-visible{background:var(--softer)}
+#plot i{width:51%;max-width:60px;background:var(--light);border-radius:5px 5px 3px 3px;height:calc(var(--h)*var(--v));transition:background .16s ease-out}
+#plot span{display:block;line-height:38px;height:38px;white-space:nowrap}
+#plot b{line-height:26px;color:var(--ink);font-size:14px}
+#plot [aria-pressed=true],#plot [aria-pressed=true] b{color:var(--accent);font-weight:650}
+#plot [aria-pressed=true] i{background:var(--accent)}
+#plot button:hover i,#plot button:focus-visible i{background:color-mix(in srgb, var(--accent) 70%,var(--light))}
+.foot{padding-top:12px;border-top:1px solid var(--line);margin-top:15px;flex-wrap:wrap}
+.note{font-size:13px}
+textarea{resize:vertical;display:block;margin-top:18px;min-height:80px;padding:15px 19px;border-radius:16px}
+#compare,.workspace,.back,.resume,.expanded .maximize,.expanded header,.expanded .intro,.expanded textarea,.expanded .draft,.inline .shrink,[hidden]{display:none!important}
+.expanded main{width:min(1130px,100% - 32px);margin:4vh auto}
+.expanded #plot,.work #plot{height:clamp(240px,40vh,460px);--h:calc(100% - 76px)}
+.pair #compare{display:block!important;margin-top:15px}
+.pair .grid{gap:16px}
+.pair figure{grid-row:1}
+.pair .panel{grid-template-columns:1fr 1fr;border-top:1px solid var(--line);padding-top:14px;align-items:center}
+.pair .metrics{padding:0;border:0}
+.pair .metrics b,.pair .metrics span{font-size:20px}
+.pair .done{grid-column:1/-1;display:flex;align-items:center;gap:16px}
+.pair .done .between{flex:1}
+.two>div{padding:12px 17px;background:var(--softer);border-radius:12px;display:flex;justify-content:space-between;align-items:center}
+.two button{padding:4px 7px}
+.rowdiff{margin-top:9px;color:var(--green);text-align:center;font-size:14px;font-weight:600}
+.work main{width:min(1100px,100% - 42px)}
+.work .grid{grid-template-columns:minmax(0,1fr) 310px;gap:30px;padding:15px 0 18px}
+.work .panel{grid-column:2;grid-row:1;padding-left:24px;border-left:1px solid var(--line);gap:26px}
+.work .workspace,.work .back,.chat .resume{display:flex!important}
+.work .workspace{align-items:center;gap:14px;margin:12px 0 22px;color:var(--mute)}
+.work .intro,.work .maximize,.chat .grid,.chat #reset,.chat .maximize,.work textarea{display:none!important}
+.work .metrics{display:grid;gap:18px}
+.work .metrics>div+div{border:0;padding:0}
+.work .foot{margin-top:0}
+@media(max-width:760px){
+  header{padding:14px 12px;gap:6px;flex-wrap:wrap}
+  nav{order:3;width:100%}nav a{flex:1;white-space:nowrap;padding:6px}
+  main,.work main,.expanded main{width:calc(100% - 24px);margin:8px auto 20px}
+  .card{padding:14px}
+  .metrics>div+div{padding-left:12px}
+  .metrics span{font-size:26px}
+  .metrics b{font-size:19px}
+  .intro{font-size:15px;padding-inline:2px}
+  h2{font-size:17px;gap:5px}
+  h2 svg{width:21px}
+  #plot span{font-size:12px}
+  .foot{gap:5px}
+  .pair .panel,.work .grid{grid-template-columns:minmax(0,1fr)}
+  .work .panel{grid-column:1;grid-row:2;border:0;padding:0;gap:16px}
+  .work .metrics{display:flex}
+  .work .metrics>div+div{padding-left:12px;border-left:1px solid var(--line)}
+  .two>div{padding:9px;display:grid;font-size:14px;gap:4px}
+  .work .workspace{font-size:13px;justify-content:space-between}
+  .expanded #plot,.work #plot{height:220px}
+}
+@media(max-width:400px){#plot span{font-size:0}#plot span:before{content:attr(data-short);font-size:13px}.intro{line-height:1.6}.actions{gap:0}.actions button{padding:6px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><strong>AI Bot</strong>
+<nav aria-label="预览方案"><a href="#a">A　内联联动</a><a href="#b">B　双点对比</a><a href="#c">C　独立视图</a></nav>
+<button id="theme"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9 7 7 0 0 0 9 9Z"/></svg><span>深色模式</span></button></header>
+<main>
+<div class="workspace"><button class="back"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>返回聊天</button><span>420 张工单　·　每小时 35 张</span></div>
+<p class="intro">处理 420 张工单共需 <b>12 小时</b>。每天工作 <b>5 小时</b>，需要 <b>3 天</b>，最后一天工作 2 小时。</p>
+<article class="card" aria-labelledby="title">
+<div class="between"><h2 id="title"><svg viewBox="0 0 24 24"><path d="m2 18 7-7 5 5 8-9m-6 0h6v6"/></svg>工时与天数</h2>
+<div class="actions"><button id="reset"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6"/></svg>重置</button>
+<button class="maximize" aria-label="放大查看"><svg viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5"/></svg></button>
+<button class="shrink" aria-label="恢复原大小"><svg viewBox="0 0 24 24"><path d="M4 9h5V4m11 5h-5V4M4 15h5v5m11-5h-5v5"/></svg></button>
+<button class="resume">打开试算</button></div></div>
+<div class="grid">
+<div class="panel">
+<div><label class="between" for="hours">每天工作<output id="amount" for="hours"></output></label>
+<input id="hours" type="range" min="1" max="8" value="5" step="1">
+<div class="ticks between"><span>1 小时</span><span>8 小时</span></div></div>
+<div class="metrics"><div><small>所需天数</small><b><span id="days"></span> 天</b></div><div><small>最后一天工作</small><b><span id="last"></span> 小时</b></div></div>
+<div class="done"><small>首日完成率</small><div class="between"><progress max="12" aria-label="首日完成率"></progress><b id="rate"></b></div></div>
+</div>
+<figure><figcaption><span>每日工时与所需天数</span><strong id="preview"></strong></figcaption><div id="plot" role="group" aria-label="每天工作小时数"></div>
+<div id="compare"><div class="two"></div><div role="status" class="rowdiff"></div></div>
+</figure>
+</div>
+<div class="foot between"><span class="note"></span><button class="draft"><svg viewBox="0 0 24 24"><path d="M4 19h4L20 7l-4-4L4 15v4Zm10-14 4 4M3 22h18"/></svg>按当前条件追问</button></div>
+</article>
+<textarea aria-label="追问草稿" placeholder="给 AI Bot 发消息"></textarea>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const el=(tag,text)=>{const node=document.createElement(tag);node.textContent=text;return node};
+const days=h=>Math.ceil(12/h);
+const summary=h=>h+' 小时/天 · '+days(h)+' 天';
+let mode, pair, chosen, scroll;
+const bars=Array.from({length:8},(_,i)=>{
+ const h=i+1,button=el('button',''),label=el('span',h+' 小时');
+ label.dataset.short=h;
+ button.setAttribute('aria-label',summary(h));
+ button.style.setProperty('--v',days(h)/12);
+ button.append(el('b',days(h)),el('i',''),label);
+ $('#plot').append(button);
+ button.onmouseenter=button.onfocus=()=>$('#preview').textContent=summary(h);
+ button.onmouseleave=button.onblur=()=>$('#preview').textContent=summary(chosen);
+ button.onclick=()=>{
+  if(mode==='b'){
+   pair=pair.includes(h)?pair.filter(v=>v!==h):pair.length===2?[h]:[...pair,h];
+   compare();
+  }else setHours(h);
+ };
+ return button;
+});
+function showBars(){
+ bars.forEach((bar,i)=>bar.setAttribute('aria-pressed',mode==='b'?pair.includes(i+1):chosen===i+1));
+}
+function setHours(h){
+ chosen=h;
+ $('#hours').value=h;
+ $('#hours').style.setProperty('--fill',(h-1)/7*100+'%');
+ $('#amount').textContent=h+' 小时';
+ $('#days').textContent=days(h);
+ $('#last').textContent=12-(days(h)-1)*h;
+ $('#rate').textContent=Math.round(h*100/12)+'%';
+ $('progress').value=h;
+ $('#preview').textContent=summary(h);
+ $('.note').textContent=mode==='b'?'点选两根柱对比，应用后更新工时。':'点击柱形切换每日工时';
+ if(document.body.classList.contains('chat')) $('.note').textContent=summary(chosen);
+ showBars();
+}
+function compare(){
+ showBars();
+ const slots=$('.two');slots.replaceChildren();
+ for(let i=0;i<2;i++){
+  const h=pair[i],cell=el('div','');
+  cell.append(el('strong',h?summary(h):'请选择第'+(i+1)+'根柱'));
+  if(h){
+   const apply=el('button','应用');
+   apply.setAttribute('aria-label','应用每天 '+h+' 小时');
+   apply.onclick=()=>setHours(h);cell.append(apply);
+  }
+  slots.append(cell);
+ }
+ const diff=pair.length<2?null:days(pair[0])-days(pair[1]);
+ $('.rowdiff').textContent=!pair.length?'选择两项即可对比':diff===null?'再选一项即可对比':diff===0?'两种安排所需天数相同':'每天从 '+pair[0]+' 小时调到 '+pair[1]+' 小时，工期'+(diff>0?'缩短':'增加')+Math.abs(diff)+'天';
+}
+function start(){
+ mode=['#a','#b','#c'].includes(location.hash)?location.hash[1]:'a';
+ document.querySelectorAll('nav a').forEach(link=>link.hash==='#'+mode?link.setAttribute('aria-current','page'):link.removeAttribute('aria-current'));
+ document.body.className=mode==='b'?'pair inline':mode==='c'?'work inline':'inline';
+ pair=[5,6];setHours(5);compare();
+}
+function zoom(active){
+ if(active)scroll=window.scrollY;
+ document.body.classList.toggle('expanded',active);
+ document.body.classList.toggle('inline',!active);
+ $(active?'.shrink':'.maximize').focus({preventScroll:true});
+ window.scrollTo(0,active?0:scroll);
+}
+function work(active){
+ document.body.className=active?'work inline':'chat inline';setHours(chosen);
+ $(active?'.back':'.resume').focus();
+}
+$('#theme').onclick=()=>$('#theme span').textContent=document.documentElement.classList.toggle('dark')?'浅色模式':'深色模式';
+$('#hours').oninput=e=>setHours(+e.target.value);
+$('#reset').onclick=()=>{pair=[5,6];setHours(5);compare()};
+$('.maximize').onclick=()=>zoom(true);
+$('.shrink').onclick=()=>zoom(false);
+$('.back').onclick=()=>work(false);
+$('.resume').onclick=()=>work(true);
+$('.draft').onclick=()=>{
+ if(mode==='c')work(false);
+ const draft=$('textarea');
+ draft.value+=(draft.value?'\n':'')+'按每天工作 '+chosen+' 小时、共 '+days(chosen)+' 天的安排，';
+ draft.focus();
+};
+window.addEventListener('keydown',e=>{
+ if(e.key!=='Escape'||e.isComposing)return;
+ if(document.body.classList.contains('expanded'))zoom(false);
+ else if(document.body.classList.contains('work'))work(false);
+});
+window.addEventListener('hashchange',start);start();
+</script>
+</body>
+</html>

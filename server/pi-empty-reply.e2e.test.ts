@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer, type ServerResponse } from "node:http";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -20,10 +20,12 @@ it("recovers a human result reply after Auto review without replaying MCP action
       if (scenario === "stop" && main === 3) { held.add(response);response.once("close", () => held.delete(response));return; }
     }
     const call = conversational && main === 1;
-    const progress = scenario === "draft-zh" ? "用户问为什么停了。我需要继续，不要解释太多……\n执行 eval click 保存。\n好，正在更新。"
+    const progress = scenario === "scan" ? "Unchanged. Continue. 没动。继续。\n好，正在更新。"
+      : scenario === "draft-zh" ? "用户问为什么停了。我需要继续，不要解释太多……\n执行 eval click 保存。\n好，正在更新。"
       : scenario === "draft" ? "User approved updating the fixture. Update the board. Let me write.\n好，正在更新。" : "I will check the fixture board.";
     const delta = review ? { content: JSON.stringify({ decision: scenario === "denied" ? "deny" : "allow", reason: "Fixture-only review" }) }
       : call ? { content: progress, tool_calls: [{ index: 0, id: "empty-reply-action", type: "function", function: { name: tool.function.name, arguments: '{"color":"blue"}' } }] }
+        : conversational && scenario === "scan" ? { content: "All 20 checked. Now report.\nFIXTURE_RESULT_CONFIRMED" }
         : conversational && (scenario === "draft" || scenario === "draft-zh") ? { content: "FIXTURE_RESULT_CONFIRMED" }
         : conversational && (main === 2 || scenario === "repeat") ? { reasoning_content: "PRIVATE_FIXTURE_REASONING" }
           : { content: conversational ? "FIXTURE_RESULT_CONFIRMED" : "Fixture title" };
@@ -50,7 +52,7 @@ it("recovers a human result reply after Auto review without replaying MCP action
     for (const bot of (await api("GET", "/api/bots?messages=0")).bots) await api("PATCH", `/api/bots/${bot.id}`, { mcpServers: [], modelSelection: { instanceId: "pi-agent", model: "fixture-helper" } });
     await api("POST", "/api/mcp/servers", { name: "empty-reply", command: process.execPath, args: ["--experimental-strip-types", "--no-warnings", fileURLToPath(new URL("./testing/fake-stdio-app-server.ts", import.meta.url))], env: { FAKE_APP_LOG: frames } }, 201);
     await api("PATCH", "/api/mcp/servers/empty-reply", { enabled: true });
-    for (const mode of ["recover", "repeat", "denied", "stop", "draft", "draft-zh"]) {
+    for (const mode of ["recover", "repeat", "denied", "stop", "draft", "draft-zh", "scan"]) {
       scenario = mode;main = 0;
       const bot = (await api("POST", "/api/bots", { name: `Empty reply ${mode}` }, 201)).bot;
       await api("PATCH", `/api/bots/${bot.id}`, { approvalMode: "auto", mcpServers: ["empty-reply"], modelSelection: { instanceId: "pi-agent", model: "fixture-model" } });
@@ -75,7 +77,14 @@ it("recovers a human result reply after Auto review without replaying MCP action
       evidence.push({ mode, botId: bot.id, requests: main, executed: executed() - before, messages });
       const replies = messages.filter(message => message.role === "bot" && message.kind === "text").map(message => message.text).join("\n");
       expect(executed() - before).toBe(mode === "denied" ? 0 : 1);
-      const draft = mode === "draft" || mode === "draft-zh";
+      const draft = mode === "draft" || mode === "draft-zh" || mode === "scan";
+      if (mode === "scan") {
+        const contents = (dir: string) => readdirSync(dir).map(file => readFileSync(join(dir, file), "utf8")).join("\n");
+        const log = contents(join(fixture.info.dataDir, "workspaces", bot.id, "memory", "log"));
+        expect(log).toContain("FIXTURE_RESULT_CONFIRMED");
+        const history = contents(join(fixture.info.dataDir, "pi-agent-sessions"));
+        expect(JSON.stringify([messages, history, log, requests.filter(item => item.scenario === mode)])).not.toMatch(/Unchanged\. Continue|没动。继续|Now report/);
+      }
       if (draft) {
         expect(JSON.stringify([messages, requests.filter(item => item.scenario === mode)])).not.toMatch(/我需要继续|执行 eval click/);
         expect(replies).toContain("好，正在更新。");

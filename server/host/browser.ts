@@ -37,6 +37,7 @@ import { namedUploadPaths } from "../browser-upload.ts";
 import { createBrowserDaemons } from "./browser-daemons.ts";
 import type { BrowserSitesRef } from "../routes/browser-sites.ts";
 import { chromeLauncher } from "../browser/chrome/launcher.ts";
+import { createBrowserSwitch, type BrowserSessionSpec as Spec } from "./browser-switch.ts";
 import { LAUNCHER_SECCOMP_FD, browserLanguage, type LauncherBox } from "../browser/chrome/wrapper.ts";
 import type { HostKind } from "../browser/chrome/flags.ts";
 import { browserEngineKind, browserPaneWanted, cloudDisplayWanted, type BrowserEngineKind } from "../browser/config.ts";
@@ -60,6 +61,7 @@ import type { EngineBrowsers } from "../engine-memory.ts";
 import { createBrowserReclaim, reclaimable } from "./browser-reclaim.ts";
 import { BROWSER_TASKS, processBudget } from "../process-room.ts";
 import { idleAfter } from "../drivers/session-idle.ts";
+import { TemporaryChrome, type PersonalView } from "../browser/temporary-chrome.ts";
 import { augmentedPath } from "../env-path.ts";
 import { harnessMcpTokenEnv } from "../harness-mcp-token.ts";
 import type { FillLoginDeps } from "../login-fill.ts";
@@ -114,7 +116,6 @@ function lentDevice(device: NonNullable<EgressSetup["device"]>, holder: (session
   };
 }
 
-type Spec = { command: string; args?: readonly string[]; env: Record<string, string> };
 type LendRefusal = CloudLendingRefusal | "memory-changed" | "memory-changed-here";
 const BOT_SESSION = /^bot-[A-Za-z0-9_.-]+$/;
 /** However short of room the server is, a bot's browser stays this long after its last use: a turn's next browser call is
@@ -124,6 +125,8 @@ const BROWSER_IDLE_FLOOR_MS = 60_000;
 export function createBrowserHost(deps: BrowserHostDeps) {
   const { cfg, turnResources, activeInternalGenerationByThread, mintInternalCapability, DESKTOP_MANAGED, CLOUD_HOME, PORT } = deps;
   chromeLauncher.setLanguageProvider(deps.language);
+  let switching = false;
+  const switchingMessage = "正在切换内置浏览器，请稍后重试。";
   const store: Pick<Store, "bots" | "bot" | "botByThread"> = { get bots() { return deps.store().bots; }, bot: (id: string) => deps.store().bot(id),
     botByThread: (threadId: string) => deps.store().botByThread(threadId) };
 
@@ -176,7 +179,7 @@ export function createBrowserHost(deps: BrowserHostDeps) {
   const chromeEngine = new ChromeEngine({
     dataDir: DATA_DIR,
     host,
-    ...(paneLink ? { pane: { backend: new PaneBackend(paneLink, DATA_DIR, (key) => browserEgress.open(key), { identity: () => cfg.browserEngine?.paneIdentity ?? "native" }), wanted: () => browserPaneWanted(cfg) } } : {}),
+    ...(paneLink ? { pane: { backend: new PaneBackend(paneLink, DATA_DIR, (key) => browserEgress.open(key), { identity: () => cfg.browserEngine?.paneIdentity ?? "native" }), wanted: () => browserPaneWanted(cfg) || (switching && cfg.browserEngine?.surface === "pane") } } : {}),
     egressPort: (key) => browserEgress.open(key),
     egressNotice: (key) => browserEgress.takeNotice(key),
     idleMs,
@@ -227,7 +230,8 @@ export function createBrowserHost(deps: BrowserHostDeps) {
   // A tool call that would open Reddit from MausBot Cloud is refused before it reaches the browser. My Chrome is the
   // person's own, outside the egress gate too; on My Cloud a call that can't reach it now says why instead.
   const browserRuntime = new RuntimeRouter(agentBrowserRuntime, chromeEngine, {
-    refusal: (_session, spec, params) => (attachesToChrome(spec.env) ? null : browserEgress.callRefusal(params)),
+    writeDir: DATA_DIR,
+    refusal: (_session, spec, params) => (attachesToChrome(spec.env) ? null : switching ? switchingMessage : browserEgress.callRefusal(params)),
     // The opt-in engine's browsers wait for the server's room here; agent-browser's wait in browserRoom above. The
     // person's own Chrome runs outside this server, and a close frees room.
     room: (session, spec, params) => (!processRoom || attachesToChrome(spec.env) || (params as { name?: unknown } | null)?.name === "agent_browser_close"
@@ -235,6 +239,7 @@ export function createBrowserHost(deps: BrowserHostDeps) {
     // After beforeDispatch's claim the holder is this call's own turn, so the verdict is the caller's, not the last
     // holder's. Only a caller who may use the computer learns whether it lends Chrome or is online.
     afterClaim: (session, spec) => {
+      if (switching && !attachesToChrome(spec.env)) return switchingMessage;
       if (!viaDoor(session, spec)) return null;
       const lender = lentChrome?.lender() ?? null;
       if (!lentChromeAllowed(session)) return lentChromeGuidance(refusedAs(session), lender);
@@ -275,7 +280,8 @@ export function createBrowserHost(deps: BrowserHostDeps) {
   const sitesSwitch = egressHost === "server" && !hostedServer;
   browserEgress.configure({ host: egressHost, config: () => (hostedServer ? undefined : cfg.browserEngine?.egress), ...(device ? { device } : {}) });
   /** A live bot's, profile's or temporary browser of this data dir, for any audience. */
-  const belongs = (session: string) => isTemporaryBrowserSession(session) || audiences.variants().some((suffix) =>
+  const belongs = (session: string) => (session.startsWith("personal-") && isTemporaryBrowserSession(session.slice("personal-".length)))
+    || isTemporaryBrowserSession(session) || audiences.variants().some((suffix) =>
     store.bots.some((bot) => browserSessionId(bot.id + suffix, "") === session)
     || (cfg.browserProfiles ?? []).some((profile) => !usesMyChrome(profile.id) && browserSessionId("", browserProfilePartitionId(profile) + suffix) === session));
   // The agent-browser daemon outlives its MCP transport and this server; My Chrome is the person's own. A Cloud home's
@@ -508,7 +514,7 @@ export function createBrowserHost(deps: BrowserHostDeps) {
   }
   /** Opens a dedicated Chrome partition for a managed web app instance (isolated per Bot+account or shared). */
   function managedAppBrowser(botId: string, profile: string | undefined, profileKeyOverride: string, audience: Audience = "team") {
-    if (!onChrome(profile)) return null;
+    if (switching || !onChrome(profile)) return null;
     if (!/^(bot|shared):[A-Za-z0-9._:@-]{1,200}$/.test(profileKeyOverride)) return null;
     if (profileKeyOverride.startsWith("bot:") && profileKeyOverride !== `bot:${botId}` && !profileKeyOverride.startsWith(`bot:${botId}:`)) {
       return null;
@@ -519,7 +525,48 @@ export function createBrowserHost(deps: BrowserHostDeps) {
     usedBrowserSessions.set(key, spec);
     return { profile: key, session: key, spec };
   }
+  const temporaryChrome = new TemporaryChrome((botId, threadId, profile) => {
+    const bot = store.bot(botId);
+    if (!DESKTOP_MANAGED || CLOUD_HOME || deps.HOSTED_WORKSPACE || !builtInBrowserEnabled(cfg)
+      || !bot || bot.browser === false || bot.computer === "off" || store.botByThread(threadId)?.id !== botId
+      || !usesMyChrome(profile) || usesMyChrome(bot.browserProfile)) return;
+    const original = bot.browserProfile;
+    const partition = original && original !== "guest" ? browserProfilePartitionTarget(cfg, original) : null;
+    if (original && original !== "guest" && !partition) return;
+    return JSON.stringify([original, partition, browserProfilePartitionTarget(cfg, profile), browserEngineAttachCdpUrl(cfg)]);
+  }, async (session) => {
+    browserLive.closeForSession(session);
+    browserRuntime.detachPersonalChrome(session);
+    await agentBrowserRuntime.close(session);
+    const spec = usedBrowserSessions.get(session);
+    if (spec && browserRunning(session, spec) && !await closeBrowserSession(spec.command, browserRuntimeEnv({ AGENT_BROWSER_SESSION: session }))) {
+      throw new Error("未能结束个人 Chrome 的临时连接。");
+    }
+    usedBrowserSessions.delete(session);
+  });
+  function connectPersonalChrome(botId: string, threadId: string, profile: string) {
+    const bot = store.bot(botId);
+    if (!bot || switching || bot.busy || browserRuntime.hasPendingFormWork() || browserEngineStatus().kind !== "ready") return;
+    const busy = (session: string) => browserRuntime.heldBy(session) || browserRuntime.working(session) || !turnResources.free(`browser:${session}`);
+    if (browserSessionsOf(botId, bot.browserProfile).some(busy)) return;
+    for (const [session, spec] of usedBrowserSessions) {
+      if (attachesToChrome(spec.env) && (busy(session) || browserRunning(session, spec))) return;
+    }
+    return temporaryChrome.connect(botId, threadId, profile);
+  }
+  async function personalIntegration(lease: PersonalView, generation?: string) {
+    const { botId, threadId, session, profile } = lease;
+    const engine = browserEngineStatus();
+    if (engine.kind !== "ready" || temporaryChrome.current(botId, threadId) !== lease) return null;
+    const spec = browserSessionSpec(engine.binaryPath, session, profile);
+    if (!attachesToChrome(spec.env)) return null;
+    browserRuntime.attachPersonalChrome(session);
+    usedBrowserSessions.set(session, spec);
+    return { profile, session, spec, integration: generation ? turnIntegration(botId, session, { threadId, generation }) : spec };
+  }
   async function browserIntegration(botId: string, profile: string | undefined, turn?: { threadId: string; generation: string }, audience = browserAudience(turn?.threadId)) {
+    if (usesMyChrome(browserProfileIdOf(profile)) && temporaryChrome.active()) throw new Error("个人 Chrome 正由临时会话使用，请先断开。");
+    if (switching && !usesMyChrome(browserProfileIdOf(profile))) throw new Error(switchingMessage);
     const profileTarget = profile && profile !== "guest" ? browserProfilePartitionTarget(cfg, profile) : null;
     const partitionId = profile === "guest" ? "guest" : (profileTarget?.partitionId ?? "");
     const browserProfileId = profileTarget?.profileId ?? profile;
@@ -536,6 +583,7 @@ export function createBrowserHost(deps: BrowserHostDeps) {
     const session = currentBrowserSession(botId, profile, audience);
     const cdpUrl = lentChromeSession(browserProfileId) ? await lentChromeDoor(session) : undefined;
     const spec = browserSessionSpec(status.binaryPath, session, browserProfileId, usesMyChrome(browserProfileId) ? undefined : await browserEgress.open(session), cdpUrl);
+    if (process.platform === "win32" && process.env.AI_BOT_RESOURCES_PATH && !attachesToChrome(spec.env)) await chromeLauncher.ready(spec);
     usedBrowserSessions.set(session, spec);
     await prepareBrowserSessionState(status.binaryPath, session, { env: spec.env, persistent: profile !== "guest" && !attachesToChrome(spec.env), isCurrent: () => {
       const current = store.bot(botId);
@@ -548,6 +596,7 @@ export function createBrowserHost(deps: BrowserHostDeps) {
   }
   /** A bot's browser as it runs or would run now, without preparing it; null while its engine is not installed. */
   async function currentBrowserSpec(botId: string, profile: string | undefined, audience: Audience = "team"): Promise<{ session: string; spec: Spec } | null> {
+    if (switching && !usesMyChrome(browserProfileIdOf(profile))) return null;
     if (onChrome(profile)) return chromeSpec(botId, profile, audience);
     const engine = browserEngineStatus();
     if (engine.kind !== "ready") return null;
@@ -569,21 +618,50 @@ export function createBrowserHost(deps: BrowserHostDeps) {
   function browserSystemPrompt(profile: string | undefined): string {
     return onChrome(profile) ? CHROME_BROWSER_SYSTEM_PROMPT : BUILT_IN_BROWSER_SYSTEM_PROMPT;
   }
-  /** The signed-in sites list reads agent-browser's saved state, which My Chrome and the new browser do not keep. */
   function signedInSitesRefusal(profile: string | undefined): string | null {
     if (usesMyChrome(profile)) return "This profile uses your own Chrome. Sign in and out of sites there.";
-    return onChrome(profile) ? "The new browser does not list signed-in sites yet. Sign out in the browser itself, or turn off New browser in Settings." : null;
+    return null;
   }
   async function closeBrowser(session: string, spec: Spec): Promise<boolean> {
     if (!chromeTarget(session, spec)) return closeBrowserSession(spec.command, browserRuntimeEnv({ ...spec.env, AGENT_BROWSER_SESSION: session }));
     await chromeEngine.service.close(session);
     return true;
   }
-  /** After browserEngine.engine changed: viewers reconnect and each bot's next call starts its browser on the engine now chosen. */
+  function switchProfile(session: string) {
+    let key: string | undefined;
+    const owners: string[] = [];
+    for (const suffix of audiences.variants()) {
+      for (const bot of store.bots) {
+        const profile = bot.browserProfile;
+        if (bot.browser === false || usesMyChrome(browserProfileIdOf(profile))) continue;
+        const guest = profile === "guest";
+        if ((guest ? temporaryBrowserSessions.get(bot.id + suffix) : sessionFor(bot.id, profile, suffix)) !== session) continue;
+        const target = !guest && profile ? browserProfilePartitionTarget(cfg, profile) : null;
+        const candidate = profileKey(bot.id + suffix, session, { guest, partitionId: target ? target.partitionId + suffix : null });
+        if (key && key !== candidate) throw new Error("无法唯一确认浏览器登录目录。");
+        key = candidate;
+        owners.push(bot.name);
+      }
+    }
+    if (!key || !builtInBrowserEnabled(cfg)) throw new Error("请先关闭无法确认归属的浏览器。");
+    return { key, label: owners.join("、") };
+  }
+
+  const prepareBrowserSwitch = createBrowserSwitch({
+    cfg, agentBrowserRuntime, chromeEngine, browserRuntime, browserLive, turnResources, paneLink,
+    usedBrowserSessions, browserRunning, closeBrowser, switchProfile, browserSessionSpec,
+    begin() {
+      if (switching) throw new Error(switchingMessage);
+      if (temporaryChrome.active()) throw new Error("请先断开临时 Chrome 连接，再切换内置浏览器引擎。");
+      switching = true;
+      return () => { switching = false; };
+    },
+  });
+
   function browserEngineSwitched(): void {
-    browserLive.closeAll();
     for (const [session, spec] of usedBrowserSessions) {
-      if (attachesToChrome(spec.env)) continue;
+      if (attachesToChrome(spec.env) || !!chromeTarget(session, spec) === (browserEngineKind(cfg) === "chrome")) continue;
+      browserLive.closeForSession(session);
       usedBrowserSessions.delete(session);
       void closeBrowser(session, spec).then((closed) => {
         if (!closed) console.warn(`browser ${session}: could not close it after the browser engine changed`);
@@ -737,6 +815,7 @@ export function createBrowserHost(deps: BrowserHostDeps) {
   }
   /** The saved sign-ins of a bot's or a shared profile's browser, for one audience. */
   async function signedInSitesTarget(which: BrowserSitesRef, audience: Audience = "team"): Promise<BrowserSitesTarget | { status: number; error: string }> {
+    if (switching) return { status: 409, error: switchingMessage };
     const engine = browserEngineStatus();
     if (engine.kind !== "ready") return { status: 409, error: engine.reason };
     let session: string;
@@ -753,9 +832,28 @@ export function createBrowserHost(deps: BrowserHostDeps) {
       session = currentBrowserSession(bot.id, bot.browserProfile, audience);
       profile = bot.browserProfile;
     }
+    if (!builtInBrowserEnabled(cfg) || ("bot" in which && store.bot(which.bot)?.browser === false)) return { status: 403, error: "浏览器权限已关闭。" };
     const refusal = signedInSitesRefusal(profile);
     if (refusal) return { status: 409, error: refusal };
-    return { binaryPath: engine.binaryPath, session, env: browserSessionSpec(engine.binaryPath, session, profile, await browserEgress.open(session)).env, encryptionKey: browserEngineEncryptionKey() };
+    const active = () => {
+      if (!builtInBrowserEnabled(cfg) || usesMyChrome(profile)) return false;
+      if ("bot" in which) {
+        const bot = store.bot(which.bot);
+        return !!bot && bot.browser !== false && bot.browserProfile === profile && currentBrowserSession(bot.id, profile, audience) === session;
+      }
+      const target = browserProfilePartitionTarget(cfg, which.profile);
+      return !!target && browserSessionId("", target.partitionId + noted(audience)) === session;
+    };
+    if (onChrome(profile)) {
+      const { spec } = chromeSpec("bot" in which ? which.bot : "", profile, audience);
+      const target = chromeTarget(session, spec);
+      if (!target) return { status: 409, error: "请在网页内管理登录。" };
+      return { binaryPath: engine.binaryPath, session, env: {}, encryptionKey: "",
+        liveSites: site => chromeEngine.service.signedInSites(target, site, () => active() && onChrome(profile) && (site === undefined || turnResources.free(`browser:${session}`))) };
+    }
+    const spec = browserSessionSpec(engine.binaryPath, session, profile, await browserEgress.open(session));
+    if (process.platform === "win32" && process.env.AI_BOT_RESOURCES_PATH) await chromeLauncher.ready(spec);
+    return { binaryPath: engine.binaryPath, session, env: spec.env, encryptionKey: browserEngineEncryptionKey() };
   }
   /** What Settings shows of the engine that runs bots' browsers here; My Chrome stays on agent-browser. */
   function engineSummary<T extends { kind: "engine" | "unavailable"; myChrome: boolean }>(agentBrowser: T): (T | (ReturnType<ChromeEngine["summary"]> & { myChrome: boolean })) & { engine: BrowserEngineKind; pane?: true; cookieImport?: true; noChrome?: true; serverSites?: boolean; proxyConfigured?: boolean; proxySaved?: boolean } {
@@ -776,9 +874,10 @@ export function createBrowserHost(deps: BrowserHostDeps) {
   }
 
   return {
+    temporaryChrome, connectPersonalChrome, personalIntegration,
     browserRuntime, browserLive, browserRoom, usedBrowserSessions, browserSweep, temporaryBrowserSessions, browserIdleMs: idleMs,
     currentBrowserSession, forgetTemporaryBrowser, myChromeAvailable, lentChromeSummary, usesMyChrome, browserSessionSpec, browserIntegration, managedAppBrowser,
-    browserReady, currentBrowserSpec, loginInput, browserSystemPrompt, signedInSitesRefusal, closeBrowser, browserEngineSwitched,
+    browserReady, currentBrowserSpec, loginInput, browserSystemPrompt, signedInSitesRefusal, closeBrowser, prepareBrowserSwitch, browserEngineSwitched,
     eraseDeletedBrowser, engineSummary, engineBrowsers, browserAudience, browserSessionsOf, signedInSitesTarget, uploadPaths,
     eraseAudienceBrowsers, browserOwners, closeCapBrowsers,
   };

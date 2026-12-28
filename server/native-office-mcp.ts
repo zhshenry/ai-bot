@@ -6,7 +6,7 @@ import { loadOfficePackage, officePackagePrefix, officeToolAllowed } from "./nat
 import { officeFailure } from "./native-office/errors.ts";
 import { weclawAccount, weclawIdentity, WeclawContentClient } from "./native-office/meeting-content.ts";
 import { WeclawFailure } from "./native-office/weclaw-gateway.ts";
-import { callWelink, checkWelinkAccount, welinkHelp, WELINK_TOOLS } from "./native-office/tools.ts";
+import { callWelink, checkWelinkAccount, welinkHelp, welinkTools } from "./native-office/tools.ts";
 import { isWelinkMessageRead, WelinkMessageReadError, WelinkMessages } from "./native-office/welink-messages.ts";
 import { callWeclawAgent, WECLAW_AGENT_TOOLS } from "./native-office/weclaw-agent.ts";
 import { WeclawSessions, WECLAW_SESSION_TOOLS, WECLAW_SESSION_WRITES } from "./native-office/weclaw-sessions.ts";
@@ -99,7 +99,7 @@ process.stdin.on('data', (chunk: Buffer) => {
     else if (frame.method === 'tools/list') {
       try { checkPackage?.(); } catch { reply({ tools: [] }); continue; }
       reply({ tools: id === "tmeet" ? TMEET_TOOLS.filter(tool => canWriteMeeting || tool.name === "TMEET_READ")
-        : id === "welink" ? [...WELINK_TOOLS, ...WELINK_MAIL_TOOLS].filter(tool => officeToolAllowed("welink", tool.name, undefined, true))
+        : id === "welink" ? [...welinkTools(), ...WELINK_MAIL_TOOLS].filter(tool => officeToolAllowed("welink", tool.name, undefined, true))
           : weclawTools.filter(tool => officeToolAllowed("weclaw", tool.name, undefined, true)) });
     }
     else if (frame.method === 'tools/call' && typeof frame.params?.name === 'string' && pending.size < 16) {
