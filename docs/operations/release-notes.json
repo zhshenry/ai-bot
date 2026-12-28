@@ -8,7 +8,7 @@
     {
       "requirement": "REL025",
       "scope": "Codex 桌面与 CLI 连接器独立字段适配、运行总览与会话快照",
-      "receiptSha256": "4f0071a3bb70f0810af7c05a5ff6e2bdc062d71392813f62dfc6c72a11439fef",
+      "receiptSha256": "8b87c6de488414ffbef8b26aa587378d500aabdd5d51d742a46abeab38963b0f",
       "files": [
         "server/connector-packages/app-catalog.test.ts",
         "server/codex-adapter.ts",
@@ -50,7 +50,8 @@
         "docs/requirements/shared/rel025-native-agent-connection-parity/proposal.md",
         "docs/requirements/shared/rel025-native-agent-connection-parity/spec.md",
         "docs/requirements/shared/rel025-native-agent-connection-parity/tasks.md",
-        "docs/requirements/shared/rel025-native-agent-connection-parity/evidence/codex-rc5.md"
+        "docs/requirements/shared/rel025-native-agent-connection-parity/evidence/codex-rc5.md",
+        "server/native-cli-control.e2e.test.ts"
       ],
       "releaseNotes": {
         "items": [
@@ -74,6 +75,6 @@
     "REL002": "上一 RC 的发行与安装证据归档，仅更新文档",
     "REL022": "上一 RC 的应用验收记录收尾，仅更新文档"
   },
-  "cumulativeSha256": "77bb656afbfc33e8bb1cd779f558d19008f16ba4e2b90f91461f68a10fc464aa",
-  "reviewed": "ef142051f5a1c40838a262320be84d00a6f2dab6c68c214b310e08e3ef6f639e"
+  "cumulativeSha256": "e75c01c90ed41d05b611520469cfa6864028ed830206fa505bcab6188ac19af9",
+  "reviewed": "dfb3a388f180922b301778b86d72db146cc981f00e9d8738c56b89740c81528f"
 }

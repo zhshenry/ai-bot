@@ -91,7 +91,7 @@ test("Pi queues only the confirmed native Codex message and controls the exact s
     nativeCalls.push(request);
     const send = (result: unknown) => client.send(JSON.stringify({ id: request.id, result }));
     switch (request.method) {
-      case "initialize": if (unavailable) client.close(); else send({ userAgent: "isolated-shared-codex" }); break;
+      case "initialize": if (unavailable) client.close(); else send({ userAgent: "isolated-shared-codex", codexHome: join(path, ".codex") }); break;
       case "thread/loaded/list": send({ data: [threadId], nextCursor: request.params.cursor ? null : loadedNext }); break;
       case "thread/read":
         send({ thread: { id: threadId, cwd: path, modelProvider: "fixture", status: { type: liveStatus === "inProgress" ? "active" : "idle", activeFlags: [] } } });

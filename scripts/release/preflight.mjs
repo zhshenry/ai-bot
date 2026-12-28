@@ -223,7 +223,7 @@ const impactChecks = [
   { source: /^server\/(?:email\/host|im-channels\/private-channel)\.ts$/,
     files: ["server/email/host.test.ts", "server/im-channels/connector-switch.test.ts", "server/im-channel-status.e2e.test.ts", "src/components/ChatView.connector-cards.dom.test.ts"] },
   { source: /^(?:connector-sources\/apps\/codex\/connectors\/(?:cli|desktop)\/(?:adapter\.js|package\.json)|server\/(?:codex-(?:adapter|conversations)|coding-overview|native-cli-(?:control|apps)|connector-adapter\.worker|connector-packages\/(?:adapter|store))\.ts)$/,
-    files: ["server/codex-adapter.test.ts", "server/connector-packages/codex-isolation.test.ts", "server/codex-conversations.test.ts", "server/coding-overview.test.ts", "src/components/ChatView.connector-cards.dom.test.ts"] },
+    files: ["server/codex-adapter.test.ts", "server/connector-packages/codex-isolation.test.ts", "server/native-cli-control.e2e.test.ts", "server/codex-conversations.test.ts", "server/coding-overview.test.ts", "src/components/ChatView.connector-cards.dom.test.ts"] },
   { source: /^server\/(?:coding-(?:action-profile|jobs|overview)|drivers\/pi-agent|codex-conversations|connector-capabilities)\.ts$/,
     files: ["server/coding-action-profile.test.ts", "server/drivers/pi-agent.test.ts", "server/connector-capabilities.test.ts", "src/components/ChatView.connector-cards.dom.test.ts"] },
   { source: /^(?:shared\/application-task|server\/(?:codex-conversations|native-cli-apps|drivers\/(?:codex|pi-agent)|testing\/fake-codex-conversations)|src\/components\/ApplicationSessions)\.tsx?$/,
