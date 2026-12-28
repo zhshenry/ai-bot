@@ -108,6 +108,7 @@ import { intlLocale, t } from "@/lib/i18n";
 import { useActiveLocale } from "@/lib/use-active-locale";
 import { COMPACT_BUBBLE } from "@/lib/compact-chip";
 import { GitReceiptCard } from "./GitReceiptCard";
+import { CodexOverviewCard } from "./CodexOverviewCard";
 import { groupTranscript, isStatusActivity, turnDurations, workedLabel } from "@/lib/activity-runs";
 import { StatusActivityRow } from "@/components/StatusActivityRow";
 import { CancelledTurnRow } from "./CancelledTurnRow";
@@ -690,6 +691,7 @@ const MessagesList = memo(function MessagesList({
               return m.call ? <CallRecordRow message={m} transcript={transcript} botName={botName} threadId={threadId} busy={busy} hasMore={hasMore} /> : null;
             case "activity": {
               if (m.tool?.gitReceipt) return <GitReceiptCard receipt={m.tool.gitReceipt} />;
+              if (m.tool?.codexOverview) return <CodexOverviewCard snapshot={m.tool.codexOverview} />;
               if (m.dataResult) return <DataResultChip message={m} />;
               if (isStatusActivity(m)) return <StatusActivityRow message={m} />;
               if (m.tool && failedTurnCause(m.tool.name) !== null) {

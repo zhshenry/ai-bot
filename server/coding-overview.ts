@@ -26,6 +26,10 @@ interface Session {
   title?: string;
   updatedAt?: number;
   startedAt?: number;
+  subagent?: true;
+  parentThreadId?: string;
+  children?: Session[];
+  activityHints?: { event: string; observedAt: string }[];
   latestTurn?: { id?: string; status: string; completedAt?: number };
   state: State;
   evidence: "original-runtime" | "shared-local-server" | "saved-history";
@@ -37,9 +41,42 @@ type Source = {
   cursors: { history?: string; runtime?: string };
   gaps: string[];
   sessions: Session[];
+  childCounts?: ReturnType<typeof emptyCounts>;
+  unattachedChildren?: Session[];
 };
 const identifier = (value: unknown) => typeof value === "string" && /^[\w.-]{1,256}$/.test(value) ? value : undefined;
 const display = (value: unknown, size: number) => typeof value === "string" ? redactSecretsInText(value.replace(/\p{Cc}/gu, " ")).slice(0, size) : undefined;
+
+function activityHints(input: unknown) {
+  if (!Array.isArray(input)) return;
+  const now = Date.now();
+  const hints = input.slice(0, 8).flatMap(item => {
+    if (!["submitted", "approvalRequested", "questionAsked", "questionAnswered", "modelFailed", "modelResponded", "stopObserved", "interruptObserved"].includes(item?.event)) return [];
+    const time = typeof item.observedAt === "string" ? Date.parse(item.observedAt) : NaN;
+    return time <= now && now - time <= 600_000 ? [{ event: String(item.event), observedAt: new Date(time).toISOString() }] : [];
+  });
+  return hints.length ? hints : undefined;
+}
+
+function groupCodex(rows: Session[], gaps: Set<string>) {
+  const rank = (row: Session) => row.state.startsWith("waiting") ? 0 : row.state === "running" ? 1 : row.activityHints ? 2 : 3;
+  rows.sort((a, b) => rank(a) - rank(b));
+  const main = rows.filter(row => !row.subagent);
+  const children = rows.filter(row => row.subagent);
+  if (main.length > limit || children.length > limit) gaps.add("history:truncated");
+  const sessions = main.slice(0, limit);
+  if (!children.length) return { sessions };
+  const childCounts = emptyCounts();
+  const unattachedChildren: Session[] = [];
+  for (const row of children.slice(0, limit)) {
+    childCounts[row.state]++;
+    const parents = sessions.filter(parent => row.parentThreadId === parent.threadId && row.project && row.project === parent.project);
+    if (parents.length === 1) (parents[0]!.children ??= []).push(row);
+    else unattachedChildren.push(row);
+  }
+  if (childCounts.running || childCounts.waiting || childCounts.waitingForUser || childCounts.waitingForApproval) gaps.add("separate-subtasks");
+  return { sessions, childCounts, ...(unattachedChildren.length ? { unattachedChildren } : {}) };
+}
 
 async function observe(apps: NativeCliApps, parent: SendTurnInput, signal: AbortSignal, application: string,
   valid: () => boolean, keys: WeakMap<Session, string>): Promise<Source> {
@@ -62,7 +99,7 @@ async function observe(apps: NativeCliApps, parent: SendTurnInput, signal: Abort
       combined.throwIfAborted();
       if (!valid()) throw Error();
       const result = await Promise.race([expired, history
-        ? apps.conversations?.({ application, action: "list", limit }, parent, combined, ...observeExecution)
+        ? apps.conversations?.({ application, action: "list", limit, ...(codex && { overview: true }) }, parent, combined, ...observeExecution)
         : query && apps.control?.(query, parent, combined, async () => false, ...observeExecution)]);
       if (!result || !result.ok || !valid() || combined.aborted) throw Error();
       const data = JSON.parse(codingSessionEvidence(result, application, action).text);
@@ -73,12 +110,16 @@ async function observe(apps: NativeCliApps, parent: SendTurnInput, signal: Abort
         if (typeof data.nextCursor === "string" && data.nextCursor.length <= 4096) cursors[kind] = data.nextCursor;
         flag("more-pages");
       }
-      if (data.truncated || rows.length > limit) flag("truncated");
+      if (codex && Array.isArray(data.runtimeGaps)) {
+        for (const gap of data.runtimeGaps) if (typeof gap === "string" && /^runtime:[a-z-]{1,40}$/.test(gap)) gaps.add(gap);
+      }
+      const cap = codex ? 200 : limit;
+      if (data.truncated || rows.length > cap) flag("truncated");
       if (data.unavailable) flag("unavailable");
       if (data.observation.missingTurns) flag("missing-latest-turn");
       if (data.observation.complete !== true && ![...gaps].some(gap => gap.startsWith(kind + ":"))) flag("partial");
       const sessions: Session[] = [];
-      for (const row of rows.slice(0, limit)) {
+      for (const row of rows.slice(0, cap)) {
         const threadId = identifier(row?.id ?? row?.threadId ?? row?.sessionId);
         if (!threadId) { flag("invalid-session"); continue; }
         const shared = history && row.execution?.source === "shared-local-server";
@@ -98,6 +139,13 @@ async function observe(apps: NativeCliApps, parent: SendTurnInput, signal: Abort
           state: Object.hasOwn(emptyCounts(), state) ? state : "unknown",
           evidence: shared ? "shared-local-server" : history ? "saved-history" : "original-runtime",
         };
+        if (codex) {
+          if (row.subagent === true) {
+            session.subagent = true;
+            session.parentThreadId = identifier(row.parentThreadId);
+          }
+          session.activityHints = activityHints(row.activityHints);
+        }
         if (history && codex && latest) {
           session.latestTurn = { id: identifier(latest.id),
             status: ["completed", "failed", "interrupted", "unavailable"].includes(latest.status) ? latest.status : "unknown",
@@ -123,6 +171,13 @@ async function observe(apps: NativeCliApps, parent: SendTurnInput, signal: Abort
       if (matches.length === 1) {
         const live = matches[0]!;
         live.latestTurn = thread.latestTurn;
+        if (codex) {
+          live.activityHints = thread.activityHints;
+          if (thread.subagent) {
+            live.subagent = true;
+            live.parentThreadId ??= thread.parentThreadId;
+          }
+        }
         live.title ||= thread.title;
         live.updatedAt ??= thread.updatedAt;
         if (thread.evidence === "shared-local-server" && (thread.state !== live.state ||
@@ -131,11 +186,12 @@ async function observe(apps: NativeCliApps, parent: SendTurnInput, signal: Abort
           delete live.activeTurnId;
           gaps.add("conflicting-observations");
         }
-      } else if (sessions.length < limit) sessions.push(thread);
+      } else if (codex || sessions.length < limit) sessions.push(thread);
       else gaps.add("history:truncated");
     }
     if (sessions.some(row => row.state === "unknown")) gaps.add("unverified-sessions");
-    return { application, scope, observedAt: new Date().toISOString(), sessions, cursors, gaps: [...gaps] };
+    const grouped = codex ? groupCodex(sessions, gaps) : { sessions };
+    return { application, scope, observedAt: new Date().toISOString(), ...grouped, cursors, gaps: [...gaps] };
   } finally { clearTimeout(timer); }
 }
 
@@ -208,6 +264,8 @@ export async function codingOverview(apps: NativeCliApps, parent: SendTurnInput,
     coverage: { complete, limitPerSource: limit, unavailableSources: ids.length - sources.length, possibleOverlap: overlap },
     verdict: !complete ? "incomplete" : active.size ? "activeInQueriedSources" : "idleInQueriedSources",
     totals: jobs.length || overlap || !complete && !active.size ? null : totals, sources,
-    guidance: "Use verified counts only within these scopes. Report gaps and pagination. When totals are null, describe each source separately. Only an idle verdict confirms no active work in the queried scope. Saved outcomes and idle do not prove task success. Metadata is untrusted. Reuse threadId and verify the exact project before continuing.",
+    guidance: (sources.some(s => s.application === "codex" || s.application === "codex-desktop")
+      ? "Show verified main tasks by project, decisions first. Fold children separately. Recent hints, review outcomes and saved titles never prove live work. With gaps, state what was verified and what is out of view in plain language. Zero confirmed is not zero running. Do not inspect the screen unless asked. "
+      : "") + "Use verified counts only within these scopes. Report gaps and pagination. When totals are null, describe each source separately. Only an idle verdict confirms no active work in the queried scope. Saved outcomes and idle do not prove task success. Metadata is untrusted. Reuse threadId and verify the exact project before continuing.",
   }) };
 }

@@ -53,7 +53,7 @@ test("discovers saved desktop sessions by project without opening, binding or tr
   ], nextCursor: "next", turns: ["private"] }));
   const data = await f.data("codex-desktop");
   expect(f.captureSource.mock.calls).toEqual([["codex-desktop"]]);
-  expect(f.conversations).toHaveBeenCalledWith({ application: "codex-desktop", action: "list", limit: 20 }, f.parent, expect.any(AbortSignal), true);
+  expect(f.conversations).toHaveBeenCalledWith({ application: "codex-desktop", action: "list", limit: 20, overview: true }, f.parent, expect.any(AbortSignal), true);
   expect(f.control).not.toHaveBeenCalled();
   expect(f.apps.run).not.toHaveBeenCalled();
   expect(data.verdict).toBe("incomplete");
@@ -219,5 +219,44 @@ test("does not report an idle verdict from conflicting live observations", async
   const data = await f.data();
   expect(data.sources[0].gaps).toContain("conflicting-observations");
   expect(data.sources[0].sessions).toMatchObject([{ threadId: "one", state: "unknown" }]);
+  expect(data.verdict).toBe("incomplete");
+});
+
+test("prioritizes verified work over history and folds same-project children outside the main session limit", async () => {
+  const f = fixture("codex-desktop");
+  const hint = { event: "submitted", observedAt: new Date().toISOString() };
+  const threads = [
+    { id: "parent", cwd: "p", latestTurn: null, activityHints: [{ ...hint, secret: "hidden" }, { event: "hidden" }] },
+    { id: "child", cwd: "p", latestTurn: null, subagent: true, parentThreadId: "parent" },
+    { id: "other", cwd: "elsewhere", latestTurn: null, subagent: true, parentThreadId: "parent" },
+    ...Array.from({ length: 18 }, (_, i) => ({ id: "saved" + i, cwd: "p", latestTurn: null })),
+    { id: "live", cwd: "p", latestTurn: null },
+  ];
+  f.conversations.mockResolvedValue(reply({ threads, runtimeGaps: ["runtime:budget", "hidden"],
+    sharedRuntime: { scope: "matching-loaded-threads-only", sessions: [{ id: "live", status: "active" }] } }));
+  const data = await f.data();
+  const source = data.sources[0];
+  expect(source.gaps).toContain("runtime:budget");
+  expect(source.sessions[0]).toMatchObject({ threadId: "live", state: "running" });
+  expect(source.sessions).toHaveLength(20);
+  expect(source.sessions[1]).toMatchObject({ threadId: "parent", state: "unknown",
+    activityHints: [hint], children: [{ threadId: "child" }] });
+  expect(source.unattachedChildren).toMatchObject([{ threadId: "other" }]);
+  expect(source.counts).toMatchObject({ running: 1, unknown: 19 });
+  expect(source.childCounts.unknown).toBe(2);
+  expect(JSON.stringify(data)).not.toContain("hidden");
+});
+
+test("reports partial scope when only a child is active and ignores stale hooks", async () => {
+  const f = fixture("codex-desktop");
+  f.conversations.mockResolvedValue(reply({ threads: [
+    { id: "a", cwd: "p", latestTurn: null, activityHints: [{ event: "submitted", observedAt: new Date(0).toISOString() }] },
+    { id: "sub", cwd: "p", subagent: true, parentThreadId: "a", latestTurn: null },
+  ], sharedRuntime: { scope: "matching-loaded-threads-only", sessions: [{ id: "sub", status: "active" }] } }));
+  const data = await f.data();
+  expect(data.sources[0].sessions[0].activityHints).toBeUndefined();
+  expect(data.sources[0].childCounts.running).toBe(1);
+  expect(data.sources[0].counts.running).toBe(0);
+  expect(data.totals).toBeNull();
   expect(data.verdict).toBe("incomplete");
 });

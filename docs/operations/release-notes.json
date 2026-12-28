@@ -1,143 +1,79 @@
 {
-  "version": "0.4.0-rc.4",
+  "version": "0.4.0-rc.5",
   "date": "2026-12-28",
-  "tag": "v0.4.0-rc.3",
-  "base": "978dbaa28941963938f494451016b4c41ee317b1",
+  "tag": "v0.4.0-rc.4",
+  "base": "82461b6f4f3e29a48aacccc3e19e65b640f10040",
   "stable": "v0.2.4",
   "handoffs": [
     {
-      "requirement": "REL022",
-      "scope": "员工助手任务卡按原 Agent、会话和追踪回执更新状态",
-      "receiptSha256": "79cb849aa59573c416e91141ebbdd3dfed871db31527be954004903a9400ba67",
+      "requirement": "REL025",
+      "scope": "Codex 桌面与 CLI 连接器独立字段适配、运行总览与会话快照",
+      "receiptSha256": "4f0071a3bb70f0810af7c05a5ff6e2bdc062d71392813f62dfc6c72a11439fef",
       "files": [
-        "shared/application-task.ts",
-        "server/host/message-pages.ts",
-        "src/lib/application-sessions.ts",
-        "server/host/application-task.test.ts",
-        "src/lib/application-sessions.test.ts"
-      ],
-      "releaseNotes": {
-        "items": [
-          {
-            "category": "体验优化",
-            "text": "员工助手任务卡能根据后续核实的结果更新状态。不同助手的同名会话分别展示，避免把任务受理误当成完成。",
-            "highlight": true
-          }
-        ]
-      }
-    },
-    {
-      "requirement": "REL022",
-      "scope": "托管服务的工具发现、调用、代理与逐次审批",
-      "receiptSha256": "faab133ed936e39ab232d49485eacce9e013047ff6c3af961184bc4818e5d263",
-      "files": [
-        "server/drivers/chat-mcp-tools.ts",
-        "server/drivers/chat-mcp-tools.test.ts",
-        "server/drivers/claude.ts",
-        "server/drivers/claude.test.ts",
-        "server/bot-box/broker-mcp.ts",
-        "server/bot-box/broker-mcp.test.ts",
-        "server/connector-packages/hosted.test.ts",
-        "server/mcp-http.ts",
-        "server/mcp-remote-proxy.ts",
-        "shared/hosted-mcp.ts",
+        "server/connector-packages/app-catalog.test.ts",
+        "server/codex-adapter.ts",
+        "server/codex-adapter.test.ts",
+        "server/connector-adapter.worker.ts",
+        "server/connector-packages/adapter.ts",
+        "server/connector-packages/store.ts",
+        "server/connector-packages/codex-isolation.test.ts",
+        "server/codex-conversations.ts",
+        "server/codex-conversations.test.ts",
+        "server/coding-overview.ts",
+        "server/coding-overview.test.ts",
+        "server/native-cli-apps.ts",
+        "server/native-cli-control.ts",
+        "server/connector-capabilities.ts",
+        "server/connector-capabilities.test.ts",
+        "server/drivers/pi-agent.ts",
         "server/contracts.ts",
-        "server/mcp-remote-proxy.test.ts",
-        "server/drivers/openai-chat.ts",
-        "server/drivers/openai-chat.test.ts",
-        "server/auto-approve.ts",
-        "server/auto-approve.test.ts"
-      ],
-      "releaseNotes": {
-        "items": [
-          {
-            "category": "重要调整",
-            "text": "通过 AI Bot 托管的打车、点餐服务操作时，下单、取消及未确认用途的操作都需要逐次确认。",
-            "highlight": true,
-            "impact": "原账号和已安装连接器保持不变。即使已允许自动执行，这些操作也会等待你确认。"
-          }
-        ]
-      }
-    },
-    {
-      "requirement": "REL022",
-      "scope": "邮件四项读取、发送结果与消息清单中配对私聊定时状态",
-      "receiptSha256": "7d77b0a14a17b181804337c41b427ffa1eb9b344a19c875f4863219a6bc5c06f",
-      "files": [
-        "server/email/host.ts",
-        "server/email/host.test.ts",
-        "server/im-channels/private-channel.ts",
-        "server/im-channels/connector-switch.test.ts",
-        "server/im-channel-status.e2e.test.ts",
+        "scripts/release/preflight.mjs",
+        "shared/codex-overview.ts",
+        "shared/wire-tool.ts",
+        "server/host/message-pages.ts",
+        "server/host/message-pages.test.ts",
+        "src/lib/activity-runs.ts",
+        "src/components/chat-bubble.ts",
+        "src/components/CodexOverviewCard.tsx",
+        "src/components/ChatView.connector-cards.dom.test.ts",
+        "src/components/ChatView.tsx",
+        "src/state/store.tsx",
         "src/locales/en.json",
         "src/locales/zh.json",
-        "src/locales/source-hashes.json"
+        "src/locales/source-hashes.json",
+        "connector-sources/apps/codex/connectors/cli/adapter.js",
+        "connector-sources/apps/codex/connectors/cli/package.json",
+        "connector-sources/apps/codex/connectors/desktop/adapter.js",
+        "connector-sources/apps/codex/connectors/desktop/package.json",
+        "docs/requirements/README.md",
+        "docs/requirements/shared/README.md",
+        "docs/requirements/shared/rel025-native-agent-connection-parity/proposal.md",
+        "docs/requirements/shared/rel025-native-agent-connection-parity/spec.md",
+        "docs/requirements/shared/rel025-native-agent-connection-parity/tasks.md",
+        "docs/requirements/shared/rel025-native-agent-connection-parity/evidence/codex-rc5.md"
       ],
       "releaseNotes": {
         "items": [
           {
             "category": "体验优化",
-            "text": "邮件发送后可查看服务器接受和拒收的人数及副本保存情况。飞书和 QQ 的私聊定时权限按当前配对显示。",
-            "highlight": true
-          }
-        ]
-      }
-    },
-    {
-      "requirement": "REL022",
-      "scope": "办公应用和托管来源能力诊断、任务审批卡与智能 UI 共存",
-      "receiptSha256": "86a2068a8263e26bc84a5f8e72587e40d19cc188ecc1729e144aea8d5d1040ed",
-      "files": [
-        "server/connector-capabilities.ts",
-        "server/connector-capabilities.office.test.ts",
-        "src/components/ChatView.connector-cards.dom.test.ts"
-      ],
-      "releaseNotes": {
-        "items": [
+            "text": "查看 Codex 运行总览时，按来源展示已核实的任务和暂时无法确认的状态。实时信息取决于可访问的共享服务。"
+          },
           {
             "category": "问题修复",
-            "text": "应用能力说明会区分连接器权限与当前 Bot 的授权，减少明明只能查看却提示可以写入的情况。",
-            "highlight": true
+            "text": "修复 Codex 内部审核会话占满列表，导致普通项目会话难以找到的问题。"
           }
         ]
-      }
-    },
-    {
-      "requirement": "REL022",
-      "scope": "15 个应用逐项验收、方案取舍与跨模块关联选测",
-      "receiptSha256": "85b98f87a97ce44b09ce9c791d295694be9309cec12109250307a849e16d96a4",
-      "files": [
-        "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/proposal.md",
-        "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/tasks.md",
-        "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/application-host-rc4.md",
-        "docs/requirements/README.md",
-        "docs/requirements/shared/README.md",
-        "scripts/release/preflight.mjs",
-        "scripts/release/preflight.test.ts"
-      ],
-      "releaseNotes": {
-        "internalReason": "汇总既有来源的适配范围、方案选择与跨模块测试，不单独变更运行行为。"
-      }
-    },
-    {
-      "requirement": "REL025",
-      "scope": "记录其余 15 个应用分批复核结果并关联 REL022",
-      "receiptSha256": "8285f5006fcc10dfcfa1b00a25c5ecd09f0e0f90155452123a4e34dcc432c3bb",
-      "files": [
-        "docs/requirements/shared/rel025-native-agent-connection-parity/tasks.md"
-      ],
-      "releaseNotes": {
-        "internalReason": "需求跟踪，实际改动在 REL022 交接。"
       }
     }
   ],
   "previous": [
-    "Codex 桌面端默认显示主会话，长对话读取可自动缩小分页。",
-    "编程助手按实际连接方式选择会话操作，并把后台任务与对应的原生会话关联。"
+    "应用连接按来源和权限管理，编程助手可将后台任务与原生会话关联。",
+    "邮件发送后可查看服务器接受和拒收的人数，员工助手任务卡会按核实结果更新。"
   ],
   "excludedRequirements": {
-    "REL002": "上一 RC 的发行与安装证据归档，仅更新文档"
+    "REL002": "上一 RC 的发行与安装证据归档，仅更新文档",
+    "REL022": "上一 RC 的应用验收记录收尾，仅更新文档"
   },
-  "cumulativeSha256": "aa45a7593fe50b3e34aeb0c4a39f01864d69d569c19cecb57895dd9ad52f7134",
-  "reviewed": "640bbf283f2dd288e898adcb03b2b834142dcb6a276582c4efc9f12b585b7a59"
+  "cumulativeSha256": "77bb656afbfc33e8bb1cd779f558d19008f16ba4e2b90f91461f68a10fc464aa",
+  "reviewed": "ef142051f5a1c40838a262320be84d00a6f2dab6c68c214b310e08e3ef6f639e"
 }

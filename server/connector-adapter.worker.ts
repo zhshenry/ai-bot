@@ -4,13 +4,15 @@ import { newQuickJSWASMModuleFromVariant } from "quickjs-emscripten-core";
 
 const engine = await newQuickJSWASMModuleFromVariant(variant.default);
 
-parentPort!.on("message", ({ code, operation, data, buffer }: {
-  code: string; operation?: string; data: string; buffer: SharedArrayBuffer;
+parentPort!.on("message", ({ code, operation, data, buffer, declaration }: {
+  code: string; operation?: string; data: string; buffer: SharedArrayBuffer; declaration?: boolean;
 }) => {
   const size = new Int32Array(buffer, 0, 1);
   let length = -1;
   try {
-    const expression = operation === undefined
+    const expression = declaration
+      ? 'Array.isArray(adapter.operations) && adapter.operations.includes(' + JSON.stringify(operation) + ') ? [adapter(' + JSON.stringify(operation) + ', {})] : []'
+      : operation === undefined
       ? 'typeof adapter === "function" && adapter.constructor === Function'
       : 'adapter(' + JSON.stringify(operation) + ',JSON.parse(' + JSON.stringify(data) + '))';
     // Each evaluation owns a fresh guest runtime. No host functions, loaders or handles are exposed.

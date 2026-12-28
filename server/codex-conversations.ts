@@ -13,6 +13,7 @@ import { codexHome } from "./drivers/codex-identity.ts";
 import { codexLaunch, codexLaunchSlot, keepStopping } from "./drivers/codex-process.ts";
 import { codexToolSurfaceArgs } from "./drivers/codex-tool-surface.ts";
 import { recentCodexSignals, statusDirectory, statusRegistration } from "./codex-status-signals.ts";
+import { codexAdapter } from "./codex-adapter.ts";
 
 export interface CodexConversationQuery {
   application: string;
@@ -21,6 +22,7 @@ export interface CodexConversationQuery {
   cursor?: string;
   limit?: number;
   includeSubagents?: boolean;
+  overview?: boolean;
 }
 
 export interface CodexConversation {
@@ -34,6 +36,8 @@ export interface CodexConversation {
   createdAt?: number;
   ephemeral: boolean;
   updatedAt?: number;
+  subagent?: true;
+  parentThreadId?: string;
 }
 
 interface Binding { application: string; source: string; thread: CodexConversation }
@@ -113,14 +117,15 @@ type Query = Partial<Omit<CodexConversationQuery, "action">> & { action: "list" 
 type Request = (method: string, params: unknown) => Promise<any>;
 class CodexPageTooLarge extends Error {}
 
-export async function codexNativeModels(request: Request) {
+export async function codexNativeModels(request: Request, application?: string) {
+  const adapter = codexAdapter(application);
   const models: Array<{ model: string; efforts: string[]; isDefault: boolean }> = [];
   const cursors = new Set<string>();
   let cursor: string | undefined;
   do {
-    const page = await request("model/list", { cursor, limit: 100 });
-    if (!Array.isArray(page?.data)) throw new Error("Codex did not provide a model catalog.");
-    for (const row of page.data) {
+    const page = adapter.page(await request("model/list", { cursor, limit: 100 }));
+    for (const raw of page.data) {
+      const row = adapter.model(raw);
       const model = row?.model ?? row?.id;
       if (row?.hidden || typeof model !== "string" || !/^[\w][\w./:+-]{0,199}$/.test(model) || model.includes("::")) continue;
       const efforts = new Set<string>();
@@ -137,9 +142,9 @@ export async function codexNativeModels(request: Request) {
   return models;
 }
 
-export async function resolveCodexNativeSelection(request: Request, requested: { model?: string; effort?: string },
+export async function resolveCodexNativeSelection(request: Request, requested: { model?: string; effort?: string; application?: string },
   original: { model?: string | null; modelProvider: string | null }, effectiveConfig: unknown) {
-  const catalog = await codexNativeModels(request);
+  const catalog = await codexNativeModels(request, requested.application);
   const config = effectiveConfig as { model?: string; model_provider?: string } | undefined;
   const model = requested.model ?? original.model ?? config?.model ?? catalog.find(row => row.isDefault)?.model;
   const matches = catalog.filter(row => row.model === model);
@@ -440,15 +445,15 @@ function savedTurn(turn: { id: string; status: string; completedAt?: number | nu
   return { id: turn.id, status: terminal ? turn.status : "unknown", completedAt };
 }
 
-async function withLatestTurns(request: Request, threads: CodexConversation[], signal: AbortSignal) {
+async function withLatestTurns(request: Request, threads: CodexConversation[], signal: AbortSignal, adapter: ReturnType<typeof codexAdapter>) {
   const rows = threads.map(thread => ({ ...thread, latestTurn: { status: "unavailable" } as ReturnType<typeof savedTurn> | { status: "unavailable" } | null }));
   let index = 0, done = false;
   const worker = async () => {
     while (!done && index < rows.length && !signal.aborted) {
       const row = rows[index++];
       try {
-        const page = await request("thread/turns/list", { threadId: row.id, limit: 1, itemsView: "notLoaded", sortDirection: "desc" });
-        if (done || !Array.isArray(page?.data)) return;
+        const page = adapter.page(await request("thread/turns/list", { threadId: row.id, limit: 1, itemsView: "notLoaded", sortDirection: "desc" }));
+        if (done) return;
         if (!page.data.length) row.latestTurn = null;
         else if (typeof page.data[0]?.id === "string") row.latestTurn = savedTurn(page.data[0]);
       } catch (error) {
@@ -476,6 +481,10 @@ export async function readCodexConversations(cli: string, environment: Record<st
 
 async function readCodexPage(cli: string, environment: Record<string, string>, query: Query, signal: AbortSignal,
   observe: boolean, limit: number, itemsView: "full" | "summary" | "notLoaded") {
+  const adapter = codexAdapter(query.application);
+  const overview = observe && query.overview && query.application === "codex-desktop" && query.action === "list";
+  const report = overview || query.action === "status";
+  const describe = (raw: any) => ({ ...codexConversation(adapter.thread(raw)), ...adapter.lineage(raw) });
   const saved: any[] = [];
   let key: string | undefined;
   const source = codexConversationSource(environment);
@@ -494,20 +503,33 @@ async function readCodexPage(cli: string, environment: Record<string, string>, q
     }
     if (query.action === "list") {
       // Codex 0.167 defaults to CLI/VS Code sources; Desktop app-server history needs an explicit source filter.
-      const sourceKinds = ["cli", "vscode", "exec", "appServer", "unknown"];
-      if (query.application !== "codex-desktop" || observe || query.includeSubagents === true)
-        sourceKinds.push("subAgent", "subAgentReview", "subAgentCompact", "subAgentThreadSpawn", "subAgentOther");
-      const result = await request("thread/list", { cursor: query.cursor, limit, modelProviders: [], sortKey: "updated_at", sourceKinds });
-      if (observe || result.data?.length && (directory || sharedHome(environment))) {
+      const includeChildren = query.application !== "codex-desktop" || observe && !overview || query.includeSubagents === true;
+      const sourceKinds = adapter.sourceKinds(includeChildren);
+      const rows: any[] = [];
+      const seen = new Set<string>();
+      let cursor = query.cursor;
+      do {
+        if (cursor) {
+          if (seen.has(cursor) || cursor.length > 4096) throw new Error("Invalid Codex history cursor.");
+          seen.add(cursor);
+        }
+        const size = limit - rows.length;
+        const page = adapter.page(await request("thread/list", { cursor, limit: size, modelProviders: [], sortKey: "updated_at", sourceKinds }));
+        const visible = page.data.slice(0, size).filter((row: any) => !adapter.isGuardian(row) && (includeChildren || !adapter.lineage(row).subagent));
+        rows.push(...visible);
+        cursor = page.nextCursor;
+        if (!cursor || visible.length === size || page.data.length === visible.length) break;
+      } while (seen.size < 4);
+      if (observe || rows.length && (directory || sharedHome(environment))) {
         key = await accountKey(request).catch(() => undefined);
-        saved.push(...(result.data ?? []));
+        saved.push(...rows);
       }
-      const threads = await withLatestTurns(request, (result.data ?? []).slice(0, limit).map(codexConversation), signal);
-      return { threads, nextCursor: result.nextCursor ?? null, order: "updatedAt-desc" };
+      const threads = await withLatestTurns(request, rows.map(describe), signal, adapter);
+      return { threads, nextCursor: cursor ?? null, order: "updatedAt-desc" };
     }
     if (!query.threadId?.trim()) throw new Error("Provide the exact Codex threadId returned by the conversation list.");
     const result = await request("thread/read", { threadId: query.threadId, includeTurns: false });
-    const thread = codexConversation(result.thread);
+    const thread = query.action === "inspect" ? codexConversation(result.thread) : describe(result.thread);
     if (thread.id !== query.threadId) throw new Error("Codex returned a different conversation. No conversation was changed.");
     if (query.action === "inspect") return thread;
     if (observe || directory || sharedHome(environment)) {
@@ -515,12 +537,12 @@ async function readCodexPage(cli: string, environment: Record<string, string>, q
       saved.push(result.thread);
     }
     if (query.action === "status") {
-      const [row] = await withLatestTurns(request, [thread], signal);
+      const [row] = await withLatestTurns(request, [thread], signal, adapter);
       return { source: "saved-history", thread: { id: row.id, status: row.status, latestTurn: row.latestTurn, ...(observe ? { cwd: row.cwd } : {}) }, canControlCurrentTurn: false };
     }
     let history;
-    try { history = await request("thread/turns/list", { threadId: thread.id, cursor: query.cursor, limit, itemsView, sortDirection: "desc",
-      ...(itemsView === "summary" ? { deferImages: true } : {}) }); }
+    try { history = adapter.page(await request("thread/turns/list", { threadId: thread.id, cursor: query.cursor, limit, itemsView, sortDirection: "desc",
+      ...(itemsView === "summary" ? { deferImages: true } : {}) })); }
     catch (error) {
       if (error instanceof CodexPageTooLarge && itemsView !== "notLoaded") return;
       if ((error as { code?: number }).code !== -32601 || query.cursor) throw error;
@@ -537,11 +559,13 @@ async function readCodexPage(cli: string, environment: Record<string, string>, q
       ...(itemsView === "notLoaded" ? { unavailable: "turn-content-too-large" } : {}) };
   }).catch(error => {
     if (error && typeof error === "object" && "code" in error && typeof error.code === "number") {
-      throw Object.assign(new Error("Codex could not read this conversation. Check its ID, local history and Codex version."), { code: error.code });
+      const reason = adapter.error(error.code);
+      throw Object.assign(new Error("Codex could not read this conversation. Check its ID, local history and Codex version." + (reason ? " (" + reason + ")" : "")), { code: error.code });
     }
     throw error;
   });
-  if (!result || !key) return result;
+  if (!result) return result;
+  if (!key) return report ? { ...result, runtimeGaps: ["runtime:profile-unverified"] } : result;
   const profileKey = codexProfileKey(environment, key);
   if (observe) Object.assign(result, { profileKey });
   if (directory && source === codexConversationSource(environment)) {
@@ -554,21 +578,87 @@ async function readCodexPage(cli: string, environment: Record<string, string>, q
       if (hints) Object.assign(row, { activityHints: hints });
     }
   }
-  if (!sharedHome(environment)) return result;
-  const runtime = await verifiedPeer(cli, environment, AbortSignal.any([signal, AbortSignal.timeout(3500)]), key, async request => {
-    const loaded = await request("thread/loaded/list", { limit: 100 });
-    const matches = saved.filter(row => loaded.data.includes(row.id)).slice(0, 10);
-    const sessions = [];
-    for (const row of matches) {
-      const live = (await request("thread/read", { threadId: row.id, includeTurns: false })).thread;
-      if (sameLoadedThread(row, live)) {
-        const { id, status, activeFlags } = codexConversation(live);
-        const execution = observe ? await codexExecution(request, profileKey, live).catch(() => undefined) : undefined;
-        sessions.push({ id, status, activeFlags, ...execution });
+  const gaps = new Set<string>();
+  const expectedHome = sharedHome(environment);
+  if (!expectedHome) return report ? { ...result, runtimeGaps: ["runtime:no-shared-service"] } : result;
+  const known = new Map(saved.map(row => [row.id, row]));
+  const candidates = new Map<string, { live: any; execution?: Awaited<ReturnType<typeof codexExecution>> }>();
+  const budget = AbortSignal.any([signal, AbortSignal.timeout(overview ? 4500 : 3500)]);
+  const unavailable = () => gaps.add(budget.aborted ? "runtime:budget" : "runtime:unavailable");
+  try {
+    const verified = await verifiedPeer(cli, environment, budget, key, async request => {
+      const ids = new Set<string>(), cursors = new Set<string>();
+      let cursor: string | undefined;
+      do {
+        const raw = await request("thread/loaded/list", { cursor, limit: 100 });
+        let page;
+        try { page = adapter.page(raw); }
+        catch { gaps.add("runtime:invalid-page"); break; }
+        for (const id of page.data.slice(0, 100)) {
+          if (typeof id === "string" && /^[a-z0-9][a-z0-9_-]{0,127}$/i.test(id)) ids.add(id);
+          else gaps.add("runtime:invalid-page");
+        }
+        if (page.data.length > 100) gaps.add("runtime:budget");
+        cursor = page.nextCursor;
+        if (!cursor || !overview && saved.every(row => ids.has(row.id))) break;
+        if (cursors.has(cursor) || cursor.length > 4096) { gaps.add("runtime:invalid-page"); break; }
+        cursors.add(cursor);
+        if (cursors.size >= 5) { gaps.add("runtime:budget"); break; }
+      } while (!budget.aborted);
+      const targets = [...ids].filter(id => overview || known.has(id));
+      for (let i = 0; i < targets.length && !budget.aborted; i += 8) {
+        const batch = targets.slice(i, i + 8);
+        await Promise.all(batch.map(async id => {
+          try {
+            const live = adapter.thread((await request("thread/read", { threadId: id, includeTurns: false })).thread);
+            if (live?.id !== id) { gaps.add("runtime:identity-mismatch"); return; }
+            if (adapter.isGuardian(live) || live.status?.type === "idle" && !known.has(id)) return;
+            if (known.has(id) && !sameLoadedThread(known.get(id), live)) { gaps.add("runtime:identity-mismatch"); return; }
+            const execution = observe ? await codexExecution(request, profileKey, live).catch(() => undefined) : undefined;
+            candidates.set(id, { live, execution });
+          } catch { unavailable(); }
+        }));
       }
+      return true;
+    });
+    if (!verified) gaps.add("runtime:profile-unverified");
+    const missing = [...candidates.keys()].filter(id => !known.has(id));
+    if (missing.length && "threads" in result && result.threads) {
+      const threads = result.threads;
+      await withCodexConversationRpc(cli, environment, budget, async (request, home) => {
+        if (!home || !isAbsolute(home) || relative(expectedHome, home) || await accountKey(request) !== key) {
+          gaps.add("runtime:profile-unverified");
+          return;
+        }
+        for (let i = 0; i < missing.length && !budget.aborted; i += 8) {
+          const rows = await Promise.all(missing.slice(i, i + 8).map(async id => {
+            try {
+              const row = (await request("thread/read", { threadId: id, includeTurns: false })).thread;
+              if (!sameLoadedThread(row, candidates.get(id)?.live)) { gaps.add("runtime:identity-mismatch"); return; }
+              if (adapter.isGuardian(row)) return;
+              const metadata = describe(row);
+              known.set(id, row);
+              return metadata;
+            } catch { unavailable(); }
+          }));
+          threads.push(...await withLatestTurns(request, rows.filter(row => row !== undefined), budget, adapter));
+        }
+      });
     }
-    return sessions.length ? { scope: "matching-loaded-threads-only", sessions, desktopSync: "unverified" } : undefined;
-  }).catch(() => undefined);
+  } catch { unavailable(); }
   signal.throwIfAborted();
-  return runtime ? { ...result, sharedRuntime: runtime } : result;
+  if (budget.aborted) gaps.add("runtime:budget");
+  const sessions = [];
+  for (const id of known.keys()) {
+    const candidate = candidates.get(id);
+    if (!candidate) continue;
+    const { status, activeFlags } = codexConversation(candidate.live);
+    sessions.push({ id, status, activeFlags, ...candidate.execution });
+  }
+  if (overview && "threads" in result && result.threads) {
+    const active = new Set(sessions.filter(row => row.status === "active").map(row => row.id));
+    result.threads.sort((a, b) => Number(active.has(b.id)) - Number(active.has(a.id)));
+  }
+  return { ...result, ...(report && gaps.size ? { runtimeGaps: [...gaps] } : {}),
+    ...(sessions.length ? { sharedRuntime: { scope: "matching-loaded-threads-only", sessions, desktopSync: "unverified" } } : {}) };
 }

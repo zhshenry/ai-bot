@@ -1,5 +1,11 @@
 # REL025 · 技术方案与逐 Agent 连接改造规格
 
+## Codex 双来源适配与运行总览
+
+宿主负责授权、连接身份、RPC、审批和状态判定。Codex 1.2.0 签名包在现有 API 上提供可选字段映射，旧包沿用原读取方式。跨来源只合并同一账户配置、项目、会话与回合的可信执行。审核会话按原生类型排除，普通子会话按父 ID 和项目折叠。历史和插件事件不能证明正在执行。仅在全部在用来源完成兼容验证、旧包退出支持且回滚验证通过后移除旧路径。
+
+[选择、验证与尚未覆盖的场景](evidence/codex-rc5.md)
+
 入口：[proposal.md](proposal.md) · 原型：[本机 AI 应用订阅额度与原生会话](prototype/local-ai-apps-quota-and-sessions/index.html)
 
 > **合规要求**：对照或改编自 Orca（`https://github.com/stablyai/orca`，MIT License）的源码文件，必须在文件头注明上游 commit、源路径与 MIT 版权声明，并同步更新 [third_party/orca/README.md](../../../../third_party/orca/README.md)；项目安装包已通过 `electron-builder.yml` 随附 [third_party/orca/LICENSE](../../../../third_party/orca/LICENSE)。

@@ -131,7 +131,10 @@ function cliSessionOperations(id: string, scope: unknown, modelTools: boolean): 
     operation("control-active-turn", "confirmation-required", id === "hermes" ? "Status supplies runtimeKey and native execution generation. Instructions queue at a native safe point; interrupt holds queued work. Unknown writes are not retried." : "Status supplies runtimeKey for the selected session. Mid-turn instructions need the native steer setting and a safe point; unknown writes are not retried."),
   ];
   const rename = operation("rename-session", "confirmation-required", "Confirm the original chat and title. Verify native readback. Never replay unknown results.");
-  if (id === "codex-desktop" || id === "codeai-desktop") return [rename];
+  if (id === "codex-desktop") return [rename,
+    operation("read-live-sessions", "verification-needed", "Use overview for verified work and status for one session. Independent windows may be outside the shared service. Do not use active_list or assume idle."),
+  ];
+  if (id === "codeai-desktop") return [rename];
   return id === "codex" ? [
     rename,
     operation("queue-message", "confirmation-required", "Supports a bound original Codex CLI session on versions with a queue. Queued means accepted by the queue."),

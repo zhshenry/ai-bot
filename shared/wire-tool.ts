@@ -23,6 +23,7 @@ export interface WireTool extends ServerToolText {
    * server-local spill paths are not exposed to clients. */
   fullResult?: boolean;
   gitReceipt?: import("./git-receipt.ts").GitReceipt;
+  codexOverview?: import("./codex-overview.ts").CodexOverview;
   /** Session and outcome extracted before the transcript preview truncates the connector envelope. */
   applicationReceipt?: import("./application-task.ts").ApplicationReceipt;
 }

@@ -8,6 +8,7 @@ import { readOpenX, type OpenXSnapshot } from "./openx.ts";
 import { readLegacyCatalogWithVersion, readPackageAsset } from "./download.ts";
 import { unifiedSource } from "./source.ts";
 import { validateAdapter } from "./adapter.ts";
+import { codexMapping } from "../codex-adapter.ts";
 import { ConnectorFailure } from "./problem.ts";
 import {
   checkCompatibility, compareVersions, compatibleRelease, maxCatalogBytes, maxPackageBytes, packagePath, sha256,
@@ -235,6 +236,7 @@ export class PublicConnectorStore {
       currentOffer(state.latest, this.source);
       const adapter = verifyPackage(bytes, item, this.source)["adapter.js"];
       if (adapter) validateAdapter(adapter);
+      if (adapter && (this.id === "codex" || this.id === "codex-desktop")) codexMapping(adapter);
       if (ensureDependency) await ensureDependency(combined);
       recheck();
       currentOffer(state.latest, this.source);

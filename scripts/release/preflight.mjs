@@ -222,6 +222,8 @@ const impactChecks = [
     files: ["server/auto-approve.test.ts", "server/connector-packages/hosted.test.ts", "server/connector-capabilities.office.test.ts", "server/mcp-remote-proxy.test.ts", "server/bot-box/broker-mcp.test.ts", "server/drivers/chat-mcp-tools.test.ts", "server/drivers/claude.test.ts", "server/drivers/openai-chat.test.ts", "src/components/ToolApprovalCard.dom.test.ts", "src/components/ChatView.connector-cards.dom.test.ts"] },
   { source: /^server\/(?:email\/host|im-channels\/private-channel)\.ts$/,
     files: ["server/email/host.test.ts", "server/im-channels/connector-switch.test.ts", "server/im-channel-status.e2e.test.ts", "src/components/ChatView.connector-cards.dom.test.ts"] },
+  { source: /^(?:connector-sources\/apps\/codex\/connectors\/(?:cli|desktop)\/(?:adapter\.js|package\.json)|server\/(?:codex-(?:adapter|conversations)|coding-overview|native-cli-(?:control|apps)|connector-adapter\.worker|connector-packages\/(?:adapter|store))\.ts)$/,
+    files: ["server/codex-adapter.test.ts", "server/connector-packages/codex-isolation.test.ts", "server/codex-conversations.test.ts", "server/coding-overview.test.ts", "src/components/ChatView.connector-cards.dom.test.ts"] },
   { source: /^server\/(?:coding-(?:action-profile|jobs|overview)|drivers\/pi-agent|codex-conversations|connector-capabilities)\.ts$/,
     files: ["server/coding-action-profile.test.ts", "server/drivers/pi-agent.test.ts", "server/connector-capabilities.test.ts", "src/components/ChatView.connector-cards.dom.test.ts"] },
   { source: /^(?:shared\/application-task|server\/(?:codex-conversations|native-cli-apps|drivers\/(?:codex|pi-agent)|testing\/fake-codex-conversations)|src\/components\/ApplicationSessions)\.tsx?$/,

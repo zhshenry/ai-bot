@@ -6,6 +6,8 @@ REL022 · [15 个应用逐项复核](rel022-connector-capabilities-and-automatio
 
 [v0.4.0-rc.3](rel002-release-and-issue-workflow/release-v0.4.0-rc.3-20261228.md#rc-发行结果) 已发布 Windows 预发布版，涵盖18 个编程助手连接来源、任务状态与 Codex 桌面会话读取。完成公开安装和三条升级验收。
 
+REL025 · [Codex 运行总览与独立升级验证](rel025-native-agent-connection-parity/evidence/codex-rc5.md)覆盖桌面与 CLI。当前为本地开发，安装版和独立窗口仍需实测。
+
 REL025 · [18 个编程助手来源复核](rel025-native-agent-connection-parity/evidence/agent-host-rc3.md)完成宿主能力适配和隔离验证。厂商实机账号联调单独验收。
 
 [v0.4.0-rc.2](rel002-release-and-issue-workflow/release-v0.4.0-rc.2-20261228.md#rc-发行结果) 已发布 Windows 预发布版，通过公开安装和三条升级验收。包含 Codex 详情去重、存量应用兼容、更新检查和 BETA 设置。

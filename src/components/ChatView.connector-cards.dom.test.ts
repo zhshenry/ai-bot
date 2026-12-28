@@ -11,6 +11,7 @@ import { evaluate, type Task } from "@/intelligent-ui/runtime";
 import { DESKTOP_APPS } from "../../shared/desktop-apps";
 import type { PublicConnectorId } from "../../shared/connector-packages";
 import { ChatView } from "./ChatView";
+import { codexOverviewSnapshot } from "../../shared/codex-overview";
 
 vi.mock("./DesktopCapabilities", async (original) => ({
   ...await original<typeof import("./DesktopCapabilities")>(),
@@ -65,6 +66,42 @@ async function toggleReply(host: HTMLElement, draw: (enabled: boolean) => void) 
   draw(false);
   expect(preview()).toBeNull();
 }
+
+test("keeps a read-only Codex snapshot outside hidden steps, task receipts and interactive replies", async context => {
+  const session = { state: "running", title: "Compile", project: "C:/private/build", evidence: "original-runtime" };
+  const tool = { name: "coding_threads", input: JSON.stringify({ action: "overview", application: "all" }), ok: true,
+    output: JSON.stringify({ coverage: { complete: false }, sources: [
+      { application: "codex-desktop", observedAt: "2026-12-28T12:30:00Z", complete: false,
+        sessions: [{ ...session, children: [{ ...session, title: "Test", state: "waitingForApproval" }] }],
+        unattachedChildren: [{ ...session, title: "Unlinked", evidence: "saved-history" }] },
+      { application: "codex", observedAt: "2026-12-28T12:31:00Z", complete: true, sessions: [] },
+    ] }) };
+  const messages: Message[] = [
+    { id: "start", role: "user", kind: "text", at: 1, text: "Check Codex" },
+    { id: "read", parentId: "start", role: "bot", kind: "activity", at: 2, turnId: "one", tool: { name: "read", ok: true } },
+    { id: "snapshot", parentId: "read", role: "bot", kind: "activity", at: 3, turnId: "one",
+      tool: { ...tool, output: "{", clipped: true, codexOverview: codexOverviewSnapshot(tool) } },
+    { id: "summary", parentId: "snapshot", role: "bot", kind: "text", at: 4, turnId: "one", text: "Plain summary", blocks: [
+      { kind: "markdown", text: "Interactive summary" }, { kind: "interactive", blockId: "preview", title: "Preview", program },
+    ] },
+  ];
+  const { host, draw } = mountChat("codex", messages, context);
+  await toggleReply(host, enabled => {
+    draw(enabled);
+    expect(host.querySelectorAll("[data-codex-overview]")).toHaveLength(1);
+    const card = host.querySelector("[data-codex-overview]")!;
+    expect(card.querySelectorAll("time")).toHaveLength(2);
+    expect(card.querySelector("details")?.textContent).toContain("Test");
+    expect(card.textContent).toContain(t("codexOverview.partial"));
+    expect(card.textContent).toContain(t("codexOverview.unknown"));
+    expect(card.textContent).toContain("Compile");
+    expect(card.textContent).toContain("Unlinked");
+    expect(card.textContent).not.toContain("private");
+    expect(card.querySelector("button, a, input")).toBeNull();
+    expect(host.querySelector("[data-application-task]")).toBeNull();
+    expect(host.textContent).toContain(enabled ? "Interactive summary" : "Plain summary");
+  });
+});
 
 test.for(sources)("%s keeps its task and pending approval separate from interactive replies", async (application, context) => {
   const threadId = "original-session", response = "Result from " + application;

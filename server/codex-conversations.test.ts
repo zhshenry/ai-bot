@@ -88,6 +88,7 @@ async function sharedFixture() {
   const socket = new WebSocketServer({ server: http });
   const peer = {
     home, account: data.account, thread: { ...data.threads[0], status: { type: "active" } }, drop: false, persist: true, methods: [] as string[],
+    loaded: ["alpha", "other"], live: new Map<string, any>(), repeatCursor: false,
     close() { for (const client of socket.clients) client.terminate(); socket.close(); http.close(); },
   };
   socket.on("connection", client => client.on("message", bytes => {
@@ -99,8 +100,12 @@ async function sharedFixture() {
       case "initialize": reply({ codexHome: peer.home }); break;
       case "account/read": reply({ account: peer.account }); break;
       case "thread/turns/list": reply({ data: [{ id: "active-turn", status: "inProgress" }] }); break;
-      case "thread/loaded/list": reply({ data: ["alpha", "other"] }); break;
-      case "thread/read": reply({ thread: peer.thread }); break;
+      case "thread/loaded/list": {
+        const start = Number(params.cursor) || 0, end = start + (params.limit || 100);
+        reply({ data: peer.loaded.slice(start, end), nextCursor: peer.repeatCursor ? "0" : end < peer.loaded.length ? String(end) : null });
+        break;
+      }
+      case "thread/read": reply({ thread: peer.live.get(params.threadId) ?? peer.thread }); break;
       case "thread/name/set": {
         peer.thread.name = params.name;
         if (peer.persist) {
@@ -118,6 +123,133 @@ async function sharedFixture() {
 }
 
 describe("Codex native conversation management", () => {
+  const overview = () => readCodexConversations(cli, environment, {
+    application: "codex-desktop", action: "list", overview: true,
+  }, signal(), true);
+
+  it("discovers active Desktop sessions beyond the first history page, first ten matches and first hundred loaded IDs", async () => {
+    const peer = await sharedFixture();
+    try {
+      const data = state();
+      data.threads = Array.from({ length: 101 }, (_, index) => {
+        const id = "row-" + (index + 1);
+        const thread = { ...data.threads[0], id, path: join(scratch, id + ".jsonl") };
+        data.turns[id] = [];
+        peer.live.set(id, { ...thread, status: { type: [11, 21, 101].includes(index + 1) ? "active" : "idle" } });
+        return thread;
+      });
+      peer.loaded = [...peer.live.keys()];
+      save(data);
+      const result = await overview();
+      expect(result.threads.slice(0, 3).map((row: any) => row.id)).toEqual(["row-11", "row-21", "row-101"]);
+      expect(result.sharedRuntime.sessions.filter((row: any) => row.activeTurnId).map((row: any) => row.id)).toEqual(["row-11", "row-21", "row-101"]);
+      expect(result.nextCursor).toBe("20");
+      expect(peer.methods.filter(method => method === "thread/loaded/list")).toHaveLength(2);
+      expect(calls().some(call => call.params.includeTurns || call.method === "thread/resume")).toBe(false);
+    } finally { peer.close(); }
+  });
+
+  it("reports unavailable, mismatched and incomplete shared observations without claiming idle", async () => {
+    expect((await overview()).runtimeGaps).toContain("runtime:profile-unverified");
+    save({ ...state(), account: { type: "chatgpt", email: "fixture@example.invalid" } });
+    expect((await overview()).runtimeGaps).toContain("runtime:no-shared-service");
+    const peer = await sharedFixture();
+    try {
+      peer.loaded = ["alpha"];
+      peer.repeatCursor = true;
+      const repeated = await overview();
+      expect(repeated.runtimeGaps).toContain("runtime:invalid-page");
+      expect(repeated.sharedRuntime.sessions[0].id).toBe("alpha");
+      peer.repeatCursor = false;
+      peer.thread.cwd = peer.home;
+      expect((await overview()).runtimeGaps).toContain("runtime:identity-mismatch");
+      peer.account.email = "other@example.invalid";
+      const mismatch = await overview();
+      expect(mismatch.runtimeGaps).toContain("runtime:profile-unverified");
+      expect(mismatch.sharedRuntime).toBeUndefined();
+    } finally { peer.close(); }
+  });
+
+  it("keeps active children attached to their parent and excludes Guardian even if source filters are ignored", async () => {
+    const peer = await sharedFixture();
+    try {
+      const data = state();
+      const child = { ...data.threads[0], id: "child", source: { subAgent: { threadSpawn: { parentThreadId: "alpha" } } } };
+      const guardian = { ...data.threads[0], id: "review", source: { subagent: { other: "guardian" } } };
+      data.threads.push(child, guardian);
+      data.turns.child = [];
+      peer.loaded = ["alpha", "child", "review"];
+      for (const row of [child, guardian]) peer.live.set(row.id, { ...row, status: { type: "active" } });
+      save(data);
+      const desktop = { application: "codex-desktop", action: "list" } as const;
+      const main = await readCodexConversations(cli, environment, desktop, signal());
+      expect(main.threads.map((row: any) => row.id)).toEqual(["alpha", "beta"]);
+      const all = await readCodexConversations(cli, environment, { ...desktop, includeSubagents: true }, signal());
+      expect(all.threads).toMatchObject([{ id: "alpha" }, { id: "beta" }, { id: "child", subagent: true, parentThreadId: "alpha" }]);
+      const observed = await overview();
+      expect(observed.threads[1]).toMatchObject({ id: "child", subagent: true, parentThreadId: "alpha" });
+      expect(observed.sharedRuntime.sessions.map((row: any) => row.id)).toEqual(["alpha", "child"]);
+    } finally { peer.close(); }
+  });
+
+  it("keeps explicit Desktop child history readable without a shared service", async () => {
+    const data = state();
+    data.threads[1].source = { subagent: { thread_spawn: { parent_thread_id: "alpha" } } };
+    save(data);
+    const desktop = { application: "codex-desktop", action: "list" } as const;
+    expect((await readCodexConversations(cli, environment, desktop, signal())).threads).toHaveLength(1);
+    const all = await readCodexConversations(cli, environment, { ...desktop, includeSubagents: true }, signal());
+    expect(all.threads[1]).toMatchObject({ id: "beta", subagent: true, parentThreadId: "alpha" });
+    expect(all.sharedRuntime).toBeUndefined();
+  });
+
+  it("refuses a different CLI home before collecting loaded sessions", async () => {
+    const peer = await sharedFixture();
+    try {
+      peer.home = scratch;
+      await expect(apps().control!({ application: "codex", action: "active_list" }, parent, signal(), async () => false, true)).rejects.toThrow(/profile/);
+      expect(peer.methods).not.toContain("thread/loaded/list");
+    } finally { peer.close(); }
+  });
+
+  it("continues beyond a Guardian-only history page and preserves a real user's matching title", async () => {
+    const data = state();
+    const rows = Array.from({ length: 20 }, (_, i) => ({ ...data.threads[0], id: "internal-" + i, source: { subagent: { other: "guardian" } } }));
+    save({ ...data, threads: [...rows, { ...data.threads[0], name: "Guardian review" }] });
+    for (const application of ["codex", "codex-desktop"] as const) {
+      const result = await readCodexConversations(cli, environment, { action: "list", application, overview: true }, signal(), true);
+      expect(result.threads).toMatchObject([{ id: "alpha", title: "Guardian review" }]);
+    }
+  });
+
+  it("reports the active CLI session after twenty idle sessions while omitting Guardian", async () => {
+    const peer = await sharedFixture();
+    try {
+      peer.loaded = Array.from({ length: 22 }, (_, i) => "cli-" + (i + 1));
+      for (const [index, id] of peer.loaded.entries()) {
+        peer.live.set(id, { ...peer.thread, id, status: { type: index < 20 ? "idle" : "active" },
+          source: index === 21 ? { subagent: { other: "guardian" } } : "cli" });
+      }
+      const result = await apps().control!({ application: "codex", action: "active_list", limit: 20 }, parent, signal(), async () => false, true);
+      const body = JSON.parse(result.text);
+      expect(body.sessions).toHaveLength(21);
+      expect(body.sessions.filter((row: any) => row.status === "active")).toMatchObject([{ id: "cli-21", activeTurnId: "active-turn" }]);
+      expect(body.sessions.some((row: any) => row.id === "cli-22")).toBe(false);
+      expect(peer.methods).not.toContain("thread/resume");
+    } finally { peer.close(); }
+  });
+
+  it("marks a bounded scan incomplete when the loaded service advertises another page", async () => {
+    const peer = await sharedFixture();
+    try {
+      peer.loaded = Array(501).fill("alpha");
+      const result = await overview();
+      expect(peer.methods.filter(method => method === "thread/loaded/list")).toHaveLength(5);
+      expect(result.runtimeGaps).toContain("runtime:budget");
+      expect(result.sharedRuntime.sessions).toMatchObject([{ id: "alpha", status: "active" }]);
+    } finally { peer.close(); }
+  });
+
   it("checks only the latest turn metadata and never treats an unfinished interruption as a confirmed stop", async () => {
     const data = state();
     data.turns.alpha.push({ id: "unsettled", status: "interrupted", completedAt: null, items: [{ type: "agentMessage", text: "private body" }] });

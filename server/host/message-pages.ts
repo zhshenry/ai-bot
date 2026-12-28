@@ -2,6 +2,7 @@ import type { Message, Store } from "../store.ts";
 import { messagesAround } from "../thread-history.ts";
 import { toolResultPrefix } from "../tool-results.ts";
 import { applicationRequest, applicationResult, weclawOutcome } from "../../shared/application-task.ts";
+import { codexOverviewSnapshot } from "../../shared/codex-overview.ts";
 
 const MESSAGE_PAGE_MAX = 200;
 /** How much of a tool step's output a conversation page or a live frame carries: the rest is fetched when the step is
@@ -22,10 +23,17 @@ export function slimMessage(message: Message): Message | Record<string, unknown>
   return { ...rest, hasImage: true };
 }
 
+function withOverview(message: Message): Message {
+  if (!message.tool || message.kind !== "activity" || message.relay || message.roomRequest || message.comm || message.threadRef) return message;
+  const codexOverview = codexOverviewSnapshot(message.tool);
+  return codexOverview ? { ...message, tool: { ...message.tool, codexOverview } } : message;
+}
+
 /** A message as a conversation page and a live `message` or `message.patch` frame carry it: slimmed, and a plain tool
  * step's long output cut to a preview marked `clipped`. Input stays whole (labels parse it), and so do rows whose tool output is the reply itself (a teammate's
  * result, a relayed message, a handoff). */
-export function pageMessage(message: Message): Message | Record<string, unknown> {
+export function pageMessage(original: Message): Message | Record<string, unknown> {
+  const message = withOverview(original);
   const slim = slimMessage(message);
   const tool = message.tool;
   if (!tool || message.kind !== "activity" || message.relay || message.roomRequest || message.comm || message.threadRef) return slim;
@@ -43,7 +51,7 @@ export function pageMessage(message: Message): Message | Record<string, unknown>
 export function messagePages(store: Pick<Store, "messagesFor" | "messagesTail" | "messagesBefore" | "activeLeaf">) {
   function messagePage(threadId: string, limit: number | undefined) {
     if (limit === undefined) {
-      return { messages: store.messagesFor(threadId), activeLeafId: store.activeLeaf(threadId) };
+      return { messages: store.messagesFor(threadId).map(withOverview), activeLeafId: store.activeLeaf(threadId) };
     }
     const tail = store.messagesTail(threadId, limit);
     return { ...tail, messages: tail.messages.map(pageMessage) };

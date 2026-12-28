@@ -258,7 +258,7 @@ export function createNativeCliApps(
         };
         const unlock = lockCodexConversation(source, query.threadId);
         try {
-          const prior = await readCodexConversations(base.cli, base.environment, { action: "inspect", threadId: query.threadId }, signal) as CodexConversation;
+          const prior = await readCodexConversations(base.cli, base.environment, { application: query.application, action: "inspect", threadId: query.threadId }, signal) as CodexConversation;
           if (prior.ephemeral) throw new Error("Cannot rename a temporary Codex conversation.");
           assertCurrent();
           if (!await approve({ ...query, previousTitle: prior.title, projectPath: prior.cwd })) return { ok: false, text: "Rename declined." };
@@ -277,13 +277,13 @@ export function createNativeCliApps(
           ? await controlCodexCli({ ...base, assertCurrent }, query, undefined, approve, observe) : undefined;
         assertCurrent();
         result = live && "activeTurnId" in live && live.status !== "notLoaded" ? live
-          : await readCodexConversations(base.cli, base.environment, { action: "status", threadId: query.threadId }, signal, observe);
+          : await readCodexConversations(base.cli, base.environment, { application: query.application, action: "status", threadId: query.threadId }, signal, observe);
         assertCurrent();
       } else if (query.application === "codex" && query.action !== "rename") {
         const source = codexConversationSource(input.environment), botId = parent.botId;
         const existing = isCliSessionRead(query.action) ? undefined : codexBindings(botId, query.application, source).find(thread => thread.id === query.threadId);
         const bound = isCliSessionRead(query.action) ? undefined : existing
-          ?? await readCodexConversations(input.config.cli, input.environment, { action: "inspect", threadId: query.threadId }, signal) as CodexConversation;
+          ?? await readCodexConversations(input.config.cli, input.environment, { application: query.application, action: "inspect", threadId: query.threadId }, signal) as CodexConversation;
         const assertCurrent = () => {
           if (codexConversationSource(current()) !== source || existing && !codexBindings(botId, query.application, source).some(thread => thread.id === existing.id && thread.cwd === existing.cwd)) {
             throw new Error("The Codex source or selected conversation changed. Read the original conversation again.");
@@ -325,7 +325,7 @@ export function createNativeCliApps(
       if (query.action === "models") {
         if (query.application === "codeai-desktop" && desktop?.list().some(app => app.id === query.application)) return desktop.conversations!(query, parent, signal);
         const { input, source } = codex(query.application, parent);
-        const models = await withCodexConversationRpc(input.config.cli, input.environment, signal, codexNativeModels);
+        const models = await withCodexConversationRpc(input.config.cli, input.environment, signal, request => codexNativeModels(request, query.application));
         if (codex(query.application, parent).source !== source) throw new Error("Codex connection changed. Refresh the model catalog.");
         return { ok: true, text: JSON.stringify({ models, scope: "Connected Codex catalog. Account access and target provider support are not guaranteed." }) };
       }
@@ -386,7 +386,7 @@ export function createNativeCliApps(
     },
     async run(id, task, parent, signal, answer, settled, activity, conversation) {
       const selection = conversation && (conversation.model !== undefined || conversation.effort !== undefined)
-        ? { model: conversation.model, effort: conversation.effort } : undefined;
+        ? { model: conversation.model, effort: conversation.effort, ...(id !== "codeai-desktop" && { application: id }) } : undefined;
       if (selection && (id !== "codex" && id !== "codex-desktop" && id !== "codeai-desktop" || !conversation?.create && !conversation?.threadId)) throw new Error("Choose a new or existing Codex or CodeAI conversation to specify model or effort.");
       const desktop = desktopApps?.();
       if (desktop?.list().some(app => app.id === id)) return desktop.run(id, task, parent, signal, answer, settled, activity, conversation);
@@ -434,7 +434,7 @@ export function createNativeCliApps(
         const cwd = boundProject(source, conversation.threadId, conversation.boundCwd);
         unlock = lockCodexConversation(source, conversation.threadId, parent.onCodexDispatch);
         try {
-          nativeThread = await readCodexConversations(input.config.cli, input.environment, { action: "inspect", threadId: conversation.threadId }, signal);
+          nativeThread = await readCodexConversations(input.config.cli, input.environment, { application: id, action: "inspect", threadId: conversation.threadId }, signal);
           signal.throwIfAborted();
           assertCodexConversationIdle(nativeThread!, parent.onCodexDispatch);
           assertProject(nativeThread!, conversation.threadId, cwd);
@@ -593,7 +593,7 @@ export function createNativeCliApps(
           const created = { id: createdSession, application: id, projectPath: project, scope: "native-engine", ...selected };
           let visibility;
           if (definition.driverKind === "codex") {
-            const saved = await readCodexConversations(input.config.cli, input.environment, { action: "inspect", threadId: createdSession },
+            const saved = await readCodexConversations(input.config.cli, input.environment, { application: id, action: "inspect", threadId: createdSession },
               AbortSignal.any([signal, AbortSignal.timeout(5000)])).catch(() => undefined);
             if (!valid()) { keepWarm = false; return uncertain(); }
             visibility = { history: saved && !saved.ephemeral && saved.cwd === project ? "verified" : "unverified", desktopSync: "unverified" };

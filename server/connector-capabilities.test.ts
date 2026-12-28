@@ -29,9 +29,11 @@ test("CLI controls report their runtime and confirmation conditions without gran
   expect(codex.operations).toContainEqual(expect.objectContaining({ operation: "queue-message", state: "confirmation-required", tool: "codex_threads" }));
   expect(claude.operations).toContainEqual(expect.objectContaining({ operation: "stop-background-session", state: "confirmation-required", tool: "coding_threads" }));
   expect(desktop.operations.filter(row => ["create-session", "continue-session"].includes(row.operation)).map(row => row.tool)).toEqual(["run_cli", "run_cli"]);
-  expect(desktop.operations.map(operation => operation.operation)).toEqual(["read-sessions", "create-session", "continue-session", "rename-session"]);
+  expect(desktop.operations.map(operation => operation.operation)).toEqual(["read-sessions", "create-session", "continue-session", "rename-session", "read-live-sessions"]);
+  expect(desktop.operations.at(-1)).toMatchObject({ state: "verification-needed", reason: expect.stringContaining("overview") });
   const blocked = connectorCapabilities({ ...input, bot: { toolScope: { deny: ["native:codex_threads"] } } });
   expect(blocked.connections[0].operations).toContainEqual(expect.objectContaining({ operation: "control-active-turn", state: "bot-denied" }));
+  expect(blocked.connections[2].operations).toContainEqual(expect.objectContaining({ operation: "read-live-sessions", state: "bot-denied" }));
   for (const application of ["codex", "codex-desktop", "codeai-desktop"]) {
     const request = { application, action: "rename", threadId: "fixture-1", title: "New title" };
     expect(parseCliControl(request)).toEqual(request);

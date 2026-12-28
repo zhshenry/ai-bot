@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { Message } from "../store.ts";
-import { pageMessage, TOOL_OUTPUT_PREVIEW } from "./message-pages.ts";
+import { pageMessage, messagePages, TOOL_OUTPUT_PREVIEW } from "./message-pages.ts";
 
 const step = (output: string | undefined, extra: Partial<Message> = {}): Message => ({
   id: "m1", role: "bot", kind: "activity", at: 1, text: "", turnId: "t1",
@@ -10,6 +10,41 @@ const step = (output: string | undefined, extra: Partial<Message> = {}): Message
 } as Message);
 
 describe("pageMessage", () => {
+  it.each(["codex_threads", "coding_threads"])("projects short and clipped %s snapshots before paging without changing history", name => {
+    const input = JSON.stringify({ action: "overview", application: "all" });
+    const row = { title: "Compile", project: "C:/private/project", state: "running", evidence: "shared-local-server", threadId: "private-id" };
+    const source = { application: "codex", observedAt: "2026-12-28T12:30:00Z", complete: true, sessions: [{ ...row,
+      children: [{ ...row, state: "waitingForUser" }] }], unattachedChildren: [{ ...row, evidence: "saved-history" }] };
+    for (const padding of ["", "x".repeat(2400)]) {
+      const output = JSON.stringify({ padding, coverage: { complete: true }, sources: [source, { application: "grok" }] });
+      const original = step(output, { tool: { name, input, output, ok: true } });
+      const page = pageMessage(original) as Message;
+      const snapshot = page.tool?.codexOverview;
+      expect(snapshot).toEqual({ partial: true, sources: [{ application: "codex", observedAt: source.observedAt, complete: true,
+        sessions: [{ title: "Compile", project: "project", state: "running", children: [{ title: "Compile", project: "project", state: "waitingForUser" }] }],
+        unattachedChildren: [{ title: "Compile", project: "project", state: "unknown" }] }] });
+      expect(page.tool?.output).toEqual(output.slice(0, TOOL_OUTPUT_PREVIEW));
+      expect(page.tool).not.toHaveProperty("applicationReceipt");
+      const pageRows = () => ({ messages: [original], activeLeafId: original.id, hasMore: false });
+      const history = messagePages({ messagesFor: () => [original], activeLeaf: () => original.id, messagesBefore: pageRows, messagesTail: pageRows });
+      expect(history.messagePage("thread", undefined).messages[0]).toMatchObject({ tool: { output, codexOverview: snapshot } });
+      expect(history.messagePage("thread", 1).messages[0]).toEqual(page);
+      expect(history.messagePageBefore("thread", "later", 1)?.messages[0]).toEqual(page);
+      expect(original.tool).not.toHaveProperty("codexOverview");
+    }
+  });
+
+  it("leaves invalid, unauthorized and unrelated tool rows alone", () => {
+    const source = { application: "codex", observedAt: "2026-12-28T12:30:00Z", complete: false, sessions: [] };
+    const tool = { name: "codex_threads", input: JSON.stringify({ action: "overview", application: "codex" }), ok: true,
+      output: JSON.stringify({ sources: [source] }) };
+    for (const change of [{ ok: false }, { name: "run_cli" }, { output: "{" }, { input: "{}" },
+      { input: JSON.stringify({ action: "overview", application: "codex-desktop" }) }, { output: JSON.stringify({ sources: [source, source] }) }]) {
+      const row = step("", { tool: { ...tool, ...change } });
+      expect(pageMessage(row)).toBe(row);
+    }
+  });
+
   it("leaves a step whose output fits the preview exactly as stored", () => {
     for (const output of [undefined, "", "short", "y".repeat(TOOL_OUTPUT_PREVIEW)]) {
       const message = step(output);

@@ -173,7 +173,7 @@ export interface SendTurnInput {
   variant?: string;
   resumeCursor?: unknown;
   /** Requested next-turn options are separate from the original model used to verify the bound thread. */
-  codexNativeSelection?: { model?: string; effort?: string };
+  codexNativeSelection?: { model?: string; effort?: string; application?: string };
   codexExistingThread?: { modelProvider: string; model: string };
   /** A submitted request may have reached Codex even if no acknowledgement arrives. */
   onCodexDispatch?: (stage: "submitted" | "writerBusy" | "busy" | "failed" | "stopped") => void;

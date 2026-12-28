@@ -1,7 +1,9 @@
+import { isAbsolute, relative } from "node:path";
 import { createHash, randomUUID } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
 import { stripVTControlCharacters } from "node:util";
 import { allowsTool, parseToolScope } from "../shared/tool-scope.ts";
+import { codexAdapter } from "./codex-adapter.ts";
 import { accountKey, codexExecution, codexProfileKey, sharedHome, codexConversation, withCodexConversationRpc, type CodexConversation } from "./codex-conversations.ts";
 import { codexHome } from "./drivers/codex-identity.ts";
 import { resolveClaudeConfigDir } from "./drivers/claude.ts";
@@ -121,36 +123,61 @@ export async function controlCodexCli(source: ControlSource, query: CodexControl
     ...(turnId ? { turnId } : {}), ...(message !== undefined ? { message } : {}) })) throw new Error("Permission denied or expired. Leave the session as it is.");
   source.assertCurrent();
   return withCodexConversationRpc(source.cli, source.environment, source.signal, async (request, home) => {
-    const key = (observe || expected) && home && home === (shared ? sharedHome(source.environment) : codexHome(nativeCliEnvironment(source.environment))) ? await accountKey(request).catch(() => undefined) : undefined;
+    const directory = shared ? sharedHome(source.environment) : codexHome(nativeCliEnvironment(source.environment));
+    const verified = directory && home && isAbsolute(home) && !relative(directory, home);
+    if ((action === "active_list" || action === "status") && !verified) throw new Error("The selected Codex profile could not be verified.");
+    const key = (observe || expected) && verified ? await accountKey(request).catch(() => undefined) : undefined;
+    if (observe && action === "active_list" && !key) throw new Error("The selected Codex account could not be verified.");
     const profileKey = key && codexProfileKey(source.environment, key);
     if (expected && (profileKey !== expected.profileKey || bound?.cwd !== expected.project)) throw new Error("The selected Codex account or project changed.");
     if (action === "active_list") {
       const limit = query.limit ?? 20;
-      let page;
-      try { page = await request("thread/loaded/list", { cursor: query.cursor, limit }); }
-      catch (error) {
-        if ((error as { code?: number }).code === -32601) throw new Error("This Codex version does not expose loaded sessions. Historical notLoaded values cannot establish whether other terminals are running.");
-        throw error;
-      }
-      if (!Array.isArray(page?.data)) throw new Error("Codex did not return its loaded-session list.");
-      const sessions: CodexConversation[] = []; let unavailable = 0;
-      for (const id of page.data.slice(0, limit)) {
-        if (!codexId(id)) { unavailable++; continue; }
-        try {
-          const live = (await request("thread/read", { threadId: id, includeTurns: false })).thread;
-          const thread = codexConversation(live);
-          if (thread.id !== id) throw new Error("Codex returned another session.");
-          const execution = profileKey ? await codexExecution(request, profileKey, live).catch(() => undefined) : undefined;
-          sessions.push({ ...thread, ...execution });
-        } catch { source.signal.throwIfAborted(); unavailable++; }
-      }
+      const adapter = codexAdapter(query.application);
+      const scan = observe && !query.cursor;
+      const sessions: CodexConversation[] = [];
+      const seen = new Set<string>(), cursors = new Set<string>();
+      const size = scan ? 100 : limit;
+      let unavailable = 0, truncated = false, cursor = query.cursor;
+      do {
+        source.assertCurrent();
+        source.signal.throwIfAborted();
+        let page;
+        try { page = adapter.page(await request("thread/loaded/list", { cursor, limit: size })); }
+        catch (error) {
+          if ((error as { code?: number }).code === -32601) throw new Error("This Codex version does not expose loaded sessions. Historical notLoaded values cannot establish whether other terminals are running.");
+          throw error;
+        }
+        if (page.data.length > size) truncated = true;
+        const ids = page.data.slice(0, size);
+        for (let offset = 0; offset < ids.length; offset += 8) {
+          source.assertCurrent();
+          source.signal.throwIfAborted();
+          const rows = await Promise.all(ids.slice(offset, offset + 8).map(async (id: unknown) => {
+            if (!codexId(id) || seen.has(id)) { unavailable++; return; }
+            seen.add(id);
+            try {
+              const live = adapter.thread((await request("thread/read", { threadId: id, includeTurns: false })).thread);
+              if (live?.id !== id) throw new Error("Codex returned another session.");
+              if (adapter.isGuardian(live)) return;
+              const execution = profileKey ? await codexExecution(request, profileKey, live).catch(() => undefined) : undefined;
+              return { ...codexConversation(live), ...adapter.lineage(live), ...execution };
+            } catch { source.signal.throwIfAborted(); unavailable++; }
+          }));
+          for (const row of rows) if (row) sessions.push(row);
+        }
+        cursor = page.nextCursor ?? undefined;
+        if (!scan || !cursor) break;
+        if (cursors.has(cursor) || cursor.length > 4096) { truncated = true; cursor = undefined; break; }
+        cursors.add(cursor);
+      } while (cursors.size < 2);
       source.assertCurrent();
-      return { sessions, ...(observe ? { profileKey } : {}), nextCursor: page.nextCursor ?? null, truncated: page.data.length > limit, unavailable,
-        scope: "connected-shared-local-server", complete: !page.nextCursor && page.data.length <= limit && unavailable === 0,
+      return { sessions, ...(observe ? { profileKey } : {}), nextCursor: cursor ?? null, truncated, unavailable,
+        scope: "connected-shared-local-server", complete: !cursor && !truncated && unavailable === 0,
         hint: "These are loaded sessions in this shared service, not every terminal on the computer. Check each runtime status; a loaded session can be idle." };
     }
     if (!threadId) throw new Error("Choose the conversation already identified in the list or current dialogue.");
-    const thread = codexConversation((await request("thread/read", { threadId, includeTurns: false })).thread);
+    const rawThread = (await request("thread/read", { threadId, includeTurns: false })).thread;
+    const thread = codexConversation(writing ? rawThread : codexAdapter(query.application).thread(rawThread));
     if (thread.id !== threadId || writing && (thread.ephemeral || thread.cwd !== bound!.cwd)) throw new Error("The original Codex conversation or project could not be verified. Read the selected conversation again.");
     const input = [{ type: "text", text: message, text_elements: [] }];
     const latestTurns = async (limit = 1) => {
