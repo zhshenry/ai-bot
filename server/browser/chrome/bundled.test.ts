@@ -5,9 +5,11 @@ import { dirname, join, relative } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { browserBundleSpec, CHROME_VERSION } from "../../browser-bundle-release.ts";
-import { browserEngineStatus, resolveAgentBrowserBinary } from "../../browser-engine.ts";
+import { browserEngineStatus, browserProfileDirectory, resolveAgentBrowserBinary } from "../../browser-engine.ts";
 import { removeTempDir } from "../../testing/cleanup.ts";
+import { FAKE_IDENTITY } from "../testing/fake-chrome.ts";
 import { verifyWindowsBundle, windowsBundle } from "./bundled.ts";
+import { identityFile } from "./calibrate.ts";
 import { chromeArgs } from "./flags.ts";
 import { browserIdentity, headedIdentity, isChromeIdentity } from "./identity.ts";
 import { ChromeLauncher } from "./launcher.ts";
@@ -64,7 +66,7 @@ const native = {
 };
 
 describe("the installed Windows browser", () => {
-  it("selects the verified bundle's launcher for both drivers without looking for a system browser", async () => {
+  it("keeps the verified bundle's launcher without a machine installation or when pinned", async () => {
     const { options, bundle, probe } = fixture();
     for (const path of [undefined, bundle.chrome, bundle.launcher]) {
       const host = { ...options.host, env: { ...options.env, AI_BOT_CHROME_PATH: path } };
@@ -75,6 +77,70 @@ describe("the installed Windows browser", () => {
     await legacy.ready({ command: bundle.engine, env: { AGENT_BROWSER_EXECUTABLE_PATH: bundle.launcher } });
     await expect(legacy.ready({ command: bundle.engine, env: { AGENT_BROWSER_EXECUTABLE_PATH: bundle.chrome } })).rejects.toThrow();
     expect(probe).not.toHaveBeenCalled();
+  });
+
+  it("uses the calibrated full browser version for both drivers and blocks downgrades before launch", async () => {
+    const { options, bundle } = fixture();
+    const executable = join(options.dataDir, "chrome.exe");
+    mkdirSync(options.dataDir);
+    writeFileSync(executable, "full chrome");
+    const env = { ...options.env, AI_BOT_CHROME_PATH: executable };
+    const version = "159.0.8154.113";
+    const calibrate = vi.fn(async () => ({ ...FAKE_IDENTITY, userAgentMetadata: { ...FAKE_IDENTITY.userAgentMetadata, fullVersion: version } }));
+    const full = { ...options, env, host: { ...options.host, env }, calibrate, screen: async () => ({ width: 1280, height: 800 }), log: () => {} };
+    const legacy = new ChromeLauncher(full);
+    const modern = new ChromeLauncher({ ...full, wrapper: false });
+    await expect(legacy.profileVersion()).resolves.toBe(version);
+    await expect(modern.profileVersion()).resolves.toBe(version);
+    expect(calibrate).toHaveBeenCalledTimes(1);
+    const dir = browserProfileDirectory("session", options.dataDir);
+    const spec = { command: bundle.engine, env: { ...legacy.env(), AGENT_BROWSER_PROFILE: dir, AGENT_BROWSER_SESSION: "session" } };
+    const unrelated = join(options.dataDir, "unrelated");
+    await expect(legacy.ready({ ...spec, env: { ...spec.env, AGENT_BROWSER_PROFILE: unrelated } })).rejects.toThrow();
+    expect(existsSync(unrelated)).toBe(false);
+    await legacy.ready(spec);
+    expect(spec.env).toMatchObject({ AGENT_BROWSER_EXECUTABLE_PATH: executable });
+    const marker = join(dir, "aibot-shell-version.json");
+    expect(JSON.parse(readFileSync(marker, "utf8"))).toEqual({ key: "session", version });
+    writeFileSync(join(dir, "Last Version"), "160.0.1.0");
+    await expect(legacy.ready(spec)).rejects.toThrow();
+    expect(JSON.parse(readFileSync(marker, "utf8")).version).toBe(version);
+    writeFileSync(executable, "updated chrome");
+    calibrate.mockRejectedValueOnce(new Error("calibration failed"));
+    await expect(legacy.profileVersion()).rejects.toThrow(/calibration failed/);
+    expect(JSON.parse(readFileSync(marker, "utf8")).version).toBe(version);
+    writeFileSync(bundle.engine, "changed engine");
+    await expect(modern.binary()).rejects.toThrow();
+    await expect(legacy.ready(spec)).rejects.toThrow(/校验失败/);
+  });
+
+  it.runIf(process.platform === "win32")("falls back only to the verified package when automatic machine Chrome fails calibration", async () => {
+    const { options, bundle } = fixture();
+    const executable = join(options.dataDir, "Google", "Chrome", "Application", "chrome.exe");
+    mkdirSync(dirname(executable), { recursive: true });
+    writeFileSync(executable, "full chrome");
+    const env = { ...options.env, ProgramFiles: options.dataDir };
+    const host = { ...options.host, env, registryValue: () => options.dataDir, registryKeyExists: () => false };
+    const calibrate = vi.fn(async (_path: string) => browserIdentity(native, CHROME_VERSION)).mockRejectedValueOnce(new Error("pipe closed"));
+    const legacy = new ChromeLauncher({ ...options, env, host, calibrate, log: () => {} });
+    const spec = { command: bundle.engine, env: { ...legacy.env(), AGENT_BROWSER_ARGS: "--my-flag" } };
+    await legacy.ready(spec);
+    expect(calibrate.mock.calls.map(([path]) => path)).toEqual([executable, bundle.launcher]);
+    expect(spec.env).toEqual(expect.objectContaining({ AGENT_BROWSER_EXECUTABLE_PATH: bundle.launcher, AGENT_BROWSER_ARGS: "--my-flag\n--use-angle=default" }));
+    await expect(legacy.profileVersion()).resolves.toBe(CHROME_VERSION);
+  });
+
+  it("never opens a shared profile with a cached version that disagrees with Chrome", async () => {
+    const { options } = fixture();
+    const executable = join(options.dataDir, "chrome.exe");
+    mkdirSync(options.dataDir);
+    writeFileSync(executable, "full chrome");
+    const env = { ...options.env, AI_BOT_CHROME_PATH: executable };
+    const full = { ...options, env, host: { ...options.host, env }, calibrate: async () => FAKE_IDENTITY, wrapper: false, log: () => {} };
+    await new ChromeLauncher(full).binary();
+    const cache = identityFile(options.dataDir, executable);
+    writeFileSync(cache, JSON.stringify({ ...JSON.parse(readFileSync(cache, "utf8")), product: "Chrome/999.0.0.1" }));
+    await expect(new ChromeLauncher(full).binary()).resolves.toMatchObject({ product: FAKE_IDENTITY.product });
   });
 
   it("keeps a named external browser separate and refuses a missing one", () => {

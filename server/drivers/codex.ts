@@ -556,6 +556,7 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
                 }
                 // Bind synchronously: one stdout chunk can hold the response, events, completion and a late request.
                 codexTurnId = v.turn.id;
+                turn.onCodexAccepted?.();
                 startingNativeTurn = false;
                 for (const notification of earlyNotifications.splice(0)) {
                   if (state.settled || abandoned) break;
@@ -1250,6 +1251,10 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
             rolloutAt = rolloutMark(resumed?.thread?.path);
             resumedNativeThread = true;
           } catch (error) {
+            if (turn.codexExistingThread && archivedNativeCodexThread(error, cursor)) {
+              turn.onCodexDispatch?.("archived");
+              return settle(false, "archived");
+            }
             if (turn.codexExistingThread && error instanceof CodexRpcError && /\balready has an active writer\b/i.test(error.message)) {
               turn.onCodexDispatch?.("writerBusy");
               return settle(false, "writer_busy");

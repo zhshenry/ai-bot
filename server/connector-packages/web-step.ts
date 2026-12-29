@@ -3,7 +3,7 @@ import type { WebDeclaration, WebInput } from "./web.ts";
 interface Step {
   web: WebDeclaration;
   account: string;
-  action: WebInput["action"] | "review";
+  action: WebInput["action"] | "review" | "recheck";
   values?: Record<string, string>;
   nonce: string;
 }
@@ -71,9 +71,11 @@ export function webStep(step: Step) {
       return {status:"ready",text:name};
     }
     const review = globalThis[key];
-    if (action !== "submit" || review?.nonce !== nonce || review.name !== name || review.button !== button ||
+    if (review?.nonce !== nonce || review.name !== name || review.button !== button ||
       review.form !== form || review.file !== file || review.type !== button.type ||
       !controls.every(({el},i) => el === review.fields[i])) return takeover;
+    if (action === "recheck") return {status:"ready",text:name};
+    if (action !== "submit") return takeover;
     review.sent = true;
     button.click();
     for (let i = 0; i < 20; i++) {

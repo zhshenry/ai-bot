@@ -13,6 +13,34 @@ const run = (application: string, result: object, ok = true) =>
   row("run_cli", { task: "review", application, threadId: "abc" }, result, ok);
 const accepted = { status: "accepted", completion: "unverified", agentId: "agent", traceId: "trace" };
 
+it.each(["codex", "codex-desktop"])("groups %s as soon as the engine confirms its session, without waiting for success", application => {
+  const message = row("run_cli", { application, newConversation: true, projectPath: "C:/work", task: "review" },
+    { application, jobId: "job", scope: "this host process", status: "accepted" });
+  const groups = () => [...sessionGroups({ messages: [message] } as Bot).values()].flat();
+  expect(groups()).toEqual([]);
+  message.tool!.applicationReceipt = { status: "accepted", sessionId: "native" };
+  expect(groups()).toMatchObject([{ sessionId: "native", status: "accepted" }]);
+  message.tool!.applicationReceipt.status = "failed";
+  expect(groups()).toMatchObject([{ sessionId: "native", status: "failed" }]);
+  const original = message.tool!.output;
+  message.tool!.output = JSON.stringify({ ...JSON.parse(original!), sessionId: "conflict" });
+  expect(groups()).toEqual([]);
+  message.tool!.output = original;
+  message.tool!.ok = undefined;
+  message.tool!.applicationReceipt.status = "created";
+  expect(groups()).toMatchObject([{ sessionId: "native", status: "created" }]);
+  message.tool!.ok = true;
+  message.tool!.output = JSON.stringify({ createdConversation: { id: "native", scope: "native-engine" }, result: "done" });
+  expect(groups()).toMatchObject([{ sessionId: "native", status: "completed", response: "done" }]);
+});
+
+it("does not bring an archived target back to the sidebar when a resume was refused", () => {
+  const message = run("codex-desktop", {}, false);
+  message.tool!.applicationReceipt = { status: "unsent", sessionId: "abc", reason: "archived" };
+  expect(applicationTask(message)?.status).toBe("unsent");
+  expect(sessionGroups({ messages: [message] } as Bot).size).toBe(0);
+});
+
 describe("Employee Assistant task receipts", () => {
   const sessionId = "ses_a";
   const sent = { ...accepted, requestedSessionId: sessionId, sessionId, targetVerification: "server-session-receipt" };

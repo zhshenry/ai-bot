@@ -67,7 +67,7 @@ describe("localComputerResultLine", () => {
   it("puts the person's own screen last, and keeps the plumbing out of what the bot tells them", () => {
     const ownBrowser = OWN_PROFILE_UNAVAILABLE.indexOf("use your own browser");
     const cloud = OWN_PROFILE_UNAVAILABLE.indexOf("a cloud computer if select_computer offers one, or a connected app");
-    const screen = OWN_PROFILE_UNAVAILABLE.indexOf("Only when the task needs the person's own signed-in session and nothing else works");
+    const screen = OWN_PROFILE_UNAVAILABLE.indexOf("Only for explicitly requested desktop work");
     expect(ownBrowser).toBeGreaterThan(-1);
     expect(cloud).toBeGreaterThan(ownBrowser);
     expect(screen).toBeGreaterThan(cloud);

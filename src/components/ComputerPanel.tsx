@@ -1076,18 +1076,18 @@ export function ComputerPanel({
   const session = useBrowserSession(bot, state.config, panelView === "browser" && browserEnabled);
   const browserSwitchRow = (
     <div data-testid="browser-switch-row" className="flex min-h-12 shrink-0 items-center gap-2.5 border-b border-hairline/40 py-3">
-      <Globe size={16} className="shrink-0 text-ink-secondary" aria-hidden="true" />
-      <div className="min-w-0 flex-1">
-        <div className="break-words text-[13px] text-ink">{t("computer.browserSwitch.title", { name: bot.name })}</div>
+      {!session.button && <Globe size={16} className="shrink-0 text-ink-secondary" aria-hidden="true" />}
+      <div className={cn("min-w-0", !session.button && "flex-1")}>
+        <div className="break-words text-[13px] text-ink">{session.button ? t("browser.session.enable") : t("computer.browserSwitch.title", { name: bot.name })}</div>
         {!browserCanTurnOn && <div className="text-[12px] text-ink-secondary">{browserUnavailableReason(state.config)}</div>}
       </div>
-      {session.button}
       <span className="flex shrink-0 justify-end"><Switch
         checked={browserEnabled}
         disabled={browserTurningOn || (!browserEnabled && !browserCanTurnOn)}
         aria-label={t("computer.browserSwitch.title", { name: bot.name })}
         onClick={() => (browserEnabled ? turnOffBrowser() : void turnOnBrowser())}
       /></span>
+      {session.button}
     </div>
   );
 
@@ -1299,7 +1299,7 @@ export function ComputerPanel({
           {session.notice}
           {!session.personal && signInHelp?.place === "browser" && <div className="-mt-1 mb-3">{signInBanner()}</div>}
           {session.personal
-            ? <BrowserPanel key={session.personal.view} bot={{ ...bot, browserProfile: session.personal.profile }} personalView={session.personal.view} />
+            ? <BrowserPanel key={session.personal.view} bot={{ ...bot, browserProfile: session.personal.profile }} personalView={session.personal.view} onReady={session.setReady} />
             : <BrowserPanel bot={bot} signIn={signInRequest} page={pageRequest} onReady={session.setReady} />}
           {!session.personal && browserLogins}
           {errorText && (

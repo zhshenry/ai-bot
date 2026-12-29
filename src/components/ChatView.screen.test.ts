@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterAll, describe, expect, it, vi } from "vitest";
 import type { AppState, Bot, InstanceInfo, Message } from "@/state/store";
 
+const features = vi.hoisted(() => ({ showToolCalls: false }));
 vi.hoisted(() => {
   vi.stubGlobal("window", {});
   vi.stubGlobal("localStorage", { getItem: () => null, setItem: () => {} });
@@ -10,7 +11,7 @@ vi.hoisted(() => {
 vi.mock("@/state/store", async (importOriginal) => {
   const original = await importOriginal<typeof import("@/state/store")>();
   return { ...original, useStore: () => ({
-    state: { ...original.initialState, instances: [{ instanceId: "test", driverKind: "codex", displayName: "Test" } as InstanceInfo] },
+    state: { ...original.initialState, config: { ...original.initialState.config, features }, instances: [{ instanceId: "test", driverKind: "codex", displayName: "Test" } as InstanceInfo] },
     dispatch: vi.fn(),
   }) };
 });
@@ -34,14 +35,28 @@ const bot = (messages: Message[]): Bot => ({
 const render = (b: Bot) => renderToStaticMarkup(createElement(ChatView, { bot: b }));
 
 it("keeps the browser log in the chat after the turn settles without publishing input or output", () => {
-  const markup = render(bot([greeting,
+  const conversation = bot([greeting,
     { id: "open", role: "bot", kind: "activity", turnId: "a", at: 2, parentId: "hi", tool: { name: "mcp__browser__agent_browser_open", ok: true, input: "secret-url" } },
     { id: "fill", role: "bot", kind: "activity", turnId: "a", at: 3, parentId: "open", tool: { name: "agent_browser_fill", ok: true, output: "secret-email" } },
     { id: "reply", role: "bot", kind: "text", turnId: "a", turnTerminal: true, at: 4, parentId: "fill", text: "Answer" },
-  ]));
+  ]);
+  expect(render(conversation)).not.toMatch(/data-browser-activity|Pepper’s browser|secret-url|secret-email|data-preview-phase/);
+  features.showToolCalls = true;
+  const markup = render(conversation);
+  features.showToolCalls = false;
   expect(markup.match(/data-browser-activity="ended"/g)).toHaveLength(1);
   expect(markup).toContain("Pepper’s browser");
   expect(markup).not.toMatch(/secret-url|secret-email|data-preview-phase/);
+});
+
+it("shows one submission warning across a hidden automatic review", () => {
+  const markup = render(bot([greeting,
+    { id: "send", role: "bot", kind: "activity", turnId: "a", at: 2, parentId: "hi", tool: { name: "agent_browser_click", ok: false, output: '{"code":"write_unknown"}' } },
+    { id: "review", role: "bot", kind: "activity", turnId: "a", at: 3, parentId: "send", tool: { name: "notice: Automatic review: allow. PRIVATE_STEP" } },
+    { id: "retry", role: "bot", kind: "activity", turnId: "a", at: 4, parentId: "review", tool: { name: "agent_browser_click", ok: false, output: "AI Bot 安全检查 [already_attempted]" } },
+  ]));
+  expect(markup.match(/Submission unverified/g)).toHaveLength(1);
+  expect(markup).not.toMatch(/PRIVATE_STEP|agent_browser_click|already_attempted|write_unknown/);
 });
 
 describe("ChatView screenshot", () => {

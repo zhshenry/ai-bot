@@ -87,7 +87,7 @@ export function newestAutomationLines(messages: readonly Pick<Message, "id" | "a
   return new Set(newest.values());
 }
 
-const saidLine = (message: Message) => message.role === "bot" && message.kind === "text";
+const saidLine = (message: Message) => message.role === "bot" && message.kind === "text" && message.replyRole !== "progress";
 const turnOfLine = (message: Message) => message.turnId ?? message.sentInTurn;
 const settledQuestion = (message: Message) => {
   const card = message.card;

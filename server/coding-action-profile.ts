@@ -2,6 +2,24 @@ import { DESKTOP_APPS } from "../shared/desktop-apps.ts";
 import { nativeApp } from "../shared/native-cli.ts";
 import { cliControlActions, permitsCliSessionAction, permitsCliSessionRead, permitsManagedJob } from "./native-cli-control.ts";
 
+export function requestsCodexResume(text: string, threadId: string) {
+  const request = text.replace(/(?:不要|别|无需)新[建开](?:一[个条])?(?:会话|对话|聊天|线程)|\b(?:do not|don't|don’t) (?:start|open|create) (?:a )?new (?:chat|thread|session|conversation)\b/giu, "");
+  if (/(?:新建|新开|另开|独立|全新|新的)(?:一[个条])?的?(?:会话|对话|聊天|线程)|(?:不要|别|不再)(?:复用|继续|续聊|用(?:上次|之前|刚才|原|旧|这|那|已有))|\b(?:new|fresh|separate) (?:chat|thread|session|conversation)\b/iu.test(request)) return false;
+  const targets = new Set<string>();
+  const references = [...request.matchAll(/codex:\/\/threads\/([\w-]+)|\b[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}\b/giu)];
+  for (const match of references) {
+    const id = match[1] ?? match[0];
+    const clause = request.slice(0, match.index).split(/[，,。；;！？!?\n]/u).at(-1)!;
+    if (/(?:不要|别|不再|勿|不用|排除|禁止|不发|不选|\b(?:not|don't|don’t|except|exclude|never)\b)/iu.test(clause)) {
+      if (id === threadId) return false;
+    } else {
+      targets.add(id);
+    }
+  }
+  if (references.length) return targets.size === 1 && targets.has(threadId);
+  return request.includes(threadId) || /继续|续聊|接着|追加|(?:刚才|上次|之前|原来|已有|原|同一|这[个条]|那[个条])的?(?:那个|那条|任务|会话|对话|聊天|线程)|\b(?:continue|resume|follow[ -]?up|(?:previous|existing|same) (?:thread|chat|session|conversation|task))\b/iu.test(request);
+}
+
 export function sessionRequired(id: string) {
   return !nativeApp(id) && DESKTOP_APPS.some(app => app.id === id);
 }

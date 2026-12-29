@@ -1,4 +1,5 @@
-import { AppDisconnect, CapabilityLine, ConnectionBlock, ConnectionHeader, ConnectionList, ConnectionRow, ConnectionTips, ConnectionValue, HeroAction, ROW_BUTTON, RowAction } from "./DesktopConnections";
+import { ServiceConnectionDetail } from "./ServiceConnectionDetail";
+import { AppDisconnect, ConnectionBlock, ConnectionList, ConnectionRow, ConnectionTips, ConnectionValue, HeroAction, ROW_BUTTON, RowAction } from "./DesktopConnections";
 import { useEffect, useRef, useState } from "react";
 import { openExternalLink } from "@/lib/app-links";
 import { BriefcaseBusiness, Check, MessageCircle } from "lucide-react";
@@ -62,7 +63,10 @@ export function NativeOfficeCard({ id, refreshKey, onConnection, onOpen, page = 
   const connected = status?.connected === true && !waiting && !failed;
   const installing = !!status?.cliInstall && ["checking", "downloading", "verifying"].includes(status.cliInstall.phase);
   const state = failed ? "unavailable" : !status ? "checking" : waiting ? "authorizing" : auth?.state ?? "unavailable";
-  const statusLabel = id !== "weclaw" && (!status || configured || waiting) && !connected ? t(`nativeOffice.status.${state}`) : undefined;
+  const authMessage = auth && (id === "welink" ? t(`nativeOffice.auth.${auth.state}`)
+    : auth.state === "client-closed" || auth.state === "needs-login" ? t(`nativeOffice.${id}Login`) : t(`nativeOffice.status.${auth.state}`));
+  const statusLabel = id !== "weclaw" && (!status || configured || waiting) && !connected
+    ? state === "client-closed" && id === "tmeet" ? t("nativeOffice.tmeetLogin") : t(`nativeOffice.status.${state}`) : undefined;
   const icon = id === "tmeet"
     ? <img src="/app-logos/tmeet.jpg" alt="" draggable={false} className={page ? "size-14 shrink-0 rounded-2xl object-contain" : "size-10 shrink-0 rounded-xl object-contain"} />
     : <div className={page ? "flex size-14 shrink-0 items-center justify-center rounded-2xl bg-control text-ink-secondary" : "flex size-10 shrink-0 items-center justify-center rounded-xl bg-control text-ink-secondary"}><Icon size={page ? 28 : 21} /></div>;
@@ -104,7 +108,7 @@ export function NativeOfficeCard({ id, refreshKey, onConnection, onOpen, page = 
           ? <RowAction disabled={busy || installing} onClick={() => connector.connect(reauthorize, true)}>{t("nativeOffice.reauthorize")}</RowAction>
           : configured && !waiting && ["client-closed", "unavailable"].includes(auth.state)
             ? <RowAction disabled={busy} onClick={() => void change("POST", "/check")}>{t("nativeCli.rescan")}</RowAction> : undefined}>
-      <span role={["checking", "renewing"].includes(auth.state) ? "status" : undefined}>{t(`nativeOffice.auth.${auth.state}`)}</span>
+      <span role={["checking", "renewing"].includes(auth.state) ? "status" : undefined}>{authMessage}</span>
     </ConnectionValue>}
     {id !== "tmeet" && status?.supported && !waiting && (configured && status.executable || pathField || status.cliInstall) && <>
       <ConnectionValue label={t("nativeOffice.cli")} mono tone={componentIssue ? "attention" : undefined} sub={status.executable || status.cliPath ? t(configured ? status.managed ? "companyCli.managed" : "companyCli.external" : "nativeOffice.path") : undefined}
@@ -115,7 +119,7 @@ export function NativeOfficeCard({ id, refreshKey, onConnection, onOpen, page = 
         </> : undefined}>
         {configured ? status.executable ?? t("nativeCli.unset") : status.cliPath || status.cliSelectedPath || t("nativeCli.unset")}
       </ConnectionValue>
-      {pathField && open && <div className="connection-value-body space-y-2">{pathField}</div>}
+      {pathField && (open || id !== "welink" || !status.cliInstall) && <div className="connection-value-body space-y-2">{pathField}</div>}
       {id === "welink" && status.cliInstall && <>
         <CompanyCliRows path={configured ? status.executable : status.cliPath} managed={status.managed} state={status.cliInstall} busy={busy}
           action={(command, expected) => void change("POST", "/" + command, expected ? { expected } : undefined)} />
@@ -128,18 +132,18 @@ export function NativeOfficeCard({ id, refreshKey, onConnection, onOpen, page = 
     {status?.login?.state === "failed" && <p role="alert" className="connection-value-body text-danger">{t("nativeOffice.loginFailed")}</p>}
   </ConnectionBlock>;
   return <div data-app-tile={id} className={page ? "flex min-w-0 flex-col gap-5" : "flex min-w-0 flex-col rounded-xl px-2 py-2 transition-colors hover:bg-raised/40"}>
-    {page ? <>
-      <ConnectionHeader name={label} icon={icon} action={<HeroAction quiet={!!configured} disabled={busy || installing || !status || !status.supported || waiting || !configured && connector.checking}
+    {page ? <ServiceConnectionDetail id={id} name={label} icon={icon} kind="cli" connected={connected} pending={busy || installing}
+      attention={failed || !!status?.problem} label={blockLabel} capability={t(`appDetails.${id}`)} description={t(`nativeOffice.${id}Description`)}
+      action={<HeroAction quiet={!!configured} disabled={busy || installing || !status || !status.supported || waiting || !configured && connector.checking}
         connect={!configured || undefined}
         aria-label={t(configured ? "hostedMcp.disconnect" : "hostedMcp.connect", { service: label })}
         onClick={() => configured ? setConfirm(true) : connector.connect(() => void change("POST", "/connect", path.trim() ? { executable: path.trim() } : {}))}>
-        {t(configured ? "connectors.disconnect" : "connectors.action.connect")}</HeroAction>} />
-      <AppDetailSection kind="capabilities"><CapabilityLine title={t(`appDetails.${id}`)} line={t(`nativeOffice.${id}Description`)} /></AppDetailSection>
-      <AppDetailSection kind="status"><ConnectionList>{block}</ConnectionList></AppDetailSection>
-      <AppDetailSection kind="tips"><ConnectionTips items={id === "tmeet" ? [
+        {t(configured ? "connectors.disconnect" : "connectors.action.connect")}</HeroAction>}
+      tips={<AppDetailSection kind="tips"><ConnectionTips items={id === "tmeet" ? [
         t("appDetails.meetingAuth"), t("appDetails.meetingWrite"), t("appDetails.meetingNotes"), t("appDetails.meetingDisconnect"),
-      ] : access.split(/(?<=。)|(?<=\.)\s+/u).filter(Boolean)} /></AppDetailSection>
-    </> : <>
+      ] : access.split(/(?<=。)|(?<=\.)\s+/u).filter(Boolean)} /></AppDetailSection>}>
+      <ConnectionList>{block}</ConnectionList>
+    </ServiceConnectionDetail> : <>
       <div className="flex items-center gap-3">
         {icon}
         <div className="min-w-0 flex-1"><div className="flex items-center gap-1.5"><span className="truncate text-[14px] font-semibold text-ink">{label}</span>{connected && <Check size={13} className="text-success" aria-label={t("apps.connected")} />}</div><p className="truncate text-[13px] text-ink-secondary" title={t(`nativeOffice.${id}Description`)}>{t(`nativeOffice.${id}Description`)}</p></div>
@@ -150,7 +154,7 @@ export function NativeOfficeCard({ id, refreshKey, onConnection, onOpen, page = 
       <div className="space-y-2 ps-[52px] text-[12px] text-ink-secondary">
         {status?.account && <p className="mt-1 break-all">{t("nativeOffice.account", { account: status.account })}</p>}
         {id === "welink" && configured && status?.executable && !status.cliInstall && <p className="mt-1 break-all">{t("welinkCli.bound", { path: status.executable })}</p>}
-        {auth && auth.state !== "ready" && <p role={["checking", "renewing"].includes(auth.state) ? "status" : "alert"} className="mt-2">{t(`nativeOffice.auth.${auth.state}`)}</p>}
+        {auth && auth.state !== "ready" && <p role={["checking", "renewing"].includes(auth.state) ? "status" : "alert"} className="mt-2">{authMessage}</p>}
         {(failed || status?.problem) && <p role="alert" className="mt-2 text-danger">{t(status?.problem === "missing" ? "nativeOffice.missing" : status?.problem === "needs-login" ? `nativeOffice.${id}Login` : "nativeOffice.error")}</p>}
         {record && <details><summary>{t("nativeOffice.connectionRecord")}</summary>{record}</details>}
         {waiting && <div className="mt-2 flex min-w-0 flex-col gap-2"><p>{id === "tmeet" ? t(status.login?.url ? "nativeOffice.tmeetAuthorize" : "nativeOffice.tmeetPreparing") : t("nativeOffice.scan")}</p>

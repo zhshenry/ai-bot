@@ -269,16 +269,24 @@ describe("surfacePrompt", () => {
     expect(beside).toMatch(/Web tasks → the built-in browser/);
     expect(beside).toContain("This computer is the person's own: their screen, their apps and the browsers they are signed in to.");
     expect(beside).toContain("use, in this order: a connected app that does it, your built-in browser, a cloud computer if select_computer offers one.");
-    expect(beside).toContain("Use their own browser or screen only when the task needs their own signed-in session and nothing else works.");
+    expect(beside).toContain("Use their desktop browser or screen for explicitly requested desktop work only.");
     expect(beside).toContain("AI Bot asks them once whether you may, at every approval level except Full access");
     expect(beside).toContain("never mention DevTools, CDP, debugging ports, profiles, grants, binding, attaching, endpoints or drivers");
     const alone = surfacePrompt({ computer: "local", browser: false });
     expect(alone).not.toMatch(/web pages included/);
     expect(alone).toContain("use, in this order: a connected app that does it, web search and fetching pages, a cloud computer if select_computer offers one.");
-    expect(alone).toContain("Use their own browser or screen only when the task needs their own signed-in session");
+    expect(alone).toContain("Do not automatically open the person's desktop browser");
     // Other computers are the bot's own: their wording is unchanged.
     expect(surfacePrompt({ computer: "vm", browser: false })).not.toContain("the person's own");
     expect(surfacePrompt({ computer: "cloud", browser: true })).not.toContain("the person's own");
+  });
+
+  it("distinguishes an attached personal session from a desktop or an isolated browser", () => {
+    const prompt = surfacePrompt({ computer: "local", browser: true, personal: true });
+    expect(prompt).toContain("Web tasks → the connected personal Chrome");
+    expect(prompt).toContain("independently of desktop access");
+    expect(prompt).not.toContain("built-in browser");
+    expect(prompt).toContain("reuse the original");
   });
 
   it("names only the browser tab when it is the only surface", () => {

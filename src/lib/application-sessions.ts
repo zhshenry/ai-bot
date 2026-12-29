@@ -123,7 +123,7 @@ export function sessionGroups(bot?: Bot) {
     const task = applicationTask(message, false, bot);
     const creation = pairs.get(message.id);
     if (task && creation) task.key = applicationTask(creation)?.key;
-    if (!task?.key) continue;
+    if (!task?.key || task.reason === "archived") continue;
     const rounds = groups.get(task.key);
     if (rounds) {
       rounds.push(task);

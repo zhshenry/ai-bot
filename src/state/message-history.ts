@@ -2,6 +2,7 @@ import { readTranscriptPosition } from "@/lib/transcript-follow";
 import { latestWebPanels } from "@/lib/web-panel-preferences";
 import { placeUnreadDivider } from "@/lib/unread-divider";
 import { api } from "./api";
+import { timeHistoryPage } from "./history-timing";
 import { visibleMessages } from "./snapshot-navigation";
 import type { Action, AppState, Message } from "./store";
 
@@ -120,11 +121,15 @@ export function loadOlderPage(action: LoadOlderMessages, current: AppState, inFl
     dispatch({ type: "olderMessages", threadId: action.threadId, generation, messages: [], hasMore: false });
     return;
   }
+  const finish = import.meta.env.DEV ? timeHistoryPage(Boolean(action.automatic)) : undefined;
   void api<{ messages: Message[]; hasMore?: boolean }>(
     `/api/threads/${action.threadId}/messages?limit=${MESSAGE_PAGE_SIZE}&before=${encodeURIComponent(before)}`,
-  ).finally(() => inFlight.delete(action.threadId)).then((page) => dispatch({
-    type: "olderMessages", threadId: action.threadId, generation, before, messages: page.messages ?? [], hasMore: Boolean(page.hasMore),
-  })).catch((error) => {
+  ).finally(() => inFlight.delete(action.threadId)).then((page) => {
+    const messages = page.messages ?? [];
+    finish?.(messages);
+    dispatch({ type: "olderMessages", threadId: action.threadId, generation, before, messages, hasMore: Boolean(page.hasMore) });
+  }).catch((error) => {
+    finish?.();
     dispatch({ type: "olderMessages", threadId: action.threadId, generation, before, messages: [], hasMore: true });
     showError(error);
   });

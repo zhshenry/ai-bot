@@ -164,7 +164,7 @@ async function execute(context: WebContext, web: WebDeclaration, operation: WebI
     if (view.heldByPerson || view.url !== web.url || !view.tab) return { status: "takeover" };
     const tab = view.tab;
     const nonce = randomUUID();
-    const step = async (action: WebInput["action"] | "review") => result.parse(JSON.parse(await call("agent_browser_eval", {
+    const step = async (action: WebInput["action"] | "review" | "recheck") => result.parse(JSON.parse(await call("agent_browser_eval", {
       tab, world: "isolated", expression: webStep({ web, account, action, values, nonce }),
     })));
     const endpoint = web.network?.write?.endpoint ?? web.url;
@@ -192,7 +192,8 @@ async function execute(context: WebContext, web: WebDeclaration, operation: WebI
     if (access && write) {
       const values = { ...operation.values };
       if (staged && write.attachment) {
-        if (!staged.matches()) return { status: "takeover" };
+        const rechecked = await step("recheck");
+        if (rechecked.status !== "ready" || rechecked.text !== review.text || !staged.matches()) return { status: "takeover" };
         await call("agent_browser_upload", { tab, selector: write.attachment.selector, files: [staged.path] });
         values[write.attachment.field] = staged.encoded;
       }

@@ -54,7 +54,7 @@ function visibleDetail(card: NonNullable<Message["card"]>) {
   return !card.commandAllowlist && approvalTool(card)?.startsWith("mcp__") && /^\s*\{\s*\}\s*$/.test(detail) ? "" : detail;
 }
 
-export function OriginalRecord({ message }: { message: Message }) {
+function OriginalRecord({ message }: { message: Message }) {
   const card = message.card!, detail = visibleDetail(card);
   return <>
     <p className="text-[12px] leading-5 text-ink-secondary">{t("toolApproval.original")}</p>
@@ -90,17 +90,19 @@ export function ToolApprovalCard({ messages, bot, name, purpose, actions, more }
   actions?: ReactNode;
   more?: ReactNode;
 }) {
-  const [open, setOpen] = useState(false);
+  const [expanded, setExpanded] = useState<{ id: string; pending: boolean } | null>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const detailsId = useId();
   const main = messages.find((message) => message.card?.yourComputer) ?? messages[0];
   const record = useContext(RoutineRecordAction);
   if (!main?.card) return null;
   const card = main.card, computer = Boolean(card.yourComputer), state = toolApprovalState(card), pending = state === "pending";
+  const open = expanded?.id === main.id && expanded.pending === pending;
+  const setOpen = (value: boolean) => setExpanded(value ? { id: main.id, pending } : null);
   const requester = bot?.name ?? name ?? t("approval.someone");
   const single = messages.length === 1;
   const display = approvalDisplay(card, card.commandAllowlist?.command ?? approvalDetailText(card));
-  const title = !single && !computer ? t("toolApproval.origin.device") : computer ? t(COMPUTER_TITLE[state]) : `${t(STATUS[state])} · ${card.checkinStatusApp ? display.title : toolLabel(approvalTool(card))}`;
+  const title = !single && !computer ? t("toolApproval.origin.device") : computer ? t(COMPUTER_TITLE[state]) : `${t(STATUS[state])} · ${card.checkinStatusApp || card.tool === "run_cli" ? display.title : toolLabel(approvalTool(card))}`;
   const tools = computer ? messages.filter((one) => !one.card?.yourComputer) : messages;
   const denied = tools.filter((one) => toolApprovalState(one.card!) === "denied").length;
   const incomplete = tools.filter((one) => ["expired", "cancelled"].includes(toolApprovalState(one.card!))).length;
@@ -122,6 +124,11 @@ export function ToolApprovalCard({ messages, bot, name, purpose, actions, more }
   const status = <span className={cn("flex shrink-0 items-center gap-1", state === "allowed" && "text-success")}>
     <Icon size={16} aria-hidden="true" />{state === "expired" ? t("toolApproval.origin.expired") : t(STATUS[state])}
   </span>;
+  const target = (display.target || card.boundProject || (pending && purpose)) && <dl className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-3 gap-y-1.5 text-[14px] leading-[21px] [overflow-wrap:anywhere]">
+    {display.target && <><dt className="text-[13px] text-ink-secondary">{display.target[0]}</dt><dd className="font-medium">{display.target[1]}</dd></>}
+    {card.boundProject && <><dt className="text-[13px] text-ink-secondary">{t("appTask.project")}</dt><dd className="font-medium">{card.boundProject}</dd></>}
+    {pending && purpose && <><dt className="text-[13px] text-ink-secondary">{t("toolApproval.purpose")}</dt><dd className="max-h-32 overflow-auto whitespace-pre-wrap">{purpose}</dd></>}
+  </dl>;
   const scope = computer && <div className="mt-3 text-[14px] leading-5">
     <p className="text-[13px] text-ink-secondary">{t("toolApproval.scope")}</p>
     <p className="break-words">{t("toolApproval.computer.scope")}</p>
@@ -167,10 +174,7 @@ export function ToolApprovalCard({ messages, bot, name, purpose, actions, more }
         </div>
       </div>}
       {pending && inRun && !computer && display.scope && <p className={cn("mt-1 text-[13px]", display.missing ? "text-warning" : "text-ink-secondary")}>{display.scope}</p>}
-      {pending && (display.target || purpose) && <dl className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-3 gap-y-1.5 text-[14px] leading-[21px] [overflow-wrap:anywhere]">
-        {display.target && <><dt className="text-[13px] text-ink-secondary">{display.target[0]}</dt><dd className="font-medium">{display.target[1]}</dd></>}
-        {purpose && <><dt className="text-[13px] text-ink-secondary">{t("toolApproval.purpose")}</dt><dd className="max-h-32 overflow-auto whitespace-pre-wrap">{purpose}</dd></>}
-      </dl>}
+      {pending && target}
       {scope}
       {pending && !computer && detail && !display.summarized && fileTargets.length === 0 && <pre tabIndex={0} aria-label={t("approval.aria.reviewDetails")} className="mt-3 max-h-48 overflow-auto whitespace-pre-wrap rounded-xl bg-ink/[0.035] p-2.5 text-[13px] leading-5 [overflow-wrap:anywhere]">{detail}</pre>}
       {pending && fileTargets.length > 0 && <div className="mt-3 text-[13px] leading-5">
@@ -190,10 +194,12 @@ export function ToolApprovalCard({ messages, bot, name, purpose, actions, more }
     {open && <div id={detailsId} role="region" aria-label={t("approval.aria.details")} tabIndex={-1}
       className={cn("min-w-0 border-t border-ink/10 pt-3", compact ? "mx-4 pb-4" : "mt-3")}>
       {compact && !main.inbox && identity}
+      {compact && target}
       {compact && scope}
       {single ? <div data-tool-approval-record={card.requestId} className={compact ? "mt-2" : undefined}>
+        {compact && display.notice && <p className="mb-2 whitespace-pre-wrap text-[13px] leading-5 text-ink-secondary [overflow-wrap:anywhere]">{t("toolApproval.reason")} · {display.notice}</p>}
         {!computer && <OriginalRecord message={main} />}
-        {display.missing && <p className="mt-2 text-[13px] text-ink-secondary">{t("toolApproval.origin.review")} · {card.held}</p>}
+        {display.missing && card.held !== display.notice && <p className="mt-2 text-[13px] text-ink-secondary">{t("toolApproval.origin.review")} · {card.held}</p>}
       </div> : tools.map((one) => <ToolRecord key={one.card!.requestId} message={one} />)}
     </div>}
   </div>;

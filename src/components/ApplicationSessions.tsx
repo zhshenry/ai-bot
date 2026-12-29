@@ -64,6 +64,7 @@ function WorkBuddyPendingHint() {
 
 function hint(task: ApplicationTask) {
   if (task.workbuddyProblem) return t(`workbuddy.control.problem.${task.workbuddyProblem}`);
+  if (task.status === "created" && (task.app === "codex" || task.app === "codex-desktop")) return t("appTask.hint.pending");
   const outcome = task.reason ? t(`appTask.reason.${task.reason}`) : t(`appTask.hint.${task.status}`);
   if (task.app !== "codeai-desktop" || !task.creating) return outcome;
   if (task.pendingSessionId) return outcome + " " + t("appTask.codeaiIndex");

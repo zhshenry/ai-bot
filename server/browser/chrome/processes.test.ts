@@ -123,6 +123,17 @@ describe("the process sweep", () => {
     await expect.poll(() => registry.list()).toEqual([]);
   });
 
+  it("leaves the agent-browser process on a shared profile until its reservation ends", async () => {
+    const root = scratch();
+    const dir = join(root, "profiles", "managed");
+    const registry = new ProcessRegistry(root);
+    const release = registry.reserve(dir);
+    const options = { root, registry, list: async () => [chrome(123, dir)], kill: async () => {} };
+    expect((await sweep(options)).killed).toEqual([]);
+    release();
+    expect((await sweep(options)).killed).toEqual([123]);
+  });
+
   it("leaves a profile folder a launch is preparing until the launch lets it go", async () => {
     const root = scratch();
     const temporary = join(root, "temp", "preparing");

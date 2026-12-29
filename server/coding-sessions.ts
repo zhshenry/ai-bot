@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
-import { applicationRequest, applicationResult } from "../shared/application-task.ts";
+import { applicationRequest, applicationResult, type ApplicationReceipt } from "../shared/application-task.ts";
+import { allowsTool } from "../shared/tool-scope.ts";
 import type { CodingSessionAction, CodingSessionView } from "../shared/coding-sessions.ts";
 import type { NativeCliApps } from "./native-cli-apps.ts";
 import type { InstanceConfigMap, SendTurnInput } from "./contracts.ts";
@@ -24,7 +25,8 @@ type Options = {
   file: string;
   configs(): InstanceConfigMap;
   parent(botId: string, threadId: string): SendTurnInput | undefined;
-  messages(threadId: string): readonly (Parameters<typeof applicationRequest>[0] & { id: string })[];
+  messages(threadId: string): readonly (Parameters<typeof applicationRequest>[0] & { id: string; turnId?: string })[];
+  recordReceipt?(threadId: string, messageId: string, receipt: ApplicationReceipt): void;
   recordQueue(target: WatchTarget & { sessionId: string }, receipt: string, queued: boolean): void;
   deliver: Parameters<typeof createCodingWatches>[0]["deliver"];
 };
@@ -57,6 +59,25 @@ export function createCodingSessions(options: Options) {
   } });
   const jobs = createCodingJobs(options);
   const unsubscribe = onLocalConnectionChange(id => { watches.invalidate(id); jobs.invalidate(id); });
+
+  function bindCodexReceipt(target: WatchTarget, turnId: string, messageId: string) {
+    const { application, threadId } = target;
+    const parent = permission(target);
+    if (!parent || !options.recordReceipt || (application !== "codex" && application !== "codex-desktop")) return;
+    const source = apps.codexEvidence?.(application, parent).sourceKey;
+    const valid = apps.captureSource?.(application);
+    return (receipt: ApplicationReceipt) => {
+      const current = valid?.() && permission(target);
+      if (!current || !allowsTool(current.toolScope, { kind: "native", name: "run_cli" }) ||
+          apps.codexEvidence?.(application, current).sourceKey !== source) return;
+      const row = options.messages(threadId).find(message => message.id === messageId && message.turnId === turnId);
+      const call = row && applicationRequest(row);
+      if (!row?.tool || row.tool.ok === false || call?.app !== application || !receipt.sessionId ||
+          (!call.creating && call.target !== receipt.sessionId) ||
+          (row.tool.applicationReceipt?.sessionId && row.tool.applicationReceipt.sessionId !== receipt.sessionId)) return;
+      options.recordReceipt?.(threadId, messageId, receipt);
+    };
+  }
 
   const watch = async (target: WatchTarget, start: boolean, signal: AbortSignal, approve: (preview: object) => Promise<boolean>) => {
     if (!permission(target)) return false;
@@ -154,6 +175,18 @@ export function createCodingSessions(options: Options) {
     return { ...base("unknown"), outcome: "unverified" };
   }
 
+  function forTurn(botId: string, threadId: string, messageForItem: (itemId: string) => string | undefined):
+    Pick<SendTurnInput, "codingJobs" | "codingWatch" | "bindCodexReceipt"> {
+    return {
+      codingJobs: jobs.forThread(botId, threadId),
+      codingWatch: (application, sessionId, start, signal, approve) => watch({ botId, threadId, application, sessionId }, start, signal, approve),
+      bindCodexReceipt(turnId, itemId, application) {
+        const messageId = messageForItem(itemId);
+        if (messageId) return bindCodexReceipt({ botId, threadId, application }, turnId, messageId);
+      },
+    };
+  }
+
   const routes: RouteHandler = async ({ path, method, req, res, auth, json, readBody }) => {
     if (path !== "/api/coding-sessions" || method !== "POST") return PASS;
     if (!ownerOrAdmin(auth) || fromPairedDevice(req, auth)) return json(res, 403, { error: "Local owner access required." });
@@ -163,5 +196,5 @@ export function createCodingSessions(options: Options) {
     if (!view) return json(res, 409, { error: "The selected session could not be verified. Refresh its status." });
     return json(res, 200, view);
   };
-  return { routes, watch, handle, jobs: jobs.forThread, dispose() { jobs.dispose(); unsubscribe(); watches.dispose(); tickets.clear(); } };
+  return { routes, watch, handle, forTurn, jobs: jobs.forThread, dispose() { jobs.dispose(); unsubscribe(); watches.dispose(); tickets.clear(); } };
 }

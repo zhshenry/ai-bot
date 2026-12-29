@@ -99,7 +99,7 @@ describe("a conversation the snapshot sent as a short tail", () => {
       expect(asked).toEqual([]);
       store.dispatch(select);
       await settle();
-      expect(asked, select.type).toEqual([{ type: "loadOlderMessages", threadId: "work" }]);
+      expect(asked, select.type).toEqual([{ type: "loadOlderMessages", threadId: "work", automatic: true }]);
       store.dispatch({ type: "loadOlderMessages", threadId: "work" });
       store.dispatch({ type: "select", id: "reader" });
       store.dispatch(select);
@@ -112,7 +112,7 @@ describe("a conversation the snapshot sent as a short tail", () => {
   it("asks for it when the selection falls to it because the selected bot is gone", async () => {
     const bot = tailed(20);
     const { asked, stop } = await follow({ ...initialState, bots: [bot, reader], selectedId: "gone", activeView: "chat" }, [bot]);
-    expect(asked).toEqual([{ type: "loadOlderMessages", threadId: "work" }]);
+    expect(asked).toEqual([{ type: "loadOlderMessages", threadId: "work", automatic: true }]);
     stop();
   });
 
@@ -124,7 +124,7 @@ describe("a conversation the snapshot sent as a short tail", () => {
     expect(asked).toEqual([]);
     store.dispatch({ type: "threadActive", threadId: "work", activeLeafId: "elsewhere" });
     await settle();
-    expect(asked).toEqual([{ type: "loadOlderMessages", threadId: "work" }]);
+    expect(asked).toEqual([{ type: "loadOlderMessages", threadId: "work", automatic: true }]);
     stop();
   });
 

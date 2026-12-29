@@ -1,6 +1,7 @@
 import { use, useRef, useState } from "react";
 import { ChevronDown, CircleAlert, Globe2, Hand, Loader2, PanelRightOpen } from "lucide-react";
 import { LiveToolsContext } from "@/hooks/use-live-tool-ids";
+import { browserIssue } from "@/lib/activity-runs";
 import { cn } from "@/lib/cn";
 import { rememberComputerPanelOpen } from "@/lib/computer-panel-focus";
 import { writeComputerPanelView } from "@/lib/computer-panel-view";
@@ -11,8 +12,12 @@ import { HandoffPreview } from "./HandoffPreview";
 
 function stepName(message: Message) {
   const name = message.tool!.name.toLowerCase();
+  if (name.endsWith("_reload") || name.endsWith("_navigate") && /"action"\s*:\s*"reload"/.test(message.tool!.input ?? "")) return t("browserActivity.reload");
+  if (name.endsWith("_screenshot")) return t("browserActivity.screenshot");
+  if (name.endsWith("_wait")) return t("browserActivity.wait");
+  if (name.endsWith("_eval")) return t("browserActivity.script");
   if (/_(open|navigate|back|forward|tabs)$/.test(name)) return t("browserActivity.open");
-  if (/_(read|snapshot|get_text|screenshot|inspect)$/.test(name)) return t("browserActivity.read");
+  if (/_(read|snapshot|get_text|inspect)$/.test(name)) return t("browserActivity.read");
   if (/_(fill|type|select|select_option|check)$/.test(name)) return t("browserActivity.fill");
   if (name.endsWith("_click")) return t("browserActivity.click");
   if (name.endsWith("_upload")) return t("browserActivity.upload");
@@ -20,17 +25,8 @@ function stepName(message: Message) {
   return t("browserActivity.action");
 }
 
-function issue(message: Message) {
-  const { ok, output = "", input = "" } = message.tool!;
-  if (/AI Bot 已尝试提交，操作结果未知|本次已尝试操作，业务结果待核实|AI Bot 安全检查 \[already_attempted\]|"code"\s*:\s*"write_unknown"/.test(output)) return "unknown";
-  if (ok !== false) return;
-  if (/AI Bot 安全检查 \[|未执行该操作|"executed"\s*:\s*false/.test(output)) return "blocked";
-  if (/"checkpoint"\s*:\s*\{/.test(input)) return "unknown";
-  return "failed";
-}
-
-export function BrowserActivityCard({ botId, botName, threadId, steps, focusedId, canPreview }: {
-  botId: string; botName: string; threadId: string; steps: Message[]; focusedId?: string | null; canPreview?: boolean;
+export function BrowserActivityCard({ botId, botName, threadId, steps, focusedId, canPreview, showTools }: {
+  botId: string; botName: string; threadId: string; steps: Message[]; focusedId?: string | null; canPreview?: boolean; showTools: boolean;
 }) {
   const liveTools = use(LiveToolsContext);
   const last = steps[steps.length - 1]!;
@@ -49,17 +45,44 @@ export function BrowserActivityCard({ botId, botName, threadId, steps, focusedId
   const header = useRef<HTMLButtonElement>(null);
   const focused = focusedId && steps.some(row => row.id === focusedId);
   const open = focused || (manual?.active === active ? manual.open : active);
-  const issues = steps.map(issue);
-  const warning = issues.includes("unknown") ? "unknown" : issues.findLast(Boolean);
+  const issues = steps.map(row => {
+    const issue = browserIssue(row);
+    if (row.tool?.browserDispatch === "notOpened") return "notPerformed";
+    if (issue === "failed" && row.tool?.browserDispatch === "unknown") return "resultUnknown";
+    return issue;
+  });
+  const warning = issues.includes("unknown") ? "unknown" : issues.includes("blocked") ? "blocked" : issues.findLast(Boolean);
   const waiting = active && held && view === "chrome";
+  const source = steps.findLast(row => row.tool?.browserReading)?.tool?.browserReading;
+  const sourceLabel = source === "supplement" ? t("browserActivity.supplement") : source === "preview" ? t("browserActivity.preview")
+    : source === "unverified" ? t("browserActivity.unverified") : source === "notOpened" ? t("browserActivity.notOpened")
+    : source === "forbidden" ? t("browserActivity.forbidden") : source === "failedDocument" ? t("browserActivity.failed")
+    : source === "unknown" ? t("browserActivity.unverified") : "";
   const summary = warning === "unknown" ? t("browserActivity.unknown") : waiting ? t("browserActivity.held")
-    : warning === "blocked" ? t("browserActivity.blocked") : warning === "failed" ? t("browserActivity.failed")
+    : source === "notOpened" || source === "forbidden" || source === "unknown" || source === "failedDocument" ? sourceLabel
+    : warning === "blocked" ? t("browserActivity.blocked")
+    : warning === "notPerformed" ? t("browserActivity.notPerformed")
+    : warning === "resultUnknown" ? t("browserActivity.resultUnknown")
+    : warning === "failed" ? t("browserActivity.failed")
+    : sourceLabel ? sourceLabel
     : active ? stepName(last) : last.tool?.ok === undefined ? t("browserActivity.missing") : t("browserActivity.finished", { count: steps.length });
   const showPanel = () => {
     writeComputerPanelView(botId, "browser");
     rememberComputerPanelOpen({ botId, opener: header.current, tabs: true, browser: true, view: "browser" });
     dispatch({ type: "toggleComputer", open: true });
   };
+  if (!showTools) {
+    if (warning !== "unknown" && warning !== "blocked") return null;
+    return (
+      <div role="status" className="flex min-w-0 flex-wrap items-center gap-2 text-[13px] text-warning">
+        <CircleAlert className="shrink-0" size={16} aria-hidden />
+        <span>{summary}</span>
+        {view && <button type="button" ref={header} onClick={showPanel} className="rounded-lg px-2 py-1 text-accent-text hover:bg-control focus-visible:ring-2 focus-visible:ring-focus">
+          {t("browserActivity.watch")}
+        </button>}
+      </div>
+    );
+  }
   return (
     <section data-browser-activity={warning ?? (active ? "active" : "ended")} className="min-w-0 w-full max-w-[520px] overflow-hidden rounded-[22px] bg-inset p-2.5 text-ink">
       <button type="button" aria-expanded={!!open} onClick={() => setManual({ active, open: !open })} ref={header}
@@ -68,6 +91,7 @@ export function BrowserActivityCard({ botId, botName, threadId, steps, focusedId
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="truncate text-[15px] font-semibold">{t("browserActivity.title", { name: botName })}</span>
           <span aria-live="polite" className={cn("text-[13px] leading-5", warning ? "text-warning" : "text-ink-secondary")}>{summary}</span>
+          {warning === "failed" && sourceLabel && summary !== sourceLabel && <span className="text-[13px] text-ink-secondary">{sourceLabel}</span>}
         </span>
         {warning ? <CircleAlert className="shrink-0 text-warning" size={17} aria-hidden /> : waiting ? <Hand size={17} aria-hidden /> :
           active && <Loader2 className="shrink-0 text-accent-text motion-safe:animate-spin" size={17} aria-hidden />}

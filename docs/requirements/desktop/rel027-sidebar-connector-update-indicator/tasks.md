@@ -19,7 +19,7 @@
 ## 2. UI 与交互：方案 B（蓝环升级态 + 悬浮快览卡片）
 - [x] 升级 `src/components/SidebarConnectApps.tsx`：保持 `36×36` 原占位与零位移；有更新时渲染 `1.5px` 主题蓝细环 + 右上角 `ring-2 ring-panel` 镂空描边数字角标（`1`–`9` / `9+`）；后台批量升级运行中切为旋转进度微章；全部完成后恢复平静白圆。
 - [x] 实现悬浮 / 聚焦更新快览 Popover（[SidebarConnectorUpdatePopover.tsx](../../../../src/components/SidebarConnectorUpdatePopover.tsx)）：`180ms` 进入延迟防路过误弹、`220ms` 移出桥接允许鼠标平滑滑入点击、`Tab` 聚焦展开、`Esc` 收起并焦点回原按钮、点击外部关闭、触屏免悬停直达。
-- [x] 完整实现快览卡 4 种状态视图：可更新（前 3 条 + 剩余统计 + 刷新 + 「查看全部」/「全部更新」）、后台升级中（已完成/总数 + 进度条 + 当前项 + 「查看升级进度」）、离线/检查失败（诚实提示 + 重试检查 + 打开应用）、已全部最新（精简提示 + 手动检查）。
+- [x] [仅在有更新时显示快览](qa.md#仅在有更新时显示快览)，保留待更新列表、刷新、查看全部、全部更新和后台升级进度。无待更新项且未在升级时，悬停与聚焦不弹卡片，点击打开全部应用。
 - [x] 适配 `SimpleSidebarFooter`（含与实心蓝圆 `UpdateIndicator` 同框不裁切）、`SimpleRailFooter`（折叠 `80/92px` 窄栏向右弹出不裁切），以及 Daylight / Midnight / ONOSAN 皮肤与中英文文案（已更新 `src/locales/zh.json`、`en.json`、`source-hashes.json` 并通过 `generate-locale.mjs --check`）。
 
 ## 3. 隔离验证与开发交接

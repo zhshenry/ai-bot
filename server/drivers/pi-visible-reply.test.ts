@@ -6,7 +6,7 @@ import { piToolDecision } from "./pi-tool-policy.ts";
 import { parseSkillManageReferences } from "../skill-request-card.ts";
 
 function render(value:string, request = "继续核对") {
-  const reply = piVisibleReply(request,true);
+  const reply = piVisibleReply(request);
   const parts = [...value].map(s=>({type:"text",text:s}));
   const message = {content:[...parts,{type:"toolCall",name:"browser"}]} as AssistantMessage;
   const streamed = [...value].map(s=>reply.push(s)).join("");
@@ -16,7 +16,7 @@ function render(value:string, request = "继续核对") {
 
 describe("browser work in Pi",()=>{
   it("collapses consecutive identical tool statuses and keeps the final answer", () => {
-    const reply = piVisibleReply("检查群消息", true);
+    const reply = piVisibleReply("检查群消息");
     for (const [tool, expected] of [[true, "无变化。"], [true, ""], [false, "无变化。"]] as const) {
       const message = {content:[{type:"text", text:"无变化。"}, ...(tool ? [{type:"toolCall"}] : [])]} as AssistantMessage;
       expect(reply.push("无变化。") + reply.finish(message).delta).toBe(expected);
@@ -32,7 +32,7 @@ describe("browser work in Pi",()=>{
     for (const text of ["No updates. Please confirm access.", "没动。继续检查需要你批准。", "Unchanged. Continue reading the next paragraph."]) {
       expect(render(text)).toEqual([text, text, text]);
     }
-    const reply = piVisibleReply("查看最近的消息", true);
+    const reply = piVisibleReply("查看最近的消息");
     const answer = "All 20 checked. Now report.\n有两条需要你确认。";
     const m = {content:[{type:"text",text:answer}], stopReason:"stop"} as AssistantMessage;
     expect(reply.push(answer) + reply.finish(m).delta).toBe("有两条需要你确认。");
@@ -51,11 +51,11 @@ describe("browser work in Pi",()=>{
     expect(render(draft,"分析这段话 "+draft)).toEqual([draft,draft,draft]);
   });
   it("streams ordinary messages and keeps technical answers",()=>{
-    const reply = piVisibleReply("解释参数",true);
+    const reply = piVisibleReply("解释参数");
     expect(reply.push("校验已完成")).toBe("校验已完成");
     const answer = "点击被拦时先试 ref，再试 CSS selector。";
     expect(render(answer,"请解释 CSS 和 ref 的区别")).toEqual([answer,answer,answer]);
-    const final = piVisibleReply("继续",true);
+    const final = piVisibleReply("继续");
     const message = {content:[{type:"text",text:answer}],stopReason:"stop"} as AssistantMessage;
     expect(final.push(answer) + final.finish(message).delta).toBe(answer);
     const long = "点击又被拦。再试 human: true。".repeat(120);

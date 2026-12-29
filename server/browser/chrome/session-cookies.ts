@@ -27,6 +27,7 @@ const timeout = { timeoutMs: 2_000 };
 
 export class SessionCookies {
   readonly #file: string;
+  readonly #shared: boolean;
   readonly #browser: CdpBrowser;
   readonly #dataDir: string;
   readonly #key: string;
@@ -34,11 +35,12 @@ export class SessionCookies {
   #revision = 0;
   #saved = false;
 
-  constructor(browser: CdpBrowser, dataDir: string, key: string) {
+  constructor(browser: CdpBrowser, dataDir: string, key: string, state?: string) {
     this.#browser = browser;
     this.#dataDir = dataDir;
     this.#key = key;
-    this.#file = join(profileDir(dataDir, key), "session-cookies.enc");
+    this.#shared = !!state;
+    this.#file = state ?? join(profileDir(dataDir, key), "session-cookies.enc");
   }
 
   async #read(): Promise<ChromeCookie[]> {
@@ -47,6 +49,7 @@ export class SessionCookies {
   }
 
   #secret(): string {
+    if (this.#shared) return browserEngineEncryptionKey(this.#dataDir);
     return `${browserEngineEncryptionKey(this.#dataDir)}:session:${this.#key}`;
   }
 
@@ -54,11 +57,12 @@ export class SessionCookies {
     if (!existsSync(this.#file)) return;
     const encrypted = readFileSync(this.#file);
     rmSync(this.#file, { force: true });
-    const saved = JSON.parse(decryptBrowserState(encrypted, this.#secret())) as ChromeCookie[];
+    const data = JSON.parse(decryptBrowserState(encrypted, this.#secret()));
+    const saved: ChromeCookie[] = this.#shared ? data.cookies : data;
     const present = new Set((await this.#read()).map(identity));
     const missing: WritableCookie[] = [];
     for (const cookie of saved) {
-      if (present.has(identity(cookie))) continue;
+      if (!cookie.session || cookie.partitionKey != null || cookie.partitionKeyOpaque !== undefined || present.has(identity(cookie))) continue;
       const value = writable({
         ...cookie, host: cookie.domain, expires: undefined,
         sameSite: cookie.sameSite === "Strict" ? "strict" : cookie.sameSite === "Lax" ? "lax" : cookie.sameSite === "None" ? "no_restriction" : "unspecified",
@@ -81,6 +85,7 @@ export class SessionCookies {
 
   schedule(): void {
     this.cancel();
+    if (this.#shared) return;
     this.#timer = setTimeout(() => void this.save().catch(() => undefined), 5_000);
     this.#timer.unref();
   }
@@ -91,12 +96,13 @@ export class SessionCookies {
   }
 
   async save(): Promise<void> {
+    this.invalidate();
     const revision = this.#revision;
     const cookies = (await this.#read()).filter(cookie => cookie.session && !googleCookie(cookie.domain, cookie.name));
     if (revision !== this.#revision) return;
     if (!cookies.length) return this.invalidate();
     mkdirSync(dirname(this.#file), { recursive: true, mode: 0o700 });
-    writeFileAtomic(this.#file, encryptBrowserState(JSON.stringify(cookies), this.#secret()), { mode: 0o600 });
+    writeFileAtomic(this.#file, encryptBrowserState(JSON.stringify(this.#shared ? { cookies, origins: [] } : cookies), this.#secret()), { mode: 0o600 });
     this.#saved = true;
   }
 }

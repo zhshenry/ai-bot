@@ -1,11 +1,11 @@
-import { CHROME_VERSION } from "../browser-bundle-release.ts";
 import {
-  browserEngineStatus, browserProfileDirectory, browserSessionId, inRunningBrowser, isTemporaryBrowserSession, startBrowserSession,
+  browserEngineStatus, browserSessionId, inRunningBrowser, isTemporaryBrowserSession, startBrowserSession,
 } from "../browser-engine.ts";
 import { attachesToChrome, browserRuntimeEnv, type BrowserRuntime } from "../browser-runtime.ts";
 import { verifyWindowsBundle } from "../browser/chrome/bundled.ts";
 import { chromeLauncher } from "../browser/chrome/launcher.ts";
-import { checkShellProfile, profileDir } from "../browser/chrome/profile.ts";
+import { BrowserProfileError } from "../browser/chrome/profile.ts";
+import { requireReleased, sharedProfile, shellSession } from "../browser/chrome/shared-profile.ts";
 import { browserEngineKind, type BrowserEngineKind } from "../browser/config.ts";
 import { browserEgress } from "../browser/egress/registry.ts";
 import { chromeTarget, type ChromeEngine, type LiveRouter, type RuntimeRouter } from "../browser/engines.ts";
@@ -25,15 +25,16 @@ interface BrowserSwitchDeps {
   paneLink: { readonly available: boolean } | null;
   usedBrowserSessions: Map<string, Spec>;
   begin(): () => void;
-  browserRunning(session: string, spec: Spec): boolean;
+  browserRunning(session: string, spec?: Spec): boolean;
   closeBrowser(session: string, spec: Spec): Promise<boolean>;
   switchProfile(session: string): { key: string; label: string };
-  browserSessionSpec(binaryPath: string, session: string, profile: string | undefined, egressPort: number): Spec;
+  persistentKeys(): string[];
+  browserSessionSpec(binaryPath: string, session: string, profile: string | undefined, egressPort: number, cdpUrl?: string, key?: string): Spec;
 }
 
 export function createBrowserSwitch({
   cfg, agentBrowserRuntime, chromeEngine, browserRuntime, browserLive, turnResources, paneLink,
-  usedBrowserSessions, begin, browserRunning, closeBrowser, switchProfile, browserSessionSpec,
+  usedBrowserSessions, begin, browserRunning, closeBrowser, switchProfile, browserSessionSpec, persistentKeys,
 }: BrowserSwitchDeps) {
   async function stopForSwitch(session: string, spec: Spec) {
     const target = chromeTarget(session, spec);
@@ -50,11 +51,17 @@ export function createBrowserSwitch({
     } finally { clearTimeout(timer); }
   }
 
+  const profileVersion = (engine: BrowserEngineKind) => (engine === "chrome" ? chromeEngine.launcher : chromeLauncher).profileVersion();
+
   async function switchSpec(next: BrowserEngineKind, session: string, key: string): Promise<Spec> {
-    if (next === "chrome") return chromeEngine.spec(session, key);
+    if (!isTemporaryBrowserSession(session)) requireReleased(sharedProfile(DATA_DIR, key, session, await profileVersion(next)).dir);
+    if (next === "chrome") {
+      chromeEngine.releaseLegacy(session);
+      return chromeEngine.spec(session, key);
+    }
     const engine = browserEngineStatus();
     if (engine.kind !== "ready") throw new Error("请修复内置浏览器后再试。");
-    return browserSessionSpec(engine.binaryPath, session, isTemporaryBrowserSession(session) ? "guest" : undefined, await browserEgress.open(session));
+    return browserSessionSpec(engine.binaryPath, session, isTemporaryBrowserSession(session) ? "guest" : undefined, await browserEgress.open(session), undefined, key);
   }
 
   async function verifySwitchTarget(session: string, spec: Spec) {
@@ -109,7 +116,8 @@ export function createBrowserSwitch({
           if (!await stopForSwitch(session, spec).catch(() => false)) blocked.add(session);
         }
         for (const session of stopped) {
-          const { spec, key } = active.get(session)!;
+          const { key } = active.get(session)!;
+          let spec: Spec | undefined;
           if (blocked.has(session)) continue;
           try {
             if (isTemporaryBrowserSession(session) || browserEngineKind(cfg) !== original || switchProfile(session).key !== key
@@ -117,11 +125,12 @@ export function createBrowserSwitch({
               blocked.add(session);
               continue;
             }
+            spec = await switchSpec(original, session, key);
             await verifySwitchTarget(session, spec);
             usedBrowserSessions.set(session, spec);
           } catch {
             blocked.add(session);
-            await stopForSwitch(session, spec).catch(() => false);
+            if (spec) await stopForSwitch(session, spec).catch(() => false);
           }
         }
         if (blocked.size) {
@@ -135,6 +144,8 @@ export function createBrowserSwitch({
       if (process.platform !== "win32" || process.arch !== "x64" || !process.env.AI_BOT_RESOURCES_PATH) return { commit, rollback };
       verifyWindowsBundle(process.env);
       if (next === "chrome" && cfg.browserEngine?.surface === "pane" && !paneLink?.available) throw new Error("请恢复 AI Bot 桌面窗口后再切换。");
+      const version = await profileVersion(next);
+      check();
       const candidates = new Map(usedBrowserSessions);
       for (const { session, key, run } of chromeEngine.service.profiles()) {
         if (!run) continue;
@@ -147,11 +158,26 @@ export function createBrowserSwitch({
         const { key, label } = switchProfile(session);
         const target = chromeTarget(session, spec);
         if (target ? target.key !== key || original !== "chrome" : original !== "agent-browser") throw new Error("请先关闭无法确认归属的浏览器。");
-        if (!isTemporaryBrowserSession(session)) {
-          if (next === "agent-browser") checkShellProfile(browserProfileDirectory(session), session, CHROME_VERSION, true);
-          else if (cfg.browserEngine?.surface !== "pane") checkShellProfile(profileDir(DATA_DIR, key), key, CHROME_VERSION);
-        }
         active.set(session, { spec, key, label });
+      }
+      const bindings = new Map<string, string>();
+      for (const key of new Set([...persistentKeys(), ...[...active.values()].map(entry => entry.key)])) {
+        const session = shellSession(key);
+        if (!session) continue;
+        if (bindings.has(session)) throw new Error("无法唯一确认浏览器登录目录。");
+        bindings.set(session, key);
+        let shared;
+        try { shared = sharedProfile(DATA_DIR, key, session, version); }
+        catch (error) {
+          if (error instanceof BrowserProfileError && error.reason === "Conflict" && cfg.browserEngine?.surface !== "pane"
+            && !active.has(session) && !browserRunning(session) && !browserRuntime.heldBy(session)
+            && !browserRuntime.working(session) && turnResources.free(`browser:${session}`)) continue;
+          throw error;
+        }
+        if (cfg.browserEngine?.surface === "pane" && (shared.existed || active.has(session))) throw new Error("当前窗口无法共用内置登录目录，已保留原设置。");
+        if (!active.has(session)) requireReleased(shared.dir);
+        const spec = active.get(session)?.spec;
+        if (spec?.env.AGENT_BROWSER_PROFILE && spec.env.AGENT_BROWSER_PROFILE !== shared.dir) throw new Error("浏览器登录目录已变更。");
       }
       for (const [session, { spec }] of active) {
         check();

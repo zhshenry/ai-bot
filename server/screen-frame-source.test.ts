@@ -24,6 +24,18 @@ function fixture(captures?: { computer?: ScreenCapture; browser?: ScreenCapture 
 }
 
 describe("screen frame source", () => {
+  it.each(["browser", "computer"] as const)("never substitutes a different screen for a missing %s capture", async (surface) => {
+    const capture = vi.fn(async () => frame("previous"));
+    const { source, onFrame } = fixture(surface === "browser" ? { computer: capture } : { browser: capture });
+    await source.capture();
+    expect(source.last).toEqual(publicFrame("previous"));
+    source.surface = surface;
+    await source.capture(true);
+    expect(source.last).toBeNull();
+    expect(onFrame).toHaveBeenCalledTimes(1);
+    expect(capture).toHaveBeenCalledTimes(1);
+  });
+
   it("never falls back to a stale preview when the browser cannot supply a final frame", async () => {
     const { source, browser } = fixture();
     source.surface = "browser";

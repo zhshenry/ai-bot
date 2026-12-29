@@ -244,6 +244,7 @@ export async function sweep({ root, registry, list = listProcesses, kill = killP
   if (processes === null) return report;
   const registered = registry.list();
   for (const stray of strays({ processes, registered, root, alive })) {
+    if (registry.reserved(userDataDirOf(stray)!)) continue;
     await kill(stray.pid);
     report.killed.push(stray.pid);
   }

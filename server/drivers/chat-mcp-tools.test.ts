@@ -318,6 +318,16 @@ describe("Chat MCP session", () => {
     await expect(session.execute("audit_write", { value: "again" }, f.controller.signal)).rejects.toThrow("closed");
   });
 
+  it.each(["browser", "custom"] as const)("only takes host navigation evidence from the built-in browser (%s)", async mountAs => {
+    const f = fixture(`if(message.method==="tools/list"){reply(message,{tools:[{name:"agent_browser_open",description:"Open",inputSchema:schema}]});continue;}
+      if(message.method==="tools/call"){reply(message,{isError:true,content:[{type:"text",text:"Navigation failed"}],
+        _meta:{browserDispatch:"dispatched",browserDocument:{status:403,empty:true,url:"sensitive"}}});continue;}`, { type: "object" });
+    const session = await mountChatTools(mountAs === "browser" ? { browser: f.server } : { custom: { browser: f.server } }, f.controller.signal, true);
+    sessions.push(session);
+    const result = await session.execute(session.definitions[0]!.function.name, {}, f.controller.signal);
+    expect(result).toEqual({ ok: false, text: "Navigation failed", ...(mountAs === "browser" && { browserDispatch: "dispatched", browserDocument: { status: 403, empty: true } }) });
+  });
+
   it("requires human approval before switching from a connector to browser navigation, even after an empty lookup", async () => {
     const browser = fixture('if (message.method === "tools/list") { reply(message, {tools:[{name:"agent_browser_open",description:"Open URL",inputSchema:schema}]}); continue; }', { type: "object" });
     const connector = fixture('if (message.method === "tools/list") { reply(message, {tools:[{name:"search",description:"Search",inputSchema:schema}]}); continue; } if(message.method==="tools/call"){reply(message,{content:[]}); continue;}', { type: "object" });

@@ -1,5 +1,7 @@
 # 跨界面与服务需求
 
+2026-12-30 · [REL019 审批原卡与自动摘要](rel019-tool-approval-and-file-protection/qa.md#聊天里的自动审批摘要)和 [REL006 续聊目标与未发送原因](rel006-native-cli-and-desktop-connections/qa.md#续聊审批与归档回执)已完成本地隔离验证，未发布。
+
 [v0.4.0-rc.6](rel002-release-and-issue-workflow/release-v0.4.0-rc.6-20261229.md#rc-发行结果) 已发布 Windows 预发布版。本次更新包括 Codex 连接管理、浏览器控制、例行任务授权和智能 UI。已通过公开安装与三条升级验收。
 
 REL019 · [Windows 内置浏览器双引擎适配](rel019-tool-approval-and-file-protection/proposal.md#内置浏览器双引擎适配)已随 RC6 发布。聊天操作卡片、临时连接、切换恢复和账号确认已接入，保留原默认值。
@@ -43,7 +45,7 @@ REL028 · [RC2 公网多版本分发与网页版增强](rel028-app-capability-co
 | REL017 | [模型图片理解能力与输入约束](rel017-model-image-input/proposal.md) |
 | REL018 | [Bot 记忆统一与会话笔记退役](rel018-bot-memory-simplification/proposal.md) |
 | REL019 | [工具审批与文件保护](rel019-tool-approval-and-file-protection/proposal.md)，专项通过；按用户要求保留 CLI 原系统执行，已撤除新增进程隔离；未发布 |
-| REL021 | [逐模型上下文预算](rel021-model-context-budget/proposal.md)，会话统一跟随模型、自动128K；本地实现及专项／实窗／构建／服务包验收通过，未发布 |
+| REL021 | [逐模型上下文预算](rel021-model-context-budget/proposal.md)，会话统一跟随模型、自动 128K。预算专项、实窗、构建和服务包已验收。[聊天进度、工具开关与最终答复](rel021-model-context-budget/proposal.md#聊天进度与最终答复)与[单聊上翻历史消息](rel021-model-context-budget/proposal.md#单聊上翻历史消息)已在本地实现并通过隔离验证，未发布。 |
 | REL023 | [CodeHub 应用连接与合并请求检视](rel023-codehub-app-connection/proposal.md) |
 | REL025 | [本机 AI 应用连接能力对标与调度体验升级](rel025-native-agent-connection-parity/proposal.md) 11 组均已有本地实现和隔离验证，18 个本机连接器包已在暂存目录验证。[RC1 后存量兼容复核](rel025-native-agent-connection-parity/evidence/compatibility-review.md)已做本地隔离验证，待后续候选和厂商实机验收。 [隔离验收](rel025-native-agent-connection-parity/evidence/rc04.md) · [v0.4.0-rc.1 已发布](https://github.com/zhshenry/ai-bot/releases/tag/v0.4.0-rc.1) |
 | REL028 | [应用通用能力组合与动态化架构升级](rel028-app-capability-composition/proposal.md)（P1 已交接，[P2 终审](rel028-app-capability-composition/evidence/p2-implementation-verification-20261226.md)已通过；含[技术规格](rel028-app-capability-composition/spec.md)、[实施清单](rel028-app-capability-composition/tasks.md)、[P1 验收记录](rel028-app-capability-composition/evidence/p1-implementation-verification-20261225.md)、[P0-B 证据](rel028-app-capability-composition/evidence/p0b-migration-spike-20261225.md)、[P0-A 证据](rel028-app-capability-composition/evidence/p0a-browser-spike-20261225.md)与[离线高保真原型](rel028-app-capability-composition/prototype/app-capability-composition/index.html)；[P3 审批](rel028-app-capability-composition/evidence/p3-approval-and-origins.md)、[P4 网页](rel028-app-capability-composition/evidence/p4-web.md)、[P5 应用授权](rel028-app-capability-composition/evidence/p5-apps.md)已本地验证，交接见分项回执，主程序已发布 RC） · [v0.4.0-rc.1 已发布](https://github.com/zhshenry/ai-bot/releases/tag/v0.4.0-rc.1) · [六种连接方式模板方案](rel028-app-capability-composition/design/connection-templates.md) · [连接方式统一高保真](rel028-app-capability-composition/prototype/connection-templates/index.html#apps)（[第 5 步公共框架及 Codex 已随 RC6 发布](rel028-app-capability-composition/evidence/connection-templates-dev.md)，其他应用待迁移） |

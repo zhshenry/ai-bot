@@ -531,7 +531,8 @@ test("application handoffs disclose distribution, permissions and upgrades witho
 
 test("connector handoffs reject an unregistered, unversioned or undeclared package change", async t => {
   const app = "connector-sources/apps/demo", dir = app + "/connectors/cli";
-  const f = await fixture(t, [app + "/app.json"]);
+  const files = [dir + "/adapter.js", dir + "/package.json", app + "/app.json"];
+  const f = await fixture(t, files);
   const save = (path, text) => writeFileSync(join(f.root, path), text);
   const pkg = version => JSON.stringify({files: {"manifest.json": {id: "demo-cli", source: "public", version}}});
   mkdirSync(join(f.root, dir), {recursive: true});
@@ -541,7 +542,7 @@ test("connector handoffs reject an unregistered, unversioned or undeclared packa
   save(dir + "/adapter.js", "export default 2");
   const connectorImpact = {targets: "demo-cli", distribution: "package", host: false,
     permissions: "unchanged", upgrade: "local upgrade", verification: "pending publication"};
-  const input = {...f.input, files: [dir + "/adapter.js", dir + "/package.json", app + "/app.json"], connectorImpact};
+  const input = {...f.input, files, connectorImpact};
   const attempt = name => createHandoff({...f, input, output: join(f.root, ".receipts", name, "receipt.json")});
   save(app + "/app.json", JSON.stringify({id: "demo", connectors: []}));
   await assert.rejects(attempt("missing"), /registration/);

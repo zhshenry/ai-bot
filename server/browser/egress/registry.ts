@@ -1,7 +1,8 @@
 // AI Bot's own listening ports, which no bot's browser may reach, and one egress gate per running browser.
 import { subscribe } from "node:diagnostics_channel";
-import type { Server } from "node:net";
+import { isIP, type Server } from "node:net";
 
+import { addressClass, isLoopback, isTeredo, listed, ownAddresses } from "../../../electron/egress-addresses.mjs";
 import { agentBrowserDevToolsPorts, agentBrowserStreamPorts } from "../../browser-engine.ts";
 import { sanitizePageText } from "../../browser-page-health.ts";
 import { FLEET_FIRST_PORT, FLEET_PORT_STRIDE } from "../../fleet.ts";
@@ -10,7 +11,7 @@ import { openGate, resolveTarget, type EgressGate, type GateTarget, type GateUps
 import { opensFromHome } from "./home-sites.ts";
 import { browserProxy } from "./desktop-proxy.ts";
 import { ListenerOwnership } from "./ownership.ts";
-import { allowList, parseSocks5Proxy, REFUSAL_TEXT, refusalFor, type BrowserEgressConfig, type EgressHost, type EgressRules, type Refusal } from "./policy.ts";
+import { allowList, namesThisMachine, parseSocks5Proxy, REFUSAL_TEXT, refusalFor, type BrowserEgressConfig, type EgressHost, type EgressRules, type Refusal } from "./policy.ts";
 import { opensReddit, REDDIT_REFUSAL, refusesReddit } from "./reddit.ts";
 
 /** The server (and its fallbacks), webhooks, the desktop client relay, the companion, its control page and its
@@ -164,6 +165,25 @@ export class BrowserEgress {
     return null;
   }
 
+  private async decide(target: GateTarget, addresses: readonly ResolvedAddress[]) {
+    const rules = this.rules();
+    const own = ownAddresses();
+    const refusal = await refusalFor(target, addresses, rules, own);
+    if (refusal !== "reserved" || rules.host !== "desktop" || process.platform !== "win32" || addresses.length < 2
+      || this.setup?.config()?.proxy || namesThisMachine(target.host)) return refusal;
+
+    const checked: ResolvedAddress[] = [];
+    for (const answer of addresses) {
+      if (isTeredo(answer.address) && !listed(own, answer.address)) continue;
+      if (addressClass(answer.address, own) !== "public") return refusal;
+      checked.push(answer);
+    }
+    if (!checked.some(({ address }) => isIP(address) === 4) || rules.ownPort(target.port)) return refusal;
+    const proxy = await browserProxy(target).catch(() => null);
+    if (!proxy?.protocol || !isLoopback(proxy.host) || rules.ownPort(proxy.port)) return refusal;
+    return { proxy, addresses: checked };
+  }
+
   /** The gate port for `session`'s Chrome, opened on first use. */
   open(session: string): Promise<number> {
     if (!this.setup) return Promise.reject(new Error("The browser's network gate is not set up."));
@@ -171,7 +191,7 @@ export class BrowserEgress {
     if (!gate) {
       gate = openGate({
         refuseName: (target) => this.nameRefusal(target.host),
-        decide: (target, addresses) => refusalFor(target, addresses, this.rules()),
+        decide: (target, addresses) => this.decide(target, addresses),
         onRefusal: (target, reason) => this.note(session, target, reason as Refusal),
         resolve: this.setup.resolve,
         upstreamProxy: target => parseSocks5Proxy(this.setup?.config()?.proxy) ?? (this.setup?.host === "desktop" ? browserProxy(target) : null),

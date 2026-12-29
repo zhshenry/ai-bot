@@ -51,6 +51,7 @@ export interface ToolContext {
   readonly browser: CdpBrowser;
   readonly deadline: number;
   active(): Tab | null;
+  navigating?(tab: Tab, url: string): void;
   openTab(url?: string): Promise<Tab>;
   closeTab(tab: Tab): Promise<void>;
   closeBrowser(): Promise<void>;
@@ -289,6 +290,7 @@ export async function executeTool(context: ToolContext, call: ToolCall, observat
       return context.control.agent(tab, async () => {
         await tab.page.bringToFront();
         const dismissed = address ? await leaving(tab) : null;
+        if (address) context.navigating?.(tab, address);
         const opened = address ? await tab.page.navigate(address, { readiness: "load", timeoutMs: remaining(context) }) : null;
         if (opened?.signInPrompt) return textResult(signInWait(tab, opened.url, opened.signInPrompt));
         const lead = opened
@@ -305,6 +307,7 @@ export async function executeTool(context: ToolContext, call: ToolCall, observat
       return act(context, tab, async () => {
         const options = { readiness, timeoutMs: remaining(context) };
         const dismissed = await leaving(tab);
+        if (url !== undefined || action === "reload") context.navigating?.(tab, url !== undefined ? agentUrl(url) : tab.page.url());
         const result = url !== undefined
           ? await tab.page.navigate(agentUrl(url), options)
           : action === "back" ? await tab.page.back(options) : action === "forward" ? await tab.page.forward(options) : await tab.page.reload(options);
@@ -325,9 +328,12 @@ export async function executeTool(context: ToolContext, call: ToolCall, observat
       const read = readsDuringHold(call) && heldRead(context, tab);
       return act(context, tab, async () => {
         if (!read) await tab.page.bringToFront();
-        const going = call.input.url !== undefined && call.input.url.trim() !== "";
-        const dismissed = going ? await leaving(tab) : null;
-        if (going) await tab.page.navigate(agentUrl(call.input.url!), { readiness: "load", timeoutMs: remaining(context) });
+        const url = call.input.url?.trim() ? agentUrl(call.input.url) : undefined;
+        const dismissed = url ? await leaving(tab) : null;
+        if (url) {
+          context.navigating?.(tab, url);
+          await tab.page.navigate(url, { readiness: "load", timeoutMs: remaining(context) });
+        }
         return textResult(`${dismissed ? `${dismissed}\n` : ""}${pageLabel(describe(tab))}\n${await readText(tab, call.input)}`);
       }, { read });
     }
@@ -469,7 +475,12 @@ export async function executeTool(context: ToolContext, call: ToolCall, observat
         const tab = await context.control.agent(null, () => context.openTab());
         return act(context, tab, async () => {
           await tab.page.bringToFront();
-          if (address) await tab.page.navigate(address, { readiness: "load", timeoutMs: remaining(context) });
+          if (address) context.navigating?.(tab, address);
+          const opened = address ? await tab.page.navigate(address, { readiness: "load", timeoutMs: remaining(context) }) : null;
+          if (opened?.signInPrompt) return textResult(signInWait(tab, opened.url, opened.signInPrompt));
+          if (opened?.status && opened.status >= 400) {
+            return textResult(`Opened ${sanitizeUrl(opened.url) || opened.url} in ${tab.id}; the site answered HTTP ${opened.status}.`);
+          }
           const where = context.personHolds?.() ? "It opened behind the tab the person is using" : "It is in front";
           return textResult(`Opened ${tab.id} at ${sanitizeUrl(tab.page.url()) || tab.page.url()}. ${where}; take a snapshot to act on it.`);
         });

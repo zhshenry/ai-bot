@@ -6,7 +6,7 @@ import { existsSync, mkdtempSync, readFileSync, renameSync, rmSync, statSync, un
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { browserRestoreKey, browserSessionsDirectory, closeBrowserSession, inRunningBrowser, startBrowserSession } from "./browser-engine.ts";
+import { browserStateBase, browserRestoreKey, browserSessionsDirectory, closeBrowserSession, inRunningBrowser, startBrowserSession } from "./browser-engine.ts";
 import { browserRuntimeEnv } from "./browser-runtime.ts";
 import { decryptBrowserState, encryptBrowserState } from "./secret-cipher.ts";
 export { decryptBrowserState, encryptBrowserState };
@@ -120,8 +120,9 @@ function withoutSite(state: SavedState, site: string): SavedState {
   };
 }
 
-function stateBases(session: string): string[] {
-  return [`${browserRestoreKey(session)}-${session}`, `${session}-${session}`];
+function stateBases({ session, env }: BrowserSitesTarget): string[] {
+  if (env.AI_BOT_SHELL_KEY) return [browserStateBase(session, env.AGENT_BROWSER_RESTORE)];
+  return [browserStateBase(session), `${browserRestoreKey(session)}-${session}`, `${session}-${session}`];
 }
 
 function readState(path: string, key: string): SavedState {
@@ -137,8 +138,8 @@ function modified(path: string): number {
 }
 
 /** agent-browser restores the newest file under the session's restore key; an unreadable file restores nothing. */
-function savedState(directory: string, session: string, key: string): SavedState {
-  for (const base of stateBases(session)) {
+function savedState(directory: string, target: BrowserSitesTarget, key: string): SavedState {
+  for (const base of stateBases(target)) {
     const path = [".json.enc", ".json"].map((suffix) => join(directory, base + suffix)).filter(existsSync)
       .sort((a, b) => modified(b) - modified(a))[0];
     if (!path) continue;
@@ -158,8 +159,8 @@ function writeState(path: string, state: SavedState, key: string): void {
 
 /** Synchronous from read to rename, so no other cleanup interleaves; the `.previous` backups agent-browser leaves mid-save
  * hold the old logins and go too. */
-function rewriteSavedState(directory: string, session: string, key: string, site: string | null): void {
-  for (const base of stateBases(session)) {
+function rewriteSavedState(directory: string, target: BrowserSitesTarget, key: string, site: string | null): void {
+  for (const base of stateBases(target)) {
     for (const suffix of [".json.enc", ".json"]) {
       const path = join(directory, base + suffix);
       if (existsSync(path)) {
@@ -370,11 +371,11 @@ async function visit(target: BrowserSitesTarget, deps: BrowserSitesDeps, site: s
   const directory = directoryOf(target);
   const listed = (sites: SignedInSite[]) => site === null || sites.some((entry) => entry.site === site);
   const stopped = (): SignedInSites => {
-    const before = savedState(directory, target.session, target.encryptionKey);
+    const before = savedState(directory, target, target.encryptionKey);
     const sites = signedInSites(before.cookies, before.origins);
     if (!signOut || !listed(sites)) return { running: false, sites };
-    rewriteSavedState(directory, target.session, target.encryptionKey, site);
-    const after = savedState(directory, target.session, target.encryptionKey);
+    rewriteSavedState(directory, target, target.encryptionKey, site);
+    const after = savedState(directory, target, target.encryptionKey);
     return { running: false, sites: signedInSites(after.cookies, after.origins) };
   };
   let live = await runningState(target, deps);
@@ -407,7 +408,7 @@ async function signOutLiveState(target: BrowserSitesTarget, deps: BrowserSitesDe
   const cdp = await (deps.connect ?? connectCdp)(url);
   try { await signOutLive(cdp, site, live); }
   finally { cdp.close(); }
-  rewriteSavedState(directory, target.session, target.encryptionKey, site);
+  rewriteSavedState(directory, target, target.encryptionKey, site);
   const after = await runningState(target, deps) ?? EMPTY_STATE;
   return { running: true, sites: signedInSites(after.cookies, after.origins) };
 }

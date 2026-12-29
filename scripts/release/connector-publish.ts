@@ -6,6 +6,7 @@ import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { isPublicConnectorId, publicConnectorIds } from "../../shared/connector-packages.ts";
 import { validateAdapter } from "../../server/connector-packages/adapter.ts";
+import { sessionMapping } from "../../server/native-session-mapping.ts";
 import { archive, packagePath, type PackageEntry } from "../../server/connector-packages/format.ts";
 import { publicConnectorSource } from "../../server/connector-packages/source.ts";
 import { projectDistribution, seedDistribution, stagePublicRenewal } from "./connector-distribution.ts";
@@ -31,6 +32,7 @@ export function readSource(root: string, id: string) {
   if (/https?:\/\/|private key|bearer\s|[a-z]:\\|\b(?:welink|codehub|weclaw)\b/i.test([code, changes].join("\n")))
     throw new Error("Review non-public content: " + id);
   if (code) validateAdapter(code);
+  if (code && manifest.runtime === "local-app" && id !== "codex" && id !== "codex-desktop") sessionMapping(code);
   return { files, changes };
 }
 

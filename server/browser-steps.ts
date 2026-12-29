@@ -15,6 +15,8 @@ import { sanitizeUrl, scrubBrowserResult } from "./browser-tool-shape.ts";
 import { browserEgress } from "./browser/egress/registry.ts";
 import { browserInputLog, type BrowserInputLog } from "./browser/input-log.ts";
 import { chromeLauncher } from "./browser/chrome/launcher.ts";
+import type { BrowserDocumentFailure } from "../shared/browser-source.ts";
+import { relayDocumentFailure } from "./browser/document.ts";
 
 export interface StepContext {
   botId: string;
@@ -108,8 +110,7 @@ const CODE_LATCH_MS = 60_000;
 const FRESH_IMAGE_MS = 2_000;
 
 const RELAUNCHED = "The browser had stopped and was started again during this call: pages, refs and form input from before are gone. Take a snapshot before acting on refs.";
-/** Said when a page answers 403 to the headless shell: many sites refuse it, and only the person can bring a real Chrome. */
-export const SHELL_REFUSED = "This page answered 403 Forbidden, and this built-in browser is Chromium's headless shell (Google Chrome is not installed on this computer), which many sites refuse. If the site keeps refusing it, do not try to get around the block: tell the person that once they install Google Chrome the built-in browser uses it instead, or that they can open the site and sign in themselves in their own browser or on their Local VM.";
+export const SHELL_REFUSED = "A document request returned 403 Forbidden. This does not establish why. Do not bypass the restriction, switch sessions, or substitute another source. Check what the current page actually shows and report what remains unverified.";
 
 /** Read-only; reports how much the focused element holds, never its value. A cross-origin frame stops the focus walk. */
 export const GEOMETRY_SCRIPT = `(() => {
@@ -469,8 +470,8 @@ export class BrowserSteps {
   }
 
   /** Never throws; a person who takes the browser meanwhile ends it at the next check. */
-  async after(call: StepCall, result: unknown, state: StepState, engineMs = 0): Promise<{ parts: Array<{ type: "text"; text: string }>; launched: boolean; failed?: true }> {
-    const out: { parts: Array<{ type: "text"; text: string }>; launched: boolean; failed?: true } = { parts: [], launched: false };
+  async after(call: StepCall, result: unknown, state: StepState, engineMs = 0) {
+    const out: { parts: Array<{ type: "text"; text: string }>; launched: boolean; failed?: true; browserDocument?: BrowserDocumentFailure } = { parts: [], launched: false };
     const steps = this.session(call.session);
     const ok = record(result)?.isError !== true;
     const tool = call.tool;
@@ -536,7 +537,17 @@ export class BrowserSteps {
         this.inputLog.record({ who: "bot", reason: "typed_not_landed", what: tool, engine: "agent-browser", transport: "tools", session: call.session });
       }
       this.health.setPage(call.session, page?.url ?? null, page?.loadedAt ?? null);
-      const delta = await this.health.read(call.session, read, call.ctx?.threadId ?? null, state.noDaemon);
+      const requested = tool === "agent_browser_reload" ? page?.url : tool === "agent_browser_open" || tool === "agent_browser_tab_new" ? call.args.url : undefined;
+      const navigation = typeof requested === "string" && URL.canParse(requested) && !attachesToChrome(call.spec.env)
+        ? { url: new URL(requested).href, after: state.actionAt, failures: new Map<string, number>() } : undefined;
+      const delta = await this.health.read(call.session, read, call.ctx?.threadId ?? null, state.noDaemon, page?.url, navigation);
+      if (navigation?.failures.size) {
+        out.browserDocument = await relayDocumentFailure(read, navigation.url, engineData(result)?.targetId, navigation.failures,
+          () => call.stopped() || !call.alive()).catch(() => undefined);
+      }
+      for (const request of delta?.requests ?? []) {
+        if (request.pageDocument && request.status !== out.browserDocument?.status) delete request.pageDocument;
+      }
       if (this.ports.takeStarted(call.session)) await this.started(call, steps, true, out);
       const pageHost = this.health.pageHost(call.session);
       const late = state.late ? this.health.visible(call.session, state.late) : null;

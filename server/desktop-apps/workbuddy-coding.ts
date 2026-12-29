@@ -25,7 +25,7 @@ export function createWorkBuddyCoding(deps: { local: ReturnType<typeof createWor
     const rows = deps.local.history().filter(row => row.id === id);
     if (rows.length !== 1) throw new Error("List WorkBuddy project chats and choose one exact ID."); return rows[0];
   };
-  const thread = (row: ReturnType<typeof selected>) => ({ id: row.id, title: row.custom_title || row.title || row.id, cwd: row.cwd, model: row.model, status: "unknown", savedStatus: row.status,
+  const thread = (row: ReturnType<typeof selected>) => ({ id: row.id, title: row.displayTitle || row.custom_title || row.title || row.id, cwd: row.cwd, model: row.model, status: "unknown", savedStatus: row.status,
     statusReason: "Saved history does not establish live execution. Query status in the original Desktop service.", ephemeral: false });
   const reply = (value: unknown, ok = true) => ({ ok, text: JSON.stringify(value) });
   const seal = (value: unknown) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
@@ -59,7 +59,7 @@ export function createWorkBuddyCoding(deps: { local: ReturnType<typeof createWor
       if (query.action === "unbind") { access.assert(); writeFileAtomic(file, JSON.stringify(bindings().filter(row => !(row.bot === parent.botId && row.revision === access.revision && row.id === query.threadId)))); return reply({ unbound: query.threadId }); }
       const limit = query.limit ?? 20, offset = query.cursor === undefined ? 0 : Number(query.cursor);
       if (!Number.isInteger(limit) || limit < 1 || limit > 50 || query.action === "list" && (!Number.isInteger(offset) || offset < 0 || offset > 100000)) throw new Error("Invalid WorkBuddy page.");
-      if (query.action === "list") { const rows = deps.local.history(); access.assert(); return reply({ threads: rows.slice(offset, offset + limit).map(thread), nextCursor: offset + limit < rows.length ? String(offset + limit) : null, untrusted: true }); }
+      if (query.action === "list") { const rows = deps.local.history(true); access.assert(); return reply({ threads: rows.slice(offset, offset + limit).map(thread), nextCursor: offset + limit < rows.length ? String(offset + limit) : null, untrusted: true }); }
       const row = selected(query.threadId ?? "");
       if (query.action === "bind") {
         access.assert(); mkdirSync(deps.dataDir, { recursive: true }); writeFileAtomic(file, JSON.stringify([...bindings().filter(item => !(item.bot === parent.botId && item.id === row.id)), { bot: parent.botId!, revision: access.revision, id: row.id, project: row.cwd }]));

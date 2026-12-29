@@ -26,4 +26,6 @@ export interface WireTool extends ServerToolText {
   codexOverview?: import("./codex-overview.ts").CodexOverview;
   /** Session and outcome extracted before the transcript preview truncates the connector envelope. */
   applicationReceipt?: import("./application-task.ts").ApplicationReceipt;
+  browserReading?: import("./browser-source.ts").BrowserReadingResult;
+  browserDispatch?: import("./browser-source.ts").BrowserDispatch;
 }

@@ -1,7 +1,9 @@
-import { AppDisconnect, CapabilityLine, ConnectionBlock, ConnectionHeader, ConnectionList, ConnectionRow, ConnectionTips, ConnectionValue, HeroAction, ROW_BUTTON, RowAction, type WayAction } from "./DesktopConnections";
+import { AppDisconnect, CapabilityLine, ConnectionBlock, ConnectionHeader, ConnectionList, ConnectionTips, ConnectionValue, HeroAction, RowAction, type WayAction } from "./DesktopConnections";
+import { ConnectionCapability } from "./AppConnectionDetail";
 import { useConnectorPackage } from "./ConnectorPackage";
-import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { Loader2, Monitor, SquareTerminal, Terminal } from "lucide-react";
+import { useCallback, useContext, useEffect, useId, useState, type ReactNode } from "react";
+import { LocalConnectionDetail, LocalLayout } from "./LocalConnectionDetail";
+import { Loader2, Monitor, Puzzle, RefreshCw, SquareTerminal, Terminal } from "lucide-react";
 import { api, type InstanceInfo } from "@/state/store";
 import { useStoreActions } from "@/state/store-select";
 import { t } from "@/lib/i18n";
@@ -10,7 +12,7 @@ import { preferredGrokCli } from "@/lib/grok-cli-app";
 import { nativeCli, type NativeAppDefinition } from "../../shared/native-cli";
 import { InstanceProviderMark } from "./ProviderIcons";
 import { ManagedRuntime } from "./ManagedRuntime";
-import { NativeCliRows, nativeCliStatus } from "./NativeCliSettings";
+import { NativeCliModels, NativeCliRows, nativeCliStatus } from "./NativeCliSettings";
 import { AppCatalogRow } from "./AppCatalogRow";
 import { AppDetailSection } from "./AppDetailSection";
 import { Select } from "./Select";
@@ -18,14 +20,17 @@ import { Select } from "./Select";
 type PluginState = "checking" | "absent" | "inactive" | "enabled" | "needsTrust" | "conflict" | "accountChanged" | "signIn" | "unavailable";
 
 export function CodexStatusPlugin({ instanceId }: { instanceId: string }) {
+  const hintId = useId();
   const [state, setState] = useState<PluginState>("checking");
+  const [checking, setChecking] = useState(true);
   const update = useCallback(async (action?: "install" | "remove", signal?: AbortSignal) => {
-    setState("checking");
+    setChecking(true);
     try {
       const response = await api(`/api/instances/${encodeURIComponent(instanceId)}/status-plugin`, action
         ? { method: "POST", body: JSON.stringify({ action }) } : { signal }) as { state: PluginState };
       if (!signal?.aborted) setState(response.state || "unavailable");
     } catch { if (!signal?.aborted) setState("unavailable"); }
+    finally { if (!signal?.aborted) setChecking(false); }
   }, [instanceId]);
   useEffect(() => {
     const controller = new AbortController();
@@ -34,17 +39,23 @@ export function CodexStatusPlugin({ instanceId }: { instanceId: string }) {
   }, [update]);
   const installed = ["enabled", "inactive", "needsTrust", "accountChanged"].includes(state);
   const attention = state !== "checking" && state !== "enabled" && state !== "absent";
-  return <ConnectionRow title={t("nativeCli.activity.title")} expanded={attention}
-    label={t(state === "enabled" ? "appDetails.pluginOn" : state === "absent" ? "appDetails.pluginOff" : attention ? "desktopDetail.attention" : "common.checking")}
-    tone={attention ? "attention" : state === "enabled" ? "ready" : "neutral"}>
-    <p role="status">{t(`nativeCli.activity.${state}`)}</p>
-    {(installed || state === "absent") && <p>{t("nativeCli.activity.privacy")}</p>}
-    <div className="connection-acts">
-      {state === "absent" && <button type="button" className={ROW_BUTTON} onClick={() => void update("install")}>{t("nativeCli.activity.install")}</button>}
-      <button type="button" className={ROW_BUTTON} disabled={state === "checking"} onClick={() => void update()}>{t("nativeCli.activity.refresh")}</button>
-      {installed && <button type="button" className={ROW_BUTTON} onClick={() => void update("remove")}>{t("nativeCli.activity.remove")}</button>}
-    </div>
-  </ConnectionRow>;
+  const hint = [!attention && t(`nativeCli.activity.${state}`), t("nativeCli.activity.privacy")].filter(Boolean).join(" ");
+  const refresh = t("nativeCli.activity.refresh");
+  return <div className="cd-plugin" aria-busy={checking}>
+    <ConnectionCapability icon={Puzzle} name={t("nativeCli.activity.title")}
+      description={t(attention ? `nativeCli.activity.${state}` : "nativeCli.activity.description")}
+      checking={checking} state={attention ? "attention" : state === "enabled" ? "ready" : "off"}
+      label={attention ? undefined : t(state === "enabled" ? "appDetails.pluginOn" : "appDetails.pluginOff")}
+      actions={<div className="cd-plugin-actions flex items-center gap-2">
+        {(installed || state === "absent") && <span className="sr-only" id={hintId}>{hint}</span>}
+        <button type="button" className="cd-action cd-plugin-check" aria-label={refresh} title={refresh} disabled={checking} onClick={() => void update()}>
+          <RefreshCw size={14} aria-hidden="true" /><span>{refresh}</span></button>
+        {installed && <button type="button" className="cd-action text-danger" title={hint} aria-describedby={hintId}
+          disabled={checking} onClick={() => void update("remove")}>{t("nativeCli.activity.remove")}</button>}
+        {state === "absent" && <button type="button" className="cd-action cd-primary" title={hint} aria-describedby={hintId}
+          disabled={checking} onClick={() => void update("install")}>{t("nativeCli.activity.install")}</button>}
+      </div>} />
+  </div>;
 }
 
 function cliDetail(definition: NativeAppDefinition) {
@@ -80,6 +91,7 @@ export function NativeCliAppCard({ definition, instance: initialInstance, source
   definition: NativeAppDefinition; instance?: InstanceInfo; sources?: readonly InstanceInfo[]; onHost?: boolean; onOpen?(): void;
 } & WayAction) {
   const connector = useConnectorPackage();
+  const view = useContext(LocalLayout);
   const { refreshInstances } = useStoreActions();
   const [source, setSource] = useState<string | undefined>(definition.instanceId === "cursor" ? "cursor" : undefined);
   const instance = sources ? preferredGrokCli(sources, source) : initialInstance;
@@ -145,12 +157,22 @@ export function NativeCliAppCard({ definition, instance: initialInstance, source
     {!desktopSource && !onHost && instance && ["claude", "codex", "grok", "pi"].includes(instance.instanceId) &&
       <ManagedRuntime key={"runtime-" + instance.instanceId} application={instance.instanceId} refresh={() => refreshInstances({ reportErrors:true })}
         explicit={!!instance.cli && instance.cli !== instance.cliDefault && !!instance.snapshot.version} />}
-    {instance ? <NativeCliRows key={instance.instanceId} instance={instance} onHost={onHost} /> : <p role="status" className="connection-value-body">{description}</p>}
+    {instance ? <NativeCliRows detail={!!view} key={instance.instanceId} instance={instance} onHost={onHost} /> : <p role="status" className="connection-value-body">{description}</p>}
     {plugin}
   </ConnectionBlock>;
   const confirmDialog = confirm && connected && <AppDisconnect name={name} disabled={busy}
     body={sources && sources.filter(item => item.cliConnected).length > 1 ? t("appDetails.sourcesDisconnect", { name, count: sources.filter(item => item.cliConnected).length }) : undefined}
     onCancel={() => setConfirm(false)} onConfirm={() => { setConfirm(false); void connect(); }} />;
+  if (view) return <>
+    <LocalConnectionDetail view={view} icon={productIcon ?? icon} cli={!desktopSource} instance={instance?.instanceId}
+      connected={connected} attention={!!error || connected && needsSetup} pending={busy}
+      sessions={{ connected }} tasks={{ connected, attention: connected && needsSetup, description: t(`nativeCli.details.capability.${cliDetail(definition).detailKey}`) }}
+      models={instance && <NativeCliModels key={instance.instanceId} instance={instance} onHost={onHost} />}
+      actionLabel={actionLabel} actionDisabled={actionProps.disabled} runAction={runAction} refresh={rescan}
+      tips={<AppDetailSection kind="tips"><ConnectionTips items={nativeCliTips(definition)} /></AppDetailSection>}>
+      {block}
+    </LocalConnectionDetail>{confirmDialog}
+  </>;
   if (product) return <>{block}{confirmDialog}</>;
   const data = { "data-native-cli": definition.driverKind, "data-native-source": definition.source, "data-cli-connected": connected };
   return <div data-app-tile={`cli-${definition.instanceId}`} {...data} className="flex min-w-0 flex-col gap-5">

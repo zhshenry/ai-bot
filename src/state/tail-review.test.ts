@@ -110,7 +110,7 @@ describe("review: the Computer panel's recently changed files on a tailed bot (o
     const stop = followHeldTails(store, (action) => asked.push(action));
     store.dispatch({ type: "toggleComputer", botId: "b", open: true });
     await Promise.resolve();
-    expect(asked).toEqual([{ type: "loadOlderMessages", threadId: "t" }]);
+    expect(asked).toEqual([{ type: "loadOlderMessages", threadId: "t", automatic: true }]);
     const first = tail.messages[0]!.id;
     const at = rows.findIndex((r) => r.id === first);
     store.dispatch({ type: "olderMessages", threadId: "t", generation: 0, before: first, messages: rows.slice(Math.max(0, at - 200), at), hasMore: at > 200 });

@@ -14,6 +14,7 @@ import type { Message } from "@/state/store";
 
 export interface LiveReplyItem {
   key: string;
+  replyRole?: Message["replyRole"];
   blocks?: Message["blocks"];
   /** The message id the server streamed it under; absent from a server older than item ids. */
   itemId?: string;
@@ -117,6 +118,7 @@ export function noteLiveReplyEvent(event: RuntimeEvent): void {
     }
     // The server opens a message only once the one before it is over: an earlier one still open never completes.
     const fresh: LiveReplyItem = { key: event.itemId ?? event.eventId, ...(event.itemId ? { itemId: event.itemId } : {}),
+      ...(event.replyRole ? { replyRole: event.replyRole } : {}),
       ...(event.turnId ? { turnId: event.turnId } : {}), ...(event.botId ? { botId: event.botId } : {}), ...(event.uiSnapshot ?? {text: event.delta}), at: Date.now(), done: false };
     put(threadId, { ...current, items: [...kept(items, (item) => item.done), fresh] });
   } else if (event.type === "item.completed" && event.itemType === "assistant_text") {
@@ -312,7 +314,7 @@ function liveRowOf(item: LiveReplyItem, speaker?: LiveSpeaker): Message | null {
   let row = rowCache.get(item);
   if (!row || row.text !== text || !sameSpeaker(row.message.from, from)) {
     row = { text, message: { id: `${LIVE_ID}${item.key}`, role: "bot", kind: "text", text, at: item.at, ...(item.turnId ? { turnId: item.turnId } : {}), ...(from ? { from } : {}),
-      ...(item.blocks ? { blocks: item.blocks, itemId: item.itemId } : {}) } as Message };
+      ...(item.replyRole ? { replyRole: item.replyRole } : {}), ...(item.blocks ? { blocks: item.blocks, itemId: item.itemId } : {}) } as Message };
     rowCache.set(item, row);
   }
   return row.message;

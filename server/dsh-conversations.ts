@@ -4,6 +4,7 @@ import type { NativeConversationQuery, NativeHistory } from "./native-conversati
 import { nativeCliEnvironment } from "./native-cli-environment.ts";
 import { execCli, killCliTree, resolveCli, spawnCli } from "./procs.ts";
 import { SPAWNED_PROXIES } from "./proxy-paths.ts";
+import { nativeSessionTitleFields } from "./native-session-mapping.ts";
 
 export function dshPersistenceConfig(contents: string, home: string) {
   const document = parseDocument(contents, { customTags: [{ tag: "tag:yaml.org,2002:js", resolve: (expression: string) => ({ expression }) }] });
@@ -26,6 +27,7 @@ export async function readDshConversations(cli: string, environment: Record<stri
   const entry = launch.args.find(arg => isAbsolute(arg) && /[/\\]@deepseek-ai[/\\](?:dsh-desktop-host[/\\]lib[/\\]cli|dsh[/\\]lib[/\\]bin)\.js$/i.test(arg));
   if (!entry) return undefined;
   signal.throwIfAborted();
+  const titleFields = nativeSessionTitleFields(query.application);
   const output = await new Promise<string>((resolve, reject) => execCli(cli, ["--profile", "acp", "--dump-config"], {
     env, cwd: home, signal, timeout: 15_000, maxBuffer: 2 * 1024 * 1024,
   }, (error, out) => error ? reject(new Error("DSH could not describe the connected profile's history source.")) : resolve(out)));
@@ -59,7 +61,7 @@ export async function readDshConversations(cli: string, environment: Record<stri
           resolve(data.result);
         } catch { reject(new Error("DSH local history is unsupported, changed, corrupt or outside its read budget. No session was changed.")); }
       });
-      child.stdin.end(JSON.stringify({ entry, ...config, query }));
+      child.stdin.end(JSON.stringify({ entry, ...config, query, titleFields }));
     });
   } finally { await killCliTree(child); }
 }

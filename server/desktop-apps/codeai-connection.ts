@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { z } from "zod";
 import { isCodeAIServer, type CodeAIStatus } from "../../shared/codeai.ts";
 import { writeFileAtomic } from "../atomic.ts";
+import { nativeSessionTitleFields } from "../native-session-mapping.ts";
 import type { McpConfig } from "../host/mcp-config.ts";
 import { SPAWNED_PROXIES } from "../proxy-paths.ts";
 import { mcpServerServes } from "../mcp-registry.ts";
@@ -327,7 +328,8 @@ export class CodeAIConnection {
       throw error;
     }
     combined.throwIfAborted(); allowed(); this.assert(binding);
-    const sessions = await this.api.sessions(binding.origin, combined); allowed(); this.assert(binding);
+    const titleFields = botId && !args.sessionId ? nativeSessionTitleFields("codeai-desktop") : undefined;
+    const sessions = await this.api.sessions(binding.origin, combined, undefined, titleFields); allowed(); this.assert(binding);
     let history: Awaited<ReturnType<CodeAIApi["messages"]>> | undefined;
     if (args.sessionId) {
       const found = sessions.filter(session => session.id === args.sessionId && session.projectPath === args.projectPath);

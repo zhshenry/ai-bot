@@ -6,6 +6,7 @@ import type { Readable, Writable } from "node:stream";
 import { setTimeout as delay } from "node:timers/promises";
 import { CdpConnection, type CdpSession } from "../browser/cdp/connection.ts";
 import { pipeTransport } from "../browser/cdp/transport.ts";
+import { mappedSessionTitle, nativeSessionTitleFields } from "../native-session-mapping.ts";
 import { launchWorkBuddyPipe } from "./workbuddy-bridge.ts";
 import { OFFICEACE_RENDERER } from "./officeace-renderer.ts";
 import { QODER_RENDERER } from "./qoder-renderer.ts";
@@ -54,8 +55,10 @@ export async function connectPeerBridge(source: PeerSource, signal: AbortSignal,
     } catch { return false; }
   };
   const evaluate = async <T>(operation: PeerOperation, args: Record<string, unknown>): Promise<T> => {
+    const fields = operation === "list" ? nativeSessionTitleFields(source.id) : undefined;
+    const listTitle = fields ? `, row => (${mappedSessionTitle.toString()})(row, ${JSON.stringify(fields)})?.slice(0, 300)` : "";
     const value = await page!.send<{ result: { value?: T }; exceptionDetails?: { exception?: { description?: string } } }>("Runtime.evaluate", {
-      expression: `(${renderer})(${JSON.stringify({ operation, args, key, version: source.version, account: identity?.account, officeOrigin })})`, returnByValue: true, awaitPromise: true,
+      expression: `(${renderer})(${JSON.stringify({ operation, args, key, version: source.version, account: identity?.account, officeOrigin })}${listTitle})`, returnByValue: true, awaitPromise: true,
     }, { pageWorld: true });
     if (value.exceptionDetails) {
       const reason = /AIBOT_PEER_(protocol|login|account|changed)\b/.exec(value.exceptionDetails.exception?.description ?? "")?.[1];

@@ -8,11 +8,12 @@ const SHOWN_PER_VISIT = 200;
 const KEPT = 20;
 const KEPT_CHARS = 300;
 
-function request(failed: HealthReport["failedRequests"][number]): FailedRequest | null {
+function request(failed: HealthReport["failedRequests"][number], pageUrl: string): FailedRequest | null {
   let url: URL;
   try { url = new URL(failed.url); } catch { return null; }
   if (url.protocol !== "http:" && url.protocol !== "https:") return null;
-  return { method: failed.method, host: url.hostname.toLowerCase(), path: collapsePath(url.pathname), status: failed.status, type: failed.resourceType, firstParty: failed.firstParty };
+  const document = failed.resourceType.toLowerCase() === "document" && url.href.split("#")[0] === pageUrl.split("#")[0];
+  return { method: failed.method, host: url.hostname.toLowerCase(), path: collapsePath(url.pathname), status: failed.status, type: failed.resourceType, firstParty: failed.firstParty, ...(document && { pageDocument: true }) };
 }
 
 /** One tab's signatures already reported on the current visit, so a page that keeps failing is reported once. */
@@ -46,9 +47,9 @@ export function pageHealthLine(report: HealthReport, { pageUrl, loaderId, shown 
   let pageHost: string | null = null;
   try { pageHost = new URL(pageUrl).hostname.toLowerCase(); } catch {}
   const requests = report.failedRequests
-    .flatMap((failed) => request(failed) ?? [])
+    .flatMap((failed) => request(failed, pageUrl) ?? [])
     .filter((failed) => failed.firstParty && SHOWN_TYPES.has(failed.type.toLowerCase())
-      && shown.once(visit, `r\u0000${failed.method}\u0000${failed.host}${failed.path}\u0000${failed.status}`))
+      && shown.once(visit, `r\u0000${failed.method}\u0000${failed.host}${failed.path}\u0000${failed.status}\u0000${!!failed.pageDocument}`))
     .slice(0, KEPT);
   const consoleLines = report.log
     .filter((line) => line.level === "error")

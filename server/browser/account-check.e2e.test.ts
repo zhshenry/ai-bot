@@ -1,12 +1,12 @@
 import { randomBytes } from "node:crypto";
-import { existsSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { expect, it } from "vitest";
 
 import { launchVerificationServer } from "../../scripts/control-ai-bot.ts";
 import { hostTimeout } from "../testing/host-timeout.ts";
-import { browserAccountChecks, browserAccountNotice } from "./account-check.ts";
 
-it.runIf(process.platform === "win32" && process.arch === "x64")("stops existing browser routines and interactive turns before using an unconfirmed partition", async () => {
+it.runIf(process.platform === "win32" && process.arch === "x64")("keeps ordinary routines and interactive browsing available with stale confirmation records", async () => {
   const owner = randomBytes(32).toString("base64url");
   const fixture = await launchVerificationServer({ ...process.env, AI_BOT_TEST_DESKTOP_OWNER_TOKEN: owner });
   const { url, dataDir } = fixture.info;
@@ -26,20 +26,18 @@ it.runIf(process.platform === "win32" && process.arch === "x64")("stops existing
       name: "Quota", prompt: "Read the quota page", botId: bot.id,
       schedule: { type: "interval", everyMinutes: 60, anchorAt: Date.now() + 3600000 },
     }, 201);
-    browserAccountChecks(dataDir, () => "chrome").stage("agent-browser", [bot.id]);
+    mkdirSync(join(dataDir, "browser"), { recursive: true });
+    const record = join(dataDir, "browser", "account-check-agent-browser.json");
+    const before = JSON.stringify({ change: "00000000-0000-4000-a000-000000000000", bots: { [bot.id]: null } });
+    writeFileSync(record, before);
     const path = "/api/browser/account-check";
-    const status = await api("GET", path + "?bot=" + bot.id);
-    expect(status.required).toBe(true);
-    await api("POST", path, { bot: bot.id, token: status.token }, 409);
+    await api("GET", path + "?bot=" + bot.id, undefined, 404);
+    await api("POST", path, { bot: bot.id, token: "stale" }, 404);
+    expect(readFileSync(record, "utf8")).toBe(before);
     await api("POST", "/api/routines/" + routine.id + "/run", undefined, 201);
-    await expect.poll(async () => (await api("GET", "/api/routines")).runs[0]?.error, {
-      timeout: hostTimeout(10000),
-    }).toContain(browserAccountNotice);
+    const trace = () => existsSync(fixture.turnTracePath) ? readFileSync(fixture.turnTracePath, "utf8") : "";
+    await expect.poll(trace, { timeout: hostTimeout(12000) }).toContain("Read the quota page");
     await api("POST", "/api/bots/" + bot.id + "/messages", { text: "Check my quota." }, 202);
-    await expect.poll(async () => JSON.stringify((await api("GET", "/api/threads/" + bot.threadId + "/messages")).messages), {
-      timeout: hostTimeout(10000),
-    }).toContain(browserAccountNotice);
-    expect(existsSync(fixture.turnTracePath)).toBe(false);
-    expect((await api("GET", path + "?bot=" + bot.id)).required).toBe(true);
+    await expect.poll(trace, { timeout: hostTimeout(12000) }).toContain("Check my quota.");
   } finally { await fixture.close(); }
 }, hostTimeout(40000));

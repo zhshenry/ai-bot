@@ -13,6 +13,7 @@ import { json, readBody } from "../harness/http.ts";
 import { ProviderAuthSessions } from "../provider-auth-sessions.ts";
 import type { RequestAuth } from "../request-auth.ts";
 import { makeFakeDriver } from "../testing/fake-driver.ts";
+import { listenForFetch } from "../testing/http-listen.ts";
 import { createInstanceRoutes, type InstanceRouteDeps } from "./instances.ts";
 import { dispatchRoutes } from "./table.ts";
 
@@ -62,7 +63,7 @@ describe("Pi model connections", () => {
 
   async function catalog(handler: RequestListener) {
     const server = createServer(handler);servers.push(server);
-    await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+    await listenForFetch(server);
     return `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   }
 
@@ -249,7 +250,7 @@ async function serve(extra: Partial<InstanceRouteDeps> = {}, auth: RequestAuth =
     if (!handled) json(res, 404, { from: "inline routes" });
   });
   servers.push(server);
-  await new Promise<void>((ready) => server.listen(0, "127.0.0.1", ready));
+  await listenForFetch(server);
   const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   const call = async (method: string, path: string, body?: unknown) => {
     const response = await fetch(`${base}${path}`, {
@@ -528,7 +529,7 @@ describe("installing an engine's own build from Settings", () => {
       await dispatchRoutes(routes, { req, res, url, path: url.pathname, method: req.method ?? "GET", auth: { kind: "loopback", scopes: ["admin"] }, json, readBody });
     });
     servers.push(server);
-    await new Promise<void>((ready) => server.listen(0, "127.0.0.1", ready));
+    await listenForFetch(server);
     const response = await fetch(`http://127.0.0.1:${(server.address() as AddressInfo).port}/api/instances/opencode/install`, {
       method: "POST", headers: { "content-type": "application/json" }, body: "{}",
     });
@@ -614,7 +615,7 @@ describe("looking for Ollama", () => {
       response.end("{}");
     });
     servers.push(ollama);
-    await new Promise<void>((ready) => ollama.listen(0, "127.0.0.1", ready));
+    await listenForFetch(ollama);
     const address = `http://127.0.0.1:${(ollama.address() as AddressInfo).port}`;
     const { call, base } = await serve();
     expect(await call("GET", `/api/instances/ollama?url=${encodeURIComponent(`${address}/v1`)}`)).toEqual({

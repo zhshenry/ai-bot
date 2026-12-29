@@ -12,6 +12,7 @@ const fixture = vi.hoisted(() => ({
   newPermissions: false, packages: {} as Record<string, unknown>, packageCalls: [] as string[],
   dynamic: [] as unknown[], workbuddy: false,
   sessions: [] as { path: string; body?: Record<string, unknown> }[], bound: false,
+  sessionRead: vi.fn(), usage: vi.fn(),
   connected: {} as Record<string, boolean>, email: false, x: false, postiz: false,
   office: { welink: false, weclaw: false, tmeet: false },
   refresh: [] as number[], dispatch: vi.fn(), refreshInstances: vi.fn(),
@@ -19,11 +20,13 @@ const fixture = vi.hoisted(() => ({
 vi.mock("@/state/store", () => ({ api: vi.fn(), useStore: () => ({ state: fixture.state, dispatch: fixture.dispatch }) }));
 vi.mock("@/lib/use-owner-or-admin", () => ({ useOwnerOrAdmin: () => fixture.admin }));
 vi.mock("@/state/api", () => ({ api: vi.fn(async (path: string, init?: RequestInit) => {
+  if (path.startsWith("/api/plan-usage") || path.startsWith("/api/deepseek-usage")) return fixture.usage(path);
   if (path.startsWith("/api/local-ai/sessions")) {
     const body = init?.body ? JSON.parse(String(init.body)) : undefined;
     fixture.sessions.push({ path, body });
     if (body?.action === "bind" || body?.action === "unbind") fixture.bound = body.action === "bind";
     if (body) return { ok: true, focused: body.action === "open" };
+    if (fixture.sessionRead.getMockImplementation()) return fixture.sessionRead(path, init?.signal);
     return { selectedBotId: "dev", bots: [{ id: "dev", name: "Engineering", approvalMode: "ask", canBind: true }],
       threads: [{ id: "t1", title: "Native workspace", state: "idle", canRename: true,
         ...(fixture.bound ? { boundBotId: "dev", boundBotName: "Engineering" } : {}) }],
@@ -112,6 +115,7 @@ beforeEach(() => {
   fixture.admin = true; fixture.weixin = false; fixture.reads = []; fixture.discovery = false;
   fixture.newPermissions = false; fixture.packages = {}; fixture.packageCalls = []; fixture.dynamic = []; fixture.workbuddy = false;
   fixture.sessions = []; fixture.bound = false;
+  fixture.sessionRead.mockReset(); fixture.usage.mockReset();
   fixture.office = { welink: false, weclaw: false, tmeet: false };
   fixture.dispatch.mockClear(); vi.mocked(api).mockClear();
   fixture.refreshInstances.mockClear();
@@ -204,7 +208,7 @@ it("defaults Feishu to QR setup with a reception Bot and keeps manual credential
   expect(fixture.reads).not.toContain("/api/im-channels/feishu/login");
   await click('[data-app-tile="feishu"]');
   const card = host.querySelector("[data-im-channel=feishu]")!;
-  expect(card.querySelector("details")?.open).toBe(true);
+  expect(card.querySelector('[data-connection-block-kind="channel"]')?.tagName).toBe("DIV");
   expect(card.textContent).toContain(t("imChannels.getQr"));
   expect(card.textContent).toContain(t("imChannels.reception"));
   expect(card.querySelector('input[type="password"]')).toBeNull();
@@ -353,7 +357,8 @@ it("merges Grok CLI sources, keeps their settings separate, and disconnects the 
   expect(host.querySelector('[data-native-cli-setup="cursorAgent"]')).not.toBeNull();
   expect(host.querySelector('[data-app-detail]')!.textContent).toContain("C:/fixture/.cursor");
   expect(api).not.toHaveBeenCalled();
-  await click("[data-cli-connect]");
+  await click("[data-connector-manager]");
+  await click('[data-connection-id="grok"] [data-cli-connect]');
   expect(api).not.toHaveBeenCalled();
   await act(async () => document.querySelectorAll<HTMLButtonElement>('[role="alertdialog"] button')[1]!.click());
   expect(vi.mocked(api).mock.calls.filter(([path]) => String(path).startsWith("/api/instances/"))).toEqual([
@@ -469,15 +474,20 @@ it.each([
   expect(host.querySelector(`[data-app-tile="cli-${instanceId}"]`)).toBeNull();
   await click(`[data-app-tile="${desktop}"]`);
   expect(host.querySelector("[data-product-source]")).toBeNull();
-  expect(host.querySelector("[data-app-detail]")?.textContent).toContain(t("hub.ways", { count: 2 }));
-  expect(way(desktop).querySelector("summary")?.textContent).toContain(t("hub.sourceDesktop"));
-  expect(way(instanceId).querySelector("summary")?.textContent).toContain(t("hub.sourceCli"));
+  expect(host.querySelector("[data-app-detail]")?.textContent).toContain(t("connectionDetail.count", { active: 1, total: 2 }));
+  const tab = (n: number) => host.querySelectorAll<HTMLElement>(".cd-tabs button")[n];
+  expect(tab(0).textContent).toContain(t("hub.sourceDesktop"));
+  expect(tab(1).textContent).toContain(t("hub.sourceCli"));
   expect(way(instanceId).querySelector("[data-native-cli-setup]")).not.toBeNull();
-  expect(host.querySelector("[data-native-cli-capabilities]")?.textContent).toContain(t("nativeCli.details.capability.acp"));
-  await act(async () => { way(desktop).open = false; });
-  expect(way(instanceId).open).toBe(true);
-  await act(async () => { way(desktop).open = true; way(instanceId).open = false; });
-  expect(way(desktop).open).toBe(true);
+  expect(host.querySelector(".cd-capability")?.textContent).toContain(t("nativeCli.details.capability.acp"));
+  expect(tab(1).getAttribute("aria-selected")).toBe("true");
+  expect(way(desktop)).toBeNull();
+  await click(".cd-tabs button:first-child");
+  expect(tab(0).getAttribute("aria-selected")).toBe("true");
+  expect(document.activeElement).toBe(tab(0));
+  expect(way(desktop)).not.toBeNull();
+  expect(way(instanceId)).toBeNull();
+  expect(fixture.sessions).toEqual([]);
   expect(api).not.toHaveBeenCalled();
 });
 
@@ -538,18 +548,22 @@ it("keeps WorkBuddy Code searchable independently and routes only authorized CLI
   }
   expect(fixture.sessions).toEqual([]);
   await click('[data-app-tile="cli-workbuddy-code"]');
-  expect(fixture.sessions[0]?.path).toBe("/api/local-ai/sessions?application=workbuddy-code");
-  expect(host.querySelector("[data-native-session-row=t1]")?.textContent).toContain("Native workspace");
-  expect(host.querySelector("[data-local-ai-new-session]")).toBeNull();
-  await click("[data-session-bind=t1]");
+  expect(fixture.sessions).toEqual([]);
+  await click(historyRow);
+  const dialog = document.querySelector('[data-local-session-dialog="workbuddy-code"]')!;
+  const interact = async (selector: string) => { await act(async () => { dialog.querySelector<HTMLButtonElement>(selector)!.click(); }); };
+  expect(fixture.sessions[0]?.path).toBe("/api/local-ai/sessions?application=workbuddy-code&view=page");
+  expect(dialog.querySelector("[data-native-session-row=t1]")?.textContent).toContain("Native workspace");
+  expect(dialog.querySelector("[data-local-ai-new-session]")).toBeNull();
+  await interact("[data-session-bind=t1]");
   expect(fixture.sessions.at(-2)?.body).toEqual({ application: "workbuddy-code", action: "bind", threadId: "t1", botId: "dev", confirmed: true });
-  expect(fixture.sessions.at(-1)?.path).toBe("/api/local-ai/sessions?application=workbuddy-code&botId=dev");
-  expect(host.querySelector("[data-session-continue=t1]")?.textContent).toContain("Engineering");
-  await click("[data-session-more=t1]");
-  expect(host.querySelector("[data-session-menu=t1]")?.textContent).not.toContain(t("localAi.sessions.fork"));
-  await click("[data-session-unbind=t1]");
+  expect(fixture.sessions.at(-1)?.path).toBe("/api/local-ai/sessions?application=workbuddy-code&view=page&botId=dev");
+  expect(dialog.querySelector("[data-session-continue=t1]")?.textContent).toContain("Engineering");
+  await interact("[data-session-more=t1]");
+  expect(dialog.querySelector("[data-session-menu=t1]")?.textContent).not.toContain(t("localAi.sessions.fork"));
+  await interact("[data-session-unbind=t1]");
   expect(fixture.sessions.at(-2)?.body).toMatchObject({ action: "unbind", botId: "dev", threadId: "t1", confirmed: true });
-  expect(host.querySelector("[data-session-bind=t1]")).not.toBeNull();
+  expect(dialog.querySelector("[data-session-bind=t1]")).not.toBeNull();
 });
 
 it("isolates WorkBuddy desktop permissions from WorkBuddy Code updates", async () => {
@@ -559,20 +573,22 @@ it("isolates WorkBuddy desktop permissions from WorkBuddy Code updates", async (
   await click('[data-apps-filter="updates"]');
   expect(host.querySelector('[data-app-tile="workbuddy-desktop"]')?.closest(".hidden")).not.toBeNull();
   await click('[data-app-tile="cli-workbuddy-code"]');
+  await click("[data-connector-manager]");
   expect(host.querySelector("[data-package-update]")).not.toBeNull();
   expect(host.querySelector("[data-app-detail] [data-connection-kind]")).toBeNull();
   expect(fixture.sessions).toEqual([]);
   await click("[data-apps-back]");
   await click('[data-apps-filter="all"]');
   await click('[data-app-tile="workbuddy-desktop"]');
+  await click("[data-connector-manager]");
   expect(host.querySelector("[data-package-update]")).toBeNull();
   expect(way("workbuddy-code")).toBeNull();
-  expect(way("workbuddy-desktop").querySelector("summary")?.textContent).toContain(t("hub.partial"));
+  expect(host.querySelector(".cd-badge")?.textContent).toContain(t("hub.partial"));
   expect(way("workbuddy-desktop").querySelectorAll("[data-connection-kind]")).toHaveLength(3);
   expect(host.querySelector('[data-connection-block-kind="local-ai-checkin"]')?.textContent).toContain("100");
   expect(host.querySelector("[data-local-ai-sessions-desk]")).toBeNull();
   expect(fixture.sessions).toEqual([]);
-  await click('[data-app-detail] [data-app-action]');
+  await click('[data-connection-id="workbuddy-desktop"] [data-cli-connect]');
   expect(document.querySelectorAll("[data-manage-feature]")).toHaveLength(3);
   await act(async () => document.querySelector<HTMLButtonElement>('[aria-labelledby="workbuddy-manager"] button')!.click());
   await click("[data-enable-chats]");
@@ -612,7 +628,8 @@ it("only migrates the connected WorkBuddy source, keeping the check-in-only gran
   await draw();
   await click('[data-apps-filter="updates"]');
   await click('[data-app-tile="workbuddy-desktop"]');
-  const note = (id: string) => way(id).querySelector("[data-connector-note]")?.textContent;
+  await click("[data-connector-manager]");
+  const note = (id: string) => host.querySelector(`.cd-menu [data-connection-id="${id}"] [data-connector-note]`)?.textContent;
   expect(note("workbuddy-desktop")).toBe(t("package.stateNote", { state: t("package.legacy") }) + " → v1.2.3");
   expect(way("workbuddy-code")).toBeNull();
   expect(host.querySelectorAll("[data-package-update]")).toHaveLength(1);
@@ -620,7 +637,8 @@ it("only migrates the connected WorkBuddy source, keeping the check-in-only gran
   expect(fixture.packageCalls).toEqual(["workbuddy-desktop:prepare"]);
   await act(async () => document.querySelector<HTMLButtonElement>('[aria-labelledby="connector-download-title"] .ui-button-primary')!.click());
   expect(fixture.packageCalls).toEqual(["workbuddy-desktop:prepare", "workbuddy-desktop:install"]);
-  expect(way("workbuddy-desktop").querySelector("summary")?.textContent).toContain(t("hub.partial"));
+  expect(host.querySelector(".cd-badge")?.textContent).toContain(t("hub.partial"));
+  if (!host.querySelector(".cd-menu")) await click("[data-connector-manager]");
   expect(note("workbuddy-desktop")).toBe(t("package.versionNote", { version: "1.2.3" }));
   expect(host.querySelector("[data-package-update]")).toBeNull();
 });
@@ -632,6 +650,7 @@ it("drops a stale IM migration when the detail read reports a disconnected accou
   await click('[data-apps-filter="updates"]');
   fixture.weixin = false;
   await click('[data-app-tile="weixin"]');
+  await click("[data-connector-manager]");
   expect(host.querySelector("[data-package-update]")).toBeNull();
   expect(host.querySelector("[data-im-channel=weixin] [data-connector-note]")?.textContent).toContain(t("package.notInstalled"));
   expect(fixture.packageCalls).toEqual([]);
@@ -652,6 +671,68 @@ it("includes managed products in existing filters and groups unknown categories 
   expect(fixture.packageCalls).toEqual([]);
 });
 
+function usageSources(app: string, connected = [app, app + "-desktop"]) {
+  const driverKind = app === "codex" ? "codex" : app + "Agent";
+  fixture.state.instances = [app, app + "-desktop"].map(instanceId => ({
+    instanceId, driverKind, displayName: instanceId, cliConnected: connected.includes(instanceId),
+    snapshot: { state: "available", version: "2.1.0" }, models: { default: CLI_DEFAULT_MODEL, options: [] },
+  } as InstanceInfo));
+}
+
+it.each(["claude", "codex", "deepseek"])("shows only the selected %s account's usage when changing sources", async app => {
+  usageSources(app);
+  fixture.usage.mockImplementation((path: string) => path.startsWith("/api/deepseek-usage")
+    ? { kind: "balance", status: "available", balances: [{ currency: "CNY", total: path.includes("desktop") ? "desk-limit" : "cli-limit" }] }
+    : { providers: fixture.state.instances.map(({ instanceId: id }) => ({ id, driver: app, ok: true, plan: id === app ? "cli-limit" : "desk-limit" })) });
+  await draw();
+  await click(`[data-app-tile="cli-${app}"]`);
+  for (const desktop of [true, false, true]) {
+    await click(desktop ? ".cd-tabs button:first-child" : ".cd-tabs button:last-child");
+    const quota = host.querySelector('[data-app-detail] [data-app-detail-section=quota]');
+    expect(quota?.textContent).toContain(desktop ? "desk-limit" : "cli-limit");
+    expect(quota?.textContent).not.toContain(desktop ? "cli-limit" : "desk-limit");
+  }
+});
+
+it("shows connected Codex CLI usage after opening a disconnected desktop deep link", async () => {
+  usageSources("codex", ["codex"]);
+  Object.assign(fixture.state, { pluginsSurface: "local-ai", pluginsDetail: "codex-desktop" });
+  fixture.usage.mockReturnValue({ providers: [{ id: "codex", driver: "codex", ok: true, plan: "cli-limit" }] });
+  await draw();
+  expect(host.querySelector(".cd-tabs button:first-child")?.getAttribute("aria-selected")).toBe("true");
+  expect(host.querySelector("[data-app-detail-section=quota]")).toBeNull();
+  await click(".cd-tabs button:last-child");
+  expect(host.querySelector("[data-app-detail-section=quota]")?.textContent).toContain("cli-limit");
+});
+
+it("keeps the DeepSeek desktop balance when an earlier CLI refresh finishes", async () => {
+  usageSources("deepseek");
+  const pending = Promise.withResolvers<unknown>();
+  const balance = (total: string) => ({ kind: "balance", status: "available", balances: [{ currency: "CNY", total }] });
+  fixture.usage.mockImplementation((path: string) => path.endsWith("&refresh=1")
+    ? pending.promise : balance(path.includes("desktop") ? "desk-limit" : "cli-limit"));
+  await draw();
+  await click("[data-apps-quota-trigger]");
+  await click("[data-apps-quota-popover] button");
+  expect(fixture.usage).toHaveBeenCalledWith("/api/deepseek-usage?application=deepseek&refresh=1");
+  await click('[data-quota-item="cli-deepseek"]');
+  await click(".cd-tabs button:first-child");
+  const quota = () => host.querySelector("[data-app-detail-section=quota]")?.textContent;
+  expect(quota()).toContain("desk-limit");
+  await act(async () => pending.resolve(balance("old-cli-limit")));
+  expect(quota()).toContain("desk-limit");
+  expect(quota()).not.toContain("old-cli-limit");
+});
+
+it.each(["claude", "codex"])("ignores an unrelated %s account in the quota overview", async app => {
+  usageSources(app, [app + "-desktop"]);
+  fixture.usage.mockReturnValue({ providers: [{ id: app + "-custom", driver: app, ok: true, plan: "unrelated-limit" }] });
+  await draw();
+  expect(fixture.usage).toHaveBeenCalledWith("/api/plan-usage");
+  if (host.querySelector("[data-apps-quota-trigger]")) await click("[data-apps-quota-trigger]");
+  expect(host.querySelector("[data-apps-quota-popover]")?.textContent ?? "").not.toContain("unrelated-limit");
+});
+
 it("counts a dual connection once and disconnects only the selected engine", async () => {
   fixture.state.instances = ["claude", "claude-desktop"].map(instanceId => ({
     instanceId, driverKind: "claudeAgent", displayName: instanceId, cliConnected: true,
@@ -664,7 +745,11 @@ it("counts a dual connection once and disconnects only the selected engine", asy
   expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(1);
   await click('[data-app-tile="cli-claude"]');
   expect(host.querySelector("#plugins-title")?.textContent).toBe("Claude Code");
-  expect(host.querySelectorAll('[data-app-detail-section="status"] [data-connection-block]')).toHaveLength(2);
+  expect(host.querySelectorAll('.cd-tabs [role="tab"]')).toHaveLength(2);
+  await click(".cd-tabs button:first-child");
+  expect(way("claude-desktop")).not.toBeNull();
+  expect(way("claude")).toBeNull();
+  await click("[data-connector-manager]");
   expect(api).not.toHaveBeenCalled();
   await click('[data-connection-id="claude-desktop"] [data-cli-connect]');
   await act(async () => document.querySelectorAll<HTMLButtonElement>('[role="alertdialog"] button')[1]!.click());
@@ -689,6 +774,318 @@ it("opens the hosted GitHub detail from highlights without connecting", async ()
   expect(api).not.toHaveBeenCalled();
   await click("[data-apps-back]");
   expect(host.querySelector<HTMLElement>("[data-apps-list]")!.hidden).toBe(false);
+});
+
+async function openCodexSessions() {
+  Object.assign(fixture.state, { pluginsSurface: "local-ai", pluginsDetail: "codex-desktop" });
+  fixture.state.instances = ["codex-desktop", "codex"].map(instanceId => ({
+    instanceId, displayName: "Codex", driverKind: "codex", cliConnected: true, snapshot: { state: "available", version: "0.180.0" },
+    nativeConfig: { directory: "C:/fixture/.codex", directoryExists: true, state: "detected" },
+    models: { default: CLI_DEFAULT_MODEL, options: [] },
+  } as InstanceInfo));
+  await draw();
+}
+
+const sessionData = (...states: string[]) => ({
+  scope: "a".repeat(96), canRead: true, canRun: true, canStopManaged: true, partial: false,
+  selectedBotId: "dev", bots: [{ id: "dev", name: "Dev", canBind: true }], capabilities: { canBind: true },
+  threads: states.map((state, i) => ({ id: "thread-" + i, state, title: "Session " + i })),
+});
+const activityRow = '[data-app-detail-section="capabilities"] details:last-of-type > summary.cd-capability';
+const historyRow = '[data-app-detail-section="capabilities"] button[aria-haspopup="dialog"]';
+const historyDialog = () => document.querySelector<HTMLDialogElement>("dialog[data-codex-history][open]")!;
+const historyClick = async (selector: string) => {
+  await act(async () => historyDialog().querySelector<HTMLButtonElement>(selector)!.click());
+};
+const openHistory = async (method: "desktop" | "cli" = "desktop") => {
+  host.querySelector<HTMLButtonElement>(historyRow)!.focus();
+  await click(historyRow);
+  expect(historyDialog()?.getAttribute("aria-label")).toBe(t(method === "desktop" ? "connectionDetail.manageSessions" : "connectionDetail.history"));
+};
+
+it("previews bound and unbound Codex sessions without management actions and restores focus on Escape", async () => {
+  const page = sessionData("idle", "idle");
+  fixture.sessionRead.mockResolvedValueOnce(sessionData("idle")).mockResolvedValue({
+    ...page, saved: ["other-binding"], threads: page.threads.map((session, index) => ({
+      ...session, cwd: "C:/demo/Project " + index, model: "model-" + index, updatedAt: "2026-12-29T10:00:00Z",
+      canRename: true, canBind: true, canFork: true, canCompact: true, resumeCommand: "private command",
+      ...(index && { boundBotId: "dev", boundBotName: "Dev", canContinue: true }),
+    })),
+  });
+  await openCodexSessions();
+  expect(historyDialog()).toBeNull();
+  expect(fixture.sessions).toHaveLength(1);
+  await openHistory();
+  const dialog = historyDialog();
+  expect(dialog.querySelectorAll("[data-native-session-row]")).toHaveLength(2);
+  expect(dialog.textContent).toContain("C:/demo/Project 1");
+  expect(dialog.textContent).toContain("model-0");
+  expect(dialog.textContent).not.toContain("other-binding");
+  expect(dialog.querySelector("[data-native-session-row] button, [data-session-filter], [role=menu]")).toBeNull();
+  expect(dialog.textContent).not.toContain(t("localAi.sessions.bind"));
+  const input = dialog.querySelector<HTMLInputElement>("[data-session-search]")!;
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, "project 1");
+  await act(async () => { input.dispatchEvent(new Event("input", { bubbles: true })); });
+  expect(dialog.querySelectorAll("[data-native-session-row]")).toHaveLength(1);
+  expect(dialog.textContent).toContain("Session 1");
+  expect(fixture.sessions).toHaveLength(2);
+  expect(fixture.sessions.every(request => !request.body)).toBe(true);
+  await act(async () => { input.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })); });
+  expect(historyDialog()).toBeNull();
+  expect(document.activeElement).toBe(host.querySelector(historyRow));
+  expect(host.querySelector(historyRow)?.textContent).toContain(t("connectionDetail.viewSessions"));
+});
+
+it("cancels a closing history preview, discards late replies and rechecks read permission", async () => {
+  const pending = Promise.withResolvers<unknown>();
+  fixture.sessionRead.mockResolvedValueOnce(sessionData("idle")).mockReturnValueOnce(pending.promise)
+    .mockRejectedValueOnce({ body: { code: "permission" } }).mockResolvedValue({ ...sessionData(), canRead: false });
+  await openCodexSessions();
+  await openHistory();
+  expect(historyDialog().textContent).toContain(t("connectionDetail.reading"));
+  await historyClick('button[aria-label="' + t("common.close") + '"]');
+  expect(fixture.sessionRead.mock.calls[1][1].aborted).toBe(true);
+  await act(async () => pending.resolve(sessionData("idle")));
+  expect(historyDialog()).toBeNull();
+  expect(host.querySelector(historyRow)?.textContent).toContain(t("connectionDetail.viewSessions"));
+  await click(historyRow);
+  expect(historyDialog()).toBeNull();
+  expect(host.querySelector(historyRow)).toBeNull();
+  expect(host.textContent).toContain(t("connectionDetail.notAuthorized"));
+  expect(fixture.sessions.map(request => request.path.split("view=")[1].split("&")[0])).toEqual(["live", "index", "index", "live"]);
+});
+
+it("follows the sidebar Bot for Codex history and dispatch without a second selector", async () => {
+  const bots = [{ id: "dev", name: "Reader" }, { id: "runner", name: "Runner" }];
+  Object.assign(fixture.state, { bots, selectedId: "dev" });
+  fixture.sessionRead.mockImplementation(path => {
+    const runner = path.includes("botId=runner");
+    return { ...sessionData("idle"), bots, selectedBotId: runner ? "runner" : "dev",
+      canRead: !runner, canRun: runner, canStopManaged: false, capabilities: { canBind: false } };
+  });
+  await openCodexSessions();
+  const capabilities = host.querySelector('[data-app-detail-section="capabilities"]')!;
+  expect(capabilities.querySelector("select")).toBeNull();
+  expect(capabilities.querySelector(".cd-card")?.children).toHaveLength(4);
+  expect(fixture.sessions[0].path).toContain("view=live&botId=dev");
+  expect(capabilities.querySelector(".cd-capability")?.textContent).toContain(t("connectionDetail.notAuthorized"));
+  expect(capabilities.textContent).toContain(t("connectionDetail.historyReadOnly"));
+  expect(capabilities.querySelectorAll('.cd-state[data-state="ready"]')).toHaveLength(1);
+  await openHistory();
+  expect(fixture.sessions[1].path).toContain("botId=dev");
+  expect(historyDialog()).not.toBeNull();
+  Object.assign(fixture.state, { selectedId: "runner" });
+  await draw();
+  expect(capabilities.querySelector(".cd-capability")?.textContent).toContain(t("connectionDetail.authorized"));
+  expect(capabilities.querySelectorAll('.cd-state[data-state="ready"]')).toHaveLength(1);
+  expect(capabilities.querySelectorAll(".cd-capability")[2].textContent).toContain(t("connectionDetail.notAuthorized"));
+  expect(capabilities.textContent).not.toContain(t("connectionDetail.trackHint"));
+  expect(host.querySelector(historyRow)).toBeNull();
+  expect(historyDialog()).toBeNull();
+  expect(fixture.sessions.at(-1)?.path).toContain("view=live&botId=runner");
+  expect(fixture.sessions.filter(request => request.path.includes("view=index"))).toHaveLength(1);
+  expect(fixture.sessions.every(request => !request.body)).toBe(true);
+});
+
+it("does not pick a different Bot for Codex when multiple Bots are eligible and none is selected", async () => {
+  const bots = [{ id: "dev", name: "Reader" }, { id: "runner", name: "Runner" }];
+  Object.assign(fixture.state, { bots });
+  fixture.sessionRead.mockResolvedValue({ bots, threads: [], partial: true });
+  await openCodexSessions();
+  const capabilities = host.querySelector('[data-app-detail-section="capabilities"]')!;
+  expect(capabilities.querySelector("select")).toBeNull();
+  expect(capabilities.textContent).toContain(t("connectionDetail.chooseBot"));
+  expect(capabilities.querySelector('[data-state="ready"]')).toBeNull();
+  expect(host.querySelector(historyRow)).toBeNull();
+  expect(fixture.sessions.map(request => request.path)).toEqual(["/api/local-ai/sessions?application=codex-desktop&view=live"]);
+});
+
+it("uses the selected Codex source for a read-only history dialog and ignores late responses", async () => {
+  const pending = Promise.withResolvers<unknown>();
+  fixture.sessionRead.mockImplementation(path => path.includes("desktop") ? pending.promise : sessionData("idle"));
+  await openCodexSessions();
+  const checking = host.querySelector(activityRow)!;
+  expect(checking.textContent).toContain(t("common.checking"));
+  expect(checking.closest("details")?.textContent).toBe(checking.textContent);
+  await click('.cd-tabs [role="tab"]:last-child');
+  expect(fixture.sessionRead.mock.calls[0][1].aborted).toBe(true);
+  await act(async () => pending.resolve(sessionData("running")));
+  expect(fixture.sessions.map(s => s.path)).toEqual(["/api/local-ai/sessions?application=codex-desktop&view=live", "/api/local-ai/sessions?application=codex&view=live"]);
+  expect(host.querySelector(activityRow)?.textContent).toContain(t("connectionDetail.idle"));
+  expect(host.querySelector('[data-app-detail-section="sessions"]')).toBeNull();
+  expect(host.querySelector("[data-local-ai-sessions-desk]")).toBeNull();
+  expect(host.querySelector(activityRow)?.textContent).toContain(t("connectionDetail.sessionsHint"));
+  await openHistory("cli");
+  expect(host.querySelector("[data-native-session-row]")).toBeNull();
+  expect(historyDialog().querySelectorAll("[data-native-session-row]")).toHaveLength(1);
+  expect(fixture.sessions.at(-1)?.path).toContain("view=index");
+  expect(host.querySelector(`${activityRow} + div > p`)).toBeNull();
+});
+
+it("clears the old sessions when the connected program changes within the same Codex tab", async () => {
+  const pending = Promise.withResolvers<unknown>();
+  fixture.sessionRead.mockResolvedValueOnce(sessionData("running")).mockReturnValue(pending.promise);
+  await openCodexSessions();
+  expect(host.querySelector(activityRow)?.textContent).toContain(t("connectionDetail.running", { count: 1 }));
+  fixture.state.instances = fixture.state.instances.map(item => ({ ...item, cli: "C:/other/codex.exe" }));
+  await draw();
+  expect(host.querySelector(activityRow)?.textContent).toContain(t("common.checking"));
+  expect(host.querySelector("[data-native-session-row]")).toBeNull();
+  await act(async () => pending.resolve(sessionData("idle")));
+  expect(host.querySelector(activityRow)?.textContent).toContain(t("connectionDetail.idle"));
+});
+
+it.each(["error", "unavailable"])("keeps live checks independent of history and separates waiting tasks after %s", async failure => {
+  const retry = Promise.withResolvers<unknown>();
+  if (failure === "error") fixture.sessionRead.mockRejectedValueOnce(new Error());
+  else fixture.sessionRead.mockResolvedValueOnce({ ...sessionData(), issue: "timeout", partial: true });
+  fixture.sessionRead.mockReturnValueOnce(retry.promise)
+    .mockResolvedValueOnce(sessionData("unknown")).mockResolvedValueOnce(sessionData())
+    .mockResolvedValue({ ...sessionData("idle"), partial: true });
+  await openCodexSessions();
+  expect(host.querySelector(activityRow)?.textContent).toContain(t(failure === "error" ? "connectionDetail.checkFailed" : "connectionDetail.checkTimeout"));
+  await click(activityRow);
+  expect(host.querySelector(activityRow)?.nextElementSibling?.textContent).toContain(t(failure === "error" ? "connectionDetail.liveUnavailable" : "connectionDetail.liveTimeout"));
+  await click(`${activityRow} + div [role=status] button`);
+  const row = host.querySelector(activityRow)!;
+  expect(row.textContent).toContain(t("common.checking"));
+  expect(row.closest("details")?.textContent).toBe(row.textContent);
+  await act(async () => retry.resolve({ ...sessionData("running", "approval", "input", "unknown"), unresolved: 1 }));
+  expect(row.textContent).toContain(t("connectionDetail.running", { count: 1 }));
+  expect(row.textContent).toContain(t("connectionDetail.waiting", { count: 2 }));
+  expect(row.parentElement?.textContent).toContain(t("connectionDetail.unresolved", { count: 1 }));
+  expect(row.parentElement?.querySelectorAll("[data-live-session]")).toHaveLength(3);
+  expect(host.querySelector("[data-session-search]")).toBeNull();
+  expect(host.querySelector('[data-connection-block-kind="local-ai-sessions"]')).toBeNull();
+  for (let i = 0; i < 3; i++) {
+    await click('[data-app-detail-section="capabilities"] header button');
+    expect(host.querySelector(activityRow)?.textContent).toContain(t("connectionDetail.noLiveData"));
+    expect(host.querySelector(activityRow)?.querySelector(".cd-state")?.getAttribute("data-state")).toBe("neutral");
+    expect(host.querySelector(activityRow)?.nextElementSibling?.textContent).toContain(t("connectionDetail.desktopScope"));
+  }
+  expect(fixture.sessions).toHaveLength(5);
+  expect(fixture.sessions.every(entry => entry.path.endsWith("view=live"))).toBe(true);
+});
+
+it("reads history on opening the dialog, keeps a filtered page navigable, deduplicates and resets the native cursor", async () => {
+  fixture.sessionRead.mockResolvedValueOnce(sessionData("running"))
+    .mockResolvedValueOnce({ ...sessionData(), nextCursor: "opaque /", partial: true })
+    .mockResolvedValueOnce({ ...sessionData("idle", "idle"), nextCursor: "two" })
+    .mockResolvedValueOnce(sessionData("idle", "idle", "idle"))
+    .mockResolvedValueOnce(sessionData()).mockResolvedValue(sessionData("idle"));
+  await openCodexSessions();
+  const rows = [...host.querySelectorAll('[data-app-detail-section="capabilities"] .cd-capability')];
+  expect(rows.map(row => row.querySelector("strong")?.textContent)).toEqual([
+    t("connectionDetail.desktopTask"), t("connectionDetail.manageSessions"), t("connectionDetail.continueSession"), t("connectionDetail.trackTasks"),
+  ]);
+  expect(rows.map(row => row.querySelector(".cd-state")?.textContent)).toEqual([
+    t("connectionDetail.authorized"), t("connectionDetail.viewSessions"), t("connectionDetail.authorized"), t("connectionDetail.running", { count: 1 }),
+  ]);
+  expect(rows.map(row => row.querySelector(".cd-state")?.getAttribute("data-state"))).toEqual(["ready", "neutral", "ready", "ready"]);
+  expect(fixture.sessions.map(entry => entry.path)).toEqual(["/api/local-ai/sessions?application=codex-desktop&view=live"]);
+  await openHistory();
+  expect(fixture.sessions).toHaveLength(2);
+  expect(host.querySelector(historyRow)?.textContent).not.toContain(t("connectionDetail.emptyHistory"));
+  const more = "[data-history-more]";
+  await historyClick(more);
+  expect(fixture.sessions[2].path).toContain("cursor=opaque+%2F");
+  expect(historyDialog().querySelector("[data-session-search]")).not.toBeNull();
+  expect(historyDialog().querySelector("[data-session-filter]")).toBeNull();
+  await historyClick(more);
+  expect(historyDialog().querySelectorAll("[data-native-session-row]")).toHaveLength(3);
+  await historyClick("[data-verify-history]");
+  expect(fixture.sessions[4].path).toContain("view=native");
+  expect(fixture.sessions[4].path).not.toContain("cursor=");
+  expect(host.querySelector(historyRow)?.textContent).toContain(t("connectionDetail.emptyHistory"));
+  await historyClick('button[aria-label="' + t("common.close") + '"]');
+  await click('[data-app-detail-section="capabilities"] header button');
+  expect(fixture.sessions).toHaveLength(6);
+  expect(fixture.sessions[5].path).toContain("view=live");
+  expect(host.querySelector(historyRow)?.textContent).toContain(t("connectionDetail.viewSessions"));
+});
+
+it("separates authorized desktop actions from actual errors and missing control access", async () => {
+  fixture.sessionRead.mockResolvedValueOnce({ ...sessionData(), task: "failed", content: "failed", partial: true, managed: [] })
+    .mockResolvedValue({ ...sessionData(), canStopManaged: false, capabilities: { canBind: false }, partial: true });
+  await openCodexSessions();
+  const card = host.querySelector('[data-app-detail-section="capabilities"]')!;
+  const states = () => [...card.querySelectorAll(".cd-state")].map(item => item.textContent);
+  expect(states()).toEqual([t("connectionDetail.executionFailed"), t("connectionDetail.readFailed"),
+    t("connectionDetail.authorized"), t("connectionDetail.noBackgroundTasks")]);
+  expect(card.textContent).toContain(t("connectionDetail.desktopScope"));
+  await click('[data-app-detail-section="capabilities"] header button');
+  expect(states()).toEqual([t("connectionDetail.authorized"), t("connectionDetail.viewSessions"),
+    t("connectionDetail.authorized"), t("connectionDetail.noLiveData")]);
+  expect(card.textContent).toContain(t("connectionDetail.historyReadOnly"));
+  expect(card.textContent).not.toContain(t("connectionDetail.trackHint"));
+  expect(fixture.sessions.every(entry => entry.path.endsWith("view=live") && !entry.body)).toBe(true);
+});
+
+it("counts matched desktop tasks once, preserves waiting states and clears jobs on a chat switch", async () => {
+  Object.assign(fixture.state, { bots: [{ id: "dev", threadId: "chat-1" }], selectedId: "dev" });
+  fixture.sessionRead.mockResolvedValueOnce({ ...sessionData("approval", "running"), managed: [
+    { matchedId: "thread-0", title: "Awaiting input" }, { title: "project" }, { title: "Ending", stopping: true },
+  ] }).mockResolvedValueOnce({ ...sessionData(), managed: [{ title: "Another" }], partial: true, issue: "timeout" });
+  await openCodexSessions();
+  const row = host.querySelector(activityRow)!;
+  expect(row.textContent).toContain(t("connectionDetail.running", { count: 2 }));
+  expect(row.textContent).toContain(t("connectionDetail.waiting", { count: 1 }));
+  await click(activityRow);
+  expect(row.parentElement?.querySelectorAll("[data-live-session]")).toHaveLength(4);
+  expect(row.parentElement?.textContent).toContain(t("connectionDetail.stopping"));
+  expect(row.parentElement?.textContent).toContain(t("connectionDetail.approval"));
+  Object.assign(fixture.state, { bots: [{ id: "dev", threadId: "chat-1", switchingTo: "chat-2" }] });
+  await draw();
+  expect(fixture.sessions.map(entry => entry.path)).toEqual([
+    "/api/local-ai/sessions?application=codex-desktop&view=live&botId=dev&chatId=chat-1",
+    "/api/local-ai/sessions?application=codex-desktop&view=live&botId=dev&chatId=chat-2",
+  ]);
+  expect(host.querySelector(activityRow)?.textContent).toContain(t("connectionDetail.running", { count: 1 }));
+  expect(host.querySelector(activityRow)?.parentElement?.textContent).toContain("Another");
+  expect(host.querySelector(activityRow)?.parentElement?.textContent).toContain(t("connectionDetail.liveTimeout"));
+  expect(host.textContent).not.toContain("Awaiting input");
+});
+
+it("allows the first history page during a slow live check and retries the failed page only", async () => {
+  const live = Promise.withResolvers<unknown>();
+  fixture.sessionRead.mockReturnValueOnce(live.promise)
+    .mockResolvedValueOnce({ ...sessionData("unknown"), nextCursor: "page2" })
+    .mockRejectedValueOnce({ body: { code: "timeout" } })
+    .mockResolvedValueOnce(sessionData("unknown", "unknown"))
+    .mockRejectedValueOnce({ body: { code: "timeout" } })
+    .mockResolvedValueOnce(sessionData("idle"));
+  await openCodexSessions();
+  await openHistory();
+  expect(historyDialog().querySelectorAll("[data-native-session-row]")).toHaveLength(1);
+  await act(async () => live.resolve(sessionData("running")));
+  expect(fixture.sessions).toHaveLength(2);
+  await historyClick("[data-history-more]");
+  await historyClick("[role=alert] button");
+  expect(fixture.sessions[2].path).toContain("cursor=page2");
+  expect(fixture.sessions[3].path).toEqual(fixture.sessions[2].path);
+  expect(historyDialog().querySelectorAll("[data-native-session-row]")).toHaveLength(2);
+  await historyClick("[data-verify-history]");
+  await historyClick("[role=alert] button");
+  expect(fixture.sessions[4].path).toContain("view=native");
+  expect(fixture.sessions[5].path).toEqual(fixture.sessions[4].path);
+});
+
+it("keeps verified activity when index reads time out and recovers on explicit retry", async () => {
+  fixture.sessionRead.mockResolvedValueOnce(sessionData("running")).mockRejectedValueOnce({ body: { code: "timeout" } })
+    .mockResolvedValue(sessionData("unknown"));
+  await openCodexSessions();
+  await openHistory();
+  expect(host.querySelector(historyRow)?.textContent).toContain(t("connectionDetail.readTimeout"));
+  expect(host.querySelector(activityRow)?.textContent).toContain(t("connectionDetail.running", { count: 1 }));
+  await historyClick("[role=alert] button");
+  expect(host.querySelector(historyRow)?.textContent).toContain(t("connectionDetail.viewSessions"));
+});
+
+it("keeps native session data out of Codex details without owner or admin access", async () => {
+  fixture.admin = false;
+  await openCodexSessions();
+  expect(fixture.sessions).toEqual([]);
+  expect(host.querySelector(activityRow)).toBeNull();
 });
 
 it.each(["codex", "codex-desktop"])("opens %s from highlights without starting a connection", async pluginsDetail => {
@@ -722,12 +1119,14 @@ it("keeps the catalog compact and opens native setup in a separate page without 
   expect(detail.textContent).toContain("0.173.0");
   expect(detail.querySelector('[data-native-cli-setup="codex-desktop"]')).not.toBeNull();
   const capabilities = detail.querySelector('[data-app-detail-section="capabilities"]')!;
-  expect(capabilities.querySelectorAll(".cd-capability .cd-state")).toHaveLength(3);
-  expect(detail.querySelector("[data-native-cli-capabilities]")?.textContent).toContain(t("appDetails.tasks"));
-  expect(detail.querySelector(".cd-settings summary")?.textContent).toBe(t("connectionDetail.settings"));
+  expect(capabilities.querySelectorAll(".cd-capability .cd-state")).toHaveLength(4);
+  expect(detail.querySelector("[data-native-cli-capabilities]")).toBeNull();
+  expect(detail.querySelector("section.cd-settings > h4")?.textContent).toBe(t("connectionDetail.settings"));
   expect(detail.querySelector(".cd-setting [title='C:/fixture/.codex']")?.closest("button")).toBeNull();
-  for (const part of t("nativeCli.details.capability.codex").split(" · ")) expect(detail.textContent).toContain(part);
-  expect(detail.querySelector('[data-app-detail-section="tips"]')!.textContent).toContain(t("nativeCli.details.desktopConnection"));
+  expect(capabilities.textContent).toContain(t("connectionDetail.desktopTask"));
+  expect(capabilities.textContent).toContain(t("connectionDetail.historyDesktop"));
+  expect(capabilities.textContent).toContain(t("connectionDetail.dispatchHint"));
+  expect(detail.querySelector('[data-app-detail-section="tips"]')).toBeNull();
   expect(host.querySelector("[data-apps-back]")).toBe(document.activeElement);
   expect(api).not.toHaveBeenCalled();
   await click("[data-apps-back]");
@@ -756,15 +1155,20 @@ it.each(["en", "zh"])("describes live and background controls on the CLI pages i
   try {
     await draw();
     for (const [app, capability, limit] of [
-      ["codex", "nativeCli.details.capability.codexCli", "nativeCli.details.limit.codexCli"],
+      ["codex", "connectionDetail.historyCli", "connectionDetail.taskHint"],
       ["claude", "nativeCli.details.capability.claudeCli", "nativeCli.details.limit.claudeCli"],
     ] as const) {
       await click(`[data-app-tile="cli-${app}"]`);
       const detail = host.querySelector("[data-app-detail]")!;
       expect(detail.textContent).toContain(t(capability));
       expect(detail.textContent).toContain(t(limit));
-      await click(app === "codex" ? ".cd-tabs button:first-child" : '[data-app-detail-section="tips"] button');
-      expect(detail.textContent).toContain(t("nativeCli.details.desktopConnection"));
+      await click(".cd-tabs button:first-child");
+      if (app === "claude") await click('[data-app-detail-section="tips"] button');
+      if (app === "codex") {
+        expect(detail.textContent).toContain(t("connectionDetail.historyDesktop"));
+        expect(detail.textContent).not.toContain(t(capability));
+        expect(detail.textContent).toContain(t("connectionDetail.dispatchHint"));
+      } else expect(detail.textContent).toContain(t("nativeCli.details.desktopConnection"));
       await click("[data-apps-back]");
     }
   } finally { await act(async () => { setLocale("en"); }); }

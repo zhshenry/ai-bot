@@ -27,6 +27,7 @@ it("recovers a human result reply after Auto review without replaying MCP action
       : call ? { content: progress, tool_calls: [{ index: 0, id: "empty-reply-action", type: "function", function: { name: tool.function.name, arguments: '{"color":"blue"}' } }] }
         : conversational && scenario === "scan" ? { content: "All 20 checked. Now report.\nFIXTURE_RESULT_CONFIRMED" }
         : conversational && (scenario === "draft" || scenario === "draft-zh") ? { content: "FIXTURE_RESULT_CONFIRMED" }
+        : conversational && scenario === "mixed" && main === 2 ? { content: "Login failed.\nNote: INTERNAL_MARKER.\nReport to user: retry.\nKeep short.", reasoning_content: "PRIVATE_FIXTURE_REASONING" }
         : conversational && (main === 2 || scenario === "repeat") ? { reasoning_content: "PRIVATE_FIXTURE_REASONING" }
           : { content: conversational ? "FIXTURE_RESULT_CONFIRMED" : "Fixture title" };
     const base = { id: "empty-reply-fixture", object: "chat.completion.chunk", created: 1, model: body.model };
@@ -52,7 +53,7 @@ it("recovers a human result reply after Auto review without replaying MCP action
     for (const bot of (await api("GET", "/api/bots?messages=0")).bots) await api("PATCH", `/api/bots/${bot.id}`, { mcpServers: [], modelSelection: { instanceId: "pi-agent", model: "fixture-helper" } });
     await api("POST", "/api/mcp/servers", { name: "empty-reply", command: process.execPath, args: ["--experimental-strip-types", "--no-warnings", fileURLToPath(new URL("./testing/fake-stdio-app-server.ts", import.meta.url))], env: { FAKE_APP_LOG: frames } }, 201);
     await api("PATCH", "/api/mcp/servers/empty-reply", { enabled: true });
-    for (const mode of ["recover", "repeat", "denied", "stop", "draft", "draft-zh", "scan"]) {
+    for (const mode of ["recover", "repeat", "denied", "stop", "draft", "draft-zh", "scan", "mixed"]) {
       scenario = mode;main = 0;
       const bot = (await api("POST", "/api/bots", { name: `Empty reply ${mode}` }, 201)).bot;
       await api("PATCH", `/api/bots/${bot.id}`, { approvalMode: "auto", mcpServers: ["empty-reply"], modelSelection: { instanceId: "pi-agent", model: "fixture-model" } });
@@ -78,21 +79,24 @@ it("recovers a human result reply after Auto review without replaying MCP action
       const replies = messages.filter(message => message.role === "bot" && message.kind === "text").map(message => message.text).join("\n");
       expect(executed() - before).toBe(mode === "denied" ? 0 : 1);
       const draft = mode === "draft" || mode === "draft-zh" || mode === "scan";
-      if (mode === "scan") {
+      if (mode === "scan" || mode === "mixed") {
         const contents = (dir: string) => readdirSync(dir).map(file => readFileSync(join(dir, file), "utf8")).join("\n");
         const log = contents(join(fixture.info.dataDir, "workspaces", bot.id, "memory", "log"));
         expect(log).toContain("FIXTURE_RESULT_CONFIRMED");
         const history = contents(join(fixture.info.dataDir, "pi-agent-sessions"));
-        expect(JSON.stringify([messages, history, log, requests.filter(item => item.scenario === mode)])).not.toMatch(/Unchanged\. Continue|没动。继续|Now report/);
+        expect(JSON.stringify([messages, history, log, requests.filter(item => item.scenario === mode)])).not.toMatch(/Unchanged\. Continue|没动。继续|Now report|INTERNAL_MARKER|Report to user/);
+        expect(JSON.stringify([messages, log])).not.toContain("PRIVATE_FIXTURE_REASONING");
+        if (mode === "mixed") expect(JSON.stringify(requests.filter(item => item.scenario === mode)[2])).not.toContain("PRIVATE_FIXTURE_REASONING");
       }
       if (draft) {
         expect(JSON.stringify([messages, requests.filter(item => item.scenario === mode)])).not.toMatch(/我需要继续|执行 eval click/);
-        expect(replies).toContain("好，正在更新。");
+        expect(messages.filter(m => m.turnId && m.role === "bot" && m.kind === "text").map(m => m.text)).toEqual(["FIXTURE_RESULT_CONFIRMED"]);
+        expect(messages.filter(m => m.turnTerminal && m.role === "bot")).toMatchObject([{ replyRole: "answer" }]);
         expect(JSON.stringify(messages)).not.toContain("User approved updating");
         expect(JSON.stringify(requests.filter(item => item.scenario === mode))).not.toContain("User approved updating");
       }
       expect(main).toBe(mode === "denied" || draft ? 2 : 3);expect(replies).not.toContain("PRIVATE_FIXTURE_REASONING");
-      if (mode === "recover" || draft) expect(replies).toContain("FIXTURE_RESULT_CONFIRMED");
+      if (mode === "recover" || mode === "mixed" || draft) expect(replies).toContain("FIXTURE_RESULT_CONFIRMED");
       else expect(replies).not.toContain("FIXTURE_RESULT_CONFIRMED");
       if (mode === "repeat") expect(JSON.stringify(messages)).toContain("serverError.model.replyMissing");
       if (mode === "stop") { expect(JSON.stringify(messages)).toContain("requestCancelled");expect(JSON.stringify(messages)).not.toContain("serverError.model.replyMissing"); }

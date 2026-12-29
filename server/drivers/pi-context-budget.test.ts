@@ -17,6 +17,20 @@ const toolPair = (id: string, text: string): AgentMessage[] => [
 ];
 
 describe("Pi request context budget", () => {
+  it("summarizes verified exchanges without private reasoning or signatures", async () => {
+    const [assistant, result] = toolPair("marked", "verified result");
+    if (assistant.role !== "assistant") throw Error("missing assistant");
+    assistant.content.unshift({ type: "thinking", thinking: "private marker", thinkingSignature: "private signature" },
+      { type: "text", text: "public note", textSignature: "private id" });
+    const deps = options();
+    await preparePiContext({ messages: [user("old"), assistant, result, user("current")] }, deps, new AbortController().signal, true);
+    const body = JSON.stringify(deps.summarize.mock.calls);
+    expect(body).toContain("verified result");
+    expect(body).toContain("public note");
+    expect(body).not.toContain("private");
+    expect(assistant.content[0].type).toBe("thinking");
+  });
+
   it("merges the prior summary when a single task needs compaction again", async () => {
     const request = user("Original instruction; do not publish."), deps = { ...options(), request };
     const first = await preparePiContext({ messages: [request, ...toolPair("one", "x".repeat(60_000)), ...toolPair("two", "latest result" + "y".repeat(20_000))] }, deps, new AbortController().signal);

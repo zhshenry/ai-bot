@@ -65,6 +65,18 @@ if (!web && process.platform === "win32" && process.arch === "x64") {
     child.once("exit", code => code === 0 || stopping ? resolve() : reject(new Error("Windows 屏幕控制组件准备失败，请运行 npm run build:cua:win 查看详细错误。")));
   });
   if (stopping) process.exit(process.exitCode ?? 0);
+  if (dev && !env.AI_BOT_RESOURCES_PATH && !env.AI_BOT_AGENT_BROWSER_PATH?.trim()
+    && !env.AI_BOT_CHROME_PATH?.trim() && !env.AGENT_BROWSER_EXECUTABLE_PATH?.trim()) {
+    console.log("AI Bot: 检查内置浏览器，缺少本地资源时将自动下载…");
+    try {
+      const { prepareDevBrowser } = await import("./prepare-browser.mjs");
+      Object.assign(env, await prepareDevBrowser(root));
+    } catch (error) {
+      env.AI_BOT_DEV_BROWSER_ERROR = `开发环境的内置浏览器准备失败（${error.message}）。请检查网络或本地资源后重启 pnpm dev。`;
+      console.error(env.AI_BOT_DEV_BROWSER_ERROR);
+    }
+    if (stopping) process.exit(process.exitCode ?? 0);
+  }
   if (dev && env.AI_BOT_PUBLIC_CONNECTOR_SOURCE === undefined) {
     const { publicConnectorSource } = await import("../server/connector-packages/source.ts");
     env.AI_BOT_PUBLIC_CONNECTOR_SOURCE = JSON.stringify(publicConnectorSource);

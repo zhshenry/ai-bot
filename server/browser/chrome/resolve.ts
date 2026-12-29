@@ -1,6 +1,6 @@
 // Enterprise policies can disable remote debugging or force extensions into an installed browser.
 import { spawnSync } from "node:child_process";
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, lstatSync, readdirSync, realpathSync } from "node:fs";
 import { homedir } from "node:os";
 import { posix, resolve, win32 } from "node:path";
 
@@ -24,7 +24,7 @@ export interface ChromeHost {
   env: NodeJS.ProcessEnv;
   dataDir: string;
   home: string;
-  exists(path: string): boolean;
+  exists(path: string, canonicalFile?: boolean): boolean;
   list(directory: string): string[];
   /** A registry value's data, null when the key or value is missing; `name` omitted reads the key's default value. */
   registryValue(key: string, name?: string): string | null;
@@ -63,21 +63,29 @@ export function isHeadlessShell(path: string): boolean {
   return /chrome-headless-shell/iu.test(path);
 }
 
-export function installedGoogleChrome(host: ChromeHost): string | null {
+export function installedGoogleChrome(host: ChromeHost, machineOnly = false): string | null {
   const { join } = paths(host.platform);
   const candidates: string[] = [];
   if (host.platform === "win32") {
-    for (const hive of ["HKLM", "HKCU"]) {
+    for (const hive of machineOnly ? [] : ["HKLM", "HKCU"]) {
       const registered = host.registryValue(`${hive}\\${WINDOWS_APP_PATHS}`);
       if (registered) candidates.push(registered.replace(/^"|"$/gu, ""));
     }
-    for (const root of [host.env.ProgramFiles, host.env["ProgramFiles(x86)"], host.env.LOCALAPPDATA]) {
+    const roots = [host.env.ProgramFiles, host.env["ProgramFiles(x86)"]];
+    if (!machineOnly) roots.push(host.env.LOCALAPPDATA);
+    for (const root of roots) {
+      if (machineOnly) {
+        if (!root || !/^[a-z]:\\/i.test(root)) continue;
+        const name = root === host.env.ProgramFiles ? "ProgramFilesDir" : "ProgramFilesDir (x86)";
+        const registered = host.registryValue("HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion", name);
+        if (registered?.toLowerCase() !== root.toLowerCase()) continue;
+      }
       if (root) candidates.push(join(root, "Google", "Chrome", "Application", "chrome.exe"));
     }
   } else if (host.platform === "linux") {
     candidates.push(LINUX_CHROME);
   }
-  return candidates.find((candidate) => host.exists(candidate)) ?? null;
+  return candidates.find((candidate) => host.exists(candidate, machineOnly)) ?? null;
 }
 
 /** Microsoft Edge ships with Windows 10/11 and speaks CDP headless like Chrome, avoiding the console headless shell when Google Chrome is absent or policy-managed. */
@@ -147,6 +155,10 @@ export function resolveChromePlan(host: ChromeHost, engine: ChromeEngine | null,
   const named = env.AI_BOT_CHROME_PATH?.trim() || env.AGENT_BROWSER_EXECUTABLE_PATH?.trim();
   if (platform === "win32" && host.arch === "x64" && env.AI_BOT_RESOURCES_PATH && engine?.managed) {
     const bundle = windowsBundle(env.AI_BOT_RESOURCES_PATH);
+    if (!named) {
+      const installed = installedGoogleChrome(host, true);
+      if (installed && !chromePolicyManaged(host)) return { kind: "chrome", chrome: { path: installed, source: "installed" }, fallback: null };
+    }
     if (!named || [bundle.chrome, bundle.launcher].some(path => path.toLowerCase() === resolve(named).toLowerCase())) {
       return { kind: "chrome", chrome: { path: bundle.launcher, source: "bundled" }, fallback: null };
     }
@@ -178,11 +190,6 @@ export function resolveChromePlan(host: ChromeHost, engine: ChromeEngine | null,
   return installed ? { kind: "legacy", reason: "Google Chrome here is managed by an organization" } : { kind: "legacy", reason: "no Chrome is installed and none is pinned for this platform", noChrome: true };
 }
 
-function registryQuery(args: string[]): string | null {
-  const result = spawnSync("reg", ["query", ...args], { encoding: "utf8", timeout: 5_000, windowsHide: true });
-  return result.status === 0 ? result.stdout : null;
-}
-
 /** `reg query` prints `    (Default)    REG_SZ    C:\…\chrome.exe`. */
 export function registryData(output: string, name: string | undefined): string | null {
   for (const line of output.split(/\r?\n/u)) {
@@ -196,6 +203,10 @@ export function registryData(output: string, name: string | undefined): string |
 export function chromeHost(options: { dataDir: string; env?: NodeJS.ProcessEnv; platform?: NodeJS.Platform; arch?: string; enginePath?: () => string }): ChromeHost {
   const env = options.env ?? process.env;
   const platform = options.platform ?? process.platform;
+  const system = env.SystemRoot ?? process.env.SystemRoot;
+  const registryQuery = (...args: string[]) => system
+    ? spawnSync(win32.join(system, "System32", "reg.exe"), ["query", ...args], { encoding: "utf8", timeout: 5_000, windowsHide: true })
+    : undefined;
   const answers = new Map<string, string | null>();
   const once = (key: string, read: () => string | null) => {
     if (!answers.has(key)) answers.set(key, read());
@@ -208,12 +219,17 @@ export function chromeHost(options: { dataDir: string; env?: NodeJS.ProcessEnv; 
     dataDir: options.dataDir,
     ...(options.enginePath ? { enginePath: options.enginePath } : {}),
     home: (platform === "win32" ? env.USERPROFILE : env.HOME) || homedir(),
-    exists: existsSync,
+    exists: (path, canonicalFile) => {
+      if (!canonicalFile) return existsSync(path);
+      try { return lstatSync(path).isFile() && realpathSync.native(path).toLowerCase() === path.toLowerCase(); }
+      catch { return false; }
+    },
     list: (directory) => { try { return readdirSync(directory); } catch { return []; } },
     registryValue: (key, name) => platform !== "win32" ? null : once(`value\0${key}\0${name ?? ""}`, () => {
-      const output = registryQuery([key, ...(name ? ["/v", name] : ["/ve"])]);
-      return output === null ? null : registryData(output, name);
+      const result = registryQuery(key, ...(name ? ["/v", name] : ["/ve"]));
+      return result?.status === 0 ? registryData(result.stdout, name) : null;
     }),
-    registryKeyExists: (key) => platform === "win32" && once(`key\0${key}`, () => registryQuery([key]) === null ? null : "") !== null,
+    // A timeout or missing reg.exe cannot establish that enterprise browser policies are absent.
+    registryKeyExists: (key) => platform === "win32" && once(`key\0${key}`, () => registryQuery(key)?.status === 1 ? null : "") !== null,
   };
 }

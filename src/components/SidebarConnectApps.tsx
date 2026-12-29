@@ -2,7 +2,6 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Grid2X2Plus, LoaderCircle } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
-import { useNetworkEnvironment } from "@/lib/use-network-environment";
 import { useStore } from "@/state/store";
 import {
   clearPendingPluginsIntent,
@@ -19,6 +18,19 @@ import { SIMPLE_TOP_BUTTON } from "./SidebarSimpleTop";
 
 const HOVER_OPEN_DELAY_MS = 180;
 const HOVER_CLOSE_DELAY_MS = 220;
+
+let appLogos: HTMLImageElement[] | undefined;
+function prepareAppLogos() {
+  appLogos ??= [
+    "weixin.png", "qq.png", "feishu.png", "gmail.png", "codeai.svg", "officeace.png", "workbuddy.png",
+    "trae-cn.png", "qoder-cn.png", "github.png", "tmeet.jpg", "amap.jpg", "didi.jpg", "mcdonalds.png", "luckin.ico",
+  ].map(file => {
+    const image = new Image();
+    image.fetchPriority = "low";
+    image.src = `/app-logos/${file}`;
+    return image;
+  });
+}
 
 const BLUE_RING_UPDATES =
   "ring-0! text-accent-text hover:text-accent-text shadow-[inset_0_0_0_1.5px_color-mix(in_srgb,var(--color-accent)_72%,transparent),0_0_0_3px_color-mix(in_srgb,var(--color-accent)_10%,transparent)] hover:bg-[color-mix(in_srgb,var(--color-accent)_8%,var(--color-menu))] hover:shadow-[inset_0_0_0_1.5px_var(--color-accent),0_0_0_3px_color-mix(in_srgb,var(--color-accent)_16%,transparent)] aria-expanded:bg-[color-mix(in_srgb,var(--color-accent)_8%,var(--color-menu))] aria-expanded:shadow-[inset_0_0_0_1.5px_var(--color-accent),0_0_0_3px_color-mix(in_srgb,var(--color-accent)_16%,transparent)]";
@@ -48,10 +60,8 @@ export function SidebarConnectApps({ circle = false, rail = false }: { circle?: 
 
   const isUpgrading = batchStatus.running;
   const hasUpdates = !isUpgrading && snapshot.count > 0;
-  const canShowPopover = circle && (isUpgrading || hasUpdates || snapshot.offline || snapshot.supported);
-  const needsNetwork = !isUpgrading && !hasUpdates && snapshot.offlineSource === "enterprise";
-  const network = useNetworkEnvironment(previewRequested && needsNetwork);
-  const popoverOpen = previewRequested && (!needsNetwork || network === "intranet");
+  const canShowPopover = circle && (isUpgrading || hasUpdates);
+  const popoverOpen = canShowPopover && previewRequested;
   const badgeText = snapshot.count > 9 ? "9+" : String(snapshot.count);
 
   const clearTimers = useCallback(() => {
@@ -144,7 +154,7 @@ export function SidebarConnectApps({ circle = false, rail = false }: { circle?: 
       : hasUpdates
         ? t("sidebar.connectorUpdates.ariaCount", { label, count: snapshot.count })
         : label;
-  const nativeTitle = circle && !popoverOpen && !canShowPopover ? label : undefined;
+  const nativeTitle = circle && !canShowPopover && !snapshot.supported && !snapshot.checking ? label : undefined;
 
   return (
     <>
@@ -165,6 +175,7 @@ export function SidebarConnectApps({ circle = false, rail = false }: { circle?: 
           window.setTimeout(() => { pointerInitiatedRef.current = false; }, 0);
         }}
         onPointerEnter={(event) => {
+          prepareAppLogos();
           lastPointerTypeRef.current = event.pointerType;
           if (event.pointerType !== "touch") scheduleOpen();
         }}
@@ -172,6 +183,7 @@ export function SidebarConnectApps({ circle = false, rail = false }: { circle?: 
           if (event.pointerType !== "touch") scheduleClose();
         }}
         onFocus={() => {
+          prepareAppLogos();
           if (suppressNextFocusOpenRef.current) {
             suppressNextFocusOpenRef.current = false;
             return;
@@ -249,7 +261,6 @@ export function SidebarConnectApps({ circle = false, rail = false }: { circle?: 
           onClose={closePopover}
           onRefresh={() => void refreshConnectorUpdates({ force: true, instances: state.instances, messaging })}
           onOpenUpdates={openUpdatesList}
-          onOpenAllApps={openAllApps}
           onOpenDetail={openDetail}
           onOpenBatchUpgrade={openBatchUpgrade}
         />

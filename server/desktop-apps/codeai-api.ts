@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import type { CodeAIStatus } from "../../shared/codeai.ts";
+import { mappedSessionTitle } from "../native-session-mapping.ts";
 import { discoverDesktopApp } from "./discovery.ts";
 
 export class CodeAIError extends Error {
@@ -76,9 +77,13 @@ export class CodeAIApi {
       matches: (saved: string, previousSdk?: string) => saved === identity ||
         (previousSdk ? digest(previousSdk) === saved : versions.some(version => digest(version) === saved)) };
   }
-  async sessions(origin: string, signal: AbortSignal, project?: string): Promise<CodeAISession[]> {
+  async sessions(origin: string, signal: AbortSignal, project?: string, titleFields?: readonly string[]): Promise<CodeAISession[]> {
     const path = project ? "/api/sessions?project=" + encodeURIComponent(project) : "/api/sessions";
-    return z.object({ success: z.literal(true), sessions: z.array(sessionSchema).max(100000) }).parse(await this.get(origin, path, signal)).sessions
+    const schema = titleFields ? z.preprocess(row => {
+      const name = mappedSessionTitle(row, titleFields);
+      return name ? { ...row as object, name } : row;
+    }, sessionSchema) : sessionSchema;
+    return z.object({ success: z.literal(true), sessions: z.array(schema).max(100000) }).parse(await this.get(origin, path, signal)).sessions
       .filter(session => !session.isInternal && !session.isSubAgent && session.projectPath && /^[a-z]:[\\/]/i.test(session.projectPath))
       .sort((a, b) => (b.updatedAt ?? "").localeCompare(a.updatedAt ?? "") || a.id.localeCompare(b.id) || a.projectPath!.localeCompare(b.projectPath!));
   }

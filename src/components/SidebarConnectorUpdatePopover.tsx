@@ -20,13 +20,11 @@ export interface SidebarConnectorUpdatePopoverProps {
   onClose: (returnFocus?: boolean) => void;
   onRefresh: () => void;
   onOpenUpdates: () => void;
-  onOpenAllApps: () => void;
   onOpenDetail: (item: ConnectorUpdatePreviewItem) => void;
   onOpenBatchUpgrade: () => void;
 }
 
 const POPOVER_WIDTH = 268;
-const COMPACT_POPOVER_WIDTH = 220;
 const EDGE_MARGIN = 8;
 
 function itemIcon(kind: ConnectorUpdateDetailTarget["kind"]) {
@@ -56,7 +54,6 @@ export function SidebarConnectorUpdatePopover({
   onClose,
   onRefresh,
   onOpenUpdates,
-  onOpenAllApps,
   onOpenDetail,
   onOpenBatchUpgrade,
 }: SidebarConnectorUpdatePopoverProps) {
@@ -69,9 +66,6 @@ export function SidebarConnectorUpdatePopover({
   });
 
   const isUpgrading = batchStatus.running;
-  const isOffline = !isUpgrading && snapshot.offline && snapshot.count === 0;
-  const isUpToDate = !isUpgrading && !isOffline && snapshot.count === 0;
-  const desiredWidth = isUpToDate ? COMPACT_POPOVER_WIDTH : POPOVER_WIDTH;
 
   useLayoutEffect(() => {
     if (!open || typeof window === "undefined") return;
@@ -79,7 +73,7 @@ export function SidebarConnectorUpdatePopover({
       const anchor = anchorRef.current;
       const viewportW = window.innerWidth || 1280;
       const viewportH = window.innerHeight || 800;
-      const width = Math.min(desiredWidth, Math.max(196, viewportW - EDGE_MARGIN * 2));
+      const width = Math.min(POPOVER_WIDTH, Math.max(196, viewportW - EDGE_MARGIN * 2));
       if (!anchor) {
         setCoords({ left: EDGE_MARGIN, bottom: 64, width, bridgeWidth: 16 });
         return;
@@ -104,7 +98,7 @@ export function SidebarConnectorUpdatePopover({
       window.removeEventListener("resize", position);
       window.removeEventListener("scroll", position, true);
     };
-  }, [open, anchorRef, placement, desiredWidth]);
+  }, [open, anchorRef, placement]);
 
   useEffect(() => {
     if (!open) return;
@@ -145,7 +139,7 @@ export function SidebarConnectorUpdatePopover({
       id={id}
       role="dialog"
       aria-label={t("sidebar.connectorUpdates.popoverAria")}
-      data-connector-update-popover={isUpgrading ? "updating" : isOffline ? "offline" : isUpToDate ? "up-to-date" : "updates"}
+      data-connector-update-popover={isUpgrading ? "updating" : "updates"}
       data-popover-placement={placement}
       style={{ position: "fixed", left: `${coords.left}px`, bottom: `${coords.bottom}px`, width: `${coords.width}px` }}
       onMouseEnter={onMouseEnter}
@@ -200,71 +194,6 @@ export function SidebarConnectorUpdatePopover({
               {t("sidebar.connectorUpdates.viewProgress")}
             </button>
           </div>
-        </>
-      ) : isOffline ? (
-        <>
-          <div className="flex items-center justify-between gap-2 px-1 pb-1 pt-0.5">
-            <strong className="truncate text-[13px] font-semibold leading-5 text-ink">
-              {t("sidebar.connectorUpdates.appsTitle")}
-            </strong>
-            <button
-              type="button"
-              data-connector-update-action="refresh"
-              aria-label={t("sidebar.connectorUpdates.refresh")}
-              title={t("sidebar.connectorUpdates.refresh")}
-              disabled={snapshot.checking}
-              onClick={onRefresh}
-              className="inline-flex size-6 shrink-0 items-center justify-center rounded-full text-ink-secondary transition-colors hover:bg-ink/[0.06] hover:text-ink disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-            >
-              {refreshIcon}
-            </button>
-          </div>
-          <div role="status" className="rounded-[10px] bg-warning/10 px-2.5 py-2 text-[12px] leading-[17px] text-warning">
-            {snapshot.offlineSource === "enterprise" ? t("sidebar.connectorUpdates.enterpriseOffline")
-              : snapshot.offlineSource === "public" ? t("sidebar.connectorUpdates.publicOffline")
-              : t("sidebar.connectorUpdates.offlineNote")}
-          </div>
-          <div className="mt-1 flex items-center gap-1.5 border-t border-edge pt-2">
-            <button
-              type="button"
-              data-connector-update-action="retry"
-              disabled={snapshot.checking}
-              onClick={onRefresh}
-              className="inline-flex h-[30px] flex-1 items-center justify-center rounded-full bg-ink/[0.07] px-3 text-[12px] font-medium text-ink transition-colors hover:bg-ink/[0.12] disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-            >
-              {t("sidebar.connectorUpdates.retry")}
-            </button>
-            <button
-              type="button"
-              data-connector-update-action="open-apps"
-              onClick={onOpenAllApps}
-              className="inline-flex h-[30px] flex-1 items-center justify-center rounded-full bg-ink px-3 text-[12px] font-medium text-app transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-            >
-              {t("sidebar.connectorUpdates.openApps")}
-            </button>
-          </div>
-        </>
-      ) : isUpToDate ? (
-        <>
-          <div className="flex items-center justify-between gap-2 px-1 pb-0.5 pt-0.5">
-            <strong className="truncate text-[13px] font-semibold leading-5 text-ink">
-              {t("sidebar.connectorUpdates.appsTitle")}
-            </strong>
-            <button
-              type="button"
-              data-connector-update-action="refresh"
-              aria-label={t("sidebar.connectorUpdates.refresh")}
-              title={t("sidebar.connectorUpdates.refresh")}
-              disabled={snapshot.checking}
-              onClick={onRefresh}
-              className="inline-flex size-6 shrink-0 items-center justify-center rounded-full text-ink-secondary transition-colors hover:bg-ink/[0.06] hover:text-ink disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-            >
-              {refreshIcon}
-            </button>
-          </div>
-          <p className="px-1 pb-1 text-[12px] leading-[17px] text-ink-secondary">
-            {snapshot.checking ? t("sidebar.connectorUpdates.checking") : t("sidebar.connectorUpdates.upToDateNote")}
-          </p>
         </>
       ) : (
         <>

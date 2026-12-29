@@ -99,6 +99,7 @@ function PreviewApp() {
 
   const isUpgrading = batchStatus.running;
   const hasUpdates = !isUpgrading && snapshot.count > 0;
+  const canShowPopover = isUpgrading || hasUpdates;
   const badgeText = snapshot.count > 9 ? "9+" : String(snapshot.count);
 
   useEffect(() => {
@@ -112,8 +113,8 @@ function PreviewApp() {
       data-sidebar-nav="apps"
       data-apps-update-state={isUpgrading ? "updating" : hasUpdates ? "updates" : "idle"}
       aria-label={t("sidebar.connectApps")}
-      aria-expanded={popoverOpen}
-      onClick={() => setPopoverOpen(value => !value)}
+      aria-expanded={canShowPopover ? popoverOpen : undefined}
+      onClick={() => canShowPopover ? setPopoverOpen(value => !value) : setLastAction("open-all")}
       className={cn(
         SIMPLE_TOP_BUTTON,
         "relative bg-menu",
@@ -237,7 +238,7 @@ function PreviewApp() {
 
       <SidebarConnectorUpdatePopover
         id="preview-connector-update-popover"
-        open={popoverOpen}
+        open={canShowPopover && popoverOpen}
         anchorRef={triggerRef}
         placement={rail ? "right" : "top"}
         snapshot={snapshot}
@@ -247,7 +248,6 @@ function PreviewApp() {
         onClose={() => setPopoverOpen(false)}
         onRefresh={() => setLastAction("refresh")}
         onOpenUpdates={() => setLastAction("open-updates")}
-        onOpenAllApps={() => setLastAction("open-all")}
         onOpenDetail={(item) => setLastAction(`detail:${item.id}`)}
         onOpenBatchUpgrade={() => setLastAction("open-batch")}
       />

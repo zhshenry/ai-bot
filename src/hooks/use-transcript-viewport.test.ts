@@ -146,6 +146,7 @@ function mount(initial: Partial<Props> = {}) {
   const commit = () => {
     result.scrollRef.current = scroller as unknown as HTMLDivElement;
     result.transcriptRef.current = transcriptOf(result.windowedMessages) as unknown as HTMLDivElement;
+    result.topSentinelRef.current = result.hasEarlier ? {} as HTMLDivElement : null;
     scroller.rows = result.windowedMessages.length;
     scroller.content = result.windowedMessages.reduce((sum, row) => sum + heightOf(row), 0);
     scroller.scrollTop = Math.min(scroller.scrollTop, scroller.bottom);
@@ -497,6 +498,65 @@ describe("transcript viewport", () => {
     view.rerender({ messages: [...rows(50, 50), ...rows(50, 100)] });
     expect(view.current.olderPending).toBe(false);
     expect(scroller.scrollTop).toBe(300 + TRANSCRIPT_WINDOW_STEP * ROW);
+  });
+
+  it("reveals text in the same commit as a prepended page whose newest step is hidden", () => {
+    const quiet = (row: Row) => Number(row.id.slice(1)) >= 22 && Number(row.id.slice(1)) < 56;
+    heightOf = row => quiet(row) ? 0 : ROW;
+    const view = mount({ messages: rows(20, 52), hasMore: true, quiet });
+    scroller.scrollTop = 0;
+    view.act(() => view.current.scrollHandlers.onWheel({ deltaY: -60 } as never));
+    store.state.loadingOlder = { thread: true };
+    view.rerender({});
+    store.state.loadingOlder = {};
+    view.rerender({ messages: rows(72), hasMore: false });
+    expect(view.current.hiddenCount).toBe(12);
+    expect(view.current.windowedMessages.map(row => row.id)).toEqual(rows(60, 12).map(row => row.id));
+    expect(scroller.scrollTop).toBe(10 * ROW);
+    expect(dispatched).toEqual([{ type: "loadOlderMessages", threadId: "thread" }]);
+  });
+
+  it("coalesces hidden steps already held locally and uses the current tool visibility", () => {
+    const quiet = (row: Row) => row.id !== "m135";
+    const view = mount({ messages: rows(300), quiet });
+    view.act(() => view.current.showEarlier());
+    expect(view.current.hiddenCount).toBe(120);
+    view.rerender({ quiet: undefined });
+    scroller.scrollTop = 0;
+    view.act(() => view.current.scrollHandlers.onWheel({ deltaY: -60 } as never));
+    expect(view.current.hiddenCount).toBe(100);
+    expect(dispatched).toEqual([]);
+  });
+
+  it("does not loop at a failed cursor, but lets the reader scroll up to try again", () => {
+    const observers = new Set<() => void>();
+    vi.stubGlobal("IntersectionObserver", class {
+      callback: (entries: { isIntersecting: boolean }[]) => void;
+      constructor(callback: (entries: { isIntersecting: boolean }[]) => void) { this.callback = callback; }
+      enter = () => this.callback([{ isIntersecting: true }]);
+      observe() { observers.add(this.enter); }
+      disconnect() { observers.delete(this.enter); }
+    });
+    const view = mount({ messages: rows(20), hasMore: true });
+    const wheel = () => view.current.scrollHandlers.onWheel({ deltaY: -60 } as never);
+    scroller.scrollTop = 0;
+    view.act(wheel);
+    store.state.loadingOlder = { thread: true };
+    view.rerender({});
+    store.state.loadingOlder = {};
+    view.rerender({ messages: rows(20) });
+    view.act(() => Array.from(observers).forEach(enter => enter()));
+    expect(dispatched).toHaveLength(1);
+    view.act(wheel);
+    expect(dispatched).toHaveLength(2);
+    store.state.loadingOlder = { thread: true };
+    view.rerender({});
+    store.state.loadingOlder = {};
+    view.rerender({ messages: rows(25, -5), hasMore: false });
+    expect(view.current.hasEarlier).toBe(false);
+    expect(view.current.reserveHistorySpace).toBe(true);
+    view.rerender({ threadId: "other", messages: rows(10) });
+    expect(view.current.reserveHistorySpace).toBe(false);
   });
 
   it("drops a height capture taken in the thread the reader left", () => {

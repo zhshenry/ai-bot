@@ -23,16 +23,18 @@ import { httpErrorDetail } from "./openai-chat-refusals.ts";
 import { classifyError } from "./retry.ts";
 import { recoveryPromptFor } from "../resume-recovery.ts";
 import { BrowserProgress } from "./browser-progress.ts";
-import { piVisibleReply, visibleReplyGuidance } from "./pi-visible-reply.ts";
+import { PreviewHistory } from "./browser-reading.ts";
+import { visibleReplyGuidance } from "./pi-visible-reply.ts";
+import { piReplyDelivery, plainReplyStream, providerRefused, replyRecoveryMessages, responseTextSnapshot } from "./pi-reply-delivery.ts";
 import { createChatToolApproval, refusal } from "./chat-tool-approval.ts";
 import { isHumanOnlyTool, normalizeDelegatedQuestion } from "./elicitation.ts";
 import { desktopPermissionDetail } from "../desktop-apps/desktop-permission.ts";
-import { mcpConfirmationRequired, piToolDecision } from "./pi-tool-policy.ts";
+import { createPiToolAuthorizer } from "./pi-tool-authorization.ts";
 import { conversationLanguage, serverLine } from "../server-lines.ts";
 import { reviewPiTool, toolReviewIdentity } from "./pi-tool-review.ts";
 import { GitHubReadPlan, prepareGitHubRead } from "./github-read-plan.ts";
 import { assertImageTransport, chatImageBudget, chatUserContent, type ChatContentPart } from "./chat-images.ts";
-import { mountChatTools, welinkConfirmation, withHostFileTools, type ChatToolResult, type ChatToolSession } from "./chat-mcp-tools.ts";
+import { mountChatTools, withHostFileTools, type ChatToolResult, type ChatToolSession } from "./chat-mcp-tools.ts";
 import { contextBudgetFor, DEFAULT_PI_CONTEXT_BUDGET, IMAGE_INPUT_STATES, imageInputFor, PI_AGENT_DRIVER, PI_AGENT_INSTANCE, type ImageInputSupport, type PiModelCatalog, type PiProtocol } from "../../shared/pi-agent.ts";
 import { discoverPiModels, piModelKey } from "../pi-model-discovery.ts";
 import { GMAIL_MCP_CONFIRMATION, gmailApprovalPrompt } from "../../shared/gmail-mcp.ts";
@@ -42,7 +44,7 @@ import type { ApplicationReceipt } from "../../shared/application-task.ts";
 import type { CodexConversationQuery } from "../codex-conversations.ts";
 import { nativeTaskDefaults, nativeProductRoutes } from "../../shared/native-products.ts";
 import { CODING_SESSION_CONTROL, parseCliControl, permitsCliSessionAction, permitsCliSessionRead, permitsManagedJob } from "../native-cli-control.ts";
-import { codingActionProfile, sessionRequired, sourceHelp, supportsModelChoice } from "../coding-action-profile.ts";
+import { codingActionProfile, requestsCodexResume, sessionRequired, sourceHelp, supportsModelChoice } from "../coding-action-profile.ts";
 import { codingOverview } from "../coding-overview.ts";
 import { nativeApp } from "../../shared/native-cli.ts";
 import { codingSessionEvidence } from "../coding-session-evidence.ts";
@@ -132,6 +134,7 @@ function imageParts(parts: ChatContentPart[]): (TextContent | ImageContent)[] {
 }
 
 export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): ProviderInstance {
+  const previews = new PreviewHistory();
   const config = input.config, listeners = new Set<RuntimeEventListener>();
   const key = piModelKey(config, input.environment, input.instanceId);
   const observeStream = (observe: (response?: Response) => void): StreamFn => (model, context, options) =>
@@ -179,7 +182,7 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
     const abort = new AbortController(), turnId = newId();
     const base = () => ({ eventId: newEventId(), provider: PI_AGENT_DRIVER, threadId: turn.threadId, turnId, createdAt: new Date().toISOString() });
     const approval = createChatToolApproval({ signal: abort.signal,
-      open: (ask) => emit({ ...base(), type: "request.opened", requestType: "permission", requestId: ask.id, tool: ask.tool, summary: ask.summary, requiresExplicitApproval: ask.requiresExplicitApproval, reviewReason: ask.reviewReason, command: ask.command, commandLine: ask.commandLine, reads: ask.reads, approvalScope: ask.approvalScope, ...(ask.allowSession ? { allowSession: true } : {}), ...(ask.sourceApp ? { sourceApp: ask.sourceApp } : {}) }),
+      open: (ask) => emit({ ...base(), type: "request.opened", requestType: "permission", requestId: ask.id, tool: ask.tool, summary: ask.summary, requiresExplicitApproval: ask.requiresExplicitApproval, reviewReason: ask.reviewReason, boundProject: ask.boundProject, command: ask.command, commandLine: ask.commandLine, reads: ask.reads, approvalScope: ask.approvalScope, ...(ask.allowSession ? { allowSession: true } : {}), ...(ask.sourceApp ? { sourceApp: ask.sourceApp } : {}) }),
       resolved: (ask, allowed, source) => emit({ ...base(), type: "request.resolved", requestId: ask.id, behavior: allowed ? "allow" : "deny", source }),
       openQuestion: (ask, questions) => emit({ ...base(), type: "request.opened", requestType: "question", requestId: ask.id, tool: ask.tool, summary: ask.summary, questions, choices: questionChoices(questions), ...(ask.sourceApp ? { sourceApp: ask.sourceApp } : {}), ...(ask.actionUrl ? { actionUrl: ask.actionUrl } : {}) }),
       resolvedQuestion: (ask, answered, source) => emit({ ...base(), type: "request.resolved", requestId: ask.id, behavior: answered ? "answer" : "deny", source }),
@@ -191,6 +194,11 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
     emit({ ...base(), type: "turn.started" });
     void (async () => {
       let tools: ChatToolSession | undefined, failure: string | undefined, lastToolFailed = false;
+      const deferred = new Set<string>();
+      const browser = previews.startTurn(turn);
+      type BrowserCall = Pick<Extract<RuntimeEvent, { itemType: "tool"; ok: boolean }>, "browserDispatch" | "browserReading" | "browserEmpty" | "browserScreenshotRequested" | "browserTabAction">;
+      const browserCalls = new Map<string, BrowserCall>();
+      let freshDesktopRequired = false, freshDesktopObserved = false, declinedDesktop = false;
       let providerFailure: string | undefined;
       let budgetFailure = false, forceCompaction = false;
       let budgetError: PiContextBudgetError | undefined;
@@ -207,67 +215,26 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
       const capFailure = "Stopped after 200 tool calls without a final answer. The steps so far already ran, so ask only for what's left.";
       const performed: HandoffInput["messages"] = [], started = new Map<string, { name: string; arguments: string }>();
       const denials: string[] = [], usage = { input: 0, output: 0, cachedInput: 0 };
+      const reviewer = { model, streamFn, key: key ?? "", onUsage(count: typeof usage) {
+        usage.input += count.input; usage.output += count.output; usage.cachedInput += count.cachedInput;
+        compaction.recordUsage("review", { model: model.id, ...count });
+      } };
       turn.registerRoutineReview?.(async (request, change) => {
         const auto = () => !turn.guestConfined && !abort.signal.aborted && (turn.approvalModeNow?.() ?? turn.approvalMode) === "auto";
         if (!auto()) return false;
-        const review = await reviewPiTool({ model, streamFn, key: key ?? "", request: safe(request), tool: "manage_routine",
+        const review = await reviewPiTool({ ...reviewer, request: safe(request), tool: "manage_routine",
           authorization: [{ source: "user-instruction", messageId: turnId, text: safe(request) }],
           definition: { name: "manage_routine", description: "Change a persistent scheduled task.", parameters: { type: "object", properties: {} } },
-          input: JSON.parse(safe(JSON.stringify(change))), signal: abort.signal,
-          onUsage: count => {
-            usage.input += count.input; usage.output += count.output; usage.cachedInput += count.cachedInput;
-            compaction.recordUsage("review", { model: model.id, ...count });
-          } });
+          input: JSON.parse(safe(JSON.stringify(change))), signal: abort.signal });
         return auto() && review.decision === "allow";
       });
-      const rejectedCalls = new Set<string>();
       const githubPlan = new GitHubReadPlan();
       let registered: AgentTool[] = [];
-      const authorize = async (shown: Parameters<typeof piToolDecision>[1], callId?: string): Promise<boolean> => {
-        const identity = toolReviewIdentity(shown.permissionTool ?? shown.title, shown.input);
-        if (rejectedCalls.has(identity)) return false;
-        const mode = turn.guestConfined ? "ask" : turn.approvalModeNow?.() ?? turn.approvalMode;
-        const context = mode === "auto" && shown.kind === "browser" ? turn.approvalContext?.() : undefined;
-        const mustConfirm = () => mcpConfirmationRequired(shown, mode, turn.outboundNow?.());
-        const manual = mustConfirm();
-        const decision = manual ? "ask" : piToolDecision(mode, shown, Boolean(context?.length));
-        if (decision === "allow") return true;
-        const summary = shown.welinkRequestId ? welinkConfirmation(shown.input, safe) : safe(JSON.stringify(shown.input));
-        let askSummary = summary, reviewReason: string | undefined;
-        const explicit = manual || shown.alwaysConfirm === true || shown.kind === "host-desktop"
-          || shown.kind === "host-file" && (["trash_files", "restore_file_revision"].includes(shown.operation ?? "") || shown.operation === "write_file" && shown.input.overwrite === true);
-        if (decision === "review") {
-          const authorization = context ?? turn.approvalContext?.(), authorizationIdentity = JSON.stringify(authorization);
-          const definition = shown.resolveDefinition ? await shown.resolveDefinition(abort.signal)
-            : shown.definition ?? (shown.github ? undefined : registered.find(tool => tool.name === shown.title));
-          const language = conversationLanguage(turn.threadId);
-          const plan = callId && tools && authorization?.length
-            ? await githubPlan.prepare(callId, shown, authorizationIdentity, tools, abort.signal, safe) : {};
-          const review = plan.reuse ? { decision: "allow", reason: plan.reuse } : await reviewPiTool({ model, streamFn, language, key: key ?? "", request: safe(turn.text), tool: shown.permissionTool ?? shown.title,
-            relatedOperations: plan.related,
-            authorization: authorization?.map(instruction => ({ ...instruction, text: safe(instruction.text) })), cwd: turn.cwd,
-            definition: definition ? JSON.parse(safe(JSON.stringify({ name: definition.name, description: definition.description, parameters: definition.parameters }))) : undefined,
-            input: JSON.parse(summary) as Record<string, unknown>, signal: abort.signal,
-            onUsage: (count) => { usage.input += count.input;usage.output += count.output;usage.cachedInput += count.cachedInput;compaction.recordUsage("review", { model: model.id, ...count }); } });
-          const canApprove = review.decision === "allow" && (turn.approvalModeNow?.() ?? turn.approvalMode) === "auto"
-            && !mustConfirm() && JSON.stringify(turn.approvalContext?.()) === authorizationIdentity;
-          const reason = safe(!canApprove && review.decision === "allow" ? serverLine(language, "server.toolReview.changed") : review.reason);
-          appendDecision(DATA_DIR, { threadId: turn.threadId, botId: turn.botId,
-            tool: shown.permissionTool ?? shown.title, decision: canApprove ? "auto-approved" : "card-shown",
-            source: "auto-review", summary: reason, rule: identity });
-          const reviewKey = canApprove ? "server.toolReview.allowed" : review.decision === "deny" ? "server.toolReview.deny" : "server.toolReview.ask";
-          emit({ ...base(), type: "runtime.notice", message: serverLine(language, reviewKey, { reason }),
-            text: { key: reviewKey, params: { reason, tool: safe(shown.permissionTool ?? shown.title), ...(callId ? { callId: safe(callId) } : {}),
-              ...(shown.github ? { service: "github" } : shown.kind === "browser" ? { service: "browser" } : {}), ...(canApprove && plan.reuse ? { reused: 1 } : {}) } } });
-          abort.signal.throwIfAborted();
-          if (canApprove) { plan.approve?.(reason); return true; }
-          reviewReason = reason;
-          askSummary = `${reviewReason}\n\n${summary}`;
-        }
-        const allowed = await approval.ask(shown.permissionTool ?? shown.title, askSummary, undefined, shown.welinkRequestId, explicit || decision === "review", { reviewReason });
-        if (!allowed) rejectedCalls.add(identity);
-        return allowed;
-      };
+      const authorize = createPiToolAuthorizer({
+        turn, signal: abort.signal, safe, githubPlan, ask: approval.ask, reviewer,
+        tools: () => tools, definition: name => registered.find(tool => tool.name === name),
+        notice: notice => emit({ ...base(), type: "runtime.notice", ...notice }),
+      });
       const retainImages = chatImageBudget();
       const session = sessionFor(turn), directory = join(DATA_DIR, "pi-agent-sessions"), file = join(directory, `${session}.json`);
       const compaction = piCompaction({ dataDir: DATA_DIR, session, threadId: turn.threadId, turnId, ephemeral: turn.ephemeral, reset: turn.sessionReset,
@@ -279,11 +246,12 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
         progress: progress => emit({ ...base(), type: "context.summarizing", active: true, progress }),
         report: contextReport => emit({ ...base(), type: "runtime.notice", message: "Context summary report", text: { key: "chat.notice.contextSummary" }, contextReport }),
       });
-      const textResult = (result: ChatToolResult) => {
+      const textResult = (result: ChatToolResult, deferredId?: string) => {
         const bearer = result.ok && result.privateWebhookBearer;
         const text = bearer ? result.text.split(bearer).map(safe).join(bearer) : safe(result.text);
         if (result.images?.length) { if (seesImages) assertImageTransport(config.url);retainImages(result.images); }
-        lastToolFailed = !result.ok;
+        if (deferredId) deferred.add(deferredId);
+        else lastToolFailed = !result.ok;
         return { content: [{ type: "text" as const, text }, ...imageParts(result.images ?? [])], details: { ok: result.ok }, isError: !result.ok };
       };
       try {
@@ -318,7 +286,28 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
             const shown = tools!.view(definition.name, args), summary = safe(JSON.stringify(shown.input));
             const invalid = await prepareGitHubRead(shown, abort.signal);
             if (invalid) return textResult({ ok: false, text: invalid });
-            const request = turn.approvalContext?.().at(-1)?.text ?? turn.text;
+            const instructions = turn.approvalContext?.();
+            const request = instructions?.at(-1)?.text ?? turn.text;
+            const reading = browser.forRequest(instructions);
+            const page = shown.kind === "browser" ? reading : undefined;
+            const userRequest = instructions?.at(-1)?.source === "user-instruction";
+            const receipt: BrowserCall = { browserDispatch: "notOpened" };
+            if (shown.kind === "browser") {
+              if (shown.operation === "agent_browser_tabs") {
+                const action = shown.input.action ?? "list";
+                if (action === "list" || action === "new" || action === "switch" || action === "close") receipt.browserTabAction = action;
+              }
+              browserCalls.set(_id, receipt);
+            }
+            const desktop = shown.kind === "host-desktop";
+            if (declinedDesktop && (desktop || page?.desktopBrowser)) return textResult({ ok: false, text: "The person declined this desktop operation. Do not switch tools to retry it." });
+            const freshView = desktop && /^(?:screenshot|get_desktop_state|get_window_state|get_window_tree|get_accessibility_tree|list_windows)$/.test(shown.operation ?? "");
+            if (desktop && freshDesktopRequired && !freshView) return textResult({ ok: false, text: "Review the current window before a new desktop action. Do not replay old input." }, _id);
+            const redirect = shown.kind === "host-desktop" ? reading?.desktop() : page?.before(shown.operation ?? "", shown.input);
+            if (redirect) {
+              if (turn.localBrowser === "unavailable") page?.refuse(shown.operation ?? "");
+              return textResult({ ok: false, text: page ? "This browser action was NOT performed. " + redirect : redirect }, _id);
+            }
             const attempt = githubPlan.attempt(shown, request);
             if (attempt?.reason) return textResult({ ok: false, text: attempt.reason });
             const progress = shown.kind === "browser" ? browserProgress.check(shown.operation, shown.input, request) : undefined;
@@ -329,8 +318,44 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
             const blocked = approval.floored({ full, threadId: turn.threadId, botId: turn.botId, shown, summary });
             const allowed = !blocked && await authorize(shown, _id);
             abort.signal.throwIfAborted();
+            if (!allowed && desktop && reading?.desktopBrowser) declinedDesktop = true;
+            if (!allowed && page) {
+              page.refuse(shown.operation ?? "");
+              if (page.summary() === "notOpened") receipt.browserReading = "notOpened";
+            }
             if (!allowed) { denials.push(shown.title);return textResult({ ok: false, text: refusal(blocked, (message) => emit({ ...base(), type: "runtime.notice", message })) }); }
+            if (page) {
+              if (turn.approvalContext?.().at(-1)?.messageId !== instructions?.at(-1)?.messageId) return textResult({ ok: false, text: "The request changed. Check the latest instruction." }, _id);
+              const changed = page.before(shown.operation ?? "", shown.input);
+              if (changed) return textResult({ ok: false, text: changed }, _id);
+            }
+            const stillCurrent = page?.readGuard(shown.operation ?? "");
+            receipt.browserDispatch = "unknown";
             const result = await tools!.execute(definition.name, args, abort.signal, ...shown.welinkRequestId === undefined ? [] : [shown.welinkRequestId]);
+            if (stillCurrent && !stillCurrent()) {
+              receipt.browserReading = "unknown";
+              return textResult({ ok: false, text: "The page changed during the read. Check the current tab before reading again." });
+            }
+            receipt.browserDispatch = result.browserDispatch ?? (result.notOpened ? "notOpened" : result.ok || result.browserDocument ? "dispatched" : "unknown");
+            if (userRequest && page?.screenshotRequested && result.ok && (shown.operation === "agent_browser_screenshot" ||
+              shown.operation === "agent_browser_snapshot" && shown.input.includeImage === true)) receipt.browserScreenshotRequested = page.verifiedFailedTarget() ? "verified" : true;
+            if (result.browserDocument?.empty) receipt.browserEmpty = true;
+            if (freshView && result.ok && freshDesktopRequired) freshDesktopObserved = true;
+            if (desktop || shown.kind === "host-file") {
+              const decision = await turn.waitForComputerConsent?.(result.ok ? "" : result.text, abort.signal);
+              abort.signal.throwIfAborted();
+              if (desktop && decision === "denied") declinedDesktop = true;
+              if (desktop && decision === "allowed") freshDesktopRequired = true;
+              if (decision === "allowed") return textResult({ ok: false, text: "Computer access was allowed for this request. This action was NOT performed. Recheck the window and current instructions before deciding on a fresh action. Never replay stale input." }, _id);
+              if (decision) return textResult({ ok: false, text: decision === "denied" ? "The person declined. Stop this action. Do not retry via another tool." : "The request ended. No action was performed. Do not retry." });
+            }
+            if (page) {
+              const source = page.record(shown.operation ?? "", shown.input, result);
+              if (source) receipt.browserReading = page.summary();
+              if (receipt.browserEmpty) result.text += "\nThe browser confirmed an empty main document with HTTP " + result.browserDocument!.status + ". Stop here. Do not retry or claim a retry. Only capture an image if the person requested it.";
+              const guidance = page.guidance();
+              if (guidance) result.text += "\n" + guidance;
+            }
             progress?.record?.(result);
             attempt?.record?.(result);
             return textResult(result);
@@ -377,6 +402,7 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
         });
         const receipts = new Map<string, ApplicationReceipt>();
         const occupied = new Set<string>();
+        let archivedRequest: string | undefined;
         const codexApp = (id: string) => id === "codex" || id === "codex-desktop";
         const nativeApps = input.cliApps?.list() ?? [];
         const routes = nativeProductRoutes(nativeApps.map(app => app.id));
@@ -393,7 +419,8 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
           } : {};
           const nativeAskId = (threadId: string, requestId: string) => `native-${threadId}-${requestId}`;
           const persistent = ids.filter(sessionRequired);
-          registered.push({ name: "run_cli", label: "CLI 应用", description: `${preferred}${routes.size ? "Use auto:product for new tasks unless a source is specified. " : ""}${jobSources.length ? "background on request for " + jobSources.join(",") + " only, persistent, no prompts. " : ""}Keep source/project/config/grants. Resume threadId or newConversation+existing projectPath, otherwise temporary.${persistent.length ? " Session required for " + persistent.join(",") + "." : ""} Do not ask the person to copy a known ID. Clarify ambiguity.${"model" in modelFields ? " Model/effort on request if new/idle for " + ids.filter(supportsModelChoice).join(",") + "." : ""} Active: use controls. No probes/replays. Report here; Desktop visibility unknown.`,
+          const codexRouting = ids.some(codexApp) ? " Codex: independent by default. Use threadId only for an explicit follow-up to one clear chat. Never infer the target or project from recency or bindings. Ask before replacing an unavailable chat." : "";
+          registered.push({ name: "run_cli", label: "CLI 应用", description: `${preferred}${routes.size ? "Use auto:product for new tasks unless a source is specified. " : ""}${jobSources.length ? "background on request for " + jobSources.join(",") + " only, persistent, no prompts. " : ""}Keep source/project/config/grants. Resume threadId or newConversation+existing projectPath, otherwise temporary.${codexRouting}${persistent.length ? " Session required for " + persistent.join(",") + "." : ""} Do not ask the person to copy a known ID. Clarify ambiguity.${"model" in modelFields ? " Model/effort on request if new/idle for " + ids.filter(supportsModelChoice).join(",") + "." : ""} Active: use controls. No probes/replays. Report here; Desktop visibility unknown.`,
             parameters: { type: "object", properties: { application: { type: "string", enum: [...ids, ...routes.keys()] }, ...(jobSources.length ? { background: { type: "boolean" } } : {}), task: { type: "string", minLength: 1 }, threadId: { type: "string", minLength: 1 }, newConversation: { type: "boolean" }, projectPath: { type: "string", minLength: 1 }, ...modelFields }, required: ["application", "task"],
               dependencies: {
                 projectPath: { required: ["newConversation"], properties: { newConversation: { const: true } }, not: { required: ["threadId"] } },
@@ -414,21 +441,28 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
               const sourceChanged = () => textResult({ ok: false, text: "The selected source changed. Not sent. Check the original connection. Do not resend or switch applications." });
               const reason = await delegatedStorageRefusal(args.task, args.projectPath ?? turn.cwd);
               if (reason) return textResult({ ok: false, text: reason });
-              const sessionId = args.threadId;
+              let sessionId = args.threadId;
+              const instruction = codexApp(args.application) ? turn.approvalContext?.().at(-1) : undefined;
+              const requestId = instruction?.messageId ?? turnId;
               const onCodexDispatch: SendTurnInput["onCodexDispatch"] = stage => {
                 if (stage === "writerBusy" && sessionId) occupied.add(sessionId);
-                receipts.set(_id, stage === "writerBusy" || stage === "busy" ? { status: "unsent", reason: stage, sessionId }
+                if (stage === "archived") archivedRequest = requestId;
+                receipts.set(_id, stage === "writerBusy" || stage === "busy" || stage === "archived" ? { status: "unsent", reason: stage, sessionId }
                   : { status: stage === "submitted" ? "unknown" : stage, sessionId });
               };
               const parent = codexApp(args.application) ? { ...turn, onCodexDispatch } : turn;
               if (codexApp(args.application)) {
                 receipts.set(_id, { status: "unsent" });
+                if (archivedRequest === requestId)
+                  return textResult({ ok: false, text: "The requested Codex chat is archived. Stop and ask before sending elsewhere." });
+                if (sessionId && instruction?.source === "user-instruction" && !requestsCodexResume(instruction.text, sessionId))
+                  return textResult({ ok: false, text: "No existing Codex conversation was selected. Treat standalone requests independently. Ask if the destination is unclear." });
                 if (sessionId && occupied.has(sessionId)) {
                   onCodexDispatch("writerBusy");
                   return textResult({ ok: false, text: "Codex already reported an active writer. Not sent. Do not retry or replace the conversation." });
                 }
               }
-              const summary = safe(JSON.stringify(args)), shown = { title: "run_cli", permissionTool: "run_cli", input: args, ask: true };
+              const summary = safe(JSON.stringify(args)), shown = { title: "run_cli", permissionTool: "run_cli", input: args, ask: true, ...(args.background && { alwaysConfirm: true as const }) };
               const full = (turn.approvalModeNow?.() ?? turn.approvalMode) === "full";
               const blocked = approval.floored({ full, threadId: turn.threadId, botId: turn.botId, shown, summary });
               if (sameSource && !sameSource()) return sourceChanged();
@@ -439,15 +473,27 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
                 if (!prepared.ok) return textResult(prepared);
                 if (sameSource && !sameSource()) return sourceChanged();
                 boundCwd = prepared.boundCwd;
-                if (boundCwd) shown.input = { ...args, projectPath: boundCwd };
               }
-              if (args.background && !blocked && sameSource && turn.codingJobs) {
-                if (!await approval.ask("run_cli", safe(JSON.stringify(shown.input)), undefined, undefined, true) || abort.signal.aborted || !sameSource())
-                  return textResult({ ok: false, text: "Background delegation not sent." });
-                return textResult(turn.codingJobs.start({ ...args, projectPath: boundCwd ?? args.projectPath }, sameSource));
+              const bindReceipt = () => codexApp(args.application) ? turn.bindCodexReceipt?.(turnId, _id, args.application) : undefined;
+              if (blocked || args.background && (!sameSource || !turn.codingJobs) || !await authorize(shown, undefined, boundCwd)) {
+                denials.push("run_cli");
+                return textResult({ ok: false, text: refusal(blocked, (message) => emit({ ...base(), type: "runtime.notice", message })) });
               }
-              if (args.background || blocked || !await authorize(shown)) { denials.push("run_cli");return textResult({ ok: false, text: refusal(blocked, (message) => emit({ ...base(), type: "runtime.notice", message })) }); }
               if (sameSource && !sameSource()) return sourceChanged();
+              if (args.background && sameSource && turn.codingJobs) {
+                if (abort.signal.aborted) return textResult({ ok: false, text: "Background delegation not sent." });
+                const onReceipt = bindReceipt();
+                return textResult(turn.codingJobs.start({ ...args, projectPath: boundCwd ?? args.projectPath, ...(onReceipt && { onReceipt }) }, sameSource));
+              }
+              if (args.newConversation && codexApp(args.application)) {
+                const record = bindReceipt();
+                parent.onNativeExecution = id => {
+                  if (abort.signal.aborted || sessionId || sameSource && !sameSource()) return;
+                  sessionId = id;
+                  receipts.set(_id, { status: "unknown", sessionId });
+                  record?.({ status: "created", sessionId });
+                };
+              }
               const checking = new Map<string, { settle?: () => void }>();
               const sourceAppLabel = nativeApps.find(app => app.id === args.application)?.name ?? args.application;
               return textResult(await apps.run(args.application, args.task, parent, abort.signal, async (request) => {
@@ -488,11 +534,10 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
                       if (mode() === "auto") {
                         const authorization = turn.approvalContext?.(), context = JSON.stringify(authorization);
                         const language = conversationLanguage(turn.threadId);
-                        const review = await reviewPiTool({ model, streamFn, language, key: key ?? "", request: safe(turn.text), tool: request.tool,
+                        const review = await reviewPiTool({ ...reviewer, language, request: safe(turn.text), tool: request.tool,
                           definition: { name: request.tool, description: desktop.description, parameters: { type: "object", properties: {} } },
                           authorization: authorization?.map(instruction => ({ ...instruction, text: safe(instruction.text) })), cwd: boundCwd ?? args.projectPath,
-                          input: JSON.parse(safe(JSON.stringify(desktop.input))), signal: abort.signal,
-                          onUsage: count => { usage.input += count.input; usage.output += count.output; usage.cachedInput += count.cachedInput; compaction.recordUsage("review", { model: model.id, ...count }); } });
+                          input: JSON.parse(safe(JSON.stringify(desktop.input))), signal: abort.signal });
                         if (!current()) return { behavior: "deny" };
                         const allowed = review.decision === "allow" && mode() === "auto" && context === JSON.stringify(turn.approvalContext?.());
                         reviewReason = safe(review.reason);
@@ -508,12 +553,7 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
                 } finally { checking.delete(id); }
                 if (sameSource && !sameSource()) return { behavior: "deny" };
                 const requiresExplicit = request.requiresExplicitApproval === true || isHumanOnlyTool(request.tool ?? "") || !!reviewReason;
-                const decision = approval.askDetailed(
-                  request.tool ?? "run_cli",
-                  safe(request.summary),
-                  undefined,
-                  id,
-                  requiresExplicit,
+                const decision = approval.askDetailed(request.tool ?? "run_cli", safe(request.summary), undefined, id, requiresExplicit,
                   { command: request.command, commandLine: request.commandLine, reads: request.reads, approvalScope: request.approvalScope, sourceApp,
                     reviewReason, allowSession: !!desktop && request.allowSession === true && !requiresExplicit },
                 );
@@ -674,9 +714,22 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
         const halves = promptHalves(turn);
         const context = halves.stable === null ? undefined : splitSessionNote(halves.stable, halves.volatile, rebuilding ? null : readPromptSplitReceipt(PI_AGENT_DRIVER, session), turn.mentionTurn);
         let requestMessage: AgentMessage | undefined;
-        const agent = new Agent({ initialState: { model, messages, systemPrompt: [halves.stable ?? turn.system ?? "", imageGuidance, visibleReplyGuidance].filter(Boolean).join("\n\n"), tools: registered, thinkingLevel: turn.effort === "ultra" ? "max" : turn.effort === "none" ? "off" : turn.effort ?? "off" },
+        let refused = false, answered = false, thinking = false, sequence = 0;
+        const delivery = piReplyDelivery(turn.text, safe);
+        let snapshot: ReturnType<typeof responseTextSnapshot> | undefined;
+        const mainStream: StreamFn = (model, context, options) => {
+          refused = false;
+          snapshot = config.protocol === "openai-responses" ? responseTextSnapshot() : undefined;
+          return streamFn(model, context, { ...options, onProviderStreamEvent: event => {
+            snapshot?.observe(event);
+            refused ||= providerRefused(event);
+          } });
+        };
+        const systemPrompt = [halves.stable ?? turn.system ?? "", imageGuidance, visibleReplyGuidance].filter(Boolean).join("\n\n");
+        const agent = new Agent({ initialState: { model, messages, systemPrompt, tools: registered, thinkingLevel: turn.effort === "ultra" ? "max" : turn.effort === "none" ? "off" : turn.effort ?? "off" },
           // Supply authorized fields only to the next model request, never the tool event, session file or compaction.
           streamFn: contacts ? (model, context, options) => {
+            if (recoveringReply) return mainStream(model, context, options);
             const messages = [...context.messages];
             for (let i = messages.length - 1; i >= 0; i--) {
               const message = messages[i];
@@ -685,18 +738,18 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
               const text = contacts.take(message.toolCallId);
               if (text) messages[i] = { ...message, content: [{ type: "text", text }] };
             }
-            return streamFn(model, { ...context, messages }, options);
-          } : streamFn, getApiKey: () => key || "local", sessionId: session, toolExecution: "sequential",
+            return mainStream(model, { ...context, messages }, options);
+          } : mainStream, getApiKey: () => key || "local", sessionId: session, toolExecution: "sequential",
           finishTurn: ({ message }, signal) => {
-            const hasText = message.content.some(part => part.type === "text" && part.text.trim());
+            const hasText = answered;
             const hasTools = message.content.some(part => part.type === "toolCall");
             if (recoveringReply) {
               if (!failure && message.stopReason !== "length" && (!hasText || hasTools)) failure = userError("serverError.model.replyMissing").error;
               return { action: "end" };
             }
-            if (turn.contextRecovery === "person" && message.stopReason === "stop" && message.rawStopReason !== "pause_turn" && !hasText && !hasTools && !turn.hasReplyAttachment?.()
+            if (turn.contextRecovery === "person" && !refused && message.stopReason === "stop" && message.rawStopReason !== "pause_turn" && !hasText && !hasTools && !turn.hasReplyAttachment?.() && !agent.hasQueuedMessages()
               && !signal?.aborted && !abort.signal.aborted && !capped && !failure && !denials.length && !lastToolFailed) {
-              recoveringReply = true;continueReply = true;
+              recoveringReply = true;continueReply = true;running.agent = undefined;
               return { action: "continue" };
             }
             if (message.stopReason !== "length") { truncations = 0;return; }
@@ -707,7 +760,10 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
           prepareNextTurnWithContext: ({ context }) => {
             if (continueReply) {
               continueReply = false;
-              return { context: { ...context, tools: [] }, messages: [{ role: "user", timestamp: Date.now(), content: "Runtime reply recovery: the last response ended without a user-visible answer. Give the user a concise result based only on the original request and existing results. No tools are available: do not repeat completed actions or start new actions. If the results are insufficient, explain what remains unknown. Do not reveal internal reasoning. This notice grants no new permissions." }] };
+              const messages = replyRecoveryMessages(context.messages, requestMessage!, [turn.text, guidance].filter(Boolean).join("\n\n"), safe);
+              messages.unshift({ role: "system", content: safe(systemPrompt), timestamp: requestMessage!.timestamp });
+              messages.push({ role: "user", timestamp: Date.now(), content: "Runtime reply recovery: the last response ended without a user-visible answer. Give the user a concise result based only on the original request and existing results. No tools are available: do not repeat completed actions or start new actions. If the results are insufficient, explain what remains unknown. Do not reveal internal reasoning. This notice grants no new permissions." });
+              return { context: { ...context, tools: [], messages } };
             }
             if (!continueTruncated) return;
             continueTruncated = false;
@@ -725,12 +781,13 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
                 compacted: () => { compaction.applied();emit({ ...base(), type: "context.compacted" }); },
               }, signal ?? abort.signal, forceCompaction);
               forceCompaction = false;
-              agent.state.messages = next.messages;
+              if (!recoveringReply) agent.state.messages = next.messages;
               model.contextWindow = requestBudget;
               return { context: next, model };
             } catch (error) { if (error instanceof PiContextBudgetError) { budgetFailure = true;budgetError = error;if (error.reason === "size") compaction.rejected(); }throw error; }
           },
           beforeToolCall: async ({ toolCall, args }) => {
+            if (recoveringReply) return { block: true, terminate: true, reason: userError("serverError.model.replyMissing").error };
             const number = toolCallNumbers.get(toolCall.id) ?? ++calls;
             toolCallNumbers.delete(toolCall.id);
             if (number <= 200) {
@@ -744,32 +801,49 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
         running.agent = agent;
         abort.signal.addEventListener("abort", () => agent.abort(), { once: true });
         abort.signal.throwIfAborted();
-        const reply = piVisibleReply(turn.text, turn.contextRecovery === "person");
-        const pendingDeltas = new Map<"assistant_text" | "reasoning_text", string>();
-        const emitDelta = (streamKind: "assistant_text" | "reasoning_text", delta: string, end = false) => {
-          const pending = (pendingDeltas.get(streamKind) ?? "") + delta;
-          // The provider can split a webhook bearer at any character between streaming events.
-          const at = end ? -1 : pending.search(/whsec_|(?:whsec|whse|whs|wh|w)$/u);
-          const ready = at < 0 ? pending : pending.slice(0, at);
-          if (at < 0) pendingDeltas.delete(streamKind);
-          else pendingDeltas.set(streamKind, pending.slice(at));
-          if (ready) emit({ ...base(), type: "content.delta", streamKind, delta: safe(ready) });
-        };
+        let itemId = "", live = "", direct: ReturnType<typeof plainReplyStream> | undefined;
         agent.subscribe((event) => {
-          if (event.type === "message_update") {
+          if (event.type === "message_start" && event.message.role === "assistant") {
+            itemId = `${turnId}:reply-${++sequence}`;
+            live = "";thinking = false;answered = false;
+            direct = !registered.length && !recoveringReply && sequence === 1 && config.protocol === "openai-completions"
+              ? plainReplyStream(turn.text, safe) : undefined;
+          } else if (event.type === "message_update") {
             const change = event.assistantMessageEvent;
-            if (change.type === "text_delta") emitDelta("assistant_text", reply.push(change.delta));
-            if (change.type === "thinking_delta") emitDelta("reasoning_text", change.delta);
-            if (change.type === "text_end" || change.type === "thinking_end") emitDelta(change.type === "text_end" ? "assistant_text" : "reasoning_text", "", true);
+            if (change.type === "thinking_delta" && !thinking) {
+              thinking = true;
+              emit({ ...base(), type: "content.delta", streamKind: "reasoning_text", delta: "" });
+            }
+            if (change.type === "text_delta" && direct) {
+              const delta = direct(change.delta);
+              if (delta) {
+                live += delta;
+                emit({ ...base(), type: "content.delta", itemId, streamKind: "assistant_text", replyRole: "answer", delta });
+              }
+            }
           } else if (event.type === "message_end" && event.message.role === "assistant") {
             const message = event.message as AssistantMessage;
-            const { text, delta } = reply.finish(message);
-            if (delta) emitDelta("assistant_text", delta, true);
-            for (const kind of pendingDeltas.keys()) emitDelta(kind, "", true);
+            if (freshDesktopObserved) freshDesktopRequired = freshDesktopObserved = false;
+            snapshot?.apply(message);
+            refused ||= message.rawStopReason === "refusal";
+            if (recoveringReply && message.content.some(p => p.type === "toolCall")) {
+              failure = userError("serverError.model.replyMissing").error;
+              message.content = [];
+            }
+            if (refused && message.stopReason === "stop" && !message.content.some(p => p.type === "text" && p.text.trim())) {
+              message.content.push({ type: "text", text: serverLine(conversationLanguage(turn.threadId), "server.model.refused") });
+            }
+            const { text: reply, replyRole } = delivery.finish(message, recoveringReply, live);
+            const text = replyRole === "answer"
+              ? browser.current?.answer(reply, conversationLanguage(turn.threadId)) ?? reply : reply;
+            if (text !== reply) message.content = [...message.content.filter(part => part.type !== "text"), { type: "text", text }];
+            answered = replyRole === "answer" && Boolean(text.trim());
+            const delta = text.startsWith(live) ? text.slice(live.length) : "";
+            if (delta) emit({ ...base(), type: "content.delta", streamKind: "assistant_text", itemId, replyRole, delta });
             githubPlan.begin(message.content.filter(part => part.type === "toolCall"));
             for (const part of message.content) if (part.type === "toolCall") toolCallNumbers.set(part.id, ++calls);
             if (calls > 200) { capped = true;failure = capFailure;agent.abort(); }
-            if (text.trim()) emit({ ...base(), type: "item.completed", itemType: "assistant_text", text: safe(text) });
+            if (text.trim()) emit({ ...base(), type: "item.completed", itemType: "assistant_text", itemId, replyRole, text });
             usage.input += message.usage.input + message.usage.cacheRead + message.usage.cacheWrite;
             usage.output += message.usage.output;usage.cachedInput += message.usage.cacheRead;
             compaction.recordUsage("main", { model: model.id, input: message.usage.input + message.usage.cacheRead + message.usage.cacheWrite, output: message.usage.output, cachedInput: message.usage.cacheRead });
@@ -785,16 +859,19 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
             if (event.toolName === "run_cli" && codexApp(shownArgs?.application)) receipts.set(event.toolCallId, { status: "unsent", reason: "invalidArgs" });
             emit({ ...base(), type: "item.started", itemType: "tool", itemId: event.toolCallId, title: event.toolName, input: safe(JSON.stringify(shownArgs)) });
           } else if (event.type === "tool_execution_end") {
-            lastToolFailed = event.isError;
+            if (!deferred.delete(event.toolCallId)) lastToolFailed = event.isError;
             const result = event.result as { content?: Array<{ type: string; text?: string }> };
             const output = safe(result.content?.flatMap((part) => part.type === "text" && part.text ? [part.text] : []).join("\n") ?? "");
             const called = started.get(event.toolCallId);
             if (called) performed.push({ role: "assistant", tool_calls: [{ function: called }] }, { role: "tool", content: JSON.stringify({ ok: !event.isError, text: output }) });
             const applicationReceipt = event.isError && receipts.get(event.toolCallId);
             receipts.delete(event.toolCallId);
-            emit({ ...base(), type: "item.completed", itemType: "tool", itemId: event.toolCallId, ok: !event.isError, output, ...(applicationReceipt && { applicationReceipt }) });
+            const browserCall = browserCalls.get(event.toolCallId);
+            browserCalls.delete(event.toolCallId);
+            emit({ ...base(), type: "item.completed", itemType: "tool", itemId: event.toolCallId, ok: !event.isError, output, ...(applicationReceipt && { applicationReceipt }), ...browserCall });
             for (const image of extractMcpImages(result.content)) {
-              emit({ ...base(), type: "item.completed", itemType: "assistant_image", data: image.data, fromTool: true });
+              emit({ ...base(), type: "item.completed", itemType: "assistant_image", data: image.data, fromTool: true,
+                ...(browserCall && { itemId: event.toolCallId, browserScreenshot: true, browserScreenshotRequested: browserCall.browserScreenshotRequested, browserEmpty: browserCall.browserEmpty }) });
             }
           }
         });
@@ -838,6 +915,7 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
       } catch (error) { failure = safe(error instanceof Error ? error.message : String(error)); }
       finally {
         if (capped) failure = capFailure;
+        if (abort.signal.aborted || failure) browser.clear();
         approval.close();
         try { await tools?.close(); } catch { failure = "Tool processes could not be stopped; check their state before retrying."; }
         const failedAtProvider = Boolean(providerFailure && providerFailure === failure);

@@ -10,6 +10,21 @@ import {
 const key = (entry: { text: string }) => entry.text;
 const entries = (...texts: string[]) => texts.map((text) => ({ text }));
 
+it("checks document identity before collapsing paths and discards query values", () => {
+  const page = "https://example.com/status/12345?id=private";
+  const sample = (resourceType: string, url: string) => reduceRequest({ resourceType, url, status: 403 }, "example.com", 0, page)!;
+  const doc = sample("Document", page);
+  const resource = sample("Fetch", page);
+  const other = sample("Document", page.replace("12345", "98765"));
+  expect(doc.path).toBe(other.path);
+  expect([doc.pageDocument, resource.pageDocument, other.pageDocument]).toEqual([true, undefined, undefined]);
+  const line = healthLine({ requests: [doc, resource, other], errors: [], console: [] }, [], "after", 0);
+  expect(line?.match(/page document/g)).toHaveLength(1);
+  expect(line).not.toMatch(/private|12345|98765/);
+  const many = healthLine({ requests: [resource, other, resource, doc], errors: [], console: [] }, [], "after", 0);
+  expect(many).toContain("403 (page document)");
+});
+
 describe("which list entries are new", () => {
   it("takes the first read as where the lists stand, then reports what was appended", () => {
     let cursor = { ready: false, count: 0, tail: [] as string[] };

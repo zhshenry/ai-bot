@@ -1,10 +1,12 @@
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { createServer as httpServer } from "node:http";
 import { connect, createServer, isIP, type AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { agentBrowserDevToolsPorts, agentBrowserStreamPorts } from "../../browser-engine.ts";
+import * as desktopProxy from "./desktop-proxy.ts";
 import { BrowserEgress, OwnListeners, staticOwnPorts, UNSHARED_NOTICE } from "./registry.ts";
 import type { ListenerOwnership } from "./ownership.ts";
 
@@ -154,6 +156,114 @@ describe("one gate per browser session", () => {
     socket.on("data", (chunk: Buffer) => { received = Buffer.concat([received, chunk]); if (received.length >= 12) { socket.destroy(); resolve(received[3]!); } });
     socket.on("close", () => resolve(received[3] ?? -1));
   }));
+
+  it("uses only checked public addresses via a Windows desktop loopback HTTP proxy when DNS also returns Teredo", async () => {
+    const seen: string[] = [];
+    const proxy = httpServer();
+    let status = 200;
+    proxy.on("connect", (request, socket) => {
+      seen.push(request.url!);
+      socket.end(`HTTP/1.1 ${status} Reply\r\n\r\n`);
+    });
+    await new Promise<void>(resolve => proxy.listen(0, "127.0.0.1", resolve));
+    const port = (proxy.address() as AddressInfo).port;
+    const url = "http://127.0.0.1:" + port;
+    const answers = ["2001:0:abcd::1", "93.184.215.14"];
+    const resolve = vi.fn(async () => answers.map(address => ({ address, family: isIP(address) })));
+    const desktop = new BrowserEgress();
+    const listeners = new OwnListeners("desktop", { env: {}, ...noScans });
+    const owns = listeners.has.bind(listeners);
+    listeners.has = candidate => candidate !== port && owns(candidate);
+    desktop.configure({ host: "desktop", config: () => undefined, resolve, listeners });
+    vi.stubGlobal("process", { ...process, platform: "win32", env: { HTTPS_PROXY: url, HTTP_PROXY: url } });
+    try {
+      const gate = await desktop.open("test");
+      expect(await socksCode(gate, "example.invalid", 443)).toBe(0);
+      answers.reverse();
+      expect(await socksCode(gate, "another.invalid", 80)).toBe(0);
+      expect(desktop.takeNotice("test")).toBeNull();
+      status = 407;
+      expect(await socksCode(gate, "example.invalid", 443)).toBe(4);
+      expect(desktop.takeNotice("test")).toContain("407");
+      status = 403;
+      expect(await socksCode(gate, "example.invalid", 443)).toBe(4);
+      expect(desktop.takeNotice("test")).toBe("Browser proxy lookup or tunnel failed.");
+      expect(seen).toEqual(["93.184.215.14:443", "93.184.215.14:80", "93.184.215.14:443", "93.184.215.14:443"]);
+      expect(resolve).toHaveBeenCalledTimes(4);
+    } finally {
+      vi.unstubAllGlobals();
+      await desktop.close();
+      await new Promise<void>(resolve => proxy.close(() => resolve()));
+    }
+  });
+
+  const mixed = ["2001::1", "93.184.215.14"];
+  it("keeps a loopback HTTPS proxy binding when its certificate fails", async () => {
+    const desktop = new BrowserEgress();
+    desktop.configure({ host: "desktop", config: () => undefined, listeners: new OwnListeners("desktop", noScans),
+      resolve: async () => mixed.map(address => ({ address, family: isIP(address) })) });
+    const tunnel = vi.spyOn(desktopProxy, "connectHttpProxy").mockRejectedValue({ code: "CERT_HAS_EXPIRED" });
+    vi.stubGlobal("process", { ...process, platform: "win32", env: { HTTPS_PROXY: "https://[::1]:3128" } });
+    try {
+      expect(await socksCode(await desktop.open("test"), "example.invalid", 443)).toBe(4);
+      expect(tunnel).toHaveBeenCalledExactlyOnceWith({ host: "::1", port: 3128, protocol: "https:" }, { host: "93.184.215.14", port: 443 });
+      expect(desktop.takeNotice("test")).toContain("TLS");
+    } finally {
+      tunnel.mockRestore();
+      vi.unstubAllGlobals();
+      await desktop.close();
+    }
+  });
+
+  it.each([
+    { label: "Teredo alone", answers: ["2001::1"] },
+    { label: "no public IPv4", answers: ["2001::1", "2606:2800:220:1::1"] },
+    ...["127.0.0.1", "::1", "10.0.0.7", "169.254.169.254", "fe80::1", "198.18.0.7", "::", "0.0.0.0", "64:ff9b:1::1"]
+      .map(address => ({ label: address, answers: [...mixed, address] })),
+  ])("refuses DNS containing $label before checking any proxy", async ({ answers }) => {
+    const lookup = vi.spyOn(desktopProxy, "browserProxy").mockResolvedValue(null);
+    const desktop = new BrowserEgress();
+    desktop.configure({ host: "desktop", config: () => undefined, listeners: new OwnListeners("desktop", noScans),
+      resolve: async () => answers.map(address => ({ address, family: isIP(address) })) });
+    vi.stubGlobal("process", { ...process, platform: "win32" });
+    try {
+      expect(await socksCode(await desktop.open("test"), "example.invalid", 443)).toBe(2);
+      expect(lookup).not.toHaveBeenCalled();
+    } finally {
+      lookup.mockRestore();
+      vi.unstubAllGlobals();
+      await desktop.close();
+    }
+  });
+
+  it.each([
+    { label: "server", host: "server" },
+    { label: "cloud", host: "cloud" },
+    { label: "other desktop platforms", platform: "darwin" },
+    { label: "explicit SOCKS5", config: { proxy: "socks5://127.0.0.1:12345" } },
+    { label: "NO_PROXY", bypass: "example.invalid" },
+    { label: "remote proxy", proxy: "https://proxy.invalid" },
+    { label: "translated proxy address", proxy: "http://[64:ff9b::7f00:1]:12345" },
+    { label: "own listener", proxy: "http://127.0.0.1:8799" },
+    { label: "non-web port", port: 8888 },
+  ] as const)("keeps the mixed-address refusal for $label", async (item) => {
+    const desktop = new BrowserEgress();
+    const host = item.host ?? "desktop";
+    desktop.configure({ host, config: () => item.config, listeners: new OwnListeners(host, noScans),
+      resolve: async () => mixed.map(address => ({ address, family: isIP(address) })) });
+    const tunnel = vi.spyOn(desktopProxy, "connectHttpProxy").mockRejectedValue(Error("Unexpected HTTP CONNECT"));
+    vi.stubGlobal("process", { ...process, platform: item.platform ?? "win32",
+      env: { HTTPS_PROXY: item.proxy ?? "http://127.0.0.1:12345", NO_PROXY: item.bypass ?? "" } });
+    try {
+      expect(await socksCode(await desktop.open("test"), "example.invalid", item.port ?? 443)).toBe(2);
+      expect(desktop.takeNotice("test")).toContain("a reserved address");
+      expect(tunnel).not.toHaveBeenCalled();
+    } finally {
+      tunnel.mockRestore();
+      vi.unstubAllGlobals();
+      await desktop.close();
+    }
+  });
 
   it("on MausBot Cloud sends only the sites that turn away data centres through the person's computer, and every other site its own way", async () => {
     const asked: string[] = [];

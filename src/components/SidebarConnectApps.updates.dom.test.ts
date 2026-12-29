@@ -193,48 +193,53 @@ describe("SidebarConnectApps REL027 blue ring & quick-preview popover", () => {
     expect(getPendingPluginsIntent()).toMatchObject({ filter: "updates", openBatchUpgrade: true });
   });
 
-  it("suppresses an enterprise-only outage on public networks, including after a VPN change", async () => {
-    const state = vi.fn().mockResolvedValue({ kind: "public" });
+  it.each([
+    { scenario: "up to date", snapshot: {} },
+    { scenario: "checking", snapshot: { checking: true } },
+    { scenario: "offline", snapshot: { offline: true } },
+    { scenario: "public outage", snapshot: { offline: true, offlineSource: "public" as const } },
+    { scenario: "enterprise outage", snapshot: { offline: true, offlineSource: "enterprise" as const } },
+  ])("keeps hover and focus quiet with no updates ($scenario) and still opens all apps", async ({ snapshot }) => {
+    const state = vi.fn().mockResolvedValue({ kind: "intranet" });
     vi.stubGlobal("ogb", { networkEnvironment: { state } });
-    setConnectorUpdatesSnapshotForTest({ supported: true, offline: true, offlineSource: "enterprise" });
+    setConnectorUpdatesSnapshotForTest({ supported: true, count: 0, items: [], ...snapshot });
     await renderButton();
-    expect(state).not.toHaveBeenCalled();
-    await act(async () => { firePointer(trigger(), "pointerover"); await vi.advanceTimersByTimeAsync(180); });
-    expect(popover()).toBeNull();
-    expect(trigger().getAttribute("aria-expanded")).toBe("false");
-    state.mockResolvedValue({ kind: "intranet" });
-    await act(async () => { window.dispatchEvent(new Event("online")); });
-    expect(popover()?.getAttribute("data-connector-update-popover")).toBe("offline");
-    expect(popover()?.textContent).toContain("暂时无法检查企业连接器更新");
-    state.mockResolvedValue({ kind: "public" });
-    await act(async () => { window.dispatchEvent(new Event("focus")); });
-    expect(popover()).toBeNull();
-    await act(async () => { trigger().click(); });
-    expect(fixture.dispatch).toHaveBeenCalledWith({ type: "togglePlugins", open: true });
-  });
-
-  it("avoids a false all-current message on focus without a network bridge and keeps real failures visible", async () => {
-    setConnectorUpdatesSnapshotForTest({ supported: true, offline: true, offlineSource: "enterprise" });
-    await renderButton({ circle: true, rail: true });
-    await act(async () => { trigger().focus(); });
-    expect(popover()).toBeNull();
-    await act(async () => { setConnectorUpdatesSnapshotForTest({ supported: true, offline: true, offlineSource: "public" }); });
-    expect(popover()?.textContent).toContain("暂时无法检查公网连接器更新");
-    expect(popover()?.getAttribute("data-connector-update-popover")).toBe("offline");
-    await act(async () => { setConnectorUpdatesSnapshotForTest({ supported: true, count: 1, items: sampleItems(1) }); });
-    expect(popover()?.getAttribute("data-connector-update-popover")).toBe("updates");
-  });
-
-  it("keeps button calm when offline with no red badge and offers manual retry in popover", async () => {
-    setConnectorUpdatesSnapshotForTest({ supported: true, count: 0, items: [], offline: true });
-    await renderButton({ circle: true });
     expect(trigger().getAttribute("data-apps-update-state")).toBe("idle");
     expect(trigger().querySelector("[data-apps-update-badge]")).toBeNull();
+    await act(async () => { firePointer(trigger(), "pointerover"); await vi.advanceTimersByTimeAsync(300); });
+    expect(popover()).toBeNull();
+    expect(trigger().hasAttribute("title")).toBe(false);
+    await act(async () => { trigger().focus(); window.dispatchEvent(new Event("online")); });
+    expect(popover()).toBeNull();
+    expect(trigger().hasAttribute("aria-expanded")).toBe(false);
+    expect(trigger().hasAttribute("aria-controls")).toBe(false);
+    expect(state).not.toHaveBeenCalled();
+    await act(async () => { trigger().click(); });
+    expect(fixture.dispatch).toHaveBeenCalledWith({ type: "togglePlugins", open: true });
+    expect(getPendingPluginsIntent()).toBeNull();
+  });
 
-    await act(async () => { firePointer(trigger(), "pointerover", "mouse"); await vi.advanceTimersByTimeAsync(180); });
-    expect(popover()?.getAttribute("data-connector-update-popover")).toBe("offline");
+  it("dismisses the rail preview when the last update clears and waits for another hover", async () => {
+    const available = { supported: true, count: 1, items: sampleItems(1) };
+    setConnectorUpdatesSnapshotForTest(available);
+    await renderButton({ circle: true, rail: true });
+    await act(async () => { trigger().focus(); });
+    expect(popover()?.getAttribute("data-connector-update-popover")).toBe("updates");
+    await act(async () => { setConnectorUpdatesSnapshotForTest({ supported: true, count: 0, items: [] }); });
+    expect(popover()).toBeNull();
+    expect(trigger().hasAttribute("aria-controls")).toBe(false);
+    await act(async () => { setConnectorUpdatesSnapshotForTest(available); });
+    expect(popover()).toBeNull();
+    await act(async () => { firePointer(trigger(), "pointerover"); await vi.advanceTimersByTimeAsync(180); });
+    expect(popover()?.getAttribute("data-popover-placement")).toBe("right");
+  });
 
-    await act(async () => { popover()!.querySelector<HTMLButtonElement>('[data-connector-update-action="retry"]')!.click(); });
+  it("still offers refresh for known updates when another source is offline", async () => {
+    setConnectorUpdatesSnapshotForTest({ supported: true, offline: true, count: 1, items: sampleItems(1) });
+    await renderButton();
+    await act(async () => { firePointer(trigger(), "pointerover"); await vi.advanceTimersByTimeAsync(180); });
+    expect(popover()?.getAttribute("data-connector-update-popover")).toBe("updates");
+    await act(async () => { popover()!.querySelector<HTMLButtonElement>('[data-connector-update-action="refresh"]')!.click(); });
     expect(vi.mocked(api)).toHaveBeenCalled();
   });
 

@@ -1,5 +1,5 @@
 // OfficeAce 1.11.0 proxies /api on its desktop origin. Keep the native login entirely in that window.
-async function officeAceRenderer(input: { operation: string; args: Record<string, any>; officeOrigin: string; version: string; account?: string }) {
+async function officeAceRenderer(input: { operation: string; args: Record<string, any>; officeOrigin: string; version: string; account?: string }, listTitle?: (row: unknown) => string | undefined) {
   const root = globalThis as any, { args, operation } = input;
   function fail(reason = "protocol"): never { throw new Error("AIBOT_PEER_" + reason); }
   if (operation === "probe" && (root.location.href === "about:blank" || root.document?.readyState === "loading")) throw new Error("Window loading");
@@ -39,7 +39,7 @@ async function officeAceRenderer(input: { operation: string; args: Record<string
     || id(row.id) && !row.cloudRuntime && !row.cloudChatId && (!row.executionLocation || row.executionLocation === "local"));
   const summary = (row: any) => {
     if (!owned(row)) fail("account");
-    return { id: row.id, title: String(row.title ?? "").slice(0, 300), account,
+    return { id: row.id, title: listTitle?.(row) ?? String(row.title ?? "").slice(0, 300), account,
       project: cloud(row) ? "cloud" : String(row.projectPath ?? "default"), ...(cloud(row) ? { cloud: true,
         agentId: typeof row.cloudAgentId === "string" && row.cloudAgentId.length <= 160 ? row.cloudAgentId : undefined,
         cloudState: row.cloudStatus == null || ["running", "executing", "wait_user", "end"].includes(row.cloudStatus) ? row.cloudStatus : "unknown",

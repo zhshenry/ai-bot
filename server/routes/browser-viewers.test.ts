@@ -77,7 +77,8 @@ afterEach(async () => {
   for (const folder of folders.splice(0)) await removeTempDir(folder);
 });
 
-async function serve({ attach, current = () => true, download, audience = () => "team", action = async () => ({ ok: true }), inputLog, desktopView = true, hold = () => null, authorize = async () => null, personal }: {
+async function serve({ attach, current = () => true, download, audience = () => "team", action = async () => ({ ok: true }), inputLog, desktopView = true, hold = () => null, authorize = async () => null, personal, browser }: {
+  browser?: BrowserViewerRouteDeps["browser"];
   personal?: BrowserViewerRouteDeps["personal"];
   desktopView?: boolean;
   attach?: (options: ViewerOptions, push: (output: ViewerOutput) => void) => Promise<Viewer>;
@@ -140,10 +141,10 @@ async function serve({ attach, current = () => true, download, audience = () => 
       hold: (_browser, tab, held) => hold(tab, held),
     },
     audience: (_auth, threadId) => audience(threadId),
-    browser: async (botId, opened) => {
+    browser: browser ?? (async (botId, opened) => {
       fixture.opened.push(opened);
       return botId === "pepper" ? { botId, session: "bot-pepper", spec: { command: "aibot-cdp", args: ["bot:pepper"], env: {} } } : { status: 404, error: "no such bot" };
-    },
+    }),
     authorize,
     current: (_botId, _session, _auth, checked) => { fixture.checked.push(checked); return current(); },
     restartRefusal: () => null,
@@ -455,6 +456,20 @@ describe("the v1 live view", () => {
     expect((await act(fixture, { type: "dialog", accept: true, viewerId: "v1" })).status).toBe(200);
     expect((await act(fixture, { type: "input_batch", events: [], viewerId: "v1" })).status).toBe(200);
     expect(lines).toEqual(["browser input: person dialog dropped reason=not_handled engine=chrome transport=v1 session=bot-pepper"]);
+  });
+
+  it("reports a blocked profile through the live error event without opening a viewer or retrying", async () => {
+    const browser = async () => ({ status: 409, error: "ambiguous", errorKey: "serverError.browser.profileConflict" });
+    const fixture = await serve({ browser });
+    const response = await fetch(`http://${fixture.origin}/api/bots/pepper/browser/live`);
+    expect(response.headers.get("content-type")).toContain("text/event-stream");
+    const event = await response.text();
+    expect(event).toContain("event: error");
+    expect(JSON.parse(event.split("data: ")[1]!)).toMatchObject({ message: "ambiguous", errorKey: "serverError.browser.profileConflict", retryable: false });
+    expect(fixture.resumes).toEqual([]);
+    expect((await act(fixture, { type: "restart" })).status).toBe(409);
+    const denied = await serve({ browser, authorize: async () => ({ status: 403, error: "denied" }) });
+    expect((await fetch(`http://${denied.origin}/api/bots/pepper/browser/live`)).status).toBe(403);
   });
 
   it("passes on the view a reconnecting panel had, and the person watching, whose hold every view of theirs shares", async () => {

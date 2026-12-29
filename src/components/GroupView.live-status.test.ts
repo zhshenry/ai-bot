@@ -6,11 +6,11 @@ import type { Bot, Group, Message } from "@/state/store";
 const fixture = vi.hoisted(() => {
   vi.stubGlobal("window", {});
   vi.stubGlobal("localStorage", { getItem: () => null, setItem: () => {} });
-  return { bots: [] as Bot[] };
+  return { bots: [] as Bot[], features: { showToolCalls: false } };
 });
 vi.mock("@/state/store", async (importOriginal) => {
   const original = await importOriginal<typeof import("@/state/store")>();
-  return { ...original, useStore: () => ({ state: { ...original.initialState, bots: fixture.bots }, dispatch: vi.fn() }) };
+  return { ...original, useStore: () => ({ state: { ...original.initialState, bots: fixture.bots, config: { features: fixture.features } }, dispatch: vi.fn() }) };
 });
 vi.mock("./DesktopCapabilities", async (importOriginal) => ({
   ...await importOriginal<typeof import("./DesktopCapabilities")>(),
@@ -41,7 +41,10 @@ describe("a room's speaker through a long turn", () => {
   it("keeps the mascot and its status line after the speaker's words until the turn ends", () => {
     expect(draw([ask, said]), "Ada spoke mid-turn: her mascot stays").toContain("turn-presence");
     engine("turn.progress");
+    expect(draw([ask, said])).not.toMatch(/index\.html|3 KB/);
+    fixture.features.showToolCalls = true;
     const writing = draw([ask, said]);
+    fixture.features.showToolCalls = false;
     expect(writing).toContain("Writing index.html");
     expect(writing).toContain("3 KB");
     engine("turn.completed");

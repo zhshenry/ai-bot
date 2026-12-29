@@ -54,8 +54,7 @@ it("publishes 24 products and keeps the 27 and 30 package client catalogs closed
     for (const item of catalog.entries) {
       const bytes = readFileSync(join(output, packagePath(item)));
       if (item.manifest.runtime === "local-app") {
-        const codex = item.manifest.id === "codex" || item.manifest.id === "codex-desktop";
-        expect(item.manifest).toMatchObject({ version: codex ? "1.2.0" : "1.1.0", minHost: "0.4.0", api: 1 });
+        expect(item.manifest).toMatchObject({ version: "1.2.0", minHost: "0.4.0", api: 1 });
         expect(() => verifyPackage(bytes, item, source)).toThrow("Incompatible connector");
         verifyPackage(bytes, item, { ...source, hostVersion: "0.4.0-rc.1" });
       } else verifyPackage(bytes, item, source);

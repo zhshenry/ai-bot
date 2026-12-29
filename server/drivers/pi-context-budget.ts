@@ -90,7 +90,9 @@ export async function preparePiContext(context: AgentContext, options: {
     return context;
   }
   const history: SummaryEntry[] = folded.map((message) => ({
-    id: `pi-history-${createHash("sha256").update(JSON.stringify(message)).digest("hex").slice(0, 16)}`, role: message.role === "user" ? "user" : "assistant", text: JSON.stringify(message),
+    id: `pi-history-${createHash("sha256").update(JSON.stringify(message)).digest("hex").slice(0, 16)}`, role: message.role === "user" ? "user" : "assistant",
+    text: JSON.stringify(message.role === "assistant" ? { role: message.role, stopReason: message.stopReason,
+      content: message.content.filter(p => p.type !== "thinking").map(p => p.type === "text" ? { type: p.type, text: p.text } : p) } : message),
     ...(message.role === "user" && typeof message.content === "string" && message.content.startsWith(SUMMARY_HEADER) ? { origin: "summary" as const } : {}),
     ...(message.role === "toolResult" ? { tool: { name: String(message.toolName), ok: !message.isError, itemId: String(message.toolCallId) } } : {}),
   }));

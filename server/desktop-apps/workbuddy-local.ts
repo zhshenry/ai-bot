@@ -96,8 +96,8 @@ export function createWorkBuddyLocal(deps: {
   const permitted = (bot: Bot | null | undefined, name: string) => localConnectorAllows("workbuddy-desktop", "session") && !!bot && (!bot.mcpServers || bot.mcpServers.includes(WORKBUDDY_LOCAL_SERVER)) && canUseMcpServer(bot.toolScope, WORKBUDDY_LOCAL_SERVER) && allowsTool(bot.toolScope, { kind: "mcp", server: WORKBUDDY_LOCAL_SERVER, name });
   const allowed = (bot: Bot | null | undefined, name: string) => !!bot && !!deps.server() && mcpServerServes(deps.server() as { bot?: string }, bot.id) && permitted(bot, name);
   const list = (saved: ReturnType<typeof verify>, offset: number, limit: number) => {
-    const rows = workBuddyHistoryList(saved.source, saved.account);
-    return { sessions: rows.slice(offset, offset + limit).map(row => ({ sessionId: row.id, projectPath: row.cwd, title: (row.custom_title || row.title || row.id).slice(0, 300), model: row.model, status: row.status, updatedAt: row.updated_at })), nextOffset: offset + limit < rows.length ? offset + limit : null, total: rows.length, untrusted: true };
+    const rows = workBuddyHistoryList(saved.source, saved.account, true);
+    return { sessions: rows.slice(offset, offset + limit).map(row => ({ sessionId: row.id, projectPath: row.cwd, title: (row.displayTitle || row.custom_title || row.title || row.id).slice(0, 300), model: row.model, status: row.status, updatedAt: row.updated_at })), nextOffset: offset + limit < rows.length ? offset + limit : null, total: rows.length, untrusted: true };
   };
   const historyRequest = (botId: string, language = "zh") => {
     const current = localConnectorGuard("workbuddy-desktop", "session");
@@ -155,7 +155,7 @@ export function createWorkBuddyLocal(deps: {
         if (verify().revision !== saved.revision) throw new WorkBuddyHistoryError("changed");
       } };
     },
-    history: () => { const saved = verify(); return workBuddyHistoryList(saved.source, saved.account); },
+    history: (display = false) => { const saved = verify(); return workBuddyHistoryList(saved.source, saved.account, display); },
     close: () => { closed = true; control.close(); },
     mount<T extends Record<string, unknown>>(servers: T, bot: Bot, turn: Turn): T {
       const descriptor = servers[WORKBUDDY_LOCAL_SERVER] as StdioMcpSpec | undefined;

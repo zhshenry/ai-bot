@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "@/state/api";
 import type { InstanceInfo } from "@/state/store";
 import type { WorkBuddyStatus } from "../../shared/workbuddy";
@@ -123,7 +123,7 @@ export function useLocalAiQuotaOverview(
 ): {
   items: LocalAiQuickGlanceItem[];
   alerts: ReadonlyMap<string, Exclude<LocalAiAlertSeverity, "none">>;
-  summaryFor(productId: string): LocalAiAppSummary | null;
+  summaryFor(productId: string, targetId: string): LocalAiAppSummary | null;
   loading: boolean;
   refresh(): Promise<void>;
 } {
@@ -132,19 +132,23 @@ export function useLocalAiQuotaOverview(
   const deepseek=products.find(p=>p.connected && p.productId==="deepseek" && ["deepseek","deepseek-desktop"].includes(p.targetId));
   const balanceId=deepseek?.targetId;
   const scope=deepseek?.instance?.nativeConfig?.modelScope;
-  const fetchBalance=useCallback(async(refresh=false,signal?:AbortSignal)=>{
+  const balanceRequest = useRef<AbortController | null>(null);
+  const fetchBalance=useCallback(async(refresh=false)=>{
+    balanceRequest.current?.abort();
     if(!balanceId) return;
+    const controller = new AbortController();
+    balanceRequest.current = controller;
+    const { signal } = controller;
     try {
       const summary=await api<LocalAiBalanceSummary>("/api/deepseek-usage?application="+balanceId+(refresh?"&refresh=1":""),
         {signal,background:!refresh,timeoutMs:17000});
-      if(!signal?.aborted && summary?.kind==="balance" && Array.isArray(summary.balances)) setBalance({id:balanceId,summary});
-    } catch { if(!signal?.aborted) setBalance(undefined); }
+      if(!signal.aborted && summary?.kind==="balance" && Array.isArray(summary.balances)) setBalance({id:balanceId,summary});
+    } catch { if(!signal.aborted) setBalance(undefined); }
   },[balanceId]);
   useEffect(()=>{
-    const controller=new AbortController();
     setBalance(undefined);
-    void fetchBalance(false,controller.signal);
-    return ()=>controller.abort();
+    void fetchBalance();
+    return ()=>balanceRequest.current?.abort();
   },[fetchBalance,refreshKey,scope]);
   const [loading, setLoading] = useState(false);
 
@@ -195,9 +199,7 @@ export function useLocalAiQuotaOverview(
       }
       const family = PLAN_FAMILY_BY_PRODUCT[product.productId];
       if (family) {
-        const rows = providers.filter(row => row.driver === family);
-        const match = rows.find(row => row.id === product.targetId || row.id === product.productId)
-          ?? (rows.length === 1 ? rows[0] : undefined);
+        const match = providers.find(row => row.driver === family && row.id === product.targetId);
         if (match) {
           map.set(
             product.productId,
@@ -247,7 +249,15 @@ export function useLocalAiQuotaOverview(
   return {
     items,
     alerts,
-    summaryFor: (productId: string) => byProduct.get(productId) ?? null,
+    summaryFor(productId, targetId) {
+      const family = PLAN_FAMILY_BY_PRODUCT[productId];
+      if (!family) return byProduct.get(productId) ?? null;
+      const row = report?.providers?.find(item => item.driver === family && item.id === targetId);
+      return row ? planRowToSubscriptionSummary(row, {
+        fetchedAt: report?.fetchedAt ?? null,
+        loginCommand: LOGIN_COMMAND_BY_PRODUCT[productId],
+      }) : null;
+    },
     loading,
     refresh,
   };

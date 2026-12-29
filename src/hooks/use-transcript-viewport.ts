@@ -48,6 +48,7 @@ import {
   type TranscriptFollow,
   type TranscriptFollowEvent,
 } from "@/lib/transcript-follow";
+import { historyCommitted } from "@/state/history-timing";
 import { hasLiveReply } from "@/state/live-reply";
 import { useStoreDispatch, useStoreSelector } from "@/state/store-select";
 
@@ -82,9 +83,9 @@ function openVisit(key: string, messages: readonly { id: string }[]): Transcript
  * The window for this render: shifted over older rows put in front, tailed while following, capped while reading.
  * New rows past the cap wait below a reader up the page; under one reading near the bottom, the oldest rows go instead.
  */
-function nextWindow(window: HeldWindow, messages: readonly { id: string; role?: string }[], following: boolean, readingBottom: () => boolean): TranscriptWindowBounds & { added: number } {
+function nextWindow(window: HeldWindow, messages: readonly { id: string; role?: string }[], following: boolean, readingBottom: () => boolean, quiet?: (start: number, end: number) => boolean): TranscriptWindowBounds & { added: number } {
   const added = window.first !== undefined && window.first !== messages[0]?.id ? messages.findIndex((message) => message.id === window.first) : -1;
-  const bounds = added > 0 ? windowAfterPrepend(window, added, messages.length) : { start: window.start, end: window.end };
+  const bounds = added > 0 ? windowAfterPrepend(window, added, messages.length, following ? undefined : quiet) : { start: window.start, end: window.end };
   if (following) {
     const start = bounds.end === null ? followWindowStart(messages, bounds.start) : tailWindowStart(messages.length);
     return { start, end: null, added };
@@ -103,6 +104,7 @@ export function useTranscriptViewport<T extends { id: string; role?: string }>({
   turnActive = false,
   transcriptShown = true,
   hasMore = false,
+  quiet,
   rests,
 }: {
   ownerId: string;
@@ -112,6 +114,7 @@ export function useTranscriptViewport<T extends { id: string; role?: string }>({
   turnActive?: boolean;
   transcriptShown?: boolean;
   hasMore?: boolean;
+  quiet?: (row: T) => boolean;
   /** A card work rests on until the person answers it; the newest one stays drawn when the window has left it behind. */
   rests?: (row: T) => boolean;
 }) {
@@ -177,9 +180,14 @@ export function useTranscriptViewport<T extends { id: string; role?: string }>({
   const follow = followNow.current.follow;
   const following = follow.mode === "following";
   const first = messages[0]?.id;
+  const [requested, setRequested] = useState<{ key: string; first?: string } | null>(null);
+  const sameCursor = requested?.key === transcriptKey && requested.first === first;
+  if (olderPending && !sameCursor) setRequested({ key: transcriptKey, first });
+  else if (!olderPending && requested && requested.key !== transcriptKey) setRequested(null);
+  const quietBatch = quiet && ((start: number, end: number) => messages.slice(start, end).every(quiet));
   const proposed = switched
     ? { start: current.restore?.start ?? tailStart, end: current.restore?.end ?? null, added: -1 }
-    : nextWindow(transcriptWindow, messages, following, readingBottom);
+    : nextWindow(transcriptWindow, messages, following, readingBottom, quietBatch);
   const moves = proposed.start !== transcriptWindow.start || proposed.end !== transcriptWindow.end;
   const next = !switched && moves ? { ...proposed, ...keepSelection(proposed) } : proposed;
   if (switched || next.start !== transcriptWindow.start || next.end !== transcriptWindow.end || first !== transcriptWindow.first) {
@@ -353,6 +361,7 @@ export function useTranscriptViewport<T extends { id: string; role?: string }>({
   // whichever edges gained or lost rows; a switch drops the capture.
   useLayoutEffect(() => {
     const el = scrollRef.current, list = transcriptRef.current, held = anchor.current;
+    if (import.meta.env.DEV) historyCommitted(messages[0], el, list);
     if (!held || !el) return;
     if (held.key === transcriptKey && held.from?.start === transcriptWindow.start && held.from.end === transcriptWindow.end) return;
     anchor.current = null;
@@ -397,8 +406,8 @@ export function useTranscriptViewport<T extends { id: string; role?: string }>({
   }, []);
 
   /** Draws the window `step` gives, in a transition so its rows mount between frames; false when there is nothing to draw. */
-  const stepWindow = (step: (window: TranscriptWindowBounds, total: number) => TranscriptWindowBounds) => {
-    const target = keepSelection(step(drawnBounds, messages.length), drawnBounds);
+  const stepWindow = (step: typeof windowEarlier) => {
+    const target = keepSelection(step(drawnBounds, messages.length, quietBatch), drawnBounds);
     if (target.start === drawnBounds.start && target.end === drawnBounds.end) return false;
     holdRow(windowRef.current);
     startTransition(() => setTranscriptWindow((w) => w.key === transcriptKey ? { ...w, ...target } : w));
@@ -441,13 +450,14 @@ export function useTranscriptViewport<T extends { id: string; role?: string }>({
       holdRowForPrepend();
       dispatch({ type: "loadOlderMessages", threadId });
     }
-  }, [hiddenCount, startIndex, laterCount, endIndex, messages.length, hasMore, olderPending, threadId, dispatch, transcriptKey]);
+  }, [hiddenCount, startIndex, laterCount, endIndex, messages, quiet, hasMore, olderPending, threadId, dispatch, transcriptKey]);
   const triggerAutoLater = () => {
     if (expandingRef.current || drawFromRef.current || laterCount === 0) return;
     expandingRef.current = stepWindow(windowLater);
   };
 
   useEffect(() => {
+    if (hiddenCount === 0 && (sameCursor || !hasMore)) return;
     const sentinel = topSentinelRef.current;
     const root = scrollRef.current;
     if (!sentinel || !root || typeof IntersectionObserver === "undefined") return;
@@ -462,7 +472,7 @@ export function useTranscriptViewport<T extends { id: string; role?: string }>({
     );
     observer.observe(sentinel);
     return () => observer.disconnect();
-  }, [triggerAutoEarlier]);
+  }, [triggerAutoEarlier, hiddenCount, sameCursor, hasMore]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -569,6 +579,7 @@ export function useTranscriptViewport<T extends { id: string; role?: string }>({
     laterCount,
     olderPending,
     hasEarlier: hiddenCount > 0 || Boolean(hasMore),
+    reserveHistorySpace: hiddenCount > 0 || Boolean(hasMore) || requested?.key === transcriptKey,
     showEarlier,
     showLater,
     loadOlder,

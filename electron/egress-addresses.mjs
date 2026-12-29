@@ -17,11 +17,13 @@ function subnets(entries) {
 }
 
 const LOOPBACK = subnets([["127.0.0.0", 8], ["::1", 128]]);
+const TEREDO_PREFIX = ["2001::", 32];
+const TEREDO = subnets([TEREDO_PREFIX]);
 // ::/96 (IPv4-compatible, which also holds the unspecified address), local-use NAT64 and Teredo carry an
 // IPv4 address a translator may route to without checking it.
 const RESERVED = subnets([
   ["0.0.0.0", 8], ["198.18.0.0", 15], ["224.0.0.0", 3],
-  ["::", 96], ["64:ff9b:1::", 48], ["2001::", 32], ["ff00::", 8],
+  ["::", 96], ["64:ff9b:1::", 48], TEREDO_PREFIX, ["ff00::", 8],
 ]);
 const LINK_LOCAL = subnets([["169.254.0.0", 16], ["fe80::", 10]]);
 // fc00::/7 holds Fly's private 6PN network (fdaa::/16), which links a Cloud home to other customers' machines.
@@ -101,3 +103,6 @@ export function listed(list, raw) {
   const address = raw.split("%", 1)[0];
   return isIP(address) !== 0 && list.check(address, family(address));
 }
+
+export const isLoopback = raw => listed(LOOPBACK, raw);
+export const isTeredo = raw => listed(TEREDO, raw);

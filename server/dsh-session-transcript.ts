@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readFileSync,readdirSync,statSync } from "node:fs";
 import { isAbsolute,join } from "node:path";
 import { zstdDecompressSync } from "node:zlib";
+import { mappedSessionTitle } from "./native-session-title.ts";
 
 const maxGeneration = 4;
 const fileLimit=32*1024*1024;
@@ -79,7 +80,7 @@ function messageText(content:unknown) {
     content.filter(part=>part?.type==="text" && typeof part.text==="string").map(part=>part.text).join("\n") : "";
 }
 
-export async function readDshLog(directory:string,id:string,budget={bytes:0}) {
+export async function readDshLog(directory:string,id:string,budget={bytes:0},titleFields?:readonly string[]) {
   const candidate=selectedFile(directory);
   if(!candidate) return;
   const before=statSync(candidate.file);
@@ -94,8 +95,10 @@ export async function readDshLog(directory:string,id:string,budget={bytes:0}) {
   const messages:Array<{id:string;role:string;text:string}>=[];
   for(const [index,event] of events.entries()){
     const data=event.data ?? event;
-    if(event.type==="session/title" && typeof data.title==="string"){
-      if(data.fallback || data.source==="fallback") fallback=data.title; else title=data.title;
+    if(event.type==="session/title"){
+      const value=mappedSessionTitle(data,titleFields) ?? data.title;
+      if(typeof value!=="string") continue;
+      if(data.fallback || data.source==="fallback") fallback=value; else title=value;
       continue;
     }
     if(event.type==="model/selection" && typeof data.provider==="string" && typeof data.model==="string" && data.provider && data.model) model=data.provider+"/"+data.model;

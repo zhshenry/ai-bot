@@ -75,6 +75,25 @@ suite("the bots' browser service on real Chrome", () => {
     expect(await call("agent_browser_click",{selector:"#commit"})).toMatchObject({isError:true,structuredContent:{code:"checkpoint_required"}});
   }, hostTimeout(90_000));
 
+  it("binds HTTP failures to the fresh main document and keeps non-empty login pages", async () => {
+    const target = bot("temp");
+    const empty = fx.route("/empty-doc", () => ({ status: 403, body: "" }));
+    const login = fx.route("/login-doc", () => ({ status: 403, body: "<form><input type=password><button>Sign in</button></form>" }));
+    const framed = fx.route("/same-doc", req => req.headers["sec-fetch-dest"] === "iframe"
+      ? { status: 403, body: "" } : { body: '<p>Article</p><iframe src="/same-doc"></iframe>' });
+    const open = (url: string) => real.call(target, "agent_browser_open", { url });
+    const checkEmpty = (answer: Awaited<ReturnType<typeof open>>) => {
+      expect(answer, real.text(answer)).toHaveProperty("_meta.browserDocument", answer.isError ? { status: 403 } : { status: 403, empty: true });
+    };
+    checkEmpty(await open(empty));
+    expect(await open(login)).toHaveProperty("_meta.browserDocument", { status: 403 });
+    expect(await real.call(target, "agent_browser_navigate", { action: "reload" })).toHaveProperty("_meta.browserDocument", { status: 403 });
+    expect(await real.call(target, "agent_browser_snapshot")).not.toHaveProperty("_meta.browserDocument");
+    expect(await open(framed)).not.toHaveProperty("_meta.browserDocument");
+    expect(await real.call(target, "agent_browser_read", { url: login })).toHaveProperty("_meta.browserDocument", { status: 403 });
+    checkEmpty(await real.call(target, "agent_browser_tabs", { action: "new", url: empty }));
+  }, hostTimeout(90_000));
+
   it("observes a form-to-account transition without collecting form values", async () => {
     const target = bot();
     const url = page("/login-check", `<input type="password" value="fake"><button onclick="document.body.innerHTML=\x27<button>退出登录</button>\x27">Continue</button>`);

@@ -23,8 +23,8 @@ export interface GateUpstream { open(target: GateTarget): Promise<LinkOpened> }
 export interface GateOptions {
   /** Why a destination is refused by its name alone, or null; a name refused here is never looked up. */
   refuseName?(target: GateTarget): string | null;
-  /** Why the connection is refused, or null to connect to exactly these addresses. */
-  decide(target: GateTarget, addresses: readonly ResolvedAddress[]): Promise<string | null>;
+  /** A refusal, null for all checked addresses, or a checked subset bound to one proxy with no direct fallback. */
+  decide(target: GateTarget, addresses: readonly ResolvedAddress[]): Promise<string | null | { proxy: BrowserProxy; addresses: readonly ResolvedAddress[] }>;
   onRefusal?(target: GateTarget, reason: string): void;
   resolve?(host: string): Promise<ResolvedAddress[]>;
   /** Decided per connection, after the name check, for a public destination only; one that ends before it answers
@@ -301,22 +301,23 @@ export function openGate(options: GateOptions): Promise<EgressGate> {
           }
           if (client.destroyed) return;
         }
-        const addresses = named === null ? await resolve(target.host) : [];
-        const refusal = named ?? (addresses.length ? await options.decide(target, addresses).catch(() => "error") : null);
+        const resolved = named === null ? await resolve(target.host) : [];
+        const decision = named ?? (resolved.length ? await options.decide(target, resolved).catch(() => "error") : null);
         if (client.destroyed) return;
-        if (refusal !== null) {
+        if (typeof decision === "string") {
           client.off("data", holdEarly);
-          options.onRefusal?.(target, refusal);
+          options.onRefusal?.(target, decision);
           return refuse(client, NOT_ALLOWED);
         }
+        const addresses = decision?.addresses ?? resolved;
         if (!addresses.length) {
           options.onNetworkFailure?.("dns");
           client.off("data", holdEarly);
           return refuse(client, HOST_UNREACHABLE);
         }
         const own = options.own?.();
-        let proxy: BrowserProxy | null = null;
-        if (!staysHere(target.host, own) && addresses.some(({ address }) => addressClass(address, own) === "public")) {
+        let proxy = decision?.proxy ?? null;
+        if (!proxy && !staysHere(target.host, own) && addresses.some(({ address }) => addressClass(address, own) === "public")) {
           try { proxy = await options.upstreamProxy?.(target) ?? null; }
           catch {
             options.onNetworkFailure?.("proxy");
@@ -340,7 +341,7 @@ export function openGate(options: GateOptions): Promise<EgressGate> {
               if ((error as NodeJS.ErrnoException).code === "EACCES") return refuse(client, NOT_ALLOWED);
             }
           }
-          if (!tunnel) {
+          if (!tunnel && !decision) {
             const directAddresses = addresses.filter(({ address }) => addressClass(address, own) !== "public");
             if (directAddresses.length) {
               try {

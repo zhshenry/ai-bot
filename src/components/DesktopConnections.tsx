@@ -1,4 +1,6 @@
-import { useState, type ButtonHTMLAttributes, type MouseEvent, type ReactNode } from "react";
+import { useContext, useState, type ButtonHTMLAttributes, type MouseEvent, type ReactNode } from "react";
+import { LocalLayout } from "./LocalConnectionDetail";
+import { ServiceSettings } from "./ServiceConnectionDetail";
 import { CheckinRecovery } from "./CheckinRecovery";
 import { Check, ChevronDown, type LucideIcon } from "lucide-react";
 import type { DesktopPeerStatus } from "../../shared/desktop-peer";
@@ -89,6 +91,18 @@ export function ConnectionBlock({ kind, id, title, icon, sub, label, tone, actio
   connector?: boolean; notice?: ReactNode; expanded?: boolean; children?: ReactNode;
 }) {
   const gate = useConnectorPackage();
+  const layout = useContext(LocalLayout);
+  const service = useContext(ServiceSettings);
+  if ((layout || service) && connector) return <div data-connection-block="" data-connection-block-kind={kind} data-connection-id={id}>
+    {service && <div className="connection-block-head">
+      <div className="min-w-0 flex-1"><strong>{title}</strong>
+        {sub && <div className="truncate text-[12px] text-ink-secondary" title={sub}>{sub}</div>}
+      </div>
+      {label && <ConnectionPill label={label} tone={tone ?? "neutral"} />}{actions}
+    </div>}
+    {notice && <div className="connection-row-notice">{notice}</div>}
+    <div className="connection-block-body">{children}</div>
+  </div>;
   const Icon = icon;
   const line = [sub, connector ? gate.stateNote : undefined].filter(Boolean).join(" · ");
   return <details open={expanded || undefined} data-connection-block data-connection-block-kind={kind} data-connection-id={id} className="group/connection">

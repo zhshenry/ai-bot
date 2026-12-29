@@ -155,7 +155,7 @@ export function createPersonFirst(deps: PersonFirstDeps) {
           return;
         case "item.completed": {
           if (event.itemType === "assistant_text") {
-            if (!event.synthetic) answered(threadId);
+            if (!event.synthetic && event.replyRole !== "progress") answered(threadId);
             return;
           }
           const watch = watches.get(threadId);

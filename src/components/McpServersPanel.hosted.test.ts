@@ -55,11 +55,11 @@ it.each(HOSTED_MCP_APPS)("keeps $label connection details in its open block and 
   servers = [listing(app, { enabled: true, auth: "signed-in", headerKeys: app.oauth ? [] : ["Authorization"] })];
   shown = id => id === app.id;
   await mount(undefined, true);
-  const row = card(app).querySelector<HTMLDetailsElement>('[data-app-detail-section="status"] details')!;
+  const row = card(app).querySelector('[data-app-detail-section="status"] [data-connection-block]')!;
   expect(row.matches("[data-connection-block]")).toBe(true);
-  expect(row.open).toBe(true);
-  expect(card(app).querySelectorAll('[data-app-detail-section="status"] details')).toHaveLength(1);
-  expect(row.querySelector("summary")?.textContent).toContain(t("apps.connected"));
+  expect(row.tagName).toBe("DIV");
+  expect(card(app).querySelectorAll('[data-app-detail-section="status"] [data-connection-block]')).toHaveLength(1);
+  expect(row.querySelector(".connection-block-head")?.textContent).toContain(t("apps.connected"));
   expect(row.textContent).toContain(app.url);
   const tips = card(app).querySelector('[data-app-detail-section="tips"]')!;
   expect(tips.querySelectorAll("li")).toHaveLength(2);
@@ -596,11 +596,11 @@ describe("the person's own MCP servers in the Connected view", () => {
   it("keeps the custom server URL inside its open block and sign-in visible", async () => {
     servers = [remote("docs", { auth: "needs-sign-in" })];
     await mount(undefined, true);
-    const row = tile("docs")!.querySelector("details")!;
+    const row = tile("docs")!.querySelector("[data-connection-block]")!;
     expect(row.matches("[data-connection-block]")).toBe(true);
-    expect(row.open).toBe(true);
+    expect(row.tagName).toBe("DIV");
     expect(row.textContent).toContain(servers[0].url);
-    expect(row.querySelector("summary")?.textContent).toContain("Needs sign-in");
+    expect(row.querySelector(".connection-block-head")?.textContent).toContain("Needs sign-in");
     expect(tile("docs")!.querySelector("[data-app-action]")?.textContent).toBe("Sign in");
   });
 
@@ -615,10 +615,15 @@ describe("the person's own MCP servers in the Connected view", () => {
     expect(tile("postiz")).toBeNull();
   });
 
-  it("lists a command-line server too", async () => {
-    servers = [{ name: "local", command: "npx", args: ["pkg"], envKeys: [], enabled: true } as unknown as Listing];
-    await mount();
-    expect(tile("local")!.textContent).toContain("npx pkg");
+  it.each([true, false])("shows the endpoint without launch arguments or URL credentials (detail %s)", async page => {
+    servers = [
+      { name: "local", command: "npx", args: ["pkg", "--token", "secret-arg"], envKeys: [], enabled: true } as unknown as Listing,
+      remote("docs", { url: "https://user:secret-password@docs.example/mcp?key=secret-key#secret-hash" }),
+    ];
+    await mount(undefined, page);
+    expect(tile("local")!.textContent).toContain("npx");
+    expect(tile("docs")!.textContent).toContain("https://docs.example/mcp");
+    expect(host.innerHTML).not.toContain("secret-");
   });
 
   it("lists one that needs a sign-in with its plain status and a way to sign in, but not as connected", async () => {

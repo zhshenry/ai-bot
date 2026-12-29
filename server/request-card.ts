@@ -35,6 +35,7 @@ export function runtimeRequestCardFields(event: RequestOpened, context: RequestC
     // A guest's turn cannot leave a session grant behind.
     allowSession: permission && event.allowSession && !event.requiresExplicitApproval && !guestDriven ? true : undefined,
     held: event.reviewReason ?? context.held,
+    boundProject: event.boundProject,
     heldCode: event.reviewReason ? undefined : context.heldCode,
     approvalScope: event.approvalScope,
   };

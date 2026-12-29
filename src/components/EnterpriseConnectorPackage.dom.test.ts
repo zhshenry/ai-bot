@@ -15,7 +15,7 @@ vi.mock("@/state/store-select", () => ({ useStoreSelector: () => [] }));
 const site = "fixture.example.invalid";
 let host: HTMLDivElement, root: Root;
 let actions: string[];
-const button = (text: string) => [...document.querySelectorAll("button")].find(el => el.textContent?.includes(text))!;
+const button = (text: string) => [...document.querySelectorAll("button")].find(el => el.textContent?.trim() === text)!;
 const click = async (target: HTMLButtonElement) => { await act(async () => { target.click(); }); };
 
 beforeEach(() => {
@@ -55,7 +55,8 @@ it.each(enterpriseConnectorIds)("waits for enterprise discovery before allowing 
   await open(id, undefined);
   const connect = button(t("connectors.action.connect"));
   expect(connect.disabled).toBe(true);
-  expect(host.querySelector(`[data-app-detail-section="status"] [data-package="${id}"]`)).toBeTruthy();
+  await click(host.querySelector<HTMLButtonElement>("[data-connector-manager]")!);
+  expect(host.querySelector(`.cd-menu [data-package="${id}"]`)).toBeTruthy();
   await click(connect);
   expect(actions).toEqual([]);
   expect(api.mock.calls.some(([path]) => path.includes("connector-packages"))).toBe(false);
@@ -78,7 +79,7 @@ it("keeps CodeHub credentials and site selection out of the package request on f
 it.each(enterpriseConnectorIds)("confirms only %s before first connection, keeping CLI installation separate", async id => {
   await open(id, true);
   expect(host.querySelector("[data-package] button")).toBeNull();
-  expect(host.querySelector("[data-connection-block] [data-package-actions] button[aria-haspopup=menu]")).toBeTruthy();
+  expect(host.querySelector("[data-app-detail-section=status] .cd-setting button[aria-haspopup=menu]")).toBeTruthy();
   expect(button(t("connectors.action.connect")).closest("[data-connection-block]")).toBeNull();
   await click(button(t("connectors.action.connect")));
   expect(actions).toEqual(["prepare"]);

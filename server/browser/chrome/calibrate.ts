@@ -13,7 +13,7 @@ import type { CdpPage } from "../cdp/page.ts";
 import type { HostKind } from "./flags.ts";
 import { browserIdentity, isChromeIdentity } from "./identity.ts";
 import { FIRST_START_MS, launchChrome } from "./launch.ts";
-import { browserRoot } from "./profile.ts";
+import { browserRoot, versionOf } from "./profile.ts";
 
 export interface CalibratedIdentity extends Identity {
   /** The binary's fingerprint when it was read. */
@@ -38,11 +38,24 @@ export async function loopbackPage(): Promise<{ url: string; close: () => void }
     response.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" });
     response.end("<!doctype html><title>calibration</title>");
   });
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  await new Promise<void>((resolve, reject) => server.once("error", reject).listen(0, "127.0.0.1", resolve));
   const { port } = server.address() as AddressInfo;
   return { url: `http://127.0.0.1:${port}/`, close: () => server.close() };
 }
 
+export async function openLoopbackPage(tab: CdpPage, timeoutMs: number): Promise<void> {
+  let page = await loopbackPage();
+  try {
+    await openOwnPage(tab, page.url, timeoutMs);
+  } catch (error) {
+    if (!(error instanceof DriverError) || error.detail?.netError !== "ERR_UNSAFE_PORT") throw error;
+    // Windows can assign a dynamic port blocked by Chromium. Keep it bound until we have a different one.
+    const replacement = await loopbackPage();
+    page.close();
+    page = replacement;
+    await openOwnPage(tab, page.url, timeoutMs);
+  } finally { page.close(); }
+}
 
 export async function openOwnPage(tab: CdpPage, url: string, timeoutMs: number): Promise<void> {
   try {
@@ -76,7 +89,6 @@ export async function calibrateIdentity(options: CalibrateOptions): Promise<Cali
   const fingerprint = chromeFingerprint(options.executablePath);
   const userDataDir = mkdtempSync(join(options.tmpRoot ?? tmpdir(), "aibot-calibrate-"));
   const cleanup = () => rm(userDataDir, { recursive: true, force: true, maxRetries: 8, retryDelay: 100 });
-  const page = await loopbackPage();
   const chrome = await launchChrome({
     executablePath: options.executablePath,
     bundledShell: !!options.shellVersion,
@@ -87,14 +99,13 @@ export async function calibrateIdentity(options: CalibrateOptions): Promise<Cali
     ...(options.sandbox === undefined ? {} : { sandbox: options.sandbox }),
     handshakeTimeoutMs: options.handshakeTimeoutMs ?? FIRST_START_MS,
   }).catch(async (error: unknown) => {
-    page.close();
     await cleanup().catch(() => console.warn("browser: unable to remove temporary calibration directory after launch failure"));
     throw error;
   });
   try {
     const browser = await CdpBrowser.connect(chrome.transport, { identity: null, headless: true, permissions: false });
     const tab = await browser.waitForPage(() => true, options.timeoutMs ?? 15_000);
-    await openOwnPage(tab, page.url, options.timeoutMs ?? 15_000);
+    await openLoopbackPage(tab, options.timeoutMs ?? 15_000);
     const probe = await tab.evaluate(IDENTITY_PROBE) as IdentityProbe;
     const identity = browserIdentity({ userAgent: probe.userAgent, hints: probe.high }, options.shellVersion);
     if (options.shellVersion && chrome.version.product !== `HeadlessChrome/${options.shellVersion}`) throw new Error("Unexpected bundled Chromium version");
@@ -102,7 +113,6 @@ export async function calibrateIdentity(options: CalibrateOptions): Promise<Cali
     return { ...identity, product: options.shellVersion ? chrome.version.product : chrome.version.product.replace("HeadlessChrome/", "Chrome/"), fingerprint, calibratedAt: new Date().toISOString() };
   } finally {
     await chrome.close(3_000);
-    page.close();
     await cleanup();
   }
 }
@@ -112,6 +122,7 @@ function readCalibration(file: string, fingerprint: string, shellVersion?: strin
     const stored = JSON.parse(readFileSync(file, "utf8")) as CalibratedIdentity;
     const usable = stored.fingerprint === fingerprint && typeof stored.product === "string"
       && (!shellVersion || stored.product === `HeadlessChrome/${shellVersion}`)
+      && versionOf(stored.product) === stored.userAgentMetadata.fullVersion
       && isChromeIdentity({ userAgent: stored.userAgent, userAgentMetadata: stored.userAgentMetadata }, shellVersion);
     return usable ? stored : null;
   } catch {

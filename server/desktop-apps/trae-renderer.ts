@@ -1,5 +1,5 @@
 // TRAE CN 3.4.25 and 3.4.33 expose initialized services through named bundle exports.
-async function traeRenderer(input: { operation: string; args: Record<string, any>; key: string; version: string; account?: string }) {
+async function traeRenderer(input: { operation: string; args: Record<string, any>; key: string; version: string; account?: string }, listTitle?: (row: unknown) => string | undefined) {
   const root = globalThis as any, ipc = root.vscode?.ipcRenderer, { operation, args } = input;
   const fail = (reason = "protocol"): never => { throw new Error(`AIBOT_PEER_${reason}`); };
   if (!/^\d+\.\d+\.\d+(?:-[\w.-]+)?$/.test(input.version)) fail();
@@ -46,7 +46,7 @@ async function traeRenderer(input: { operation: string; args: Record<string, any
   const api = async (name: string, value: Record<string, unknown>) => { const result = await core.chatApi[name](value); if (result?.code !== 0 || !result.data) fail(); return result.data; };
   const normalize = (row: any) => {
     if (row?.user_id && row.user_id !== account || row.env !== "local" || !row.chat_session_id) fail();
-    return { id: row.chat_session_id, title: row.title ?? "", project: row.workspace_path || row.main_folder || row.workspace_folders?.[0] || "", model: row.model_name, status: row.status, account, updatedAt: row.updated_at };
+    return { id: row.chat_session_id, title: listTitle?.(row) ?? row.title ?? "", project: row.workspace_path || row.main_folder || row.workspace_folders?.[0] || "", model: row.model_name, status: row.status, account, updatedAt: row.updated_at };
   };
   const session = async () => {
     const raw = await api("getSession", { chat_session_id: args.sessionId, env: "local" }), row = normalize(raw);

@@ -2,7 +2,7 @@
 // backend; a backend only decides how that connection is made and what the browser it reaches can do.
 import { profileFetchPolicy } from "./cdp/fetch-coordinator.ts";
 import { CdpBrowser, type BrowserOptions } from "./cdp/browser.ts";
-import { loopbackPage, openOwnPage } from "./chrome/calibrate.ts";
+import { openLoopbackPage } from "./chrome/calibrate.ts";
 import type { Identity } from "./cdp/identity.ts";
 import { webSocketTransport } from "./cdp/transport.ts";
 import { fitPage, pageLimit, type BrowserMode, type HostKind, type ScreenSpec } from "./chrome/flags.ts";
@@ -10,7 +10,8 @@ import { ChromeLaunchError, launchChrome, type ChromeProcess, type LaunchOptions
 import { clearSingleton, processAlive, staleSingletonLock, type ProcessRegistry } from "./chrome/processes.ts";
 import { languageList } from "./chrome/wrapper.ts";
 import type { DesktopDisplay } from "./desktop/displays.ts";
-import { reserveShellProfile, readProfileRecord, downgradeRefusal, ensureProfile, forgetOpenTabs, markCleanExit, profileDir, profileHash, recordOpenedBy, versionOf, workspaceId } from "./chrome/profile.ts";
+import { bindProfile, requireReleased, sharedProfile, shellSession, type SharedProfile } from "./chrome/shared-profile.ts";
+import { mergePreferences, profilePreferences, reserveShellProfile, readProfileRecord, downgradeRefusal, ensureProfile, forgetOpenTabs, markCleanExit, profileDir, profileHash, recordOpenedBy, versionOf, workspaceId } from "./chrome/profile.ts";
 
 export type BackendKind = "local" | "my-chrome" | "cdp-url" | "pane";
 
@@ -33,6 +34,7 @@ export interface SiteRefusal {
 }
 
 export interface OpenRequest {
+  session?: string;
   key: string;
   mode: BrowserMode;
   /** Opens on one blank tab instead of reopening the last session's tabs. */
@@ -42,6 +44,7 @@ export interface OpenRequest {
 }
 
 export interface OpenedBrowser {
+  readonly sessionState?: string;
   readonly browser: CdpBrowser;
   /** The largest page its windows may show, as no real window is larger than its screen; null where AI Bot sizes no window. */
   readonly pageLimit?: { width: number; height: number } | null;
@@ -129,40 +132,47 @@ export class LocalBackend implements Backend {
   async open(request: OpenRequest): Promise<OpenedBrowser> {
     const options = this.#options;
     const platform = options.platform ?? process.platform;
-    const dir = profileDir(options.dataDir, request.key);
+    const binary = await options.binary();
+    const session = platform === "win32" && request.session && request.session !== request.key
+      ? shellSession(request.key) : undefined;
+    const shared = session ? sharedProfile(options.dataDir, request.key, request.session!, versionOf(binary.identity.product)) : undefined;
+    const dir = shared?.dir ?? profileDir(options.dataDir, request.key);
     if (options.registry?.reserved(dir) || options.registry?.list().some(entry => entry.userDataDir === dir && processAlive(entry.pid))) {
       throw new Error("Browser profile in use. Wait for it to close before retrying.");
     }
     const release = options.registry?.reserve(dir);
     try {
       try {
-        return await this.#open(request, platform, true);
+        return await this.#open(request, platform, true, binary, shared);
       } catch (error) {
         if (!(error instanceof DisplayLaunchError)) throw error;
         // A host whose Chrome cannot keep its sandbox in the display's mount namespace (an AppArmor-confined bubblewrap)
         // still gets the bot's browser: headless, shown as pictures.
         options.displayFailed?.(error.reason);
-        return await this.#open(request, platform, false);
+        return await this.#open(request, platform, false, binary, shared);
       }
     } finally {
       release?.();
     }
   }
 
-  async #open(request: OpenRequest, platform: NodeJS.Platform, onDisplay: boolean): Promise<OpenedBrowser> {
+  async #open(request: OpenRequest, platform: NodeJS.Platform, onDisplay: boolean, binary: ResolvedBinary, shared?: SharedProfile): Promise<OpenedBrowser> {
     const options = this.#options;
-    const binary = await options.binary();
     const binaryVersion = versionOf(binary.identity.product);
-    const target = profileDir(options.dataDir, request.key);
-    const existing = readProfileRecord(target);
+    const dir = shared?.dir ?? profileDir(options.dataDir, request.key);
+    const existing = readProfileRecord(dir);
     if (existing) {
       const reason = downgradeRefusal(existing, binaryVersion);
       if (reason) throw new Error(reason);
     }
-    if (binary.bundledShell) reserveShellProfile(target, request.key, binaryVersion);
-    const { dir, record, created } = ensureProfile(options.dataDir, request.key, { acceptLanguages: options.acceptLanguages?.() ?? "en-US,en" });
-    const refusal = downgradeRefusal(record, binaryVersion);
-    if (refusal) throw new Error(refusal);
+    if (shared) {
+      requireReleased(dir);
+      bindProfile(shared);
+    } else if (binary.bundledShell) reserveShellProfile(dir, request.key, binaryVersion);
+    const acceptLanguages = options.acceptLanguages?.() ?? "en-US,en";
+    if (shared?.legacy) mergePreferences(dir, profilePreferences(acceptLanguages));
+    else ensureProfile(options.dataDir, request.key, { acceptLanguages });
+    const created = !existing && !shared?.legacy;
     if (staleSingletonLock(dir)) clearSingleton(dir);
     markCleanExit(dir);
     if (request.fresh) forgetOpenTabs(dir);
@@ -201,8 +211,8 @@ export class LocalBackend implements Backend {
     });
     const version = versionOf(chrome.version.product);
     try {
-      if (binary.bundledShell && chrome.version.product !== binary.identity.product) throw new Error("内置浏览器版本与校准结果不一致。");
-      recordOpenedBy(dir, version);
+      if ((binary.bundledShell && chrome.version.product !== binary.identity.product) || (shared && version !== binaryVersion)) throw new Error("内置浏览器版本与校准结果不一致。");
+      if (!shared?.legacy) recordOpenedBy(dir, version);
       const browserOptions: BrowserOptions = {
         identity: headless ? binary.identity : null,
         acceptLanguage: locale ? languageList(locale) : undefined,
@@ -218,7 +228,7 @@ export class LocalBackend implements Backend {
       const browser = await CdpBrowser.connect(chrome.transport, browserOptions);
       if (!browserOptions.fetchPolicy && created && platform === "win32") await takeFirstNavigation(browser).catch(() => undefined);
       return {
-        browser,
+        browser, ...(shared ? { sessionState: shared.state } : {}),
         pageLimit: limit,
         pid: chrome.pid,
         version,
@@ -242,20 +252,18 @@ export class LocalBackend implements Backend {
  * 60 fresh starts on GitHub's Windows runner cancelled the bot's first navigation after it. */
 async function takeFirstNavigation(browser: CdpBrowser): Promise<void> {
   const first = browser.activePage;
-  const page = await loopbackPage();
   try {
     const tab = await browser.newPage();
     const gone = new Promise<void>((resolve) => {
       const off = browser.onPageClosed((closed) => { if (closed === tab) { off(); resolve(); } });
     });
     try {
-      await openOwnPage(tab, page.url, 15_000);
+      await openLoopbackPage(tab, 15_000);
     } finally {
       await browser.closePage(tab);
       await Promise.race([gone, new Promise((resolve) => setTimeout(resolve, 5_000))]);
     }
   } finally {
-    page.close();
     if (first && !first.closed) await browser.bringToFront(first);
   }
 }

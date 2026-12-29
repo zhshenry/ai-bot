@@ -1,11 +1,13 @@
 import { cn } from "@/lib/cn";
 import { failedTurnCause } from "@/lib/failed-turn";
-import { isBrowserStep, isStatusActivity } from "@/lib/activity-runs";
+import { browserIssue, groupTranscript, isBrowserStep, isStatusActivity, type TranscriptItem } from "@/lib/activity-runs";
+import { automaticReview } from "@/lib/approval-reviews";
+import { isCommunicationActivity } from "@/lib/communication-card-data";
 import { applicationRequest } from "../../shared/application-task";
 import { automationNote } from "@/lib/automation-note";
 import { peerLine, peerRequest } from "@/lib/peer-message";
 import { localDay } from "@/lib/transcript-derivations";
-import type { TranscriptItem } from "@/lib/activity-runs";
+import { unreadMessageIds } from "@/lib/unread-divider";
 import type { Message } from "@/state/store";
 import { isCancelledTranscriptRow } from "../../shared/client-cancel";
 import { isPureLeakedSystemHarnessMessage } from "../../shared/system-message-guard.ts";
@@ -32,6 +34,19 @@ export function plainBotBubble(simple: boolean): string {
   return simple
     ? cn("chat-text w-fit whitespace-pre-wrap", SIMPLE_BUBBLE_MAX, SIMPLE_BOT_BUBBLE)
     : `chat-text w-fit max-w-[min(var(--chat-bubble-max),var(--chat-bubble-pct))] rounded-2xl bg-card ${BOT_BUBBLE_FINISH} px-4 py-2.5 text-[15px] leading-relaxed whitespace-pre-wrap text-ink`;
+}
+
+export function visibleTranscript(messages: Message[], showTools: boolean, drawFrom: string | undefined, folded: (id: string) => boolean) {
+  const rows = showTools ? messages : messages.filter(m => !automaticReview(m));
+  const items = groupTranscript(rows).filter(item => {
+    if (item.kind === "message") return !folded(item.message.id) && !quietRow(item.message, showTools);
+    return showTools || (item.kind === "browser" && item.messages.some(m => !quietRow(m, false)));
+  });
+  const ids = unreadMessageIds(messages, drawFrom ?? null);
+  if (!ids) return { items, drawnFrom: 0 };
+  const index = items.findIndex(item => item.kind === "message" ? ids.has(item.message.id) ||
+    item.queries?.some(row => ids.has(row.id)) : item.messages.some(row => ids.has(row.id)));
+  return { items, drawnFrom: index < 0 ? items.length : index };
 }
 
 /** Simple mode's transcript spaces rows 16px apart (ChatView's data-simple-rows); a row in the same group pulls up 12px, to 4px. */
@@ -66,7 +81,13 @@ export function isBotTextRow(message: Message, botId: string): boolean {
 export function quietRow(message: Message, showToolCalls: boolean): boolean {
   if (message.reaction || message.helperFollowup) return true;
   if (message.kind === "digest") return !showToolCalls;
-  if (message.kind !== "activity" || showToolCalls || isBrowserStep(message)) return false;
+  if (message.kind !== "activity" || showToolCalls) return false;
+  if (automaticReview(message)) return true;
+  if (isCommunicationActivity(message)) return false;
+  if (isBrowserStep(message)) {
+    const issue = browserIssue(message);
+    return issue !== "blocked" && issue !== "unknown";
+  }
   if (message.tool?.gitReceipt || message.tool?.codexOverview || message.dataResult || message.comm || message.threadRef || message.relay || message.checkBack || isStatusActivity(message) || applicationRequest(message)) return false;
   return !(message.tool && failedTurnCause(message.tool.name) !== null);
 }
@@ -130,7 +151,7 @@ export function simpleRowLayout(items: readonly TranscriptItem[], { botId, showT
   const slots = items.map((item, i): TranscriptSlot => {
     const previous = items[i - 1];
     const stamped = needsStamp(previous && rowsOf(previous).at(-1), rowsOf(item)[0]!, true) && i > 0 || i === dividerAt;
-    if (item.kind !== "message") return { group: null, hidden: item.kind !== "browser" && !showToolCalls, breakBefore: stamped || i === 0, breakAfter: false, stamped };
+    if (item.kind !== "message") return { group: null, hidden: !showToolCalls && item.messages.every(m => quietRow(m, false)), breakBefore: stamped || i === 0, breakAfter: false, stamped };
     const m = item.message;
     const group = isCancelledTranscriptRow(m) ? null : bubbleGroup(m, botId);
     const hidden = !group && (quietRow(m, showToolCalls) || (m.role === "bot" && m.kind === "text" && !m.publishedPage && !m.template && !peerRequest(m, botId) && isPureLeakedSystemHarnessMessage(m.text) && !m.attachments?.length));

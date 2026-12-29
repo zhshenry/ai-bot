@@ -1,7 +1,7 @@
 import { channel } from "node:diagnostics_channel";
 import type { AssistantMessage } from "@earendil-works/pi-ai";
 
-export const visibleReplyGuidance = "Write only user-facing text in the user's language. Keep private plans, approval notes and tool reminders out of replies. Before a tool, give only useful progress or say nothing. For status questions report the last verified result, blockers and any side effects before continuing. Do not treat a question as permission for further writes.";
+export const visibleReplyGuidance = "Reply in the user's language. Keep drafts, editing notes and plans private. Work quietly. Report only verified changes affecting scope, timing or a decision, once. Finish with the result and material gaps. For status questions report verified progress, blockers and side effects. Questions grant no new permissions.";
 
 const diagnostics = channel("ai-bot.pi.visible-reply");
 const LIMIT = 2048;
@@ -31,6 +31,7 @@ function browserDraft(text: string, request: string) {
 const step = /^(let me |also )?(?:add|apply|bump|change|check|edit|fix|modify|patch|read|run|set|update|use|write)\b/i;
 
 function draftLength(text: string, request: string): number {
+  if (/翻译|逐字|复述|翻成|\b(?:translate|verbatim|repeat exactly)\b/i.test(request)) return 0;
   const lead = text.slice(0, LIMIT).trimStart();
   const prefix = lead.slice(0, 24).toLowerCase();
   if (!starts.some(start => prefix.startsWith(start))) return 0;
@@ -79,7 +80,7 @@ function scanPrefix(text: string, request: string, tools: boolean) {
   return text.length - rest.length;
 }
 
-export function piVisibleReply(request: string, person: boolean) {
+export function piVisibleReply(request: string) {
   let pending = "", released = false, cut = 0, awaitingTool = false;
   let previousStatus = "";
   const scan = !/解释|翻译|逐字|原文|示例|引用|代码|翻成|复述|\b(?:translate|quote|explain|example|verbatim|code)\b/i.test(request);
@@ -109,7 +110,6 @@ export function piVisibleReply(request: string, person: boolean) {
       const status = tools && scan && /^(?:unchanged\.|no updates\.|no changes\.|没动。|无变化。|无更新。)$/i.test(text.trim()) ? text.trim() : "";
       if (!released && status && status === previousStatus && !request.includes(status)) cut = text.length;
       previousStatus = status;
-      if (!tools && !(person && message.stopReason === "stop") && !text.slice(cut).trim()) cut = 0;
       const visible = text.slice(cut);
       if (cut) {
         // Pi Agent Core 1.6 reuses the message_end object for tool continuation, finishTurn and persisted history.

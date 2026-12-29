@@ -3,6 +3,7 @@ import { AppWindow, Globe, Hand, Loader2, LockKeyhole, Moon, X } from "lucide-re
 import { browserUnavailableReason } from "@/lib/feature-flags";
 import { t } from "@/lib/i18n";
 import { usePageVisible } from "@/lib/page-visible";
+import { serverErrorText } from "@/lib/server-error";
 import { api, useStore, type Bot } from "@/state/store";
 import { BrowserProfilesManager } from "./BrowserProfilesManager";
 import { BrowserControlBar, ChromeRow, type BrowserNav, type BrowserTab } from "./browser/ChromeRow";
@@ -18,6 +19,7 @@ import { browserStreamAccess, createPreviewStreamClient, type PreviewStreamClien
 import { createLiveStreamClient, type LiveResume, type LiveStreamClient } from "@/lib/browser-stream-v1";
 import { BROWSER_HELD_ELSEWHERE } from "../../shared/browser-held";
 import { passkeyWallAt } from "../../shared/passkey-wall";
+import { previewAt } from "../../shared/browser-source";
 import { browserScope, withBrowserScope } from "@/lib/team-browser";
 import { followBounds } from "@/lib/follow-bounds";
 import { useNativeViewObscured } from "@/lib/native-view-obscured";
@@ -64,6 +66,7 @@ export function LiveBrowser({ bot, signIn, page, personalView, onReady }: Browse
   const [connected, setConnected] = useState(false);
   const [control, setControl] = useState<PreviewStreamControl | null>(null);
   const [tabs, setTabs] = useState<BrowserTab[]>([]);
+  const latestTabs = useRef<BrowserTab[]>([]);
   const [nav, setNav] = useState<BrowserNav>(NO_NAV);
   const [setting, setSetting] = useState<PreviewViewportSetting>({ mode: "fill" });
   const [zoom, setZoom] = useState(1);
@@ -73,6 +76,7 @@ export function LiveBrowser({ bot, signIn, page, personalView, onReady }: Browse
   const [notReaching, setNotReaching] = useState(false);
   const [starting, setStarting] = useState(false);
   const [gone, setGone] = useState(false);
+  const [profileProblem, setProfileProblem] = useState<{ text: string; conflict: boolean }>();
   const [asleep, setAsleep] = useState<"" | "asleep" | "waking">("");
   const [showProfiles, setShowProfiles] = useState(false);
   const [showTyping, setShowTyping] = useState(false);
@@ -103,7 +107,8 @@ export function LiveBrowser({ bot, signIn, page, personalView, onReady }: Browse
   const latest = useRef({ openSignInPage: () => {}, takeControl: () => {} });
   const signInOpen = state.computerControl?.[bot.id]?.help?.place === "browser";
   const scopedThread = personalView ? bot.threadId : browserScope(state.config?.team, bot.threadId).threadId;
-  const profileName = bot.browserProfile === "guest" ? t("browser.panel.temporary")
+  const profileName = personalView && !bot.browserProfile ? t("settings.profiles.myChrome")
+    : bot.browserProfile === "guest" ? t("browser.panel.temporary")
     : state.config?.browserProfiles?.find((profile) => profile.id === bot.browserProfile)?.name ?? t("browser.panel.ownBrowser", { name: bot.name });
   useEffect(() => { if (showProfiles) profilesDialog.current?.showModal(); else profilesDialog.current?.close(); }, [showProfiles]);
   useEffect(() => {
@@ -120,15 +125,18 @@ export function LiveBrowser({ bot, signIn, page, personalView, onReady }: Browse
   // Another profile may run on the other engine: it gets the stream again if it has one.
   useEffect(() => { setFallback(false); setNoDesktop(false); }, [bot.id, bot.browserProfile, scopedThread]);
   useEffect(() => {
+    latestTabs.current = [];
     setTabs([]);
     setExtensions(null);
     setNav(stream ? NO_NAV : { ...NO_NAV, canGoBack: true, canGoForward: true });
     setStarting(false);
     setGone(false);
+    setProfileProblem(undefined);
+    setError("");
     setNotReaching(false);
     setAsleep("");
     pageNow.current = null;
-  }, [bot.id, bot.browserProfile, scopedThread, attempt, stream]);
+  }, [bot.id, bot.browserProfile, scopedThread, personalView, attempt, stream]);
 
   const connect = useCallback<SurfaceConnect>((target, events) => {
     const scope: Record<string, string> = scopedThread ? { threadId: scopedThread } : {};
@@ -182,8 +190,11 @@ export function LiveBrowser({ bot, signIn, page, personalView, onReady }: Browse
   }, []);
 
   const onMessage = useCallback((message: Readonly<Record<string, unknown>>) => {
-    if (message.type === "tabs") {
+    if (message.type === "notice" && typeof message.message === "string" && typeof message.errorKey === "string" && message.errorKey.startsWith("serverError.browser.profile")) {
+      setProfileProblem({ text: serverErrorText(message, message.message), conflict: message.errorKey === "serverError.browser.profileConflict" });
+    } else if (message.type === "tabs") {
       const next = tabsOf(message.tabs);
+      latestTabs.current = next;
       setTabs(next);
       if (pageNotFromFrames.current) setStarting(false);
       const active = next.find((tab) => tab.active);
@@ -312,7 +323,8 @@ export function LiveBrowser({ bot, signIn, page, personalView, onReady }: Browse
   };
 
   const heldElsewhere = control?.controller === "another-viewer";
-  const commandsReady = connected && !heldElsewhere;
+  const inactive = gone || !!asleep || !!profileProblem;
+  const commandsReady = connected && !heldElsewhere && !inactive;
   useEffect(() => {
     onReady?.(commandsReady && !starting && !gone && !asleep);
     return () => onReady?.(false);
@@ -348,7 +360,7 @@ export function LiveBrowser({ bot, signIn, page, personalView, onReady }: Browse
   const typingReady = connected && you;
   const obscured = useNativeViewObscured(showProfiles || showTyping || showImport, paneMode);
   const profile = state.config?.browserProfiles?.find((candidate) => candidate.id === bot.browserProfile);
-  const importable = cookieImportAvailable(state.config) && bot.browserProfile !== "guest"
+  const importable = !personalView && cookieImportAvailable(state.config) && bot.browserProfile !== "guest"
     && !(profile?.browser === "chrome" && state.config?.browserEngine?.myChrome === true);
   // A page's alert, confirm or prompt is answered in the panel's own card, under where the native pane would be.
   const paneVisible = paneMode && you && shown && connected && !asleep && !heldElsewhere && !gone && !starting && !obscured && !control?.dialog;
@@ -391,6 +403,22 @@ export function LiveBrowser({ bot, signIn, page, personalView, onReady }: Browse
   useEffect(() => { placePane.current(); }, [paneVisible, paneMode, bot.id, bot.browserProfile, scopedThread, tabs]);
   const pipSupported = stream && supportsBrowserPictureInPicture();
   const passkeyWall = passkeyWallAt(nav.url);
+  const preview = connected && !gone && !asleep && !starting && !nav.loading && previewAt(nav.url, tabs);
+  const scope = JSON.stringify([bot.id, bot.threadId, bot.browserProfile, personalView, stream, attempt]);
+  const receipt = bot.messages?.findLast(message => message.tool?.browserReading);
+  const observed = useRef({ scope, id: receipt?.id });
+  const [pair, setPair] = useState<string>();
+  const source = receipt?.tool?.browserReading;
+  const match = preview && !heldElsewhere && receipt && (source === "preview" || source === "supplement" && preview.original)
+    ? JSON.stringify([scope, receipt.id, preview.active.tabId, preview.active.url, preview.original?.tabId, preview.original?.url]) : undefined;
+  useEffect(() => {
+    const previous = observed.current;
+    observed.current = { scope, id: receipt?.id };
+    if (scope === previous.scope && receipt?.id !== previous.id && bot.busy && match) setPair(match);
+    else if (pair !== match && pair) setPair(undefined);
+  }, [scope, receipt?.id, match, bot.busy, pair]);
+  const verified = !!pair && pair === match;
+  const canReturn = verified && source === "supplement";
   return <div ref={panel} className={maximized
     ? "fixed inset-0 z-50 flex flex-col overflow-hidden bg-card text-ink"
     : "flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-hairline/40 bg-card text-ink"} data-browser-transport={stream ? "stream" : "live"}>
@@ -399,6 +427,7 @@ export function LiveBrowser({ bot, signIn, page, personalView, onReady }: Browse
       tabs={tabs}
       nav={nav}
       connected={connected}
+      inactive={inactive}
       commandsReady={commandsReady}
       profileName={profileName}
       fullscreen={fullscreen}
@@ -412,7 +441,7 @@ export function LiveBrowser({ bot, signIn, page, personalView, onReady }: Browse
       onFullscreen={toggleFullscreen}
       onMaximize={toggleMaximize}
       onProfiles={() => { if (personalView) setError(t("browser.session.manage")); else { browserControl.current?.handBack(); setShowProfiles(true); } }}
-      menu={<>{stream ? <ExtensionsMenu
+      menu={profileProblem ? null : <>{stream ? <ExtensionsMenu
         ready={connected && you}
         extensions={extensions}
         onList={() => clientRef.current?.send({ type: "extensions" })}
@@ -440,13 +469,20 @@ export function LiveBrowser({ bot, signIn, page, personalView, onReady }: Browse
       {you && <button type="button" className="shrink-0 rounded-full bg-card px-3 py-1 font-medium" onClick={() => clientRef.current?.send({ type: "takeControl", keep: true })}>{t("browser.control.extend")}</button>}
     </div>}
     {takeStatus === "stale" && <div role="status" className="shrink-0 border-b border-hairline/30 px-3 py-1.5 text-[12px] text-accent-text">{t("browser.control.stale", { name: bot.name })}</div>}
+    {preview && <div role="status" className="flex shrink-0 flex-wrap items-center justify-between gap-x-2 border-b border-hairline/30 bg-inset px-3 py-1.5 text-[12px] text-ink-secondary">
+      <span>{verified ? t("browserActivity.supplement") : t("browserActivity.previewPage")}</span>
+      {canReturn && preview.original && you && commandsReady && <button type="button" className="shrink-0 rounded px-1 font-medium text-accent-text hover:underline" onClick={() => {
+        const current = previewAt(pageNow.current ?? "", latestTabs.current)?.original;
+        if (controlRef.current?.controller === "you" && current && current === preview.original) interact({ type: "tabSelect", tabId: current.tabId });
+      }}>{t("browserActivity.returnOriginal")}</button>}
+    </div>}
     {passkeyWall && passkeyDismissed !== nav.url && <PasskeyNotice wall={passkeyWall} botName={bot.name} onDismiss={() => setPasskeyDismissed(nav.url)} />}
     <div ref={pageArea}
       title={canTake ? t("browser.control.yoursHint") : undefined}
       onPointerDownCapture={takeDesktop}
       onWheelCapture={takeDesktop}
       {...(paneMode ? { "data-native-view-host": "" } : {})} className="relative flex min-h-0 flex-1 flex-col bg-inset/40">
-      {shown ? (
+      {shown && !profileProblem ? (
         <StreamSurface
           key={`${attempt}:${stream ? "stream" : "live"}:${bot.browserProfile ?? ""}${desktopView ? ":desktop" : ""}`}
           ref={surface}
@@ -456,7 +492,11 @@ export function LiveBrowser({ bot, signIn, page, personalView, onReady }: Browse
           onClient={onClient}
           onControl={onControl}
           onMessage={onMessage}
-          onConnectedChange={(next) => { setConnected(next); if (next) { setStarting(false); setGone(false); setError(""); } }}
+          onConnectedChange={(next) => {
+            setConnected(next);
+            if (next) { setStarting(false); setGone(false); setError(""); }
+            else { latestTabs.current = []; setTabs([]); setPair(undefined); }
+          }}
           onFirstFrame={() => setStarting(false)}
           onUnauthorized={() => { if (stream) setFallback(true); else setGone(true); }}
           onGone={() => setGone(true)}
@@ -476,7 +516,18 @@ export function LiveBrowser({ bot, signIn, page, personalView, onReady }: Browse
           />
         </Suspense>
       ) : null}
-      {asleep || heldElsewhere || gone || !connected || starting ? (
+      {profileProblem ? (
+        <div role="alert" className="flex min-h-0 flex-1 overflow-y-auto bg-card p-6 text-center text-[13px] leading-5 text-ink-secondary">
+          <div className="m-auto flex max-w-64 flex-col items-center gap-3">
+            <Globe size={22} className="text-ink-tertiary" aria-hidden="true" />
+            <span>{profileProblem.text}</span>
+            {profileProblem.conflict && <>
+              <BrowserProfilesManager bot={bot} quickStart onProfileChanged={reconnect} />
+              <button type="button" className="text-[12px] text-accent-text hover:underline" onClick={() => setShowProfiles(true)}>{t("settings.profiles.manage")}</button>
+            </>}
+          </div>
+        </div>
+      ) : asleep || heldElsewhere || gone || !connected || starting ? (
         <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-card/95 p-6 text-center text-[13px] text-ink-secondary">
           {asleep ? <Moon size={24} /> : heldElsewhere ? <Hand size={24} /> : gone ? <Globe size={24} /> : <Loader2 size={24} className="animate-spin" />}
           <span>{asleep ? t("browser.panel.asleep") : heldElsewhere ? BROWSER_HELD_ELSEWHERE : gone ? t("browser.panel.disconnected") : !starting ? t("browser.panel.opening") : stream ? t("browser.panel.starting") : t("browser.live.botBusy", { name: bot.name })}</span>
@@ -485,12 +536,12 @@ export function LiveBrowser({ bot, signIn, page, personalView, onReady }: Browse
         </div>
       ) : null}
     </div>
-    {(!maximized || signInOpen) && <BrowserControlBar botName={bot.name} connected={connected && !asleep && !gone && !starting} control={control} takeStatus={takeStatus} onTake={takeControl} onHandBack={handBack} />}
-    {maximized && <BrowserViewerPill bot={bot} you={you} pending={takeStatus === "pending" || takeStatus === "slow"} onTake={takeControl} onStop={handBack} onDone={() => paneHold.set(false)} onCollapse={() => setMaximized(false)} />}
+    {!inactive && (!maximized || signInOpen) && <BrowserControlBar botName={bot.name} connected={connected && !starting} control={control} takeStatus={takeStatus} onTake={takeControl} onHandBack={handBack} />}
+    {!inactive && maximized && <BrowserViewerPill bot={bot} you={you} pending={takeStatus === "pending" || takeStatus === "slow"} onTake={takeControl} onStop={handBack} onDone={() => paneHold.set(false)} onCollapse={() => setMaximized(false)} />}
     <dialog ref={profilesDialog} onClose={() => setShowProfiles(false)} onClick={(e) => { if (e.target === e.currentTarget) setShowProfiles(false); }} className="m-auto w-[min(420px,calc(100%-32px))] max-h-[80vh] overflow-auto rounded-2xl border border-hairline/50 bg-card p-5 text-ink shadow-2xl backdrop:bg-black/40">
       <div className="mb-4 flex items-center justify-between"><h2 className="text-[15px] font-medium">{t("browser.panel.profiles")}</h2><button className={button} aria-label={t("browser.panel.closeProfiles")} onClick={() => setShowProfiles(false)}><X size={16} /></button></div>
       {(heldElsewhere || (you && takeStatus !== "")) && <p className="mb-3 text-[12px] text-ink-secondary">{t(heldElsewhere ? "browser.profiles.heldElsewhere" : "browser.profiles.busy")}</p>}
-      <BrowserProfilesManager bot={bot} disabled={heldElsewhere || takeStatus === "pending" || takeStatus === "slow"} onProfileChanged={() => { setShowProfiles(false); reconnect(); }} />
+      {showProfiles && <BrowserProfilesManager bot={bot} creating={profileProblem?.conflict} disabled={heldElsewhere || takeStatus === "pending" || takeStatus === "slow"} onProfileChanged={() => { setShowProfiles(false); reconnect(); }} />}
     </dialog>
     {importable ? <CookieImportDialog open={showImport} botId={bot.id} botName={bot.name} threadId={scopedThread ?? null} site={siteOfAddress(nav.url)} onClose={() => setShowImport(false)} /> : null}
     {/* Security: a password or code typed here goes only to the page's focused field; it is never held in state, logged or shown. */}

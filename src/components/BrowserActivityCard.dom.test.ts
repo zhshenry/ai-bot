@@ -32,7 +32,7 @@ const step = (id: string, name: string, ok?: boolean, output?: string): Message 
 });
 const click = step("one", "agent_browser_click");
 const read = step("two", "agent_browser_snapshot", true);
-async function show(steps: Message[], options: { active?: boolean; panel?: boolean; legacy?: boolean; denied?: boolean; thread?: string; personal?: boolean } = {}) {
+async function show(steps: Message[], options: { showTools?: boolean; active?: boolean; panel?: boolean; legacy?: boolean; denied?: boolean; thread?: string; personal?: boolean } = {}) {
   const bot = { id: "scout", name: "Scout", busy: !!options.active, threadId: options.thread ?? "thread", messages: steps,
     browserProfile: options.personal ? "mine" : undefined } as Bot;
   const state = { ...initialState, activeView: "chat", selectedId: bot.id, bots: [bot], computerOpen: !!options.panel,
@@ -41,8 +41,58 @@ async function show(steps: Message[], options: { active?: boolean; panel?: boole
   const value = { state, dispatch: preview.dispatch, flushBotPatches: async () => null, refreshInstances: async () => {}, refreshModels: async () => {} };
   await act(async () => root.render(createElement(StoreContext.Provider, { value },
     createElement(LiveToolsContext.Provider, { value: new Set(options.active ? steps.map(m => m.id) : []) },
-      createElement(BrowserActivityCard, { botId: bot.id, threadId: "thread", botName: bot.name, steps, canPreview: !options.denied })))));
+      createElement(BrowserActivityCard, { botId: bot.id, threadId: "thread", botName: bot.name, steps, showTools: options.showTools ?? true, canPreview: !options.denied })))));
 }
+
+it("distinguishes the source from tool success without surfacing hidden process or overriding an uncertain submission", async () => {
+  const partial = { ...read, tool: { ...read.tool!, browserReading: "preview" as const } };
+  await show([partial]);
+  expect(host.textContent).toMatch(/Public preview|公开预览/);
+  expect(host.textContent).not.toContain("secret-value");
+  await show([partial], { showTools: false });
+  expect(host.innerHTML).toBe("");
+  await show([{ ...read, tool: { ...read.tool!, browserReading: "unverified" } }]);
+  expect(host.textContent).toMatch(/Page content unverified|未核实/);
+  const timedOut = step("open", "agent_browser_open", false, "Timeout");
+  await show([{ ...timedOut, tool: { ...timedOut.tool!, browserReading: "unknown" } }]);
+  expect(host.textContent?.match(/Page content unverified|未核实/g)).toHaveLength(1);
+  expect(host.textContent).not.toMatch(/Submission unverified|提交结果/);
+  await show([step("submit", "agent_browser_click", false, "本次已尝试操作，业务结果待核实"), partial]);
+  expect(host.textContent).toMatch(/Submission unverified|提交结果待核实/);
+});
+
+it("reports skipped reloads separately from a verified page response and an uncertain action", async () => {
+  const original = { ...read, tool: { ...read.tool!, browserReading: "forbidden" as const, browserDispatch: "dispatched" as const } };
+  const reload: Message = { ...step("reload", "agent_browser_reload"), tool: { name: "agent_browser_reload", ok: false, browserDispatch: "notOpened" } };
+  const unknown: Message = { ...step("shot", "agent_browser_screenshot"), tool: { name: "agent_browser_screenshot", ok: false, browserDispatch: "unknown" } };
+  await show([original, reload, unknown]);
+  expect(header().textContent).toMatch(/403/);
+  await act(async () => header().click());
+  expect(host.querySelector('[data-mid="reload"]')?.textContent).toMatch(/Reload page.*Not performed|刷新网页.*未执行/);
+  expect(host.querySelector('[data-mid="shot"]')?.textContent).toMatch(/Screenshot.*Result unknown|截图.*结果未知/);
+  await show([reload]);
+  expect(header().textContent).toMatch(/Not performed|未执行/);
+  await show([original, reload], { showTools: false });
+  expect(host.innerHTML).toBe("");
+});
+
+it("detaches on toggle and keeps only the submission warning and available handoff", async () => {
+  await show([click], { active: true, showTools: false });
+  expect(preview.connect).not.toHaveBeenCalled();
+  expect(host.innerHTML).toBe("");
+  await show([click], { active: true });
+  expect(preview.connect).toHaveBeenCalledTimes(1);
+  const unknown = step("one", "agent_browser_click", false, '{"code":"write_unknown"}');
+  await show([unknown, read], { active: true, showTools: false });
+  expect(preview.stop).toHaveBeenCalled();
+  expect(host.textContent).toContain("Submission unverified");
+  expect(host.textContent).not.toMatch(/secret-value|agent_browser|private draft/);
+  expect(host.querySelector("li, [aria-expanded], [data-preview-phase]")).toBeNull();
+  expect(host.querySelector("button")?.textContent).toBe("Open browser panel");
+  await show([unknown], { active: true, denied: true, showTools: false });
+  expect(host.querySelector("button")).toBeNull();
+  expect(preview.connect).toHaveBeenCalledTimes(1);
+});
 
 const header = () => host.querySelector<HTMLButtonElement>("button[aria-expanded]")!;
 it("uses a watch-only stream, yields to the side panel and resumes only for the live turn", async () => {

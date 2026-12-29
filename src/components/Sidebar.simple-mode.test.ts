@@ -183,6 +183,10 @@ describe("bot-first sidebar", () => {
     const candidate: Bot = { ...bot, threadId: "leads", messages: said, unread: false, projects: [], tasks: [{ ...leads, busy: true, activity: "working" }], busy: true };
     noteTurnEvent({ eventId: "e1", provider: "claudeAgent", threadId: "leads", createdAt: "2026-10-28T12:00:00.000Z", turnId: "t1",
       type: "turn.progress", activity: "command", itemId: "c1", target: "scrape.py", quiet: { kind: "busy" } } as RuntimeEvent);
+    const hidden = renderToStaticMarkup(createElement(BotListItem, rowProps("comfortable", candidate)));
+    expect(hidden).toContain(">Working</span>");
+    expect(hidden).not.toMatch(/Running a command|scrape\.py/);
+    fixture.state.config = { features: { showToolCalls: true } } as AppState["config"];
     const working = renderToStaticMarkup(createElement(BotListItem, rowProps("comfortable", candidate)));
     expect(working).toContain('<span dir="auto" data-sidebar-working-phrase="" class="truncate">Running a command</span>');
     expect(working, "the sidebar names the kind of step, never the command").not.toContain("scrape.py");
@@ -201,6 +205,10 @@ describe("bot-first sidebar", () => {
       tasks: [{ threadId: "open", title: "Open", createdAt: 1 }, { threadId: "leads", title: "Leads", createdAt: 2, busy: true, activity: "working" }] };
     noteTurnEvent({ eventId: "e2", provider: "codex", threadId: "leads", createdAt: "2026-10-28T12:00:00.000Z", turnId: "t1",
       type: "turn.progress", activity: "web", itemId: "w1", target: "Acme construction leads" } as RuntimeEvent);
+    const hidden = renderToStaticMarkup(createElement(BotListItem, rowProps("comfortable", candidate)));
+    expect(hidden).toContain(">Working</span>");
+    expect(hidden).not.toMatch(/Searching the web|Acme construction leads/);
+    fixture.state.config = { features: { showToolCalls: true } } as AppState["config"];
     expect(renderToStaticMarkup(createElement(BotListItem, rowProps("comfortable", candidate)))).toContain(">Searching the web</span>");
     resetTurnLive();
   });

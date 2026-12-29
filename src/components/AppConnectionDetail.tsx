@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { ChevronDown, CircleAlert, CircleCheck, CircleMinus, CodeXml, Globe, Monitor, Puzzle, RefreshCw, Server, SlidersHorizontal, SquareTerminal, type LucideIcon } from "lucide-react";
+import { ChevronDown, ChevronRight, CircleAlert, CircleCheck, CircleMinus, CodeXml, Globe, Info, Monitor, Puzzle, RefreshCw, Server, SquareTerminal, type LucideIcon } from "lucide-react";
 import { t } from "@/lib/i18n";
 import type { PackageGate } from "./ConnectorPackage";
 import "./ConnectionDetail.css";
@@ -14,21 +14,24 @@ export const connectionTemplates = {
 } as const;
 type Kind = keyof typeof connectionTemplates;
 type Field = typeof connectionTemplates[Kind]["fields"][number];
-type State = "ready" | "unknown" | "off" | "attention";
+type State = "ready" | "unknown" | "off" | "attention" | "neutral";
 export type ConnectionWay = {
   id: string; kind: Kind; connected: boolean; attention: boolean; gate: PackageGate;
   unavailable?: boolean;
+  actionLabel?: string;
+  partial?: boolean;
   capabilities: { icon: LucideIcon; name: string; description: string; state: State }[];
 };
 export type Setting = { label: string; value: string; action?: ReactNode; path?: boolean };
 const states = {
+  neutral: [Info, "connectionDetail.unknown"],
   ready: [CircleCheck, "connectionDetail.ready"], unknown: [CircleAlert, "connectionDetail.unknown"],
   off: [CircleMinus, "apps.detail.disconnected"], attention: [CircleAlert, "desktopDetail.attention"],
 } as const;
 
-function Indicator({ state, compact }: { state: State; compact?: boolean }) {
+function Indicator({ state, compact, text }: { state: State; compact?: boolean; text?: string }) {
   const [Icon, key] = states[state];
-  const label = t(compact && state === "ready" ? "apps.connected" : key);
+  const label = text ?? t(compact && state === "ready" ? "apps.connected" : key);
   return <span className="cd-state" data-state={state} title={label}>
     <Icon size={16} aria-hidden="true" /><span className={compact ? "sr-only" : ""}>{label}</span>
   </span>;
@@ -48,23 +51,51 @@ export function SettingRow({ label, value, action, path }: Setting) {
 export function ConnectionSettings({ kind, fields, children }: {
   kind: Kind; fields: Partial<Record<Field, Setting>>; children?: ReactNode;
 }) {
-  return <details className="cd-card cd-settings">
-    <summary><SlidersHorizontal size={16} />{t("connectionDetail.settings")}<ChevronDown size={16} className="ms-auto" /></summary>
-    {connectionTemplates[kind].fields.map(key => fields[key] && <SettingRow key={key} {...fields[key]} />)}
-    {children}
+  return <section className="cd-settings">
+    <h4 className="mb-2 font-semibold">{t("connectionDetail.settings")}</h4>
+    <div className="cd-card">
+      {connectionTemplates[kind].fields.map(key => fields[key] && <SettingRow key={key} {...fields[key]} />)}
+      {children}
+    </div>
+  </section>;
+}
+
+export function ConnectionCapability({ name, description, icon: Icon, state, label, checking, actions, onOpenDialog, children }: ConnectionWay["capabilities"][number] & {
+  label?: string; checking?: boolean; actions?: ReactNode; children?: ReactNode; onOpenDialog?(): void;
+}) {
+  const row = <>
+    <span className="cd-icon"><Icon size={19} /></span>
+    <span className="min-w-0 flex-1"><strong>{name}</strong><span className="mt-1 block text-[13px] leading-5 text-ink-secondary">{description}</span></span>
+    <span aria-live="polite" className="flex items-center gap-1 text-[13px] text-ink-secondary">
+      {checking ? <><RefreshCw size={15} className="animate-spin" />{t("common.checking")}</>
+        : onOpenDialog && state === "neutral" ? <span className="cd-state" data-state={state}>{label}</span>
+        : <Indicator state={state} text={label} />}
+    </span>
+  </>;
+  if (onOpenDialog) return <button type="button" aria-haspopup="dialog" onClick={onOpenDialog}
+    className="cd-capability w-full cursor-pointer text-start focus-visible:outline-offset-[-2px]">
+    {row}<ChevronRight size={16} aria-hidden="true" className="shrink-0 text-ink-secondary rtl:rotate-180" />
+  </button>;
+  if (children === undefined) return <div className="cd-capability">{row}{actions}</div>;
+  return <details className="group/capability border-t border-hairline first:border-t-0">
+    <summary className="cd-capability cursor-pointer list-none focus-visible:outline-offset-[-2px]">
+      {row}<ChevronDown size={16} className="shrink-0 text-ink-secondary group-open/capability:rotate-180" />
+    </summary>
+    <div className="space-y-2 pb-4 empty:hidden">{children}</div>
   </details>;
 }
 
-export function AppConnectionDetail({ name, icon, methods, selected, select, change, refresh, checked, pending, children }: {
+export function AppConnectionDetail({ name, icon, methods, selected, select, change, refresh, checked, pending, children, capabilities }: {
   name: string; icon: ReactNode; methods: ConnectionWay[]; selected: ConnectionWay;
-  select(id: string): void; change(way: ConnectionWay): void; refresh(): void; checked?: string; pending: boolean; children: ReactNode;
+  capabilities?: ReactNode;
+  select(id: string): void; change(way: ConnectionWay): void; refresh?(): void; checked?: string; pending: boolean; children: ReactNode;
 }) {
   const id = useId();
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const launch = useRef<HTMLDivElement>(null);
   const count = methods.filter(m => m.connected).length;
-  const refreshable = methods.filter(m => m.gate.refresh && m.gate.status?.configured && (m.gate.status.installed || m.connected));
+  const refreshable = methods.filter(m => m.gate.refresh && m.gate.status?.configured && (m.gate.status.installed || m.connected || m.gate.status.offline));
   useEffect(() => {
     if (!open) return;
     const outside = (e: Event) => { if (!launch.current?.contains(e.target as Node)) setOpen(false); };
@@ -79,7 +110,7 @@ export function AppConnectionDetail({ name, icon, methods, selected, select, cha
       <div className="min-w-0 flex-1">
         <h3 className="truncate text-[24px] font-semibold">{name}</h3>
         <div className="mt-1 flex flex-wrap items-center gap-x-2 text-[13px] text-ink-secondary">
-          <span className="cd-badge" data-active={count > 0}>{t(count ? "apps.connected" : "apps.detail.disconnected")}</span>
+          <span className="cd-badge" data-active={count > 0}>{t(count ? methods.some(m => m.partial) ? "hub.partial" : "apps.connected" : "apps.detail.disconnected")}</span>
           {t("connectionDetail.count", { active: count, total: methods.length })}
         </div>
       </div>
@@ -96,6 +127,7 @@ export function AppConnectionDetail({ name, icon, methods, selected, select, cha
           {methods.map(m => {
             const { icon: Icon, name: key } = connectionTemplates[m.kind];
             const current = m.gate.status?.installed?.version;
+            const actionLabel = m.actionLabel ?? t(m.connected ? "connectors.disconnect" : "connectionDetail.add");
             return <div className="cd-method" key={m.id} data-connection-id={m.id}>
               <div className="flex min-w-0 items-center gap-2"><Icon size={17} className="shrink-0" />
                 <div className="min-w-0"><strong>{t(key)}</strong>
@@ -107,12 +139,13 @@ export function AppConnectionDetail({ name, icon, methods, selected, select, cha
               <div className="flex items-center gap-1">{m.gate.update}
                 <button type="button" className={m.connected ? "cd-action" : "cd-action cd-primary"} data-cli-connect=""
                   disabled={pending || m.gate.checking || m.gate.busy || m.unavailable}
-                  aria-label={t(key) + " · " + t(m.connected ? "connectors.disconnect" : "connectionDetail.add")}
-                  onClick={() => { dismiss(); select(m.id); change(m); }}>{t(m.connected ? "connectors.disconnect" : "connectionDetail.add")}</button>
+                  aria-label={t(key) + " · " + actionLabel}
+                  onClick={() => { dismiss(); select(m.id); change(m); }}>{actionLabel}</button>
               </div>
-              {m.gate.row && <div className="w-full">{m.gate.row}</div>}
+              {!m.gate.updateUnavailable && m.gate.row && <div className="w-full">{m.gate.row}</div>}
             </div>;
           })}
+          {methods.some(m => m.gate.updateUnavailable) && <p role="status" className="border-t border-hairline pt-3 text-[12px] text-ink-secondary">{t("connectionDetail.updateUnavailable")}</p>}
           {methods.some(m => m.gate.version) && <p className="border-t border-hairline pt-3 text-[12px] text-ink-secondary">{t("connectionDetail.tip")}</p>}
         </div>}
       </div>
@@ -133,21 +166,18 @@ export function AppConnectionDetail({ name, icon, methods, selected, select, cha
         </button>;
       })}
     </div>
-    <section role="tabpanel" id={id+"-body"} aria-labelledby={id+selected.id} className="min-w-0 space-y-4">
+    <section key={selected.id} role="tabpanel" id={id+"-body"} aria-labelledby={id+selected.id} tabIndex={0}
+      className="min-h-0 min-w-0 flex-1 space-y-4 overflow-y-auto overscroll-contain -me-5 pe-3 sm:-me-7 sm:pe-5 pt-[22px] pb-7 [scrollbar-gutter:stable] focus-visible:outline-offset-[-2px]">
       <section data-app-detail-section="capabilities">
         <header className="mb-2 flex flex-wrap items-center justify-between gap-1">
           <h4 className="font-semibold">{t("connectionDetail.features")}</h4>
-          <button type="button" aria-label={t("connectionDetail.checkAccess")} title={t("connectionDetail.checkAccess")} disabled={pending}
+          {refresh && <button type="button" aria-label={t("connectionDetail.checkAccess")} title={t("connectionDetail.checkAccess")} disabled={pending}
             className="flex items-center gap-2 p-1 text-[13px] text-ink-secondary hover:text-ink" onClick={refresh}>
             {checked ? t("connectionDetail.checked",{time:checked}) : t("nativeCli.rescan")}<RefreshCw size={15} className={pending ? "animate-spin" : ""} />
-          </button>
+          </button>}
         </header>
         <div className="cd-card gap-y-0!">
-          {selected.capabilities.map(({name, description, icon: Icon, state}) => <div key={name} className="cd-capability">
-            <span className="cd-icon"><Icon size={19} /></span>
-            <div className="min-w-0 flex-1"><strong>{name}</strong><p className="mt-1 text-[13px] leading-5 text-ink-secondary">{description}</p></div>
-            <Indicator state={state} />
-          </div>)}
+          {capabilities ?? selected.capabilities.map(capability => <ConnectionCapability key={capability.name} {...capability} />)}
         </div>
       </section>
       {children}

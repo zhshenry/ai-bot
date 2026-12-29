@@ -1,6 +1,7 @@
 import { Monitor } from "lucide-react";
 import { AppDisconnect, CapabilityLine, ConnectionBlock, ConnectionHeader, ConnectionList, ConnectionRow, ConnectionTips, ConnectionValue, HeroAction, RowAction, type WayAction } from "./DesktopConnections";
 import { useConnectorPackage } from "./ConnectorPackage";
+import { LocalConnectionDetail, LocalLayout } from "./LocalConnectionDetail";
 import { ProductSources } from "./ProductSources";
 import { useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import type { CodeAIStatus } from "../../shared/codeai";
@@ -18,6 +19,7 @@ export function CodeAICard({ icon, onOpen, onConnection, refreshKey = 0, primary
   const [status, setStatus] = useState<CodeAIStatus | null>(null);
   const connector = useConnectorPackage();
   const multi = !!useContext(ProductSources);
+  const view = useContext(LocalLayout);
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false), [failed, setFailed] = useState(false);
   const desktop = window.ogb?.platform === "win32" && !window.ogb.remoteClient?.active;
@@ -90,7 +92,12 @@ export function CodeAICard({ icon, onOpen, onConnection, refreshKey = 0, primary
       </p>
     </ConnectionRow>}
   </ConnectionBlock>;
-  if (multi) return <>{block}{confirm && disconnect && <AppDisconnect name="CodeAI" body={t("appDetails.codeaiDisconnect")} disabled={busy}
+  if (view || multi) return <>{view ? <LocalConnectionDetail view={view} icon={icon} connected={disconnect}
+    attention={failed || !!status?.problem && !status.standby} pending={busy} actionLabel={actionLabel} actionDisabled={actionDisabled} runAction={runAction}
+    sessions={{ connected: disconnect }} tasks={{ connected: disconnect, label: status?.standby && !failed ? t("appDetails.standby") : undefined,
+      attention: failed || !!status?.problem && !status.standby, description: t("codeai.description") }}
+    tips={<AppDetailSection kind="tips"><ConnectionTips items={codeAiTips()} /></AppDetailSection>}>{block}</LocalConnectionDetail> : block}
+    {confirm && disconnect && <AppDisconnect name="CodeAI" body={t("appDetails.codeaiDisconnect")} disabled={busy}
     onCancel={() => setConfirm(false)} onConfirm={() => { setConfirm(false); void change(); }} />}</>;
   return <div data-app-tile="codeai-desktop" className="flex min-w-0 flex-col gap-5">
     <ConnectionHeader icon={icon} name="CodeAI" action={<HeroAction quiet={disconnect} disabled={actionDisabled} aria-label={actionLabel}

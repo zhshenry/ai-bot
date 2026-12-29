@@ -4,7 +4,6 @@ import type { LocaleKey } from "@/locales";
 import type { ApprovalReview } from "@/lib/approval-reviews";
 import { t } from "@/lib/i18n";
 import { toolLabel } from "@/lib/tool-label";
-import { OriginalRecord } from "./ToolApprovalCard";
 
 const githubReads: Record<string, LocaleKey> = {
   get_me: "toolApproval.origin.account", list_my_repositories: "toolApproval.myRepos",
@@ -53,14 +52,10 @@ function ReviewDetails({ records }: { records: readonly ApprovalReview[] }) {
 
 export function ApprovalReviewRow({ records }: { records: readonly ApprovalReview[] }) {
   const { open, mounted, onKeyDown, triggerProps, arrowClass, panelProps } = useDisclosureMotion();
-  const human = records.filter(row => row.approval).length, automatic = records.length - human;
   const failures = records.filter(row => row.failed).length;
   const reused = records.filter(row => row.reused).length;
-  const grouped = records.every(row => row.service && !row.approval);
-  const label = [
-    automatic && automaticLabel(records, automatic),
-    human && t("toolApproval.humanCount", { count: human }),
-  ].filter(Boolean).join(" · ");
+  const grouped = records.every(row => row.service);
+  const label = automaticLabel(records, records.length);
   return <div className="w-full min-w-0 max-w-[560px] ps-[13px] text-[14px] leading-5 text-ink-secondary"
     onKeyDown={onKeyDown}>
     <button type="button" {...triggerProps}
@@ -71,7 +66,7 @@ export function ApprovalReviewRow({ records }: { records: readonly ApprovalRevie
     </button>
     <div {...panelProps}>
       {mounted && <ol aria-label={label} className="min-h-0 ms-2 border-s border-ink/10 ps-4 text-[13px] [overflow-wrap:anywhere]">
-        {reused > 0 && <li className="pb-1">{t("toolApproval.reuseCount", { reviewed: automatic - reused, reused })}</li>}
+        {reused > 0 && <li className="pb-1">{t("toolApproval.reuseCount", { reviewed: records.length - reused, reused })}</li>}
         {grouped ? [...new Set(records.map(row => row.service))].map(service => {
           const rows = records.filter(row => row.service === service);
           const Icon = service === "github" ? Github : Globe;
@@ -83,11 +78,10 @@ export function ApprovalReviewRow({ records }: { records: readonly ApprovalRevie
             </div>
             <div className="ms-6 max-w-[360px]"><ReviewDetails records={rows} /></div>
           </li>;
-        }) : records.map(row => <li key={row.id} data-tool-approval-record={row.approval?.card?.requestId} className="py-1.5">
-          <p className="font-medium text-ink">{t(row.approval ? "toolApproval.humanDecision" : "toolApproval.autoDecision")}
+        }) : records.map(row => <li key={row.id} className="py-1.5">
+          <p className="font-medium text-ink">{t("toolApproval.autoDecision")}
             {row.tool && <> · {toolLabel(row.tool)}</>}</p>
           <p className="whitespace-pre-wrap">{row.reason}</p>
-          {row.approval && <div className="mt-1"><OriginalRecord message={row.approval} /></div>}
         </li>)}
       </ol>}
     </div>

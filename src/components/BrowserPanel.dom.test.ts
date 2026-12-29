@@ -7,18 +7,25 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Bot } from "@/state/store";
 
+const profiles = vi.hoisted(() => ({ api: vi.fn(), flush: vi.fn(), dispatch: vi.fn() }));
 vi.mock("@/state/store", async (importOriginal) => {
   const original = await importOriginal<typeof import("@/state/store")>();
-  return { ...original, useStore: () => ({ state: original.initialState, dispatch: vi.fn() }) };
+  return { ...original, api: profiles.api, useStore: () => ({ state: original.initialState, dispatch: profiles.dispatch, flushBotPatches: profiles.flush }) };
 });
 vi.mock("@/lib/page-visible", () => ({ usePageVisible: () => true }));
 vi.mock("@/lib/browser-pip", () => ({
   supportsBrowserPictureInPicture: () => false,
   useBrowserPictureInPicture: () => "",
 }));
-const surface = vi.hoisted(() => ({ props: null as null | { onMessage?: (message: Record<string, unknown>) => void; onConnectedChange?: (connected: boolean) => void } }));
+const surface = vi.hoisted(() => ({ props: null as null | {
+  onMessage?: (message: Record<string, unknown>) => void;
+  onConnectedChange?: (connected: boolean) => void;
+  onGone?: () => void;
+  onControl?: (value: { controller: string; owned: boolean }) => void;
+  onClient?: (client: { send: ReturnType<typeof vi.fn> }) => void;
+} }));
 vi.mock("./browser/StreamSurface", () => ({ StreamSurface: (props: { label: string; onMessage?: (message: Record<string, unknown>) => void; onConnectedChange?: (connected: boolean) => void }) => { surface.props = props; return createElement("div", { "data-stub-surface": props.label }); } }));
-vi.mock("./browser/BrowserProfilesManager", () => ({ BrowserProfilesManager: () => null }));
+vi.mock("@/lib/shared-session", () => ({ readSharedSessionState: async () => ({ kind: "loopback" }) }));
 vi.mock("./browser/MoreMenu", () => ({ MoreMenu: () => null }));
 vi.mock("./browser/PasskeyNotice", () => ({ PasskeyNotice: () => null }));
 
@@ -56,6 +63,9 @@ const maximizeButton = () => host.querySelector<HTMLButtonElement>('[aria-label=
 const skyward = () => panel().className.split(" ").includes("inset-0");
 
 beforeEach(() => {
+  profiles.api.mockReset();
+  profiles.flush.mockReset();
+  profiles.dispatch.mockReset();
   dialogCloses = vi.fn();
   window.addEventListener("keydown", onWindowKey);
   host = document.createElement("div");
@@ -69,7 +79,140 @@ afterEach(() => {
   host.remove();
 });
 
+describe("browser startup and recovery", () => {
+  const conflict = async () => {
+    flushSync(() => {
+      surface.props?.onMessage?.({ type: "notice", message: "ambiguous", errorKey: "serverError.browser.profileConflict" });
+      surface.props?.onGone?.();
+    });
+    await settle();
+  };
+  const recoveryButton = (title: string) => [...panel().querySelectorAll("button")].find(b => b.textContent === title) ?? null;
+
+  it("offers a fresh profile without retrying or switching logins when two saved profiles conflict", async () => {
+    await conflict();
+    expect(panel().textContent).toContain("Two browser profiles");
+    expect(panel().textContent).toMatch(/signed out.*scheduled tasks/);
+    expect(panel().textContent).not.toMatch(/Connecting|disconnected|Reconnect/);
+    expect(panel().querySelector('input[placeholder="Connecting…"]')).toBeNull();
+    expect(panel().querySelector("[data-stub-surface]")).toBeNull();
+    click(recoveryButton("Manage profiles"));
+    await settle();
+    expect(panel().querySelector("dialog[open] details[open] form")).toBeTruthy();
+    expect(profiles.api).not.toHaveBeenCalled();
+    flushSync(() => root.render(createElement(LiveBrowser, { bot: { ...bot, browserProfile: "work" } })));
+    await settle();
+    expect(panel().textContent).not.toContain("Two browser profiles");
+    expect(panel().querySelector("[data-stub-surface]")).toBeTruthy();
+  });
+
+  it("creates and selects a new built-in profile only on an explicit click", async () => {
+    await conflict();
+    expect(profiles.api).not.toHaveBeenCalled();
+    profiles.api.mockResolvedValueOnce({}).mockResolvedValueOnce({ bot });
+    click(recoveryButton("Create and use new profile"));
+    await settle();
+    expect(profiles.api.mock.calls.map(([url]) => url)).toEqual(["/api/config", "/api/bots/scout"]);
+    const update = JSON.parse(profiles.api.mock.calls[0]![1].body);
+    expect(update.expectedBrowserProfiles).toEqual([]);
+    expect(update.browserProfiles).toEqual([{ id: expect.stringMatching(/^profile-[a-f0-9]{32}$/), name: expect.stringContaining("Scout") }]);
+    expect(JSON.parse(profiles.api.mock.calls[1]![1].body)).toEqual({ browserProfile: update.browserProfiles[0].id });
+    expect(profiles.flush).toHaveBeenCalledWith("scout");
+    expect(panel().querySelector("[data-stub-surface]")).toBeTruthy();
+  });
+
+  it("keeps the saved profile available for manual selection after a failed switch without creating another", async () => {
+    await conflict();
+    profiles.api.mockResolvedValueOnce({}).mockRejectedValueOnce(new Error("busy"));
+    click(recoveryButton("Create and use new profile"));
+    await settle();
+    expect(recoveryButton("Create and use new profile")).toBeNull();
+    expect(panel().textContent).toContain("was created");
+    click(recoveryButton("Manage profiles"));
+    await settle();
+    expect(panel().querySelector("dialog[open] select")).toBeTruthy();
+    expect(profiles.api).toHaveBeenCalledTimes(2);
+    expect(panel().querySelector("[data-stub-surface]")).toBeNull();
+  });
+
+  it("does not create a profile in the middle of a turn or offer switching for an incompatible browser", async () => {
+    flushSync(() => root.render(createElement(LiveBrowser, { bot: { ...bot, busy: true } })));
+    await conflict();
+    expect(recoveryButton("Create and use new profile")).toBeNull();
+    expect(panel().textContent).toContain("Stop this bot's turn");
+    flushSync(() => root.render(createElement(LiveBrowser, { bot: { ...bot, browserProfile: "work" } })));
+    await settle();
+    flushSync(() => {
+      surface.props?.onMessage?.({ type: "notice", message: "older", errorKey: "serverError.browser.profileNewer" });
+      surface.props?.onGone?.();
+    });
+    expect(panel().textContent).toContain("A newer browser");
+    expect(panel().textContent).not.toMatch(/Create and use|Connecting|Browser disconnected|Reconnect/);
+    expect(profiles.api).not.toHaveBeenCalled();
+  });
+
+  it("shows one disconnected state with a working reconnect for stream loss", async () => {
+    flushSync(() => surface.props?.onGone?.());
+    expect(panel().textContent).toContain("Browser disconnected");
+    expect(panel().textContent).not.toContain("Connecting");
+    expect(panel().querySelector('input[placeholder="Connecting…"]')).toBeNull();
+    click([...panel().querySelectorAll("button")].find(b => b.textContent === "Reconnect") ?? null);
+    await settle();
+    expect(panel().textContent).not.toContain("Browser disconnected");
+  });
+});
+
 describe("the browser panel's Maximize", () => {
+  it("only returns from a live supplement in the same chat, never from a recreated tab", async () => {
+    const send = vi.fn(() => true);
+    const original = { active: false, url: "https://x.com/demo/status/12345", tabId: "one" };
+    const preview = { active: true, url: "https://platform.twitter.com/embed/Tweet.html?id=12345", tabId: "two" };
+    const tabs = (...rows: typeof original[]) => flushSync(() => surface.props?.onMessage?.({ type: "tabs", tabs: rows }));
+    const result = (id: string, threadId = bot.threadId) => flushSync(() => root.render(createElement(LiveBrowser, {
+      bot: { ...bot, busy: true, threadId, messages: [{ id, at: 1, role: "bot", kind: "activity", tool: { name: "agent_browser_read", ok: true, browserReading: "supplement" } }] },
+    })));
+    flushSync(() => {
+      surface.props?.onClient?.({ send });
+      surface.props?.onConnectedChange?.(true);
+      surface.props?.onControl?.({ controller: "you", owned: true });
+    });
+    const back = () => [...host.querySelectorAll("button")].find(b => b.textContent === "Back to original tab");
+    tabs(original, preview);
+    expect(back()).toBeUndefined();
+    result("live");
+    await settle();
+    expect(back()).toBeTruthy();
+    back()!.click();
+    await settle();
+    expect(send).toHaveBeenCalledWith({ type: "tabSelect", tabId: "one" });
+    tabs(preview);
+    tabs({ ...original, tabId: "different" }, preview);
+    expect(back()).toBeUndefined();
+    result("new");
+    await settle();
+    expect(back()).toBeTruthy();
+    result("other", "other-chat");
+    await settle();
+    expect(back()).toBeUndefined();
+  });
+
+  it("shows the actual preview with no stale return after a navigation, disconnect or tab closure", () => {
+    const url = "https://platform.twitter.com/embed/Tweet.html?id=12345";
+    const original = { active: false, url: "https://x.com/demo/status/12345", tabId: "one" };
+    const active = { active: true, url, tabId: "two" };
+    flushSync(() => {
+      surface.props?.onConnectedChange?.(true);
+      surface.props?.onMessage?.({ type: "tabs", tabs: [original, active] });
+    });
+    expect(host.textContent).toContain("Preview page");
+    expect(host.textContent).not.toContain("Back to original tab");
+    flushSync(() => surface.props?.onMessage?.({ type: "nav", url: original.url }));
+    expect(host.textContent).not.toContain("Preview page");
+    flushSync(() => surface.props?.onMessage?.({ type: "tabs", tabs: [active] }));
+    expect(host.textContent).toContain("Preview page");
+    flushSync(() => surface.props?.onConnectedChange?.(false));
+    expect(host.textContent).not.toContain("Preview page");
+  });
   it("overlays the window from the control, then Escape restores the panel without closing a dialog beneath", async () => {
     click(maximizeButton());
     expect(skyward()).toBe(true);

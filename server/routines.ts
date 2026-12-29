@@ -1240,7 +1240,7 @@ export class RoutineManager {
         return cloneRun(run);
       }
       this.clock.work(run, this.now());
-    } else if (event.type === "item.completed" && event.itemType === "assistant_text") {
+    } else if (event.type === "item.completed" && event.itemType === "assistant_text" && event.replyRole !== "progress") {
       run.output = keptRunOutput(run.output, redactSecretsInText(event.text).trim(), 2_000);
     } else if (event.type === "runtime.error") {
       Object.assign(run, runLineFields("error", event.message, event.text));

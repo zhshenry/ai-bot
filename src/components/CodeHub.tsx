@@ -1,4 +1,5 @@
-import { CapabilityLine, ConnectionBlock, ConnectionHeader, ConnectionList, ConnectionRow, ConnectionTips, ConnectionValue, HeroAction, RowAction } from "./DesktopConnections";
+import { ServiceConnectionDetail } from "./ServiceConnectionDetail";
+import { ConnectionBlock, ConnectionList, ConnectionRow, ConnectionTips, ConnectionValue, HeroAction, RowAction } from "./DesktopConnections";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, CircleCheck, GitPullRequest, Globe, KeyRound, Plus, RefreshCw, Server, Terminal, Wifi, X } from "lucide-react";
 import { CODEHUB_SITES, CODEHUB_USERNAME, codeHubAddress, codeHubNeedsLogin, type CodeHubSiteStatus, type CodeHubReport, type CodeHubStatus } from "../../shared/codehub";
@@ -205,10 +206,11 @@ export function CodeHubCard({ refreshKey, onConnection, onOpen }: { refreshKey: 
     </ConnectionBlock>
   </ConnectionList>;
   return <div data-app-tile="codehub" className="flex min-w-0 flex-col gap-5 text-sm text-ink">
-    <ConnectionHeader name="CodeHub" icon={icon}
-      sub={sites.length ? t("codehub.sitesSummary", { total: sites.length, connected: count }) : t("codehub.noSites")} action={hero} />
-    <AppDetailSection kind="capabilities"><CapabilityLine title={t("appDetails.review")} line={t("codehub.about")} /></AppDetailSection>
-    <AppDetailSection kind="status">
+    <ServiceConnectionDetail id="codehub" kind="cli" name="CodeHub" icon={icon} action={hero}
+      capability={t("appDetails.review")} description={t("codehub.about")} connected={!!count} partial={partial}
+      attention={!!(issue || partial || offline || authSite)} pending={busy}
+      label={sites.length ? t("codehub.sitesSummary", { total: sites.length, connected: count }) : t("codehub.noSites")}
+      tips={!page || current ? <AppDetailSection kind="tips"><ConnectionTips items={t("codehub.tips").split(/(?<=。)|(?<=\.)\s+/u).filter(Boolean)} /></AppDetailSection> : null}>
       {state?.supported && <div role="status" className={"flex shrink-0 items-center gap-3 rounded-xl p-3 sm:p-4 max-[520px]:grid max-[520px]:grid-cols-[auto_1fr_auto] max-[520px]:gap-y-1 " + (offline || partial ? "bg-warning/[0.07]" : "bg-control/40")}>
         {offline ? <Wifi className="shrink-0 text-warning" size={22} /> : authSite ? <KeyRound className="shrink-0 text-warning" size={21} /> : count && !partial ? <CircleCheck className="shrink-0 text-success" size={22} /> : <Server className="shrink-0 text-ink-secondary" size={21} />}
         <div className="min-w-0 flex-1 max-[520px]:contents"><strong>{notice}</strong><p className={muted + " break-words max-[520px]:col-span-full max-[520px]:row-start-2"}>{hint}</p></div>
@@ -264,8 +266,7 @@ export function CodeHubCard({ refreshKey, onConnection, onOpen }: { refreshKey: 
             </div></div> : <button type="button" className="text-danger" disabled={busy} onClick={() => setConfirm(true)}>{t("codehub.removeSite")}</button>}
         </> : top)}
       </div>
-    </AppDetailSection>
-    {!page || current ? <AppDetailSection kind="tips"><ConnectionTips items={t("codehub.tips").split(/(?<=。)|(?<=\.)\s+/u).filter(Boolean)} /></AppDetailSection> : null}
+    </ServiceConnectionDetail>
   </div>;
 }
 

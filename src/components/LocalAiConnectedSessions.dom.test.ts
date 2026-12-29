@@ -1,10 +1,11 @@
 // @vitest-environment happy-dom
-import { act, createElement } from "react";
+import { act, createElement, StrictMode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { t } from "@/lib/i18n";
 import { api } from "@/state/api";
 import { LocalAiConnectedSessions } from "./LocalAiConnectedSessions";
+import { LocalSessionDialog } from "./LocalSessionDialog";
 
 vi.mock("@/state/api", () => ({ api: vi.fn() }));
 const read = vi.mocked(api);
@@ -29,6 +30,82 @@ beforeEach(() => {
   read.mockReset();
 });
 afterEach(async () => { await act(async () => root.unmount()); host.remove(); });
+
+const showDialog = (application: string, onContinue = vi.fn()) => act(async () => {
+  root.render(createElement(StrictMode, null, createElement(LocalSessionDialog, {
+    application, appName: "Fixture", onContinue, onClose: () => root.render(null),
+  })));
+});
+const escape = () => act(async () => {
+  document.activeElement!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+});
+
+it("loads only the requested page, keeps opaque cursors with the selected Bot and replaces old actions", async () => {
+  read.mockResolvedValueOnce({ ...response, nextCursor: "opaque +/=" })
+    .mockResolvedValueOnce({ ...response, threads: [], nextCursor: "opaque +/=" })
+    .mockResolvedValueOnce(response);
+  await showDialog("workbuddy-desktop");
+  expect(read).toHaveBeenCalledTimes(1);
+  expect(document.querySelector("[data-native-session-row=one]")).not.toBeNull();
+  const dialog = document.querySelector("[data-local-session-dialog]");
+  document.querySelector<HTMLButtonElement>("[data-session-page=next]")!.focus();
+  await click("[data-session-page=next]");
+  expect(document.activeElement).toBe(dialog);
+  expect(read.mock.calls[1][0]).toBe("/api/local-ai/sessions?application=workbuddy-desktop&view=page&botId=dev&cursor=opaque+%2B%2F%3D");
+  expect(document.querySelector("[data-native-session-row=one]")).toBeNull();
+  expect(document.querySelector<HTMLButtonElement>("[data-session-page=next]")?.disabled).toBe(true);
+  document.querySelector<HTMLButtonElement>("[data-session-page=previous]")!.focus();
+  await click("[data-session-page=previous]");
+  expect(document.activeElement).toBe(dialog);
+  expect(read.mock.calls[2][0]).toBe("/api/local-ai/sessions?application=workbuddy-desktop&view=page&botId=dev");
+  expect(document.querySelector("[data-native-session-row=one]")).not.toBeNull();
+  await escape();
+  expect(document.querySelector("[data-local-session-dialog]")).toBeNull();
+});
+
+it("loads one source once, aborts on switch and close, and restores focus", async () => {
+  const opener = document.body.insertBefore(document.createElement("button"), host);
+  opener.focus();
+  try {
+    read.mockImplementation(() => new Promise(() => {}));
+    await showDialog("trae-cn");
+    await showDialog("trae-cn");
+    expect(read).toHaveBeenCalledTimes(1);
+    expect(read.mock.calls[0][0]).toBe("/api/local-ai/sessions?application=trae-cn&view=page");
+    expect(document.activeElement?.closest("[data-local-session-dialog]")).toBeTruthy();
+    await showDialog("trae-cn-desktop");
+    expect(read.mock.calls[0][1]?.signal?.aborted).toBe(true);
+    expect(read.mock.calls[1][0]).toBe("/api/local-ai/sessions?application=trae-cn-desktop&view=page");
+    expect(document.querySelector("[data-local-session-dialog] select")).toBeNull();
+    await escape();
+    expect(read.mock.calls[1][1]?.signal?.aborted).toBe(true);
+    expect(document.querySelector("[data-local-session-dialog]")).toBeNull();
+    expect(document.activeElement).toBe(opener);
+  } finally { opener.remove(); }
+});
+
+it("keeps the session dialog open when dismissing nested controls and continues the bound Bot", async () => {
+  const onContinue = vi.fn();
+  read.mockResolvedValueOnce({ ...response, threads: [{ ...response.threads[0], boundBotId: "dev", boundBotName: "Developer" }] });
+  await showDialog("workbuddy-desktop", onContinue);
+  await click("[data-session-more=one]");
+  document.querySelector<HTMLButtonElement>("[data-session-menu=one] button")!.focus();
+  await escape();
+  expect(document.querySelector("[data-session-menu=one]")).toBeNull();
+  expect(document.activeElement).toBe(document.querySelector("[data-session-more=one]"));
+  await click("[data-session-more=one]");
+  document.querySelector<HTMLButtonElement>("[data-session-menu=one] button")!.focus();
+  await click("[data-session-menu=one] button");
+  expect(document.querySelector('[role="alertdialog"]')).toBeTruthy();
+  await escape();
+  expect(document.querySelector('[role="alertdialog"]')).toBeNull();
+  expect(document.activeElement).toBe(document.querySelector("[data-session-more=one]"));
+  expect(read).toHaveBeenCalledTimes(1);
+  await click("[data-session-continue=one]");
+  expect(onContinue).toHaveBeenCalledWith("dev");
+  await click("[data-local-session-dialog] header button");
+  expect(document.querySelector("[data-local-session-dialog]")).toBeNull();
+});
 
 it("confirms a scoped restore and refreshes the selected Bot without starting a task", async () => {
   const token = "a".repeat(64);

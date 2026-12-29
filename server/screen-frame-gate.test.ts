@@ -2,7 +2,73 @@ import { createHash } from "node:crypto";
 
 import { describe, expect, it } from "vitest";
 
-import { browserNavigationFailed, screenFrameHash, screenSurfaceForTool, screenTouchingTool, settledFrameIsNews } from "./screen-frame-gate.ts";
+import { BrowserTurnFrames, browserNavigationFailed, screenFrameHash, screenSurfaceForTool, screenTouchingTool, settledFrameIsNews } from "./screen-frame-gate.ts";
+
+describe("browser pictures delivered in one turn", () => {
+  it("shows only the explicitly requested and verified failed page after a failed navigation", () => {
+    const frames = new BrowserTurnFrames();
+    frames.completed("agent_browser_open", { ok: false, browserEmpty: true, browserReading: "forbidden" });
+    expect(frames.allowImage({ browserScreenshot: true, browserScreenshotRequested: true })).toBe(false);
+    expect(frames.allowImage({ browserScreenshot: true, browserScreenshotRequested: "verified" })).toBe(true);
+    expect(frames.skipFinal()).toBe(true);
+  });
+
+  it("does not settle a different document after a tab switch outside the turn", () => {
+    let document = "t1";
+    const frames = new BrowserTurnFrames(() => document);
+    frames.completed("agent_browser_open", { ok: true });
+    expect(frames.skipFinal()).toBe(false);
+    document = "t2";
+    frames.completed("agent_browser_tab_list", { ok: true });
+    expect(frames.skipFinal()).toBe(true);
+  });
+
+  it("does not attach or settle an empty failed document even when the command succeeded", () => {
+    const frames = new BrowserTurnFrames();
+    frames.completed("agent_browser_open", { ok: true, browserEmpty: true });
+    frames.completed("agent_browser_snapshot", { ok: true });
+    expect(frames.allowImage({ browserScreenshot: true })).toBe(false);
+    expect(frames.allowImage({ browserScreenshot: true, browserScreenshotRequested: true })).toBe(true);
+    expect(frames.allowImage({})).toBe(true);
+    expect(frames.skipFinal()).toBe(true);
+    frames.completed("agent_browser_reload", { ok: true });
+    expect(frames.skipFinal()).toBe(false);
+  });
+
+  it("keeps a useful error page and leaves the next action free to show an updated result", () => {
+    const frames = new BrowserTurnFrames();
+    frames.completed("agent_browser_open", { ok: true, browserReading: "forbidden" });
+    expect(frames.skipFinal()).toBe(false);
+    frames.delivered();
+    frames.completed("agent_browser_get_text", { ok: true });
+    expect(frames.skipFinal()).toBe(true);
+    frames.completed("agent_browser_click", { ok: true });
+    expect(frames.skipFinal()).toBe(false);
+  });
+
+  it("does not re-enable stale frames after an unexecuted refresh", () => {
+    const frames = new BrowserTurnFrames();
+    frames.completed("agent_browser_open", { ok: true, browserEmpty: true });
+    frames.completed("agent_browser_reload", { ok: false, browserDispatch: "notOpened" });
+    expect(frames.skipFinal()).toBe(true);
+    expect(frames.allowImage({ browserScreenshot: true, browserScreenshotRequested: true })).toBe(false);
+    expect(new BrowserTurnFrames().skipFinal()).toBe(false);
+  });
+
+  it("keeps the last picture across tab listings but forgets it on a confirmed tab change", () => {
+    const frames = new BrowserTurnFrames();
+    frames.delivered();
+    frames.completed("browser_agent_browser_tabs", { ok: true, browserTabAction: "list" });
+    expect(frames.skipFinal()).toBe(true);
+    frames.completed("browser_agent_browser_tabs", { ok: true, browserTabAction: "switch" });
+    expect(frames.skipFinal()).toBe(false);
+    frames.completed("agent_browser_open", { ok: true, browserEmpty: true });
+    frames.completed("agent_browser_tab_list", { ok: true });
+    expect(frames.skipFinal()).toBe(true);
+    frames.completed("agent_browser_tab_new", { ok: true });
+    expect(frames.skipFinal()).toBe(false);
+  });
+});
 
 it("suppresses failed navigation until a successful new page, even after reading the error", () => {
   expect(browserNavigationFailed(false, "browser_agent_browser_open", false)).toBe(true);

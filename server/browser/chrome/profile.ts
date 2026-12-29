@@ -7,6 +7,22 @@ export function browserRoot(dataDir: string): string {
   return join(dataDir, "browser");
 }
 
+export class BrowserProfileError extends Error {
+  readonly status = 409;
+  readonly reason: "Invalid" | "Conflict" | "Busy" | "Newer";
+  readonly errorKey: string;
+  constructor(message: string, reason: BrowserProfileError["reason"] = "Invalid") {
+    super(message);
+    this.reason = reason;
+    this.errorKey = {
+      Invalid: "serverError.browser.profileInvalid",
+      Conflict: "serverError.browser.profileConflict",
+      Busy: "serverError.browser.profileBusy",
+      Newer: "serverError.browser.profileNewer",
+    }[reason];
+  }
+}
+
 const KEY = /^(bot|shared|temp|mychrome|cdp):[A-Za-z0-9._:@-]{1,200}$/;
 
 export type ProfileKind = "bot" | "shared" | "temp" | "mychrome" | "cdp";
@@ -28,15 +44,28 @@ function readJson(path: string): unknown {
   try { return JSON.parse(readFileSync(path, "utf8")); } catch { return null; }
 }
 
-/** A random 128-bit id per data directory, so a copied or moved workspace never shares a cookie jar with its source. */
-export function workspaceId(dataDir: string): string {
-  const file = join(browserRoot(dataDir), "workspace-id");
-  try {
+export function readWorkspaceId(dataDir: string): string | null {
+  const root = browserRoot(dataDir), profiles = join(root, "profiles");
+  for (const path of [root, profiles]) {
+    const entry = lstatSync(path, { throwIfNoEntry: false });
+    if (entry && !entry.isDirectory()) throw new BrowserProfileError("无法核对浏览器工作区目录。");
+  }
+  const file = join(root, "workspace-id");
+  const entry = lstatSync(file, { throwIfNoEntry: false });
+  if (!entry && (!existsSync(profiles) || !readdirSync(profiles).length)) return null;
+  if (entry?.isFile()) {
     const existing = readFileSync(file, "utf8").trim();
     if (/^[0-9a-f]{32}$/.test(existing)) return existing;
-  } catch {}
+  }
+  throw new BrowserProfileError("无法核对浏览器工作区标识，已保留原配置。");
+}
+
+/** A random 128-bit id per data directory, so a copied or moved workspace never shares a cookie jar with its source. */
+export function workspaceId(dataDir: string): string {
+  const existing = readWorkspaceId(dataDir);
+  if (existing) return existing;
   const id = randomBytes(16).toString("hex");
-  writeAtomic(file, `${id}\n`);
+  writeAtomic(join(browserRoot(dataDir), "workspace-id"), `${id}\n`);
   return id;
 }
 
@@ -45,8 +74,8 @@ export function profileHash(workspace: string, key: string): string {
 }
 
 /** A temporary browser's profile sits apart, so the sweep can delete what nothing uses. */
-export function profileDir(dataDir: string, key: string): string {
-  const hash = profileHash(workspaceId(dataDir), key);
+export function profileDir(dataDir: string, key: string, workspace = workspaceId(dataDir)): string {
+  const hash = profileHash(workspace, key);
   return join(browserRoot(dataDir), profileKind(key) === "temp" ? "temp" : "profiles", hash);
 }
 
@@ -140,14 +169,14 @@ export function ensureProfile(dataDir: string, key: string, { acceptLanguages = 
   return { dir, record, created: true };
 }
 
-export function checkShellProfile(dir: string, key: string, version: string, legacy = false): boolean {
-  const refuse = () => { throw new Error("原浏览器登录目录版本或归属无法确认。请保留原目录并选择兼容配置。"); };
+export function checkShellProfile(dir: string, key: string, version: string | undefined, legacy = false): boolean {
+  const refuse = () => { throw new BrowserProfileError("原浏览器登录目录版本或归属无法确认。请保留原目录并选择兼容配置。"); };
   const marker = join(dir, "aibot-shell-version.json");
   if (existsSync(dir)) {
     if (!lstatSync(dir).isDirectory()) refuse();
     for (const name of ["Default", "Local State", "Last Version", RECORD_FILE, "aibot-shell-version.json"]) {
       const entry = join(dir, name);
-      if (existsSync(entry) && lstatSync(entry).isSymbolicLink()) return refuse();
+      if (lstatSync(entry, { throwIfNoEntry: false })?.isSymbolicLink()) return refuse();
     }
     const record = readProfileRecord(dir);
     if (legacy && existsSync(join(dir, RECORD_FILE))) return refuse();
@@ -167,7 +196,7 @@ export function checkShellProfile(dir: string, key: string, version: string, leg
     if (!versions.length && readdirSync(dir).length) refuse();
     for (const value of versions) {
       if (typeof value !== "string" || !/^\d+\.\d+\.\d+\.\d+$/.test(value)) return refuse();
-      if (compareVersions(value, version) > 0) throw new Error(`登录目录由更高版本的浏览器 ${value} 写入，不能用 ${version} 打开。请使用兼容配置。`);
+      if (version && compareVersions(value, version) > 0) throw new BrowserProfileError(`登录目录由更高版本的浏览器 ${value} 写入，不能用 ${version} 打开。请使用兼容配置。`, "Newer");
     }
     if (prior?.version === version) return false;
   }

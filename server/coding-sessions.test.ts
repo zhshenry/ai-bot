@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { NativeCliApps } from "./native-cli-apps.ts";
 import { createCodingSessions } from "./coding-sessions.ts";
+import { codexEvidence } from "./codex-capabilities.ts";
 import { invalidateLocalConnection, localConnectorGuard } from "./desktop-apps/connector.ts";
 import { observeCoding } from "./coding-observation.ts";
 import type { SendTurnInput } from "./contracts.ts";
@@ -25,10 +26,11 @@ afterEach(() => {
 
 function fixture() {
   const env = { owner: true, access: true, control: true, id: "alpha", turn: "turn-1", project: file, key: "a", lose: false, state: "inProgress" };
-  const write = vi.fn(), deliver = vi.fn(), recordQueue = vi.fn();
+  const write = vi.fn(), deliver = vi.fn(), recordQueue = vi.fn(), recordReceipt = vi.fn();
   const apps: NativeCliApps = {
     list: () => [{ id: "codex", name: "Codex" }], run: vi.fn(),
     captureSource: id => localConnectorGuard(id, "session"),
+    codexEvidence: id => codexEvidence(parent.botId!, id, env.key, {}),
     control: async (query, _turn, _signal, approve) => {
       if (query.action === "status") return reply({ threadId: env.id, profileKey: env.key, project: env.project,
         status: env.state === "inProgress" ? "active" : "idle", canControlCurrentTurn: true,
@@ -44,12 +46,33 @@ function fixture() {
     parent: (bot, thread) => env.owner && bot === "a" && thread === "local" ? { ...parent, toolScope: { deny: [
       ...(!env.access ? ["native:codex_threads"] : []), ...(!env.control ? ["native:run_cli"] : []),
     ] } } : undefined,
-    messages: () => [{ id: "message", kind: "activity", tool: { name: "run_cli", input: JSON.stringify({ application: "codex", task: "fixture", threadId: "alpha" }), ok: true, output: "done" } }],
-    recordQueue, deliver });
+    messages: () => [{ id: "message", turnId: "origin", kind: "activity", tool: { name: "run_cli", input: JSON.stringify({ application: "codex", task: "fixture", threadId: "alpha" }), ok: true, output: "done" } }],
+    recordQueue, recordReceipt, deliver });
   dispose = host.dispose;
   const inspect = () => host.handle({ ...input, action: "inspect" });
-  return { ...host, inspect, env, write, deliver, recordQueue, apps };
+  return { ...host, inspect, env, write, deliver, recordQueue, recordReceipt, apps };
 }
+
+it.each(["thread", "bot", "turn", "message", "target", "access", "control", "account", "connection", "owner"])("keeps late Codex receipts scoped after a change to %s", change => {
+  const { forTurn, env, recordReceipt } = fixture();
+  const bind = (bot: string, thread: string) => forTurn(bot, thread, id => id === "item" ? "message" : undefined).bindCodexReceipt!;
+  const receipt = { status: "accepted", sessionId: "alpha" } as const;
+  const write = bind("a", "local")("origin", "item", "codex")!;
+  write(receipt);
+  expect(recordReceipt).toHaveBeenCalledExactlyOnceWith("local", "message", receipt);
+  recordReceipt.mockClear();
+  if (change === "owner") env.owner = false;
+  if (change === "access") env.access = false;
+  if (change === "control") env.control = false;
+  if (change === "account") env.key = "b";
+  if (change === "connection") invalidateLocalConnection("codex");
+  const stale = ["bot", "thread", "turn", "message"].includes(change)
+    ? bind(change === "bot" ? "other" : "a", change === "thread" ? "other" : "local")(
+      change === "turn" ? "other" : "origin", change === "message" ? "other" : "item", "codex")
+    : write;
+  stale?.({ status: "completed", sessionId: change === "target" ? "other" : "alpha" });
+  expect(recordReceipt).not.toHaveBeenCalled();
+});
 
 it.each(["turn", "key", "project", "id", "owner", "access", "control", "connection", "expired", "messageId"] as const)("refuses stale %s before writing", async change => {
   const { inspect, handle, env, write } = fixture();

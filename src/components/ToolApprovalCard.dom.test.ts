@@ -59,22 +59,60 @@ it("keeps collapsing approval details inert and ignores a stale close after reop
   await vi.waitFor(() => expect(panel.textContent).toBe(""));
 });
 
-it("keeps review reasons and original tool parameters behind a keyboard disclosure", () => {
-  const approval = toolApproval("human", { approvalScope: undefined, tool: "mcp__codeai__session_read" });
-  const records = [{ id: "auto", tool: "mcp__codeai__session_list", reason: "Read only" }, { id: "ask", approval, reason: "Needs consent" }];
+it("keeps automatic review reasons behind a keyboard disclosure", () => {
+  const records = [{ id: "auto", tool: "mcp__codeai__session_list", reason: "Read only" }];
   flushSync(() => root.render(createElement(ApprovalReviewRow, { records })));
   const trigger = button("Auto-approved");
   expect(trigger.parentElement!.classList.contains("ps-[13px]")).toBe(true);
   expect(trigger.querySelector("svg")?.getAttribute("width")).toBe("18");
-  expect(host.textContent).toBe("Auto-approved 1 · You allowed 1");
+  expect(host.textContent).toBe("Auto-approved 1");
   click(trigger);
   expect(host.textContent).toContain("Read only");
+  flushSync(() => host.querySelector("li")!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
+  expect(document.activeElement).toBe(trigger);
+  expect(trigger.getAttribute("aria-expanded")).toBe("false");
+  expect(host.textContent).not.toContain("Read only");
+});
+
+it("keeps a reviewed human decision on the original card with its reason and unmodified arguments", () => {
+  const approval = toolApproval("human", { approvalScope: undefined, tool: "mcp__codeai__session_read", held: "Needs consent" });
+  render([approval]);
+  const trigger = button("Allowed");
+  expect(host.textContent).not.toContain("Needs consent");
+  click(trigger);
   expect(host.textContent).toContain("Needs consent");
   expect(host.textContent).toContain("codex-watch");
   flushSync(() => host.querySelector("pre")!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
   expect(document.activeElement).toBe(trigger);
   expect(trigger.getAttribute("aria-expanded")).toBe("false");
   expect(host.textContent).not.toContain("codex-watch");
+});
+
+it("labels native tasks and keeps the verified project outside the original parameters", () => {
+  setLocale("zh");
+  const subtitle = JSON.stringify({ application: "codex-desktop", threadId: "old-session", task: "你好" });
+  const card = toolApproval("resume", { approvalScope: undefined, tool: "run_cli", boundProject: "C:/chosen", subtitle, held: "请核对目标" });
+  render([{ ...card, card: { ...card.card!, answered: undefined } }]);
+  expect(host.textContent).toContain("C:/chosen");
+  expect(host.textContent?.match(/请核对目标/g)).toHaveLength(1);
+  click(button("详情"));
+  expect(host.querySelector("[role=region]")).not.toBeNull();
+  render([card]);
+  expect(host.querySelector("[role=region]")).toBeNull();
+  expect(host.querySelector("[data-request-id=resume]")).toBeTruthy();
+  expect(host.textContent).not.toContain("C:/chosen");
+  click(button("Codex Desktop · 发送消息"));
+  expect(host.textContent).toContain("请核对目标");
+  expect(host.textContent).toContain("C:/chosen");
+  expect(host.querySelector("pre")!.textContent).toContain(subtitle);
+  expect(host.querySelector("pre")!.textContent).not.toContain("chosen");
+  render([toolApproval("new", { approvalScope: undefined, tool: "run_cli", heldCode: "approval.held.sandbox",
+    subtitle: JSON.stringify({ application: "codex-desktop", newConversation: true, projectPath: "C:/new", background: true, task: "分析" }) })]);
+  expect(host.textContent).toContain("Codex Desktop · 新建后台任务");
+  click(button("新建后台任务"));
+  expect(host.textContent).toContain("后台任务需要你本人确认。");
+  expect(host.textContent).toContain("C:/new");
+  expect(host.textContent).not.toContain("放宽");
 });
 
 it("shows the requested contact fields and purpose before a single-use decision", () => {

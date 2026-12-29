@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 
-const spawnSync = vi.hoisted(() => vi.fn(() => ({ status: 0, stdout: "" })));
+const spawnSync = vi.hoisted(() => vi.fn((): { status: number | null; stdout: string } => ({ status: 0, stdout: "" })));
 vi.mock("node:child_process", async (original) => ({ ...await original<typeof import("node:child_process")>(), spawnSync }));
 
 import { CHROME_FOR_TESTING_VERSION, chromeForTestingExecutable, chromeForTestingPin } from "./install.ts";
-import { chromePolicyManaged, installedGoogleChrome, installedMicrosoftEdge, isHeadlessShell, registryData, resolveChromePlan, type ChromeHost } from "./resolve.ts";
+import { chromeHost, chromePolicyManaged, installedGoogleChrome, installedMicrosoftEdge, isHeadlessShell, registryData, resolveChromePlan, type ChromeHost } from "./resolve.ts";
 
 const WIN_CHROME = "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
 
@@ -27,6 +27,34 @@ function host(platform: NodeJS.Platform, files: string[], options: Partial<Chrom
 const managed = { managed: true };
 
 describe("which Chrome the bots' browser runs", () => {
+
+  it("prefers machine Chrome on managed Windows desktops and keeps explicit choices", () => {
+    const env = { AI_BOT_RESOURCES_PATH: "C:\\AI Bot\\resources", ProgramFiles: "C:\\Program Files" };
+    const named = "D:\\Tools\\chrome.exe";
+    const desktop = host("win32", [WIN_CHROME, named], { env, registryValue: (_key, name) => name === "ProgramFilesDir" ? env.ProgramFiles : null });
+    expect(resolveChromePlan(desktop, managed)).toEqual({ kind: "chrome", chrome: { source: "installed", path: WIN_CHROME }, fallback: null });
+    for (const option of ["AI_BOT_CHROME_PATH", "AGENT_BROWSER_EXECUTABLE_PATH"]) {
+      expect(resolveChromePlan({ ...desktop, env: { ...env, [option]: named } }, managed)).toMatchObject({ chrome: { source: "named", path: named } });
+    }
+    expect(resolveChromePlan({ ...desktop, env: { ...env, AI_BOT_BROWSER_LEGACY_SHELL: "1" } }, managed)).toMatchObject({ kind: "legacy" });
+    expect(resolveChromePlan(desktop, { managed: false })).toMatchObject({ kind: "legacy" });
+  });
+
+  it("keeps the package when Chrome is absent, policy-managed, user-installed or redirected", () => {
+    const env = { AI_BOT_RESOURCES_PATH: "C:\\AI Bot\\resources", ProgramFiles: "C:\\Program Files", LOCALAPPDATA: "C:\\Users\\ada\\AppData\\Local" };
+    const other = env.LOCALAPPDATA + "\\Google\\Chrome\\Application\\chrome.exe";
+    const registry = {
+      "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion": env.ProgramFiles,
+      "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\App Paths\\chrome.exe": other,
+    };
+    for (const desktop of [
+      host("win32", [], { env }),
+      host("win32", [other], { env, registry }),
+      host("win32", [WIN_CHROME], { env, registryValue: () => "D:\\Program Files" }),
+      host("win32", [WIN_CHROME], { env, registry, exists: (_path, machine) => !machine }),
+      ...["HKLM", "HKCU"].map(hive => host("win32", [WIN_CHROME], { env, registry, keys: [hive + "\\SOFTWARE\\Policies\\Google\\Chrome"] })),
+    ]) expect(resolveChromePlan(desktop, managed)).toMatchObject({ chrome: { source: "bundled" }, fallback: null });
+  });
 
   it("reads Windows' App Paths and machine/user policies from the registry, falling back to Microsoft Edge when Chrome is absent or managed", () => {
     const exe = "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
@@ -59,6 +87,14 @@ describe("which Chrome the bots' browser runs", () => {
     expect(registryData(output, undefined)).toBe("C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe");
     expect(registryData(output, "Path")).toBe("C:\\Program Files\\Google\\Chrome\\Application");
     expect(registryData(output, "Missing")).toBeNull();
+  });
+
+  it("skips machine Chrome if the Windows policy check times out", () => {
+    spawnSync.mockReturnValueOnce({ status: null, stdout: "" }).mockReturnValueOnce({ status: 1, stdout: "" });
+    const desktop = chromeHost({ platform: "win32", env: { SystemRoot: "C:\\Windows" }, dataDir: "/data" });
+    expect(chromePolicyManaged(desktop)).toBe(true);
+    expect(spawnSync).toHaveBeenCalledWith("C:\\Windows\\System32\\reg.exe", expect.any(Array), expect.any(Object));
+    spawnSync.mockReset();
   });
 
   it("on a Linux desktop without its own Google Chrome keeps the bundled shell, as a fixed choice", () => {

@@ -1,5 +1,5 @@
 // Qoder CN 0.6.9 exposes these application methods on its native main renderer.
-async function qoderRenderer(input: { operation: string; args: Record<string, any>; key: string; version: string; account?: string }) {
+async function qoderRenderer(input: { operation: string; args: Record<string, any>; key: string; version: string; account?: string }, listTitle?: (row: unknown) => string | undefined) {
   const root = globalThis as any, api = root.qoderDesktop, { args, operation } = input;
   const fail = (problem = "protocol") => { throw new Error("AIBOT_PEER_" + problem); };
   if (!api) throw new Error("Qoder's native bridge is still starting.");
@@ -23,7 +23,7 @@ async function qoderRenderer(input: { operation: string; args: Record<string, an
   const ref = (id: string) => { const value = JSON.parse(id); if (value.authorityEndpointId !== authority || typeof value.sessionId !== "string") fail(); return value; };
   const normalize = (row: any) => {
     if (row?.session?.authorityEndpointId !== authority || !row.session.sessionId) fail();
-    return { id: JSON.stringify(row.session), title: row.title, project: row.workingDirectory || row.workspaceDirectory || "", model: row.model, status: row.state, turnId: row.activeTurnId, account, updatedAt: row.updatedAt };
+    return { id: JSON.stringify(row.session), title: listTitle?.(row) ?? row.title, project: row.workingDirectory || row.workspaceDirectory || "", model: row.model, status: row.state, turnId: row.activeTurnId, account, updatedAt: row.updatedAt };
   };
   const summary = async () => {
     const value = await call("chatSessions.readSummary", { session: ref(args.sessionId) });

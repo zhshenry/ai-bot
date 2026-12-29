@@ -34,6 +34,7 @@ import { HealthShown, pageHealthLine } from "./health.ts";
 import type { HoldLimits } from "./hold.ts";
 import { errorResult, shapeResult, textResult, withParts, type ToolResult } from "./shape.ts";
 import { TabRegistry, type Tab } from "./tabs.ts";
+import { watchDocument } from "./document.ts";
 import { formWarning, observationRef, uncheckedFormAction } from "./form-workflow.ts";
 import { parseToolCall, RESTART_TOOL, TOOL_LIST } from "./tools.ts";
 import { ViewerHub, type Viewer, type ViewerOptions, type ViewerOutput } from "./viewers/core.ts";
@@ -62,6 +63,7 @@ const PROFILE_TAB_LIMIT = 8;
 
 export interface BrowserServiceOptions {
   dataDir: string;
+  sharedShell?: boolean;
   backend(key: string): Backend;
   /** Browsers running at once on this server. */
   maxRunning: number;
@@ -228,7 +230,7 @@ export class BrowserService {
     rmSync(profile.downloadDir, { recursive: true, force: true });
     mkdirSync(profile.downloadDir, { recursive: true, mode: 0o700 });
     const backend = this.#options.backend(profile.key);
-    const opened = await backend.open({ key: profile.key, mode: "headless", fresh, viewport: profile.hub.viewport(), downloadDir: profile.downloadDir });
+    const opened = await backend.open({ key: profile.key, session: this.#options.sharedShell ? profile.session : undefined, mode: "headless", fresh, viewport: profile.hub.viewport(), downloadDir: profile.downloadDir });
     const run: Running = { opened, browser: opened.browser, offs: [], closing: false };
     const browser = opened.browser;
     const adopt = (page: CdpPage, origin: Tab["origin"]) => {
@@ -271,7 +273,7 @@ export class BrowserService {
     try {
       this.#stillWanted(profile, epoch);
       if (backend.kind === "local" && ["bot", "shared"].includes(profileKind(profile.key))) {
-        const cookies = run.cookies = new SessionCookies(browser, this.#options.dataDir, profile.key);
+        const cookies = run.cookies = new SessionCookies(browser, this.#options.dataDir, profile.key, opened.sessionState);
         run.offs.push(() => cookies.cancel());
         await cookies.restore().catch(() => undefined);
       }
@@ -347,7 +349,8 @@ export class BrowserService {
           run.closing = true;
           for (const off of run.offs) off();
           profile.hub.stopped(reopened?.kind === "idle" ? "asleep" : "closed");
-          if (!erase) await run.cookies?.save().catch(() => undefined);
+          if (erase) run.cookies?.invalidate();
+          else await run.cookies?.save().catch(() => undefined);
           await run.opened.close().catch(() => undefined);
         }
         await opening?.catch(() => undefined);
@@ -551,19 +554,29 @@ export class BrowserService {
     if (paneTab && uncheckedFormAction(params, parsed.call.name, paneTab.page.url())) return errorResult(formWarning);
     if (!readsDuringHold(parsed.call)) run.cookies?.invalidate();
     control.call = parsed.call.name;
+    let document: ReturnType<typeof watchDocument> | undefined;
+    const context = this.#context(profile, run, deadline);
+    context.navigating = (tab, url) => {
+      document = watchDocument(tab.page, url, () => control.owner !== null || control.uncertain || Date.now() + 400 >= deadline ||
+        run.opened.personControl?.held(tab.page.targetId) === true);
+    };
+    const finish = async (result: ToolResult) => {
+      const browserDocument = await document?.();
+      return browserDocument ? { ...result, _meta: { browserDispatch: "dispatched" as const, browserDocument } } : result;
+    };
     try {
-      const result = await executeTool(this.#context(profile, run, deadline), parsed.call, observationRef(params));
+      const result = await executeTool(context, parsed.call, observationRef(params));
       beforeDispatch?.();
-      return shapeResult(result, parsed.call.name);
+      return await finish(shapeResult(result, parsed.call.name));
     } catch (error) {
       if (isUnanswered(error)) {
         control.latch(parsed.call.name);
-        return lostCallResult(parsed.call.name);
+        return await finish(lostCallResult(parsed.call.name));
       }
       const failure = toolFailure(error);
       if (!failure) throw error;
       // A navigation the egress gate refused (a redirect into Reddit from the cloud) says why.
-      return withParts(failure, this.#options.egressNotice?.(profile.key));
+      return await finish(withParts(failure, this.#options.egressNotice?.(profile.key)));
     } finally {
       if (control.call === parsed.call.name) control.call = null;
       if (!run.closing && profile.run === run) run.cookies?.schedule();
@@ -676,18 +689,31 @@ export class BrowserService {
   /** Never starts a browser, and never while a bot call, a person or a filled secret is on it. */
   async previewFrame(session: string): Promise<{ png: string; format: "jpeg" }> {
     const profile = this.#bySession(session);
-    const tab = profile?.run ? profile.active() : null;
+    const page = profile?.run?.browser.activePage;
+    const tab = page && profile?.tabs.byPage(page);
     if (!profile || !tab) throw new Error("the browser has no open page to picture");
-    const url = tab.page.frames.get(tab.page.frames.mainFrameId)?.url;
-    if (!url || /^(?:chrome-error:|about:blank|data:,$)/i.test(url)) throw new Error("No usable page preview.");
+    const url = tab.page.frames.main?.url;
+    const loaderId = tab.page.lifecycle.loaderId;
+    if (!loaderId || !url || /^(?:chrome-error:|about:blank|data:,$)/i.test(url)) throw new Error("No usable page preview.");
     if (profile.control.agents > 0 || this.#lanes.held(profile.key)) throw new Error("The browser is busy with an agent action.");
     if (profile.control.owner !== null) throw new Error("a person holds the browser");
     // A page under a dialog answers no screencast pause or capture, and the bot's next call would wait behind this one.
     if (tab.page.dialogs.pending) throw new Error("a dialog is open on the page");
+    const checkPage = () => {
+      const frame = tab.page.frames.main;
+      if (!profile.run || profile.run.closing || profile.run.browser.activePage !== tab.page ||
+          frame?.url !== url || frame.loaderId !== loaderId || tab.page.lifecycle.loaderId !== loaderId) {
+        throw new Error("The browser page changed during preview.");
+      }
+    };
     return profile.control.agent(tab, async () => {
       if (tab.page.dialogs.pending) throw new Error("a dialog is open on the page");
       if (await tab.page.secrets.present(tab.page.frames)) throw new Error("a filled secret is on the page");
-      const shot = await profile.hub.paused(tab, () => tab.page.screenshot({ format: "jpeg", quality: 80 }));
+      const shot = await profile.hub.paused(tab, () => {
+        checkPage();
+        return tab.page.screenshot({ format: "jpeg", quality: 80 });
+      });
+      checkPage();
       return { png: shot.data.toString("base64"), format: "jpeg" as const };
     });
   }

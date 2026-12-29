@@ -6,6 +6,7 @@ import { join } from "node:path";
 
 import { removeTempDir } from "../../testing/cleanup.ts";
 import { LocalBackend, type LocalBackendOptions } from "../backends.ts";
+import { windowsBundle } from "../chrome/bundled.ts";
 import { calibrateIdentity, chromeFingerprint, type CalibratedIdentity } from "../chrome/calibrate.ts";
 import { ProcessRegistry } from "../chrome/processes.ts";
 import { browserRoot } from "../chrome/profile.ts";
@@ -49,10 +50,14 @@ export async function startService({ screen, egressPort, display, displayFailed,
   const executablePath = CHROME;
   const sandbox = !sandboxDisabled(process.env);
   const shell = process.env.AI_BOT_TEST_BUNDLED_SHELL === "1";
+  const resources = process.env.AI_BOT_RESOURCES_PATH;
+  if (shell && (!resources || windowsBundle(resources).launcher !== executablePath)) throw new Error("Expected the verified Windows browser bundle");
   if (!shell) await identityOf(executablePath, sandbox);
   const dataDir = mkdtempSync(join(testRoot(), "aibot-browser-service-"));
   const registry = registered ? new ProcessRegistry(browserRoot(dataDir)) : null;
-  const launcher = shell ? new ChromeLauncher({ dataDir, wrapper: false, engine: () => ({ managed: true }) }) : null;
+  const launcher = shell ? new ChromeLauncher({ dataDir, wrapper: false, engine: () => ({ managed: true }),
+    env: { ...process.env, AI_BOT_CHROME_PATH: executablePath },
+  }) : null;
   const backend = new LocalBackend({
     dataDir,
     host: HOST,

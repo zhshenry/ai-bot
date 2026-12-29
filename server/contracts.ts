@@ -159,6 +159,7 @@ export interface SendTurnInput {
   feishuBase?: ReturnType<typeof import("./im-channels/feishu-base-tool.ts").tableRunner>;
   /** Local, attended user turns only. The host owns the destination and lifetime. */
   codingJobs?: import("./coding-jobs.ts").CodingJobs;
+  bindCodexReceipt?: (turnId: string, itemId: string, application: string) => ((receipt: import("../shared/application-task.ts").ApplicationReceipt) => void) | undefined;
   onNativeExecution?: (sessionId: string, steer?: (text: string) => Promise<SteerOutcome>) => void;
   codingWatch?: (application: string, sessionId: string | undefined, start: boolean, signal: AbortSignal, approve: (preview: object) => Promise<boolean>) => Promise<boolean>;
   /** Fresh owner selection, independent of execution approval and resume state. */
@@ -179,7 +180,9 @@ export interface SendTurnInput {
   codexNativeSelection?: { model?: string; effort?: string; application?: string };
   codexExistingThread?: { modelProvider: string; model: string };
   /** A submitted request may have reached Codex even if no acknowledgement arrives. */
-  onCodexDispatch?: (stage: "submitted" | "writerBusy" | "busy" | "failed" | "stopped") => void;
+  onCodexDispatch?: (stage: "submitted" | "writerBusy" | "busy" | "archived" | "failed" | "stopped") => void;
+  /** Only after an identified native turn is accepted by Codex. */
+  onCodexAccepted?: () => void;
   /** Resume only this native conversation; never replace it or inject the calling Bot's profile. */
   nativeExistingThread?: { id: string };
   /** Start without the previous native context or retained process; wins over resumeCursor. */
@@ -199,6 +202,9 @@ export interface SendTurnInput {
   transcript?: Array<{ role: "user" | "assistant"; text: string }>;
   /** Reads this thread's active human instructions, including accepted steering. Replay text cannot grant approval. */
   approvalContext?: () => readonly ApprovalInstruction[];
+  waitForComputerConsent?: (receipt: string, signal: AbortSignal) => Promise<"allowed" | "denied" | "ended"> | undefined;
+  localBrowser?: "personal" | "built-in" | "unavailable";
+  browserDocuments?: () => { id: string; url: string; navigation: string; active: boolean; status?: number }[];
   managedProgressFiles?: readonly string[];
   registerRoutineReview?: (review: (request: string, change: Record<string, unknown>) => Promise<boolean>) => void;
   /** Admitted images referenced by transcript, used only when rebuilding native context. Excludes images in this turn. */

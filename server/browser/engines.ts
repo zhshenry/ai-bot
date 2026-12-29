@@ -87,6 +87,17 @@ export class ChromeEngine {
   readonly displays: DisplaySupervisor;
   readonly #targets = new Map<string, string>();
   readonly #registry: ProcessRegistry;
+  readonly #legacy = new Map<string, () => void>();
+
+  protectLegacy(session: string, dir: string) {
+    this.releaseLegacy(session);
+    this.#legacy.set(session, this.#registry.reserve(dir));
+  }
+
+  releaseLegacy(session: string) {
+    this.#legacy.get(session)?.();
+    this.#legacy.delete(session);
+  }
   readonly #options: ChromeEngineOptions;
   readonly #requirePane: boolean;
   #timer: ReturnType<typeof setInterval> | null = null;
@@ -138,6 +149,7 @@ export class ChromeEngine {
     if (!this.#requirePane) options.pane?.backend.fallBackTo(backend);
     const maxRunning = Number(env.AI_BOT_BROWSER_MAX_RUNNING) || MAX_RUNNING[options.host];
     this.service = new BrowserService({
+      sharedShell: this.#requirePane,
       dataDir: options.dataDir,
       backend: () => backendFor(backend, options.pane, this.#requirePane),
       maxRunning,

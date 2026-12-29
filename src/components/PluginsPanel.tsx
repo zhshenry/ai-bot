@@ -6,7 +6,8 @@ import { useBatchUpgrade, type UpgradeTarget } from "./BatchUpgrade";
 import { CatalogCounts, CatalogFilters } from "./AppCatalogToolbar";
 import { appCaption, CatalogIssues, CatalogQuotaAlerts, CatalogUpdates } from "./AppCatalogRow";
 import { LocalAiAppSlots } from "./LocalAiAppSlots";
-import { LocalAiConnectedSessions } from "./LocalAiConnectedSessions";
+import { LocalLayout } from "./LocalConnectionDetail";
+import type { PackageGate } from "./ConnectorPackage";
 import { LocalAiQuotaPopover } from "./LocalAiQuotaPopover";
 import { checkinSummary, useLocalAiQuotaOverview, type DesktopActivity, type LocalAiProductDescriptor, type ReportDesktopActivity } from "@/lib/local-ai-apps";
 import type { LocalAiQuickGlanceItem } from "../../shared/local-ai-apps";
@@ -17,7 +18,7 @@ import {
   usePendingPluginsIntent,
   type ConnectorUpdateDetailTarget,
 } from "@/lib/connector-updates";
-import { availableUpdate, ProductSources, ProductWays, useCatalogVersions } from "./ProductSources";
+import { availableUpdate, ProductSources, useCatalogVersions } from "./ProductSources";
 import { useDynamicApps, DynamicAppCard, DynamicAppDetail, type DynamicApp } from "./DynamicApps";
 import { mcpHealth } from "./McpServerList";
 import { useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -42,11 +43,10 @@ import { SavedKeysReset } from "./SavedKeysReset";
 import { botAppScope } from "@/lib/bot-app-access";
 import { AppGrantPrompt, botsForApps, useAppGrants } from "./AppGrantPrompt";
 import { AppsSection } from "./AppsSection";
-import { NativeCliAppCard, NativeCliCapabilities, NativeCliProductIcon, nativeCliTips } from "./NativeCliAppCard";
-import { DesktopAppCapabilities, DesktopAppCard, DesktopAppIcon, desktopAppTips } from "./DesktopAppCard";
-import { ConnectionHeader, ConnectionList, ConnectionTips } from "./DesktopConnections";
+import { NativeCliAppCard } from "./NativeCliAppCard";
+import { DesktopAppCard } from "./DesktopAppCard";
 import { CodexConnectionDetail } from "./CodexConnectionDetail";
-import { AppDetailAfterStatus, AppDetailSection } from "./AppDetailSection";
+import { AppDetailAfterStatus } from "./AppDetailSection";
 import { DESKTOP_APPS, type DesktopAppId } from "../../shared/desktop-apps";
 import { nativeCliName } from "@/lib/native-cli-name";
 import { nativeProducts } from "@/lib/native-products";
@@ -236,6 +236,10 @@ export function PluginsPanel() {
   const desktopConnection = (id: string) => id === "workbuddy-desktop" ? setWorkbuddyConnected : id === "codeai-desktop" ? setCodeaiConnected : (connected: boolean) => setPeerConnected(previous => previous[id] === connected ? previous : { ...previous, [id]: connected });
   const team = useStoreSelector(state => Boolean(state.config?.team));
   const localOwner = useOwnerOrAdmin() === true && window.ogb?.remoteClient?.active !== true;
+  const codexDetail = detail?.kind === "native" && detail.definition.driverKind === "codex";
+  const currentBot = useStoreSelector(state => codexDetail ? state.bots.find(bot => bot.id === state.selectedId) : undefined);
+  const accessKey = useStoreSelector(state => codexDetail ? JSON.stringify(state.bots.map(bot =>
+    [bot.id, bot.toolsOff, bot.toolScope, bot.hidden, bot.approvalMode, bot.connectorScopes, bot.connectorTools])) : undefined);
   const messaging = localOwner && !team;
   const categories = APP_CATEGORIES.filter(({ id }) => id !== "messaging" || messaging);
   const dynamicApps = dynamic.apps.map(app => ({
@@ -333,6 +337,7 @@ export function PluginsPanel() {
     setDetail(next);
   };
   const returning = useRef(false);
+  const switchingMethod = useRef(false);
   const inManager = filter === "mcp";
   const chooseFilter = (next: AppsFilter, add = false) => {
     if (next === "mcp") {
@@ -368,7 +373,10 @@ export function PluginsPanel() {
       dialogRef.current?.querySelector<HTMLButtonElement>('[data-apps-filter="mcp"]')?.focus({ preventScroll: true });
       return;
     }
-    if (detail) backButtonRef.current?.focus({ preventScroll: true });
+    if (detail && switchingMethod.current) {
+      switchingMethod.current = false;
+      dialogRef.current?.querySelector<HTMLButtonElement>('.cd-tabs [aria-selected="true"]')?.focus({ preventScroll: true });
+    } else if (detail) backButtonRef.current?.focus({ preventScroll: true });
     else if (detailTrigger.current) {
       if (listRef.current) listRef.current.scrollTop = listPosition.current;
       if (detailTrigger.current.isConnected && !detailTrigger.current.closest("[hidden], [inert], .hidden")) detailTrigger.current.focus({ preventScroll: true });
@@ -429,9 +437,6 @@ export function PluginsPanel() {
     ],
   } : undefined;
   const connectorName = (id: string) => sourceGroup?.sources.find(row => row.id === id)?.name ?? appDetailName(detail!);
-  const connectorId = (definition: NativeAppDefinition) => definition.instanceId === "cursor" ? "grok" : definition.instanceId;
-  let filled = false;
-  const takesPrimary = (connected: boolean) => { if (connected || filled) return false; filled = true; return true; };
   const dynamicLocal = dynamicCards("local-ai");
   const localVisible = shownClis.length > 0 || shownDesktopApps.length > 0 || dynamicLocal.length > 0 || filter === "local-ai";
   const localAiSection = <div key="local-ai" hidden={!localVisible} className="min-w-0 border-b border-hairline/60 pb-3">
@@ -507,18 +512,19 @@ export function PluginsPanel() {
     const descriptors: LocalAiProductDescriptor[] = [];
     for (const app of cliApps) {
       if (app.external) continue;
-      const connected = app.sources.some((source) => source.instance?.cliConnected === true);
-      const version = app.preferred.instance?.snapshot.version?.match(/\d+\.\d+(?:\.\d+)?(?:[-+][\w.-]+)?/)?.[0];
+      const target = app === product && selected?.instance?.cliConnected ? selected : app.preferred;
+      const connected = target.instance?.cliConnected === true;
+      const version = target.instance?.snapshot.version?.match(/\d+\.\d+(?:\.\d+)?(?:[-+][\w.-]+)?/)?.[0];
       descriptors.push({
         productId: app.id,
         catalogId: `cli-${app.id}`,
-        targetId: app.preferred.definition.instanceId,
+        targetId: target.definition.instanceId,
         targetKind: "native",
         name: app.name,
         connected,
         version,
         sourceLabels: app.sources.map((source) => nativeCliName(source.definition.name)),
-        instance: app.preferred.instance,
+        instance: target.instance,
       });
     }
     for (const app of DESKTOP_APPS) {
@@ -542,7 +548,7 @@ export function PluginsPanel() {
       });
     }
     return descriptors;
-  }, [cliApps, workbuddyConnected, codeaiConnected, peerConnected, desktopActivity]);
+  }, [cliApps, product, selected, workbuddyConnected, codeaiConnected, peerConnected, desktopActivity]);
   const quotaOverview = useLocalAiQuotaOverview(localAiProducts, cardsRefresh);
   const openQuotaTarget = useCallback((item: LocalAiQuickGlanceItem) => {
     if (item.targetKind === "desktop-app") {
@@ -556,21 +562,39 @@ export function PluginsPanel() {
     : detail.kind === "desktop-app" ? detail.id
     : detail.kind === "native" ? (product?.external?.id ?? product?.id ?? detail.definition.instanceId)
     : null;
-  const activeLocalSummary = activeLocalProductId ? quotaOverview.summaryFor(activeLocalProductId) : null;
   const activeLocalName = detail && (sourceGroup ? product!.name : appDetailName(detail));
   const sessionSources = sourceGroup?.sources.filter(source => source.connected && desktopActivity[source.id]?.sessions !== false)
     .sort((first, second) => Number(second.id === packageId) - Number(first.id === packageId))
     ?? (connections.has(packageId) && desktopActivity[packageId]?.sessions !== false ? [{ id: packageId, name: activeLocalName ?? packageId }] : []);
-  const activeLocalSlots = activeLocalProductId && activeLocalName ? <>
-    <LocalAiAppSlots
-      appName={activeLocalName}
-      summary={activeLocalSummary}
-      summaryLoading={quotaOverview.loading}
-      onRefreshSummary={activeLocalSummary?.kind === "subscription" ? quotaOverview.refresh : undefined}
-    />
-    {localOwner && <LocalAiConnectedSessions key={activeLocalProductId} appName={activeLocalName} sources={sessionSources}
-      onContinue={id => { close(); dispatch({ type: "select", id }); }} />}
-  </> : null;
+  const continueSession = (id: string) => { close(); dispatch({ type: "select", id }); };
+  const localSlots = (id: string) => {
+    if (!activeLocalProductId || !activeLocalName || !connections.has(id)) return null;
+    const summary = quotaOverview.summaryFor(activeLocalProductId, id);
+    if (!summary || summary.kind === "runtime" || summary.kind === "checkin" && detail?.kind !== "desktop-app") return null;
+    return <LocalAiAppSlots appName={activeLocalName} summary={summary} summaryLoading={quotaOverview.loading}
+      onRefreshSummary={summary.kind === "subscription" ? quotaOverview.refresh : undefined} />;
+  };
+  const activeLocalSlots = localSlots(packageId);
+  const other = sourceGroup?.sources.find(source => source.id !== packageId);
+  const localDetail = (gate?: PackageGate) => detail && (detail.kind === "desktop-app" || detail.kind === "native") &&
+    <ConnectorPackage key={packageId} id={packageId} name={connectorName(packageId)} enabled={packages?.public} inlineStatus onChange={record}>
+      <LocalLayout.Provider value={{
+        id: packageId, name: activeLocalName!, summary: activeLocalSlots, onContinue: localOwner ? continueSession : undefined,
+        other: other && gate ? { id: other.id, kind: other.desktop ? "desktop" : "cli", gate, connected: other.connected,
+          attention: false, actionLabel: t("apps.mcp.manage"), capabilities: [] } : undefined,
+        select: id => {
+          switchingMethod.current = true;
+          const next = product?.sources.find(item => item.definition.instanceId === id);
+          if (next) setDetail({ kind: "native", definition: next.definition });
+          else if (external && id === external.id) setDetail({ kind: "desktop-app", id: external.id });
+        },
+        refresh: () => setCardsRefresh(value => value + 1),
+      }}>
+        {detail.kind === "native" ? <NativeCliAppCard definition={detail.definition} instance={selected?.instance} sources={selected?.legacy}
+          onHost={window.ogb?.remoteClient?.active === true} />
+          : <DesktopAppCard id={detail.id} refreshKey={cardsRefresh} onConnection={desktopConnection(detail.id)} onActivity={reportActivity} />}
+      </LocalLayout.Provider>
+    </ConnectorPackage>;
   return (
     <div className="glass-popup-frame" style={glassPopupFrameStyle()} onMouseDown={(event) => event.target === event.currentTarget && close()}>
       <div aria-hidden="true" className="glass-scrim pointer-events-none absolute inset-0" />
@@ -661,31 +685,14 @@ export function PluginsPanel() {
           <ProductSources.Provider value={sourceGroup}>
           {detail.kind === "native" && product?.id === "codex" ?
             <CodexConnectionDetail key={packageId} product={product} initial={packageId} enabled={packages?.public} onChange={record}
-              onHost={window.ogb?.remoteClient?.active === true}>{activeLocalSlots}</CodexConnectionDetail>
-          : sourceGroup && product ? <div data-app-tile={product.id} className="flex min-w-0 flex-col gap-5">
-            <ConnectionHeader name={product.name} sub={<ProductWays sources={sourceGroup.sources} />}
-              icon={external ? <DesktopAppIcon id={external.id} /> : <NativeCliProductIcon instance={product.preferred.instance} />} />
-            <AppDetailSection kind="capabilities">
-              {external && <DesktopAppCapabilities id={external.id} />}
-              <NativeCliCapabilities definitions={product.sources.map(source => source.definition)} />
-            </AppDetailSection>
-            <AppDetailSection kind="status"><ConnectionList>
-              {external && <ConnectorPackage key={external.id} id={external.id} name={connectorName(external.id)} enabled={packages?.public} enterpriseEnabled={packages?.enterprise} inlineStatus onChange={record}>
-                <DesktopAppCard id={external.id} refreshKey={cardsRefresh} onConnection={desktopConnection(external.id)} onActivity={reportActivity} primary={takesPrimary(!!desktopConnected(external.id))} />
-              </ConnectorPackage>}
-              {product.sources.map(source => <ConnectorPackage key={source.definition.instanceId} id={connectorId(source.definition)} name={connectorName(source.definition.instanceId)}
-                enabled={packages?.public} enterpriseEnabled={packages?.enterprise} inlineStatus onChange={record}>
-                <NativeCliAppCard key={source.definition.instanceId} definition={source.definition} instance={source.instance} sources={source.legacy}
-                  product={{ id: product.id, name: product.name }} onHost={window.ogb?.remoteClient?.active === true} primary={takesPrimary(!!source.instance?.cliConnected)} />
-              </ConnectorPackage>)}
-            </ConnectionList></AppDetailSection>
-            <AppDetailSection kind="tips"><ConnectionTips items={[...external ? desktopAppTips(external.id) : [], ...new Set(product.sources.flatMap(source => nativeCliTips(source.definition)))]} /></AppDetailSection>
-          </div> : <ConnectorPackage key={packageId} id={packageId} name={appDetailName(detail)} enabled={packages?.public} enterpriseEnabled={packages?.enterprise}
+              sessionSources={localOwner ? sessionSources : []} botId={currentBot?.id} chatId={currentBot?.switchingTo ?? currentBot?.threadId} accessKey={accessKey}
+              onHost={window.ogb?.remoteClient?.active === true}>{localSlots}</CodexConnectionDetail>
+          : detail.kind === "native" || detail.kind === "desktop-app" ? other
+            ? <ConnectorPackage key={other.id} id={other.id} name={other.name} enabled={packages?.public} inlineStatus onChange={record}>{localDetail}</ConnectorPackage>
+            : localDetail()
+          : <ConnectorPackage key={packageId} id={packageId} name={appDetailName(detail)} enabled={packages?.public} enterpriseEnabled={packages?.enterprise}
             inlineStatus onChange={record}>
           {detail.kind === "dynamic" && <DynamicAppDetail app={dynamic.apps.find(app => app.id === detail.app.id) ?? detail.app} refresh={dynamic.refresh} />}
-          {detail.kind === "native" && <NativeCliAppCard key={detail.definition.instanceId} definition={detail.definition} instance={selected?.instance} sources={selected?.legacy}
-            onHost={window.ogb?.remoteClient?.active === true} />}
-          {detail.kind === "desktop-app" && <DesktopAppCard key={detail.id} id={detail.id} refreshKey={cardsRefresh} onConnection={desktopConnection(detail.id)} onActivity={reportActivity} />}
           {detail.kind === "office" && <NativeOfficeCard key={detail.id} id={detail.id} page refreshKey={cardsRefresh} onConnection={(id, connected) => setOfficeConnected(current => current[id] === connected ? current : { ...current, [id]: connected })} />}
           {detail.kind === "codehub" && <CodeHubCard refreshKey={cardsRefresh} onConnection={setCodeHubConnected} />}
           {detail.kind === "messaging" && messaging && <ImChannelCard key={detail.id} channel={detail.id} onState={updateChannel} />}

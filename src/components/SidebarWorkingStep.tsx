@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import type { Bot, Message } from "@/state/store";
 import { useTurnLive } from "@/state/turn-status";
 import { t } from "@/lib/i18n";
+import { showToolCallsEnabled } from "@/lib/feature-flags";
+import { useStoreSelector } from "@/state/store-select";
 import { sidebarMessage, sidebarStatus, turnNowPhrases } from "@/lib/live-activity";
 
 /** How long a sidebar line holds one phrase before it may show the next, so a busy bot's row doesn't flicker. */
@@ -33,7 +35,8 @@ export function workingThreadId(bot: Pick<Bot, "threadId" | "tasks">): string {
 export function SidebarWorkingStep({ bot, last }: { bot: Pick<Bot, "threadId" | "tasks">; last?: Message }) {
   const threadId = workingThreadId(bot);
   const live = useTurnLive(threadId);
-  const phrase = turnNowPhrases(sidebarStatus(live.status), threadId === bot.threadId ? sidebarMessage(last) : undefined)?.phrases[0];
-  const shown = useHeldText(phrase ?? t("chat.activity.thinking"));
-  return <span dir="auto" data-sidebar-working-phrase="" className="truncate">{shown}</span>;
+  const showTools = useStoreSelector(s => showToolCallsEnabled(s.config));
+  const phrase = showTools ? turnNowPhrases(sidebarStatus(live.status), threadId === bot.threadId ? sidebarMessage(last) : undefined)?.phrases[0] : undefined;
+  const shown = useHeldText(phrase);
+  return <span dir="auto" data-sidebar-working-phrase="" className="truncate">{showTools ? shown ?? t("chat.activity.thinking") : t("chat.activity.working")}</span>;
 }

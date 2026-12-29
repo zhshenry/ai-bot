@@ -3,6 +3,7 @@
 // except Full access, which is the person's grant to act without asking. The answer covers that turn
 // only. Pending asks live in memory; a card left by a previous run is closed.
 import { newId } from "./contracts.ts";
+import { CONTROL_CALL_LATE, CONTROL_WAITED, CONTROL_WAITED_HELD } from "./control-client.ts";
 import { optionCardsForTools } from "./message-db.ts";
 import { buildNotification, type Notification } from "./notify.ts";
 import type { BotRecord, Store } from "./store.ts";
@@ -22,11 +23,11 @@ export interface YourComputerBus {
 }
 
 export const YOUR_COMPUTER_WAITING =
-  "AI Bot is asking the person whether you may use their own computer, and they have not answered yet, so this call was NOT performed and nothing happened on their screen. Do not ask them again in chat: the question is already in front of them. To keep waiting, take a screenshot (each call waits up to 45 seconds); meanwhile you may work on anything that does not need their computer.";
+  "AI Bot is asking the person whether you may use their own computer. This call was NOT performed. One card is pending. Do not poll, repeat calls, or ask in chat. If you cannot wait, explain that the action was not performed and end the request.";
 
 /** The claim fails with this, so the turn is told why without a failed-turn row: the person chose, nothing broke. */
 export const YOUR_COMPUTER_DECLINED =
-  "the person said no to using their own computer. Finish without it: use your own browser, a cloud computer or a connected app, or give them the links to do it themselves";
+  "the person said no to using their own computer. Stop that operation. Do not retry it through another tool. You can finish independent work without their computer";
 const YOUR_COMPUTER_ENDED = "the request ended before the person answered whether you may use their computer";
 
 export class YourComputerDeclined extends Error {
@@ -41,16 +42,20 @@ export function yourComputerDeclined(error: unknown): boolean {
   return error instanceof YourComputerDeclined;
 }
 
+type Decision = "allowed" | "denied" | "ended";
+type Owner = { threadId: string; generation: string };
 interface Pending {
   threadId: string;
   generation: string;
   messageId: string;
   botId?: string;
   store: Store;
+  decision: Promise<Decision>;
   resolve: (allowed: boolean, why?: string) => void;
 }
 
 const pending = new Map<string, Pending>();
+const latest = new WeakMap<Owner, { requestId: string; decision: Promise<Decision> }>();
 
 /** The cleaned call a computer-control request carries in its query, or nothing. */
 export function yourComputerCallFrom(query: URLSearchParams): YourComputerCall | undefined {
@@ -73,7 +78,7 @@ function settle(entry: Pending, answer: "allow" | "deny", source: "user" | "syst
 export function askToUseYourComputer(
   bus: YourComputerBus,
   bot: Pick<BotRecord, "id" | "name" | "color" | "avatarUrl" | "notifications"> | undefined,
-  owner: { threadId: string; generation: string },
+  owner: Owner,
   call?: YourComputerCall,
 ): Promise<void> {
   const { store } = bus;
@@ -98,9 +103,17 @@ export function askToUseYourComputer(
         yourComputer: call?.files ? { files: true } : call ? { ...(call.app ? { app: call.app } : {}), ...(call.site ? { site: call.site } : {}) } : {},
       },
     });
+    let answer!: (decision: Decision) => void;
+    const decision = new Promise<Decision>(done => { answer = done; });
+    latest.set(owner, { requestId, decision });
     pending.set(requestId, {
       threadId: owner.threadId, generation: owner.generation, messageId: message.id, botId: bot?.id, store,
-      resolve: (allowed, why) => (allowed ? resolve() : reject(new YourComputerDeclined(why ?? YOUR_COMPUTER_DECLINED))),
+      decision,
+      resolve: (allowed, why) => {
+        answer(allowed ? "allowed" : why ? "ended" : "denied");
+        if (allowed) resolve();
+        else reject(new YourComputerDeclined(why ?? YOUR_COMPUTER_DECLINED));
+      },
     });
     if (bot) {
       const task = store.projectBotForTask(bot.id, owner.threadId);
@@ -137,6 +150,26 @@ export function cancelYourComputerAsks(threadId: string, generation?: string): v
 export function yourComputerWaiting(threadId: string, generation: string): string | undefined {
   for (const entry of pending.values()) if (entry.threadId === threadId && entry.generation === generation) return YOUR_COMPUTER_WAITING;
   return undefined;
+}
+
+export function waitForComputerConsent(owner: Owner, receipt: string, signal: AbortSignal) {
+  const card = latest.get(owner);
+  if (!card) return;
+  if (![YOUR_COMPUTER_WAITING, CONTROL_WAITED, CONTROL_WAITED_HELD, CONTROL_CALL_LATE].includes(receipt.trim()) && !receipt.includes(YOUR_COMPUTER_DECLINED)) {
+    if (!pending.has(card.requestId)) latest.delete(owner);
+    return;
+  }
+  latest.delete(owner);
+  const end = () => {
+    const entry = pending.get(card.requestId);
+    if (!entry || entry.decision !== card.decision) return;
+    pending.delete(card.requestId);
+    settle(entry, "deny", "system");
+    entry.resolve(false, YOUR_COMPUTER_ENDED);
+  };
+  if (signal.aborted) end();
+  else signal.addEventListener("abort", end, { once: true });
+  return card.decision.finally(() => signal.removeEventListener("abort", end));
 }
 
 /** Asks live in memory only: a card a previous run left open can never be answered, so it is closed at startup. */

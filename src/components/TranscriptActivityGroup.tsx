@@ -31,7 +31,7 @@ export function TranscriptActivityGroup({ item, place, date, divider, focusedId,
       {date}
       {divider}
       {item.kind === "browser" ? (
-        <BrowserActivityCard key={`${botId}:${threadId}`} botId={botId} threadId={threadId} botName={botName}
+        <BrowserActivityCard key={`${botId}:${threadId}:${showToolCalls}`} showTools={showToolCalls} botId={botId} threadId={threadId} botName={botName}
           steps={item.messages} focusedId={focusedId} canPreview={canPreviewBrowser} />
       ) : item.kind === "turn" ? (
         <TurnNarrationRun label={item.label} title={t("chat.run.showSteps")} forceOpen={forceOpen} steps={item.messages} step={stepChip} />

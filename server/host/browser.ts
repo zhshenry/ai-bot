@@ -36,6 +36,7 @@ import type { BrowserSitesTarget } from "../browser-sites.ts";
 import { namedUploadPaths } from "../browser-upload.ts";
 import { createBrowserDaemons } from "./browser-daemons.ts";
 import type { BrowserSitesRef } from "../routes/browser-sites.ts";
+import { bundledWindows, inspectSharedProfile, sharedProfile } from "../browser/chrome/shared-profile.ts";
 import { chromeLauncher } from "../browser/chrome/launcher.ts";
 import { createBrowserSwitch, type BrowserSessionSpec as Spec } from "./browser-switch.ts";
 import { LAUNCHER_SECCOMP_FD, browserLanguage, type LauncherBox } from "../browser/chrome/wrapper.ts";
@@ -450,15 +451,24 @@ export function createBrowserHost(deps: BrowserHostDeps) {
     return Boolean(profileId) && (myChromeAvailable() || lentChrome !== undefined)
       && cfg.browserProfiles?.some((profile) => profile.id === profileId && profile.browser === "chrome") === true;
   }
-  function browserSessionSpec(binaryPath: string, session: string, profile: string | undefined, egressPort?: number, cdpUrl?: string) {
+  function browserSessionSpec(binaryPath: string, session: string, profile: string | undefined | PersonalView, egressPort?: number, cdpUrl?: string, key?: string) {
+    const attach = typeof profile === "object" ? profile?.session === session : usesMyChrome(profile);
     const attachCdpUrl = cdpUrl ?? browserEngineAttachCdpUrl(cfg);
     const locale = browserLanguage(process.env, deps.language?.());
-    return agentBrowserIntegration({
+    const spec = agentBrowserIntegration({
       binaryPath, session, encryptionKey: browserEngineEncryptionKey(), persistent: profile !== "guest", egressPort,
       env: { ...process.env, PATH: augmentedPath(), ...(locale ? { AI_BOT_BROWSER_LANG: locale } : {}) },
       launcher: chromeLauncher.env(),
-      ...(usesMyChrome(profile) ? { attach: attachCdpUrl ? { cdpUrl: attachCdpUrl } : {} } : {}),
+      ...(attach ? { attach: attachCdpUrl ? { cdpUrl: attachCdpUrl } : {} } : {}),
     });
+    if (key && !attach && profile !== "guest" && bundledWindows() && spec.env.AGENT_BROWSER_PROFILE) {
+      const shared = inspectSharedProfile(DATA_DIR, key, session);
+      spec.env.AGENT_BROWSER_PROFILE = shared.dir;
+      spec.env.AI_BOT_SHELL_KEY = key;
+      spec.env.AGENT_BROWSER_RESTORE = shared.restore;
+      chromeEngine.protectLegacy(session, shared.dir);
+    }
+    return spec;
   }
   function browserProfileIdOf(profile: string | undefined): string | undefined {
     const target = profile && profile !== "guest" ? browserProfilePartitionTarget(cfg, profile) : null;
@@ -468,11 +478,20 @@ export function createBrowserHost(deps: BrowserHostDeps) {
   function onChrome(profile: string | undefined): boolean {
     return browserEngineKind(cfg) === "chrome" && !usesMyChrome(browserProfileIdOf(profile));
   }
+  function partitionKey(botId: string, profile: string | undefined, audience: Audience, session: string) {
+    const suffix = audienceBrowserSuffix(audience);
+    const target = profile && profile !== "guest" ? browserProfilePartitionTarget(cfg, profile) : null;
+    return profileKey(botId + suffix, session, { guest: profile === "guest", partitionId: target ? target.partitionId + suffix : null });
+  }
+  function checkBrowserProfile(botId: string, profile: string | undefined, audience: Audience = "team") {
+    if (!bundledWindows() || browserPaneWanted(cfg) || profile === "guest" || usesMyChrome(browserProfileIdOf(profile))) return;
+    const session = sessionFor(botId, profile, audienceBrowserSuffix(audience));
+    return inspectSharedProfile(DATA_DIR, partitionKey(botId, profile, audience, session), session);
+  }
   function chromeSpec(botId: string, profile: string | undefined, audience: Audience): { session: string; spec: ReturnType<ChromeEngine["spec"]> } {
     const suffix = noted(audience);
     const session = sessionFor(botId, profile, suffix);
-    const target = profile && profile !== "guest" ? browserProfilePartitionTarget(cfg, profile) : null;
-    return { session, spec: chromeEngine.spec(session, profileKey(botId + suffix, session, { guest: profile === "guest", partitionId: target ? target.partitionId + suffix : null })) };
+    return { session, spec: chromeEngine.spec(session, partitionKey(botId, profile, audience, session)) };
   }
   /** The profile a bot's panel shows as desktop panes, or null when its browser is not one. */
   paneLink?.resolveWith((botId, threadId) => {
@@ -529,11 +548,12 @@ export function createBrowserHost(deps: BrowserHostDeps) {
     const bot = store.bot(botId);
     if (!DESKTOP_MANAGED || CLOUD_HOME || deps.HOSTED_WORKSPACE || !builtInBrowserEnabled(cfg)
       || !bot || bot.browser === false || bot.computer === "off" || store.botByThread(threadId)?.id !== botId
-      || !usesMyChrome(profile) || usesMyChrome(bot.browserProfile)) return;
+      || usesMyChrome(bot.browserProfile)) return;
+    if (profile === null ? cfg.browserProfiles?.some(item => item.browser === "chrome") : !usesMyChrome(profile)) return;
     const original = bot.browserProfile;
     const partition = original && original !== "guest" ? browserProfilePartitionTarget(cfg, original) : null;
     if (original && original !== "guest" && !partition) return;
-    return JSON.stringify([original, partition, browserProfilePartitionTarget(cfg, profile), browserEngineAttachCdpUrl(cfg)]);
+    return JSON.stringify([original, partition, profile === null ? null : browserProfilePartitionTarget(cfg, profile), browserEngineAttachCdpUrl(cfg)]);
   }, async (session) => {
     browserLive.closeForSession(session);
     browserRuntime.detachPersonalChrome(session);
@@ -544,7 +564,7 @@ export function createBrowserHost(deps: BrowserHostDeps) {
     }
     usedBrowserSessions.delete(session);
   });
-  function connectPersonalChrome(botId: string, threadId: string, profile: string) {
+  function connectPersonalChrome(botId: string, threadId: string, profile: PersonalView["profile"]) {
     const bot = store.bot(botId);
     if (!bot || switching || bot.busy || browserRuntime.hasPendingFormWork() || browserEngineStatus().kind !== "ready") return;
     const busy = (session: string) => browserRuntime.heldBy(session) || browserRuntime.working(session) || !turnResources.free(`browser:${session}`);
@@ -558,15 +578,23 @@ export function createBrowserHost(deps: BrowserHostDeps) {
     const { botId, threadId, session, profile } = lease;
     const engine = browserEngineStatus();
     if (engine.kind !== "ready" || temporaryChrome.current(botId, threadId) !== lease) return null;
-    const spec = browserSessionSpec(engine.binaryPath, session, profile);
+    const spec = browserSessionSpec(engine.binaryPath, session, lease);
     if (!attachesToChrome(spec.env)) return null;
+    await prepareBrowserSessionState(engine.binaryPath, session, { env: spec.env, persistent: false });
+    if (temporaryChrome.current(botId, threadId) !== lease) return null;
     browserRuntime.attachPersonalChrome(session);
     usedBrowserSessions.set(session, spec);
-    return { profile, session, spec, integration: generation ? turnIntegration(botId, session, { threadId, generation }) : spec };
+    return { profile: profile ?? session, session, spec, integration: generation ? turnIntegration(botId, session, { threadId, generation }) : spec };
   }
   async function browserIntegration(botId: string, profile: string | undefined, turn?: { threadId: string; generation: string }, audience = browserAudience(turn?.threadId)) {
     if (usesMyChrome(browserProfileIdOf(profile)) && temporaryChrome.active()) throw new Error("个人 Chrome 正由临时会话使用，请先断开。");
     if (switching && !usesMyChrome(browserProfileIdOf(profile))) throw new Error(switchingMessage);
+    const existing = checkBrowserProfile(botId, profile, audience);
+    if (existing?.existed && onChrome(profile)) {
+      const version = await chromeEngine.launcher.profileVersion();
+      if (switching || !onChrome(profile)) throw new Error(switchingMessage);
+      sharedProfile(DATA_DIR, existing.key, existing.session, version);
+    }
     const profileTarget = profile && profile !== "guest" ? browserProfilePartitionTarget(cfg, profile) : null;
     const partitionId = profile === "guest" ? "guest" : (profileTarget?.partitionId ?? "");
     const browserProfileId = profileTarget?.profileId ?? profile;
@@ -582,7 +610,7 @@ export function createBrowserHost(deps: BrowserHostDeps) {
     }
     const session = currentBrowserSession(botId, profile, audience);
     const cdpUrl = lentChromeSession(browserProfileId) ? await lentChromeDoor(session) : undefined;
-    const spec = browserSessionSpec(status.binaryPath, session, browserProfileId, usesMyChrome(browserProfileId) ? undefined : await browserEgress.open(session), cdpUrl);
+    const spec = browserSessionSpec(status.binaryPath, session, browserProfileId, usesMyChrome(browserProfileId) ? undefined : await browserEgress.open(session), cdpUrl, partitionKey(botId, profile, audience, session));
     if (process.platform === "win32" && process.env.AI_BOT_RESOURCES_PATH && !attachesToChrome(spec.env)) await chromeLauncher.ready(spec);
     usedBrowserSessions.set(session, spec);
     await prepareBrowserSessionState(status.binaryPath, session, { env: spec.env, persistent: profile !== "guest" && !attachesToChrome(spec.env), isCurrent: () => {
@@ -605,7 +633,7 @@ export function createBrowserHost(deps: BrowserHostDeps) {
     if (used) return { session, spec: used };
     const profileId = browserProfileIdOf(profile);
     const cdpUrl = lentChromeSession(profileId) ? await lentChromeDoor(session) : undefined;
-    return { session, spec: browserSessionSpec(engine.binaryPath, session, profileId, usesMyChrome(profileId) ? undefined : await browserEgress.open(session), cdpUrl) };
+    return { session, spec: browserSessionSpec(engine.binaryPath, session, profileId, usesMyChrome(profileId) ? undefined : await browserEgress.open(session), cdpUrl, partitionKey(botId, profile, audience, session)) };
   }
   /** fill_login's reads and typing, on whichever engine runs the session. */
   function loginInput(session: string, spec: Spec, env: NodeJS.ProcessEnv): Pick<FillLoginDeps, "engine" | "insertText" | "press" | "click"> {
@@ -615,8 +643,30 @@ export function createBrowserHost(deps: BrowserHostDeps) {
     }
     return { engine: (args) => inRunningBrowser(spec.command, env, args), ...relayInput(spec, session) };
   }
-  function browserSystemPrompt(profile: string | undefined): string {
-    return onChrome(profile) ? CHROME_BROWSER_SYSTEM_PROMPT : BUILT_IN_BROWSER_SYSTEM_PROMPT;
+  function managedBrowserCurrent(session: string, spec: Spec) {
+    const target = chromeTarget(session, spec);
+    if (!target) return () => false;
+    const profile = chromeEngine.service.profile(target);
+    const epoch = profile.epoch;
+    return () => !switching && browserEngineKind(cfg) === "chrome" && profile.session === session
+      && profile.epoch === epoch && !profile.stopping && !profile.control.owner && !profile.control.uncertain
+      && chromeEngine.service.profiles().includes(profile);
+  }
+  function browserDocuments(botId: string, session: string, spec: Spec, audience: Audience) {
+    const bot = store.bot(botId);
+    const target = chromeTarget(session, spec);
+    if (switching || !target || !bot || bot.computer === "off" || bot.browser === false || !builtInBrowserEnabled(cfg)
+      || !onChrome(bot.browserProfile) || currentBrowserSession(botId, bot.browserProfile, audience) !== session) return [];
+    const profile = chromeEngine.service.profiles().find(p => p.key === target.key && p.session === session);
+    if (!profile?.run || profile.run.closing || profile.control.owner || profile.control.uncertain || !profile.run.browser.connected) return [];
+    const active = profile.active();
+    return profile.tabs.list().flatMap(({ id, page }) => page.lifecycle.loaderId ? [{
+      id, url: page.url(), active: active?.id === id, status: page.documentStatus(),
+      navigation: JSON.stringify([session, profile.epoch, page.targetId, page.lifecycle.loaderId]),
+    }] : []);
+  }
+  function browserSystemPrompt(profile: string | undefined | null): string {
+    return profile !== null && onChrome(profile) ? CHROME_BROWSER_SYSTEM_PROMPT : BUILT_IN_BROWSER_SYSTEM_PROMPT;
   }
   function signedInSitesRefusal(profile: string | undefined): string | null {
     if (usesMyChrome(profile)) return "This profile uses your own Chrome. Sign in and out of sites there.";
@@ -650,6 +700,10 @@ export function createBrowserHost(deps: BrowserHostDeps) {
   const prepareBrowserSwitch = createBrowserSwitch({
     cfg, agentBrowserRuntime, chromeEngine, browserRuntime, browserLive, turnResources, paneLink,
     usedBrowserSessions, browserRunning, closeBrowser, switchProfile, browserSessionSpec,
+    persistentKeys: () => audiences.variants().flatMap(suffix => [
+      ...store.bots.map(bot => `bot:${bot.id}${suffix}`),
+      ...(cfg.browserProfiles ?? []).filter(p => !usesMyChrome(p.id)).map(p => `shared:${browserProfilePartitionId(p)}${suffix}`),
+    ]),
     begin() {
       if (switching) throw new Error(switchingMessage);
       if (temporaryChrome.active()) throw new Error("请先断开临时 Chrome 连接，再切换内置浏览器引擎。");
@@ -784,6 +838,7 @@ export function createBrowserHost(deps: BrowserHostDeps) {
     const engine = cleanupEngine();
     const erased = async (name: string) => {
       if (!engine) {
+        if (bundledWindows()) return false;
         const used = browserEngineStatus();
         if (used.kind === "ready") void closeBrowserSession(used.binaryPath, browserRuntimeEnv({ AGENT_BROWSER_SESSION: name }));
         return true;
@@ -792,6 +847,13 @@ export function createBrowserHost(deps: BrowserHostDeps) {
       if (!ok) console.warn(`browser cleanup: could not clear saved state for session ${name}; restart AI Bot to retry this profile's cleanup. Do not use state clear --all: it erases other profiles too.`);
       return ok;
     };
+    if (session && bundledWindows()) {
+      const spec = usedBrowserSessions.get(session);
+      if (spec && !await closeBrowser(session, spec)) return false;
+      if (!await eraseChromeBrowser(request)) return false;
+      chromeEngine.releaseLegacy(session);
+      return erased(session);
+    }
     const results = await Promise.all([eraseChromeBrowser(request), ...session ? [erased(session)] : []]);
     return results.every(Boolean);
   }
@@ -810,7 +872,7 @@ export function createBrowserHost(deps: BrowserHostDeps) {
   /** Chrome receives private copies; a boxed agent-browser reads them from its own profile's folder. */
   function uploadPaths(files: ReadonlyArray<{ file: string; name: string | null }>, session: string, spec: Spec): Promise<string[]> {
     const chrome = chromeTarget(session, spec);
-    const folder = boxed && !chrome ? join(browserProfileDirectory(session), "aibot-uploads") : join(DATA_DIR, "browser-uploads");
+    const folder = boxed && !chrome ? join(spec.env.AGENT_BROWSER_PROFILE ?? browserProfileDirectory(session), "aibot-uploads") : join(DATA_DIR, "browser-uploads");
     return namedUploadPaths(files, folder, Date.now(), { everyFile: boxed || Boolean(chrome) });
   }
   /** The saved sign-ins of a bot's or a shared profile's browser, for one audience. */
@@ -851,7 +913,8 @@ export function createBrowserHost(deps: BrowserHostDeps) {
       return { binaryPath: engine.binaryPath, session, env: {}, encryptionKey: "",
         liveSites: site => chromeEngine.service.signedInSites(target, site, () => active() && onChrome(profile) && (site === undefined || turnResources.free(`browser:${session}`))) };
     }
-    const spec = browserSessionSpec(engine.binaryPath, session, profile, await browserEgress.open(session));
+    const spec = browserSessionSpec(engine.binaryPath, session, profile, await browserEgress.open(session), undefined,
+      partitionKey("bot" in which ? which.bot : "", profile, audience, session));
     if (process.platform === "win32" && process.env.AI_BOT_RESOURCES_PATH) await chromeLauncher.ready(spec);
     return { binaryPath: engine.binaryPath, session, env: spec.env, encryptionKey: browserEngineEncryptionKey() };
   }
@@ -862,8 +925,11 @@ export function createBrowserHost(deps: BrowserHostDeps) {
     const proxyValue = cfg.browserEngine?.egress?.proxy;
     const proxySaved = typeof proxyValue === "string" && proxyValue.trim().length > 0;
     const proxyConfigured = builtInBrowserEnabled(cfg) && !hostedServer && parseSocks5Proxy(proxyValue) !== null;
+    const status = engine === "chrome" ? { ...chromeEngine.summary(), myChrome: agentBrowser.myChrome, ...lentChromeSummary() } : agentBrowser;
+    const devError = process.env.AI_BOT_DEV_LAUNCH === "1" && process.env.AI_BOT_DEV_BROWSER_ERROR;
     return {
-      ...(engine === "chrome" ? { ...chromeEngine.summary(), myChrome: agentBrowser.myChrome, ...lentChromeSummary(), engine } : { ...agentBrowser, engine }),
+      ...status, engine,
+      ...(status.kind === "unavailable" && devError ? { reason: devError, installable: false } : {}),
       ...(paneLink?.available && browserPaneWanted(cfg) ? { pane: true as const } : {}),
       ...(paneLink?.available && engine === "chrome" ? { cookieImport: true as const } : {}),
       ...(engine !== "chrome" && agentBrowser.kind === "engine" && chromeLauncher.runsShellForWantOfChrome() ? { noChrome: true as const } : {}),
@@ -876,8 +942,8 @@ export function createBrowserHost(deps: BrowserHostDeps) {
   return {
     temporaryChrome, connectPersonalChrome, personalIntegration,
     browserRuntime, browserLive, browserRoom, usedBrowserSessions, browserSweep, temporaryBrowserSessions, browserIdleMs: idleMs,
-    currentBrowserSession, forgetTemporaryBrowser, myChromeAvailable, lentChromeSummary, usesMyChrome, browserSessionSpec, browserIntegration, managedAppBrowser,
-    browserReady, currentBrowserSpec, loginInput, browserSystemPrompt, signedInSitesRefusal, closeBrowser, prepareBrowserSwitch, browserEngineSwitched,
+    currentBrowserSession, forgetTemporaryBrowser, myChromeAvailable, lentChromeSummary, usesMyChrome, browserSessionSpec, checkBrowserProfile, browserIntegration, managedAppBrowser,
+    browserReady, currentBrowserSpec, loginInput, managedBrowserCurrent, browserDocuments, browserSystemPrompt, signedInSitesRefusal, closeBrowser, prepareBrowserSwitch, browserEngineSwitched,
     eraseDeletedBrowser, engineSummary, engineBrowsers, browserAudience, browserSessionsOf, signedInSitesTarget, uploadPaths,
     eraseAudienceBrowsers, browserOwners, closeCapBrowsers,
   };

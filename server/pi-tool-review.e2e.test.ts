@@ -57,11 +57,13 @@ it("uses human instruction history for Auto review and requires a human decision
       const before = executed();
       await api("POST", `/api/bots/${bot.id}/messages`, { threadId: bot.threadId, text: decision === "HISTORY" ? "REVIEW_HISTORY: Continue." : `REVIEW_${decision}: Paint the fixture board blue.`, sendId: `review-fixture-${decision.toLowerCase()}-0001` }, 202);
       const transcript = async () => (await api("GET", `/api/threads/${bot.threadId}/messages`)).messages as any[];
+      let original: { id: string; requestId: string } | undefined;
       if (decision !== "ALLOW" && decision !== "HISTORY") {
         let card: any;
         await expect.poll(async () => { card = (await transcript()).find(message => message.card?.type === "approval" || message.card?.requestId && /paint_board/.test(JSON.stringify(message.card)));return Boolean(card); }, { timeout: 20_000 }).toBe(true);
         expect(executed()).toBe(before);
         expect(card.card.heldCode).toBeUndefined();
+        original = { id: card.id, requestId: card.card.requestId };
         expect(card.card.held).toContain(decision === "INVALID" ? "no valid decision" : "Fixture decision");
         await api("POST", `/api/threads/${bot.threadId}/respond`, { requestId: card.card.requestId, behavior: decision === "DENY_ALLOW" ? "allow" : "deny" });
       }
@@ -71,6 +73,12 @@ it("uses human instruction history for Auto review and requires a human decision
       const notice = rows.find(row => row.tool?.nameCode?.startsWith("server.toolReview."));
       expect(notice?.tool.nameParams).toMatchObject({ tool: expect.stringContaining("paint_board"), reason: expect.any(String) });
       expect(notice.requestMessageId).toBeTruthy();
+      if (original) {
+        const resolved = rows.filter(row => row.card?.requestId === original.requestId);
+        expect(resolved).toHaveLength(1);
+        expect(resolved[0]).toMatchObject({ id: original.id, requestMessageId: notice.requestMessageId,
+          card: { answered: decision === "DENY_ALLOW" ? "allow" : "deny", held: notice.tool.nameParams.reason } });
+      }
       if (decision === "DENY_ALLOW") {
         const approved = rows.find(row => row.card?.answered === "allow");
         expect(approved?.requestMessageId).toBe(notice.requestMessageId);

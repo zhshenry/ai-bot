@@ -2,6 +2,7 @@ import { lstatSync } from "node:fs";
 import { join, isAbsolute } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import type { NativeConversationQuery, NativeHistory } from "./native-conversations.ts";
+import { mappedSessionTitle, nativeSessionTitleFields } from "./native-session-mapping.ts";
 
 type Row = Record<string,unknown>;
 function decode(value:unknown){
@@ -23,18 +24,19 @@ function resets(db:DatabaseSync){
   }
   return ids;
 }
-function describe(row:Row){
+function describe(row:Row,titleFields?:readonly string[]){
   const cwd=row.cwd ?? row.working_directory ?? decode(row.metadata)?.cwd;
   const model=row.model ?? row.model_name;
   if(typeof cwd!=="string" || !isAbsolute(cwd)) return;
   const time=Number(row.updated_at ?? row.ended_at ?? row.started_at);
-  return {id:String(row.id), title:String(row.title || row.id).slice(0,500),cwd,
+  return {id:String(row.id), title:String(mappedSessionTitle(row,titleFields) || row.title || row.id).slice(0,500),cwd,
     model: typeof model === "string" ? model : undefined,ephemeral:false,status:"notLoaded",
     updatedAt:Number.isFinite(time) ? time * (time<1e11 ? 1000 : 1) : undefined};
 }
 
 export function readHermesHistory(home:string,query:NativeConversationQuery,signal:AbortSignal):NativeHistory|undefined {
   signal.throwIfAborted();
+  const titleFields=nativeSessionTitleFields(query.application);
   if(query.cursor && !/^\d{1,7}$/.test(query.cursor)) return;
   let db:DatabaseSync|undefined;
   try {
@@ -53,13 +55,13 @@ export function readHermesHistory(home:string,query:NativeConversationQuery,sign
     const next=(count:number)=>offset+limit<count ? String(offset+limit) : null;
     const ancestors=new Set(eligible.filter(row=>parent(row)?.end_reason==="compression").map(row=>row.parent_session_id));
     if(query.action==="list") {
-      const threads=eligible.filter(row=>!ancestors.has(row.id)).map(describe).filter(t=>!!t);
+      const threads=eligible.filter(row=>!ancestors.has(row.id)).map(row=>describe(row,titleFields)).filter(t=>!!t);
       if(!threads.length && eligible.length) return;
       return { threads:threads.slice(offset,offset+limit), nextCursor:next(threads.length) };
     }
     let row=rows.get(query.threadId ?? "");
     if(!row || ancestors.has(row.id)) throw new RangeError("Hermes conversation is unavailable in this profile.");
-    const thread=describe(row);
+    const thread=describe(row,titleFields);
     if(!thread) return;
     if(query.action==="inspect") return {thread};
     const index = db.prepare("SELECT 1 FROM sqlite_schema WHERE type='index' AND name='idx_messages_session_active'").get();

@@ -121,6 +121,7 @@ export interface LocalAiNativeSession {
   origin?: LocalAiSessionOrigin;
   boundBotId?: string;
   boundBotName?: string;
+  canContinue?: boolean;
   model?: string;
   resumeCommand?: string;
   canOpenNative?: boolean;

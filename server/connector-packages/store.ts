@@ -9,6 +9,7 @@ import { readLegacyCatalogWithVersion, readPackageAsset } from "./download.ts";
 import { unifiedSource } from "./source.ts";
 import { validateAdapter } from "./adapter.ts";
 import { codexMapping } from "../codex-adapter.ts";
+import { sessionMapping } from "../native-session-mapping.ts";
 import { ConnectorFailure } from "./problem.ts";
 import {
   checkCompatibility, compareVersions, compatibleRelease, maxCatalogBytes, maxPackageBytes, packagePath, sha256,
@@ -237,6 +238,7 @@ export class PublicConnectorStore {
       const adapter = verifyPackage(bytes, item, this.source)["adapter.js"];
       if (adapter) validateAdapter(adapter);
       if (adapter && (this.id === "codex" || this.id === "codex-desktop")) codexMapping(adapter);
+      else if (adapter && item.manifest.runtime === "local-app") sessionMapping(adapter);
       if (ensureDependency) await ensureDependency(combined);
       recheck();
       currentOffer(state.latest, this.source);

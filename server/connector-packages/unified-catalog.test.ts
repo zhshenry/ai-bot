@@ -59,21 +59,21 @@ it("pins installed bytes across host upgrades and requires confirmation for the 
   expect(requested).toEqual(["current/connectors-v2.json", "current/" + packagePath(meta.versions![0])]);
   const store = new PublicConnectorStore(dir, source, id);
   expect(store.status()?.version).toBe("1.0.0");
-  expect(store.offer()?.manifest.version).toBe("1.1.0");
+  expect(store.offer()?.manifest.version).toBe("1.2.0");
   expect(requested).toHaveLength(2);
   await store.install(store.prepare().token, signal);
-  expect(store.status()?.version).toBe("1.1.0");
+  expect(store.status()?.version).toBe("1.2.0");
   const pair = { apps: readFileSync(join(current, "applications-v4.json"), "utf8"),
     catalog: readFileSync(join(current, "connectors-v4.json"), "utf8") };
   expect(readPair(pair, previous).entries.get(id)?.version).toBe("1.0.0");
-  expect(readPair(pair, source).entries.get(id)?.version).toBe("1.1.0");
+  expect(readPair(pair, source).entries.get(id)?.version).toBe("1.2.0");
   expect(() => store.acceptCatalog({ ...signed, body: signed.body.replace("1.0.0", "2.0.0") })).toThrow();
   expect(() => store.acceptCatalog(signCatalog({ ...meta, sequence: meta.sequence + 1, versions: undefined }, key))).toThrow();
   expect(() => signCatalog({ ...meta, versions: [...meta.versions!, ...meta.versions!] }, key)).toThrow();
   expect(() => signCatalog({ ...meta, revoked: [meta.versions![0].sha256] }, key)).toThrow();
-  expect(store.status()?.version).toBe("1.1.0");
+  expect(store.status()?.version).toBe("1.2.0");
   const pkg = readSource(sources().folders.get(id)!, id);
-  Object.assign(pkg.files["manifest.json"], { version: "1.2.0", minHost: "0.5.0" });
+  Object.assign(pkg.files["manifest.json"], { version: "1.3.0", minHost: "0.5.0" });
   const future = buildConnector(pkg.files, pkg.changes, key);
   const revoked = meta.entries.find(item => item.manifest.id === id)!.sha256;
   store.acceptCatalog(signCatalog({ ...meta, entries: [future.item], sequence: meta.sequence + 1, revoked: [revoked] }, key));
@@ -87,7 +87,7 @@ it("carries revocations across a full publication and a 14-file renewal without 
   const { output, meta } = fixture(["a".repeat(64)]);
   const id = "workbuddy-desktop";
   const latest = meta.entries.find(e => e.manifest.id === id)!;
-  expect(latest.manifest.version).toBe("1.1.0");
+  expect(latest.manifest.version).toBe("1.2.0");
   expect(meta.revoked).toEqual(["a".repeat(64)]);
   expect(stagePublicRenewal({ dist: output, output: temporary(), key, keyId }).files).toEqual([]);
   const next = temporary();
@@ -108,7 +108,7 @@ it("retains the signed version floor after withdrawing a head, including through
   const latest = meta.entries.find(e => e.manifest.id === id)!;
   const dist = temporary();
   const revoked = stagePublicDistribution({ dist: output, output: dist, key, keyId, selected: [], revoke: [latest.sha256] });
-  expect(revoked.catalog.retired).toEqual([expect.objectContaining({ id, version: "1.1.0", sha256: latest.sha256 })]);
+  expect(revoked.catalog.retired).toEqual([expect.objectContaining({ id, version: "1.2.0", sha256: latest.sha256 })]);
   expect(verifyCatalog(read(dist), source).entries.find(e => e.manifest.id === id)?.manifest.version).toBe("1.0.0");
   expect(verifyCatalog(read(join(dist, publicCatalogChannel)), source).entries.some(e => e.manifest.id === id)).toBe(false);
   expect(() => stagePublicDistribution({ dist, output: temporary(), key, keyId, selected: [id] })).toThrow(/immutable/);

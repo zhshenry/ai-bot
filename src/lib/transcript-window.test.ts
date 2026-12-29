@@ -216,6 +216,15 @@ describe("a two-sided window", () => {
     expect(down).toEqual({ start: 500, end: 740 });
   });
 
+  it("extends an entirely quiet step up to the first step with a visible row, preserving the far edge", () => {
+    const quiet = (start: number, end: number) => !(start <= 130 && 130 < end);
+    expect(windowEarlier({ start: 180, end: null }, 300, quiet)).toEqual({ start: 120, end: null });
+    expect(windowEarlier({ start: 180, end: 400 }, 500, quiet)).toEqual({ start: 160, end: 400 });
+    expect(windowEarlier({ start: 180, end: null }, 300, () => true)).toEqual({ start: 60, end: null });
+    expect(windowEarlier({ start: 27, end: null }, 100, () => true)).toEqual({ start: 0, end: null });
+    expect(windowEarlier({ start: 180, end: null }, 300, () => false)).toEqual({ start: 160, end: null });
+  });
+
   it("caps only a window over the cap, and marks an end at the newest row as null", () => {
     expect(capWindowEnd({ start: 100, end: null }, 300)).toEqual({ start: 100, end: null });
     expect(capWindowEnd({ start: 0, end: null }, 300)).toEqual({ start: 0, end: TRANSCRIPT_WINDOW_MAX });

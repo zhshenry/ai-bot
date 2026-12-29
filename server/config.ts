@@ -574,6 +574,10 @@ export function loadConfig(): AppConfig {
   const env = { ...process.env };
   const fileProviders = structuredClone(cfg);
   if (env.AI_BOT_DESKTOP_PARENT === "1") {
+    if (process.platform === "win32" && process.arch === "x64" && env.AI_BOT_RESOURCES_PATH && !cfg.browserEngine?.engine
+      && env.AI_BOT_BROWSER_LEGACY_SHELL?.trim() !== "1" && !env.AI_BOT_AGENT_BROWSER_PATH?.trim()) {
+      cfg.browserEngine = { ...cfg.browserEngine, engine: "chrome" };
+    }
     for (const { section, field, env: name } of PROVIDER_CREDENTIALS) {
       const value = (cfg as unknown as Record<string, Record<string, unknown> | undefined>)[section]?.[field];
       if (typeof value === "string" && (value.startsWith("credential:") || value === "")) delete env[name];

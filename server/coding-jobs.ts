@@ -5,15 +5,18 @@ import type { SendTurnInput, SteerOutcome } from "./contracts.ts";
 import type { NativeCliApps } from "./native-cli-apps.ts";
 import type { WatchTarget } from "./coding-watches.ts";
 import { nativeApp } from "../shared/native-cli.ts";
+import type { ApplicationReceipt } from "../shared/application-task.ts";
 import { permitsManagedJob } from "./native-cli-control.ts";
 import { delegatedStorageRefusal } from "./internal-storage-guard.ts";
 import { redactSecretsInText } from "./redact.ts";
 
 type State = "running" | "stopping" | "completed" | "failed" | "stopped" | "unverified";
 type Command = { application: string; jobId?: string; action: string; message?: string };
-type Start = { application: string; task: string; threadId?: string; projectPath?: string; model?: string; effort?: string };
+type Start = { application: string; task: string; threadId?: string; projectPath?: string; model?: string; effort?: string;
+  onReceipt?: (receipt: ApplicationReceipt) => void };
 type Job = {
   id: string; target: WatchTarget; project: string; projectKey: string; valid(): boolean; abort: AbortController; state: State;
+  codexSourceKey?: string;
   steer?: (text: string) => Promise<SteerOutcome>; next?: string; result?: string; reason?: string; acting?: boolean;
 };
 const running = (job: Job) => job.state === "running" || job.state === "stopping";
@@ -54,6 +57,7 @@ export function createCodingJobs(options: {
     const signal = job.abort.signal;
     const timer = setTimeout(() => { job.reason = "timeout"; job.abort.abort(); }, 24 * 3600_000);
     let final: "completed" | "failed" | "stopped" | "unverified" = "unverified";
+    let submitted = false, archivedBeforeSend = false;
     try {
       let task = input.task;
       let resume = input.threadId;
@@ -61,13 +65,22 @@ export function createCodingJobs(options: {
         const turn = allowed(job);
         if (!turn || signal.aborted) break;
         const result = await options.apps.run(application, task, { ...turn, approvalMode: "ask",
+          onCodexDispatch(stage) {
+            if (stage === "submitted") submitted = true;
+            if (stage === "archived" && input.threadId && !submitted) archivedBeforeSend = true;
+            turn.onCodexDispatch?.(stage);
+          },
           onNativeExecution(sessionId, steer) {
+            if (signal.aborted || !running(job) || !allowed(job)) return;
             if (job.target.sessionId && job.target.sessionId !== sessionId) {
               job.reason = "session-changed";
               job.abort.abort();
               return;
             }
-            job.target.sessionId = sessionId;
+            if (!job.target.sessionId) {
+              job.target.sessionId = sessionId;
+              input.onReceipt?.({ status: "accepted", sessionId });
+            }
             job.steer = steer;
           } }, signal, async () => {
           job.reason = "interactive-approval-required";
@@ -98,8 +111,12 @@ export function createCodingJobs(options: {
         if (job.next) job.reason = "queued-instruction-not-sent";
         job.next = job.steer = undefined;
         job.state = final;
-        if (allowed(job)) options.deliver({ ...job.target, sessionId: job.target.sessionId ?? job.id }, final);
-        else discard(job);
+        if (allowed(job)) {
+          if (job.target.sessionId) input.onReceipt?.(archivedBeforeSend
+            ? { status: "unsent", reason: "archived", sessionId: job.target.sessionId }
+            : { status: final === "unverified" ? "unknown" : final, sessionId: job.target.sessionId });
+          options.deliver({ ...job.target, sessionId: job.target.sessionId ?? job.id }, final);
+        } else discard(job);
       }
     }
   };
@@ -107,13 +124,15 @@ export function createCodingJobs(options: {
     const mine = (job: Job) => job.target.botId === botId && job.target.threadId === threadId && !!allowed(job);
     return {
       hasJobs: () => [...jobs.values()].some(mine),
-      active: (sources: readonly string[]) => [...jobs.values()]
-        .filter(job => running(job) && sources.includes(job.target.application) && mine(job)).map(view),
+      active: (sources: readonly string[], codexSourceKey?: string) => [...jobs.values()]
+        .filter(job => running(job) && sources.includes(job.target.application) && (codexSourceKey === undefined || job.codexSourceKey === codexSourceKey) && mine(job)).map(view),
       start(input: Start, valid: () => boolean) {
         const { application, projectPath, threadId: sessionId } = input;
         const job: Job = { id: randomUUID(), target: { botId, threadId, application, sessionId }, valid,
           project: projectPath ?? "", projectKey: projectPath ?? "", abort: new AbortController(), state: "running" };
-        if (!job.project || !nativeApp(application) || !mine(job)) return reply("Background execution requires a verified CLI project and control access.", false);
+        const turn = job.project && nativeApp(application) && allowed(job);
+        if (!turn) return reply("Background execution requires a verified CLI project and control access.", false);
+        if (application === "codex-desktop") job.codexSourceKey = options.apps.codexEvidence?.(application, turn).sourceKey;
         const invalid = () => reply("Choose an existing absolute project directory for the new native conversation.", false);
         try {
           job.projectKey = realpathSync.native(job.project);

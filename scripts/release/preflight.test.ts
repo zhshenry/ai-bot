@@ -31,6 +31,17 @@ it("checks the browser control hand-off across both transports and the login wat
   }
 });
 
+it("checks Windows browser defaults, upgrades and page delivery across the host boundary", () => {
+  for (const file of ["server/config.ts", "server/browser/config.ts", "server/browser/chrome/resolve.ts", "server/browser/chrome/launcher.ts", "server/browser/backends.ts"]) {
+    expect(preflightSteps([file]).find(step => step.name === "affected-contracts")!.args)
+      .toEqual(expect.arrayContaining(["server/config.test.ts", "server/browser/chrome/resolve.test.ts", "server/browser/chrome/launcher.test.ts", "server/browser/chrome/shell-profile.test.ts", "server/host/browser.test.ts", "server/saved-login.e2e.test.ts"]));
+  }
+  for (const file of ["server/screen-frame-gate.ts", "shared/runtime-events.ts", "server/drivers/browser-reading.ts"]) {
+    expect(preflightSteps([file]).find(step => step.name === "affected-contracts")!.args)
+      .toEqual(expect.arrayContaining(["server/drivers/browser-reading.test.ts", "server/screen-frame-gate.test.ts", "server/screen-frame-source.test.ts"]));
+  }
+});
+
 it("checks per-use contact permission from the dialog through the driver", () => {
   for (const file of ["shared/vault-contact.ts", "server/drivers/pi-agent.ts", "src/components/VaultContactDialog.tsx", "server/vault/contact-use.ts"]) {
     expect(preflightSteps([file]).find(step => step.name === "affected-contracts")!.args)
@@ -91,6 +102,9 @@ it("uses all critical contracts when a base cannot be read, including deleted an
 });
 
 it.each([
+  ["server/browser/dispatch.ts", ["server/browser/tools.test.ts", "server/drivers/browser-reading.test.ts"]],
+  ["server/browser/cdp/page.ts", ["server/browser-page-health.test.ts", "server/drivers/browser-reading.test.ts"]],
+  ["server/browser/chrome/shared-profile.ts", ["server/browser/account-check.test.ts", "server/browser/chrome/processes.test.ts", "server/browser-sites.test.ts", "server/host/browser.test.ts", "server/browser/account-check.e2e.test.ts"]],
   ["src/components/browser/BrowserSession.tsx", ["server/browser/temporary-chrome.e2e.test.ts", "server/browser/account-check.e2e.test.ts", "src/components/browser/BrowserSession.dom.test.ts"]],
   ["src/components/BrowserActivityCard.tsx", ["src/components/BrowserActivityCard.dom.test.ts", "src/lib/activity-runs.test.ts"]],
   ["server/browser/form-recovery.ts", ["server/browser/engines.test.ts", "scripts/testing/browser-input.e2e.test.ts", "server/host/handoff-requests.test.ts", "server/host/sign-in-settle.test.ts"]],
@@ -98,6 +112,12 @@ it.each([
   ["server/browser/batch.ts", ["server/browser/engines.test.ts", "server/host/browser.test.ts", "server/browser/form-workflow.test.ts", "server/drivers/pi-visible-reply.test.ts", "scripts/testing/browser-input.e2e.test.ts"]],
   ["server/browser/chrome/session-cookies.ts", ["server/browser/service.test.ts", "server/browser/checklist.e2e.test.ts"]],
   ["server/drivers/browser-progress.ts", ["server/drivers/pi-visible-reply.test.ts"]],
+  ["server/drivers/pi-reply-delivery.ts", ["server/drivers/pi-agent.test.ts", "server/drivers/pi-reply-delivery.test.ts", "server/pi-empty-reply.e2e.test.ts"]],
+  ["src/lib/approval-reviews.ts", ["src/components/ChatView.screen.test.ts", "src/components/GroupView.room-control.test.ts", "src/lib/search-hit.test.ts"]],
+  ["src/components/SidebarWorkingStep.tsx", ["src/components/SidebarWorkingStep.test.ts", "src/components/Sidebar.simple-mode.test.ts"]],
+  ["src/components/SidebarConnectApps.tsx", ["src/components/SidebarConnectApps.updates.dom.test.ts", "src/components/PluginsPanel.updates-intent.dom.test.ts"]],
+  ["src/components/SidebarConnectorUpdatePopover.tsx", ["src/components/SidebarConnectApps.updates.dom.test.ts", "src/components/BatchUpgrade.dom.test.ts"]],
+  ["src/lib/use-network-environment.ts", ["src/components/SidebarConnectApps.updates.dom.test.ts", "src/lib/connector-updates.test.ts"]],
   ["native/browser-launcher/Program.cs", ["scripts/prepare-browser.test.mjs", "scripts/after-pack.test.mjs", "server/browser-engine.test.ts", "server/browser-processes.test.ts"]],
   ["scripts/testing/BrowserTerminals.cs", ["scripts/testing/browser-input.e2e.test.ts", "scripts/testing/browser-startup.test.ts"]],
   ["scripts/testing/browser-startup.ts", ["scripts/testing/browser-input.e2e.test.ts", "server/browser-engine.test.ts", "scripts/prepare-browser.test.mjs"]],
@@ -143,6 +163,9 @@ it.each([
   ["src/lib/drafts.ts", ["src/components/RoutineCalendarPage.simple.test.ts", "src/components/Composer.simple.test.ts", "server/routes/bot-messages-apps.test.ts", "server/routine-change.e2e.test.ts"]],
   ["src/components/routines/RoutineAuthorization.tsx", ["server/routine-authorization.e2e.test.ts", "server/pi-tool-review.e2e.test.ts", "src/components/routines/RoutineAuthorization.dom.test.ts"]],
   ["src/components/RoutineChangeCard.tsx", ["server/routine-batch.e2e.test.ts", "server/routine-app-actions.test.ts", "src/components/TriggerCard.test.ts"]],
+  ["server/codex-capabilities.ts", ["server/codex-conversations.e2e.test.ts", "server/routes/local-ai-sessions.test.ts", "src/components/PluginsPanel.native.test.ts"]],
+  ["src/components/CodexCapabilities.tsx", ["server/codex-conversations.test.ts", "server/coding-jobs.test.ts", "server/routes/local-ai-sessions.test.ts", "src/components/CodexConnectionDetail.dom.test.ts"]],
+  ["server/coding-jobs.ts", ["server/routes/local-ai-sessions.test.ts", "src/components/PluginsPanel.native.test.ts"]],
   ["server/connector-capabilities.ts", ["server/connector-capabilities.office.test.ts", "server/native-office/weclaw-permissions.e2e.test.ts", "server/host/application-task.test.ts", "src/lib/application-sessions.test.ts", "src/components/ApplicationSessions.dom.test.ts", "src/components/ChatView.connector-cards.dom.test.ts"]],
   ["shared/hosted-mcp.ts", ["server/auto-approve.test.ts", "server/connector-packages/hosted.test.ts", "server/connector-capabilities.office.test.ts", "server/mcp-remote-proxy.test.ts", "server/bot-box/broker-mcp.test.ts", "server/drivers/chat-mcp-tools.test.ts", "server/drivers/claude.test.ts", "server/drivers/openai-chat.test.ts", "src/components/ToolApprovalCard.dom.test.ts", "src/components/ChatView.connector-cards.dom.test.ts"]],
   ["server/email/host.ts", ["server/email/host.test.ts", "server/im-channels/connector-switch.test.ts", "server/im-channel-status.e2e.test.ts", "src/components/ChatView.connector-cards.dom.test.ts"]],
@@ -154,6 +177,8 @@ it.each([
   ["server/mcp-health.ts", ["server/mcp-health.test.ts", "server/host/mcp-servers-host.test.ts", "server/peer-checkin.e2e.test.ts"]],
   ["server/drivers/remote-tool-review.ts", ["server/pi-tool-review.e2e.test.ts", "server/drivers/pi-tool-policy.test.ts", "server/mcp-remote-proxy.test.ts", "shared/outbound.test.ts"]],
   ["src/lib/approval-reviews.ts", ["src/lib/approval-reviews.test.ts", "src/components/ToolApprovalCard.dom.test.ts", "server/pi-tool-review.e2e.test.ts"]],
+  ["server/drivers/pi-tool-authorization.ts", ["server/drivers/pi-agent.test.ts", "server/pi-tool-review.e2e.test.ts", "server/request-card.test.ts", "src/lib/approval-reviews.test.ts", "src/components/ToolApprovalCard.dom.test.ts"]],
+  ["shared/application-task.ts", ["server/codex-conversations.test.ts", "server/coding-jobs.test.ts", "server/coding-jobs.e2e.test.ts", "src/components/ApplicationSessions.dom.test.ts"]],
   ["server/github/repository-queries.ts", ["server/github/repository-queries.e2e.test.ts", "server/drivers/github-read-plan.test.ts", "src/lib/approval-reviews.test.ts"]],
   ["server/drivers/github-read-plan.ts", ["server/drivers/pi-agent.test.ts", "server/github/repository-queries.e2e.test.ts", "src/components/ToolApprovalCard.dom.test.ts"]],
   ["src/onosan-appearance.css", ["electron/skin-overlay.test.mjs", "src/lib/skins.test.ts"]],
@@ -162,6 +187,12 @@ it.each([
     "server/native-office/weclaw-permissions.e2e.test.ts", "server/routine-unattended-approval.e2e.test.ts", "server/drivers/chat-tool-approval.test.ts", "server/host-files.e2e.test.ts"]],
   ["server/store.ts", ["server/full-access-default.e2e.test.ts", "server/team-backup.test.ts"]],
   ["server/default-model-selection.ts", ["server/token-usage.test.ts", "server/drivers/chat-mcp-tools.test.ts"]],
+  ["server/native-session-title.ts", ["server/native-history-mapping.test.ts", "server/dsh-conversations.test.ts", "server/connector-packages/native-isolation.test.ts"]],
+  ["src/components/LocalConnectionDetail.tsx", ["src/components/PluginsPanel.native.test.ts", "src/components/LocalAiConnectedSessions.dom.test.ts"]],
+  ["src/components/LocalAiConnectedSessions.tsx", ["server/routes/local-ai-sessions.test.ts", "src/components/LocalAiConnectedSessions.dom.test.ts"]],
+  ["server/routes/local-ai-sessions.ts", ["src/components/PluginsPanel.native.test.ts", "src/components/LocalAiConnectedSessions.dom.test.ts"]],
+  ["src/components/ServiceConnectionDetail.tsx", ["src/components/EmailCard.dom.test.ts", "src/components/EnterpriseConnectorPackage.dom.test.ts", "src/components/McpServersPanel.hosted.test.ts"]],
+  ["server/connector-packages/store.ts", ["server/connector-packages/script-isolation.test.ts", "server/connector-packages/hosted-isolation.test.ts"]],
   ["server/host/message-pages.ts", ["server/message-search.e2e.test.ts", "server/team-backup.test.ts"]],
   ["src/lib/bot-button.ts", ["src/components/bot-buttons.test.ts"]],
   ["shared/welink-send.ts", ["server/native-office/welink-send.test.ts", "server/native-office/welink-send.e2e.test.ts", "src/components/WeLinkCommunication.dom.test.ts"]],

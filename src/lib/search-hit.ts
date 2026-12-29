@@ -14,3 +14,7 @@ export interface SearchHit {
   matchLength: number;
   onActivePath: boolean;
 }
+
+export function visibleSearchHits(hits: SearchHit[], showTools: boolean) {
+  return showTools ? hits : hits.filter(hit => hit.kind !== "activity");
+}

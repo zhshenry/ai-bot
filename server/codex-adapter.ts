@@ -34,7 +34,7 @@ function field(row: any, names: string[]) {
 }
 
 function createAdapter(rules?: Mapping) {
-  const child = (raw: any) => field(raw?.source, rules?.childKeys ?? ["subagent", "subAgent"]);
+  const child = (raw: any) => field(raw?.source, rules?.childKeys ?? ["subagent", "subAgent", "sub_agent"]);
   const spawn = (value: any) => value?.thread_spawn ?? value?.threadSpawn;
   return {
     sourceKinds(includeSubagents: boolean) {

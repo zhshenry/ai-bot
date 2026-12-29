@@ -87,7 +87,7 @@ export class CdpPage implements ActionContext, WaitContext {
   #title: string;
   #crashed = false;
   #devicePixelRatio: number | null = null;
-  #documentStatus: { loaderId: string; status: number } | null = null;
+  #documentStatus: { loaderId: string; status: number; url?: string } | null = null;
   #emulated: { width: number; height: number; zoom: number } | null = null;
   #endedEmulation: { width: number; height: number } | null = null;
 
@@ -123,9 +123,9 @@ export class CdpPage implements ActionContext, WaitContext {
     this.dialogs.onClose(() => this.refs.invalidateAll());
     session.on("Target.attachedToTarget", (params) => this.#child(params));
     session.on("Network.responseReceived", (params) => {
-      const response = params.response as { status?: number } | undefined;
+      const response = params.response as { status?: number; url?: string } | undefined;
       if (params.type === "Document" && params.frameId === this.targetId && typeof params.loaderId === "string" && typeof response?.status === "number") {
-        this.#documentStatus = { loaderId: params.loaderId, status: response.status };
+        this.#documentStatus = { loaderId: params.loaderId, status: response.status, url: response.url };
       }
     });
     this.ready = setUpDocumentSession(session, host.setup, { isPage: true }).then(() => this.#adoptDocument());
@@ -151,6 +151,12 @@ export class CdpPage implements ActionContext, WaitContext {
   get crashed(): boolean {
     return this.#crashed;
   }
+
+  documentStatus(): number | undefined {
+    return this.#documentStatus?.loaderId === this.lifecycle.loaderId ? this.#documentStatus?.status : undefined;
+  }
+
+  get documentResponse() { return this.#documentStatus; }
 
   url(): string {
     return this.frames.main?.url || this.#url;

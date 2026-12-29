@@ -4,7 +4,7 @@ import { browserSessionId } from "../browser-engine.ts";
 export type PersonalView = {
   botId: string;
   threadId: string;
-  profile: string;
+  profile: string | null;
   binding: string;
   session: string;
   view: string;
@@ -17,7 +17,7 @@ export class TemporaryChrome {
   private timer?: NodeJS.Timeout;
   private closing?: Promise<boolean>;
   private failed?: PersonalView;
-  private readonly binding: (botId: string, threadId: string, profile: string) => string | undefined;
+  private readonly binding: (botId: string, threadId: string, profile: PersonalView["profile"]) => string | undefined;
   private readonly detach: (session: string) => Promise<void>;
 
   constructor(binding: TemporaryChrome["binding"], detach: TemporaryChrome["detach"]) {
@@ -25,7 +25,7 @@ export class TemporaryChrome {
     this.detach = detach;
   }
 
-  connect(botId: string, threadId: string, profile: string) {
+  connect(botId: string, threadId: string, profile: PersonalView["profile"]) {
     const binding = this.binding(botId, threadId, profile);
     if (!binding || this.active()) return;
     const lease = { botId, threadId, profile, binding, session: "personal-" + browserSessionId("", "guest"), view: randomUUID() };

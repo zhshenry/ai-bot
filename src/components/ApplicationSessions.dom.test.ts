@@ -146,7 +146,7 @@ test("a failed CodeAI run shows that the chat was created and never displays raw
   expect(api).not.toHaveBeenCalled();
 });
 
-test.each(["invalidArgs", "writerBusy", "busy"] as const)("shows the Codex non-delivery reason %s on the card and in details", async reason => {
+test.each(["invalidArgs", "writerBusy", "busy", "archived"] as const)("shows the Codex non-delivery reason %s on the card and in details", async reason => {
   setLocale("zh");
   const message = record("unsent", "native");
   message.tool = { ...message.tool!, ok: false, output: "error", applicationReceipt: { status: "unsent", reason } };
@@ -155,6 +155,29 @@ test.each(["invalidArgs", "writerBusy", "busy"] as const)("shows the Codex non-d
   expect(host.textContent).toContain(t(`appTask.reason.${reason}`));
   await act(async () => host.querySelector("button")!.click());
   expect(document.querySelector("dialog")!.textContent).toContain(t(`appTask.reason.${reason}`));
+  expect(api).not.toHaveBeenCalled();
+});
+
+test("the sidebar and card pick up a late desktop session without another send or a completed result", async () => {
+  const application = "codex-desktop";
+  const message = record("dispatch", "old");
+  message.tool = { name: "run_cli", ok: true, input: JSON.stringify({ application, newConversation: true, task: "Read project" }),
+    output: JSON.stringify({ application, status: "accepted", jobId: "job-only", scope: "this host process" }) };
+  const render = async (row: Message) => {
+    const bot = { id: "bot", messages: [row], threadId: "chat" } as Bot;
+    await act(async () => root.render(createElement("div", null,
+      createElement(ApplicationTaskCard, { bot, message: row, threadId: "chat", live: false }),
+      createElement(ApplicationSessions, { bot, onLocate: vi.fn() }))));
+  };
+  await render(message);
+  expect(host.querySelector("[data-session-row]")).toBeNull();
+  for (const status of ["accepted", "completed"] as const) {
+    await render({ ...message, tool: { ...message.tool, applicationReceipt: { status, sessionId: "native-chat" } } });
+    expect(host.querySelectorAll("[data-session-row]")).toHaveLength(1);
+    expect(host.querySelector("[data-session-row]")?.textContent).toContain(t(`appTask.${status}`));
+    expect(host.querySelector("[data-application-task]")?.textContent).toContain(t("appTask.view"));
+    expect(host.querySelector("[data-application-task]")?.textContent).toContain(t(`appTask.${status}`));
+  }
   expect(api).not.toHaveBeenCalled();
 });
 

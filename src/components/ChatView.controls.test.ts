@@ -563,7 +563,7 @@ describe("thread control placement", () => {
     ];
     try {
       const markup = renderToStaticMarkup(createElement(ChatView, { bot: { ...bot, busy: false, messages } }));
-      expect(markup).toContain('data-mid="recovery"><div role="status"');
+      expect(markup).toMatch(/data-mid="recovery">(?:<div class="text-center [^>]*>[^<]+<\/div>)?<div role="status"/);
       expect(markup).toContain(explanation);
       expect(markup).not.toContain(`recovery: ${explanation}`);
       expect(markup.match(/Automatic recovery:/g)).toHaveLength(1);
@@ -583,7 +583,7 @@ describe("thread control placement", () => {
     ];
     try {
       const markup = renderToStaticMarkup(createElement(ChatView, { bot: { ...bot, busy: false, messages } }));
-      expect(markup).toMatch(/data-mid="notice"[^>]*><div role="status"/);
+      expect(markup).toMatch(/data-mid="notice"[^>]*>(?:<div class="text-center [^>]*>[^<]+<\/div>)?<div role="status"/);
       expect(markup.match(/no longer offers/g)).toHaveLength(1);
       expect(markup).not.toContain(`notice: ${explanation}`);
       if (!showToolCalls) expect(markup).not.toContain('data-testid="tool-activity"');

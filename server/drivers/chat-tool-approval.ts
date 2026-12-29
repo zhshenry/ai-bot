@@ -10,7 +10,7 @@ import { isRideTransaction } from "../ride-mcp.ts";
 /** `grant`: what "Always allow this session" would keep allowed; absent when the card can only allow once. */
 type NativePermission = Pick<
   Extract<RuntimeEvent, { type: "request.opened" }>,
-  "command" | "commandLine" | "reads" | "approvalScope" | "requiresExplicitApproval" | "reviewReason" | "allowSession" | "sourceApp" | "actionUrl"
+  "command" | "commandLine" | "reads" | "approvalScope" | "requiresExplicitApproval" | "reviewReason" | "boundProject" | "allowSession" | "sourceApp" | "actionUrl"
 >;
 interface Ask extends NativePermission { id: string; tool: string; summary: string; grant?: string }
 export interface ChatToolApprovalDecision {

@@ -58,6 +58,20 @@ it.skipIf(!CHROME)("applies the signed web policy to actual navigation, a dynami
   expect(await run({ action: "query", page: "detail" })).toEqual({ status: "read", text: "Your trips" });
   const values = { city: "Paris" };
   expect(await run({ action: "fill", values, page: "detail" })).toEqual({ status: "filled" });
+  for (const change of [
+    "document.querySelector('#file').replaceWith(document.querySelector('#file').cloneNode())",
+    "(() => {const f=document.querySelector('form'), next=f.cloneNode();next.append(...f.childNodes);f.replaceWith(next)})()",
+    "document.querySelector('#user').textContent='Bob'",
+  ]) {
+    approve.mockImplementationOnce(async () => {
+      await real.peek(target, change);
+      return true;
+    });
+    expect(await run({ action: "submit", values, page: "detail", attachment })).toEqual({ status: "takeover" });
+    expect(await real.peek(target, "document.querySelector('#file').files.length")).toBe(0);
+    await real.peek(target, "document.querySelector('#user').textContent='Ada'");
+    expect(await run({ action: "fill", values, page: "detail" })).toEqual({ status: "filled" });
+  }
   expect(writes).toEqual([]);
   expect(await run({ action: "submit", values, page: "detail", attachment })).toEqual({ status: "confirmed", text: "sent" });
   expect(approve).toHaveBeenCalledWith(expect.objectContaining({ endpoint, attachment: expect.objectContaining({ name: "invoice.txt", bytes: 7 }) }));

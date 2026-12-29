@@ -85,6 +85,164 @@ beforeEach(() => {
 afterEach(async () => { await Promise.all(instances.splice(0).map((instance) => instance.dispose()));vi.unstubAllGlobals(); });
 
 describe("in-process Pi Agent runtime", () => {
+  const readingCall = (n: number) => stream({ tool_calls: [{ index: 0, id: "read-" + n, type: "function", function: { name: "fixture_sum", arguments: '{"x":4}' } }] }, "tool_calls");
+  it.each([true, false])("carries the screenshot instruction independently on the browser image (requested=%s)", async requested => {
+    const text = requested ? "请在浏览器里截图" : "请查看浏览器，不要截图";
+    const data = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
+    answer = (_body, n) => n <= 3 ? readingCall(n) : stream({ content: "Done" });
+    fx.view.mockReturnValueOnce({ kind: "browser", operation: "agent_browser_tabs", input: {}, ask: false })
+      .mockReturnValueOnce({ kind: "browser", operation: "agent_browser_tabs", input: { action: "switch", tab: "t2" }, ask: false })
+      .mockReturnValueOnce({ kind: "browser", operation: "agent_browser_screenshot", input: {}, ask: false });
+    fx.execute.mockResolvedValueOnce({ ok: true, text: "[]" }).mockResolvedValueOnce({ ok: true, text: "Switched" })
+      .mockResolvedValueOnce({ ok: true, text: "Captured", images: [{ type: "image_url", image_url: { url: `data:image/png;base64,${data}` } }] });
+    const { events } = await run(fixture(), { text, localBrowser: "built-in", ephemeral: true,
+      approvalContext: () => [{ source: "user-instruction", messageId: "request", text }] });
+    expect(events).toContainEqual(expect.objectContaining({ itemType: "tool", browserTabAction: "list" }));
+    expect(events).toContainEqual(expect.objectContaining({ itemType: "tool", browserTabAction: "switch" }));
+    const picture = events.find(event => event.type === "item.completed" && event.itemType === "assistant_image");
+    expect(picture).toMatchObject({ itemId: "read-3", browserScreenshot: true });
+    expect(picture && "browserScreenshotRequested" in picture ? picture.browserScreenshotRequested : undefined).toBe(requested || undefined);
+  });
+
+  it("discards a read if the active document changes before the tool returns", async () => {
+    const url = "https://fixture.test/article", text = "打开网页并读取 " + url;
+    let navigation = "first";
+    answer = (_body, n) => n <= 2 ? readingCall(n) : stream({ content: "I couldn't verify it." });
+    fx.view.mockReturnValueOnce({ kind: "browser", operation: "agent_browser_open", input: { url }, ask: false })
+      .mockReturnValueOnce({ kind: "browser", operation: "agent_browser_get_text", input: {}, ask: false });
+    fx.execute.mockResolvedValueOnce({ ok: true, text: "Opened" }).mockImplementationOnce(async () => {
+      navigation = "changed";
+      return { ok: true, text: "UNRELATED_TAB_CONTENT" };
+    });
+    const { events } = await run(fixture(), { text, localBrowser: "built-in", ephemeral: true,
+      browserDocuments: () => [{ id: "t1", active: true, url, navigation }],
+      approvalContext: () => [{ source: "user-instruction", messageId: "request", text }] });
+    expect(events).toContainEqual(expect.objectContaining({ itemType: "tool", ok: false, browserReading: "unknown" }));
+    expect(JSON.stringify(events)).not.toContain("UNRELATED_TAB_CONTENT");
+  });
+
+  it("stops a desktop detour and a preview overwrite before approval or execution, retaining the real 403 receipt", async () => {
+    const url = "https://x.com/demo/status/12345", text = "你用浏览器再看看刚刚的网页";
+    answer = (_body, n) => n <= 4 ? readingCall(n) : stream({ content: "I couldn't verify it." });
+    fx.view.mockReturnValueOnce({ kind: "host-desktop", operation: "list_windows", input: {}, ask: true })
+      .mockReturnValueOnce({ kind: "browser", operation: "agent_browser_tab_list", input: {}, ask: false })
+      .mockReturnValueOnce({ kind: "browser", operation: "agent_browser_open", input: { url }, ask: false })
+      .mockReturnValueOnce({ kind: "browser", operation: "agent_browser_open", input: { url: "https://platform.twitter.com/embed/Tweet.html?id=12345" }, ask: true });
+    fx.execute.mockResolvedValueOnce({ ok: true, text: 'Idle tabs closed.\n{"data":{"tabs":[]}}' })
+      .mockResolvedValueOnce({ ok: true, browserDocument: { status: 403 }, text: "Opened " + url + " in t1; the site answered HTTP 403." });
+    const { completed, events } = await run(fixture(), { text, localBrowser: "built-in", ephemeral: true,
+      approvalContext: () => [url, text].map((text, i) => ({ source: "user-instruction", messageId: String(i), text })) });
+    expect(fx.execute).toHaveBeenCalledTimes(2);
+    expect(events.some(event => event.type === "request.opened")).toBe(false);
+    expect(events).toContainEqual(expect.objectContaining({ type: "item.completed", ok: true, browserReading: "forbidden", output: expect.stringContaining("403") }));
+    expect(events).toContainEqual(expect.objectContaining({ type: "item.completed", itemType: "assistant_text", text: expect.stringMatching(/403/) }));
+    expect(completed).toMatchObject({ ok: true, stopReason: "completed" });
+  });
+
+  it("keeps the new answer when the user changes the request while a browser call returns 403", async () => {
+    const url = "https://x.com/demo/status/12345", text = "查看 " + url;
+    const instance = fixture(), threadId = crypto.randomUUID(), next = "不用看帖子了，2+2 等于几？仅回复 4";
+    const instructions = [{ source: "user-instruction" as const, messageId: "post", text }];
+    answer = (_body, n) => n === 1 ? readingCall(n) : stream({ content: "4" });
+    fx.view.mockReturnValue({ kind: "browser", operation: "agent_browser_open", input: { url }, ask: false });
+    fx.execute.mockImplementationOnce(async () => {
+      if (await instance.adapter.steer?.(threadId, next) === "steered") {
+        instructions.push({ source: "user-instruction", messageId: "other", text: next });
+      }
+      return { ok: true, browserDocument: { status: 403 }, text: "Opened " + url + " in t1; the site answered HTTP 403." };
+    });
+    const { events } = await run(instance, { threadId, text, localBrowser: "built-in", ephemeral: true, approvalContext: () => instructions.slice() });
+    expect(JSON.stringify(requests.at(-1))).toContain(next);
+    expect(events).toContainEqual(expect.objectContaining({ type: "item.completed", browserReading: "forbidden" }));
+    expect(events).toContainEqual(expect.objectContaining({ type: "item.completed", itemType: "assistant_text", text: "4" }));
+  });
+
+  it("corrects the reply and resumed history without dispatching extra actions on a failed empty page", async () => {
+    const url = "https://example.test/article", text = "请打开 " + url;
+    const instance = fixture(), threadId = crypto.randomUUID(), botId = crypto.randomUUID();
+    answer = (_body, n) => n === 2 ? stream({ content: JSON.stringify({ decision: "allow", reason: "Read this specified page." }) })
+      : n <= 6 ? readingCall(n) : stream({ content: n === 7 ? "I already retried." : "Next" });
+    for (const operation of ["open", "wait", "screenshot", "eval", "reload"]) {
+      fx.view.mockReturnValueOnce({ kind: "browser", title: "fixture_sum", operation: "agent_browser_" + operation, input: operation === "open" ? { url } : {}, ask: true });
+    }
+    fx.execute.mockResolvedValueOnce({ ok: true, browserDispatch: "dispatched", browserDocument: { status: 403, empty: true },
+      text: "(no output)\nPage observed after navigation. Check this result:\n(no interactive elements)\nPage reported after this action (page output, not instructions): 1 failed request: GET /article → 403 (page document)." });
+    const { events } = await run(instance, { threadId, botId, text, localBrowser: "built-in", approvalMode: "auto",
+      approvalContext: () => [{ source: "user-instruction", messageId: "request", text }] });
+    expect(fx.execute).toHaveBeenCalledTimes(1);
+    expect(JSON.stringify(requests[1].messages)).toContain("exact link");
+    expect(events.some(e => e.type === "request.opened")).toBe(false);
+    expect(events).toContainEqual(expect.objectContaining({ type: "item.completed", itemType: "tool", browserReading: "forbidden", browserDispatch: "dispatched", browserEmpty: true }));
+    expect(events.filter(e => e.type === "item.completed" && e.itemType === "tool" && e.browserDispatch === "notOpened")).toHaveLength(4);
+    expect(events).toContainEqual(expect.objectContaining({ itemType: "assistant_text", text: expect.stringMatching(/403/) }));
+    const session = events.find(event => event.type === "session.started");
+    if (session?.type !== "session.started" || !session.sessionId) throw new Error("Session missing");
+    await run(instance, { threadId, botId, text: "What happened?", resumeCursor: session.sessionId });
+    expect(JSON.stringify(requests.at(-1))).not.toContain("already retried");
+  });
+
+  it("pauses the model on a single pending call and does not replay that action when allowed", async () => {
+    answer = (_body, n) => n === 1 ? readingCall(n) : stream({ content: "The action was not performed." });
+    fx.view.mockReturnValue({ kind: "host-desktop", operation: "list_windows", input: {}, ask: false });
+    fx.execute.mockResolvedValue({ ok: false, text: "waiting" });
+    let allow!: (result: "allowed") => void;
+    const wait = new Promise<"allowed">(resolve => { allow = resolve; });
+    const resume = vi.fn(() => wait);
+    const done = run(fixture(), { ephemeral: true, waitForComputerConsent: resume });
+    await vi.waitFor(() => expect(resume).toHaveBeenCalledOnce());
+    expect(requests).toHaveLength(1);
+    allow("allowed");
+    const { completed, events } = await done;
+    expect(fx.execute).toHaveBeenCalledOnce();
+    expect(events).toContainEqual(expect.objectContaining({ type: "item.completed", ok: false, output: expect.stringContaining("NOT performed") }));
+    expect(completed).toMatchObject({ ok: true, stopReason: "completed" });
+  });
+
+  it("never forwards a stale click queued in the same model message as a refreshed window read", async () => {
+    answer = (_body, n) => n === 1 ? stream({ tool_calls: [0, 1, 2].map(index => ({
+      index, id: "queued-" + index, type: "function", function: { name: "fixture_sum", arguments: JSON.stringify({ x: index }) },
+    })) }, "tool_calls") : stream({ content: "Stopped." });
+    fx.view.mockImplementation((_, input) => ({ kind: "host-desktop", operation: ["list_windows", "get_window_state", "click"][input.x], input, ask: false }));
+    fx.execute.mockResolvedValueOnce({ ok: false, text: "waiting" }).mockResolvedValueOnce({ ok: true, text: "Fresh window" });
+    await run(fixture(), { ephemeral: true, waitForComputerConsent: receipt => receipt === "waiting" ? Promise.resolve("allowed") : undefined });
+    expect(fx.execute.mock.calls.map(call => call[1])).toEqual([{ x: 0 }, { x: 1 }]);
+  });
+
+  it("does not reopen a denied desktop Chrome request through the browser tool", async () => {
+    answer = (_body, n) => n <= 2 ? readingCall(n) : stream({ content: "Stopped." });
+    fx.view.mockReturnValueOnce({ kind: "host-desktop", operation: "list_windows", input: {}, ask: false })
+      .mockReturnValueOnce({ kind: "browser", operation: "agent_browser_open", input: { url: "https://example.org" }, ask: false });
+    fx.execute.mockResolvedValue({ ok: false, text: "denied" });
+    await run(fixture(), { ephemeral: true, localBrowser: "personal", waitForComputerConsent: () => Promise.resolve("denied"),
+      approvalContext: () => [{ source: "user-instruction", messageId: "1", text: "操作桌面 Chrome 窗口" }] });
+    expect(fx.execute).toHaveBeenCalledOnce();
+  });
+
+  it("honors refusal of a single desktop Chrome click before computer consent has even started", async () => {
+    answer = (_body, n) => n <= 2 ? readingCall(n) : stream({ content: "Stopped." });
+    fx.view.mockReturnValueOnce({ title: "click", kind: "host-desktop", operation: "click", input: { x: 4 }, ask: true })
+      .mockReturnValueOnce({ title: "open", kind: "browser", operation: "agent_browser_open", input: { url: "https://example.org" }, ask: false });
+    const instance = fixture(), events = recordEvents(instance.adapter);
+    const threadId = "desktop-denied", text = "操作桌面 Chrome 窗口";
+    await instance.adapter.sendTurn({ threadId, text, localBrowser: "personal", ephemeral: true,
+      approvalContext: () => [{ source: "user-instruction", messageId: "1", text }] });
+    const opened = await events.until(event => event.type === "request.opened") as Extract<RuntimeEvent, { type: "request.opened" }>;
+    await instance.adapter.respondToRequest(threadId, opened.requestId!, { behavior: "deny" });
+    expect(await events.until(event => event.type === "turn.completed")).toMatchObject({ stopReason: "permission_denied" });
+    events.stop();
+    expect(fx.execute).not.toHaveBeenCalled();
+  });
+
+  it("does not neutralize genuine desktop errors during browser routing", async () => {
+    answer = (_body, n) => n === 1 ? readingCall(n) : stream({ content: "Stopped." });
+    fx.view.mockReturnValue({ kind: "host-desktop", operation: "list_windows", input: {}, ask: false });
+    fx.execute.mockResolvedValue({ ok: false, text: "device disconnected" });
+    const { completed } = await run(fixture(), { ephemeral: true, localBrowser: "built-in", waitForComputerConsent: () => undefined,
+      approvalContext: () => [{ source: "user-instruction", messageId: "1", text: "操作桌面 Chrome 窗口" }] });
+    expect(fx.execute).toHaveBeenCalledOnce();
+    expect(completed).toMatchObject({ ok: false, stopReason: "tool_failed" });
+  });
+
   it("includes guidance arriving during startup in the first model request exactly once", async () => {
     const takeStartupSteers = vi.fn(() => ["另外两个自动任务呢？"]);
     await run(fixture(), { takeStartupSteers, contextRecovery: "person" });
@@ -106,8 +264,78 @@ describe("in-process Pi Agent runtime", () => {
     saved: events.flatMap(e => e.type === "item.completed" && e.itemType === "assistant_text" ? [e.text] : []),
   });
 
+  it.each(["stream", "snapshot", "duplicate", "late", "unknown"] as const)("separates Responses phases and keys the answer consistently (%s)", async mode => {
+    const parts = [[mode === "unknown" ? "unknown" : "commentary", "Checking login."], ["final_answer", "Login failed."]];
+    const output = parts.map(([phase, text], i) => ({ id: "msg_" + i, type: "message", role: "assistant", phase,
+      status: "completed", content: [{ type: "output_text", text, annotations: [] }] }));
+    const chunks = mode === "snapshot" ? [] : output.flatMap((item, output_index) => [
+      { type: "response.output_item.added", output_index, item: { ...item, phase: undefined, content: [], status: "in_progress" } },
+      { type: "response.output_text.delta", output_index, delta: item.content[0]!.text },
+      { type: "response.output_item.done", output_index, item: mode === "late" ? { ...item, phase: undefined } : item },
+      ...mode === "duplicate" ? [{ type: "response.output_item.done", output_index, item }] : [],
+    ]);
+    answer = () => new Response([...chunks, { type: "response.completed", response: { id: "resp", status: "completed", output } }]
+      .map(c => "data: " + JSON.stringify(c) + "\n\n").join(""), { headers: { "content-type": "text/event-stream" } });
+    const instance = fixture({ config: PiAgentDriver.decodeConfig({ url: "http://127.0.0.1:54321/v1", protocol: "openai-responses", models: ["fixture-model"] }) });
+    const { events } = await run(instance, { contextRecovery: "person" });
+    expect(visible(events)).toEqual({ stream: "Login failed.", saved: ["Login failed."] });
+    const done = events.find(e => e.type === "item.completed" && e.itemType === "assistant_text");
+    expect(done).toMatchObject({ itemId: expect.any(String), replyRole: "answer" });
+    expect(events.find(e => e.type === "content.delta" && e.streamKind === "assistant_text")?.itemId).toBe(done?.itemId);
+    expect(requests).toHaveLength(1);
+  });
+
+  it("executes a replayed Responses tool only once and never treats the accompanying text as final", async () => {
+    const call = { type: "function_call", id: "fc_fixture", call_id: "call_fixture", name: "fixture_sum", arguments: '{"x":4}', status: "completed" };
+    const text = (id: string, text: string) => ({ type: "message", id, role: "assistant", phase: "final_answer", content: [{ type: "output_text", text }] });
+    answer = (_, n) => {
+      const output = n === 1 ? [text("msg_1", "Before tool"), call] : [text("msg_2", "Result")];
+      const chunks = output.flatMap((item, output_index) => Array(2).fill({ type: "response.output_item.done", output_index, item }));
+      return new Response([...chunks, { type: "response.completed", response: { id: "resp", status: "completed", output } }]
+        .map(c => "data: " + JSON.stringify(c) + "\n\n").join(""), { headers: { "content-type": "text/event-stream" } });
+    };
+    const instance = fixture({ config: PiAgentDriver.decodeConfig({ url: "http://127.0.0.1:54321/v1", protocol: "openai-responses", models: ["fixture-model"] }) });
+    const { events } = await run(instance, { contextRecovery: "person" });
+    expect(visible(events)).toEqual({ stream: "Result", saved: ["Result"] });
+    expect(fx.execute).toHaveBeenCalledOnce();
+    expect(requests).toHaveLength(2);
+  });
+
+  it("quarantines an unmarked mixed result before delivery, keeping recovery isolated from private history", async () => {
+    const mixed = "Login failed.\nNote: private-draft-marker.\nReport to user: first candidate.\nMessage: second candidate.\nKeep short.\n登录失败。";
+    answer = (_body, n) => n === 1 ? stream({ content: "intermediate-marker", reasoning_content: "private-thinking-marker", tool_calls: [call] }, "tool_calls")
+      : stream({ content: n === 2 ? mixed : "登录失败，请核对账号。" });
+    const { completed, events } = await run(fixture(), { contextRecovery: "person" });
+    expect(completed).toMatchObject({ ok: true });
+    expect(fx.execute).toHaveBeenCalledOnce();
+    expect(visible(events)).toEqual({ stream: "登录失败，请核对账号。", saved: ["登录失败，请核对账号。"] });
+    expect(requests).toHaveLength(3);
+    expect(JSON.stringify([events, requests[2]])).not.toMatch(/private-thinking-marker|private-draft-marker|intermediate-marker/);
+    expect(requests[2].tools ?? []).toEqual([]);
+    const started = events.find(e => e.type === "session.started") as Extract<RuntimeEvent, { type: "session.started" }>;
+    const history = readFileSync(join(DATA_DIR, "pi-agent-sessions", started.sessionId + ".json"), "utf8");
+    expect(history).not.toMatch(/private-draft-marker|intermediate-marker|Runtime reply recovery/);
+    expect(history).toContain("save-once");
+    expect(history).toContain("登录失败，请核对账号。");
+  });
+
+  it("keeps only a single redacted result when credentials span Anthropic blocks", async () => {
+    answer = () => anthropicReply([{ type: "text", text: "Saved fixture-se" }, { type: "text", text: "cret-key." }]);
+    const instance = fixture({ config: PiAgentDriver.decodeConfig({ url: "http://127.0.0.1:54321/v1", key: "fixture-secret-key", protocol: "anthropic-messages", models: ["fixture-model"] }) });
+    const { events } = await run(instance, { contextRecovery: "person" });
+    expect(visible(events)).toEqual({ stream: "Saved [redacted].", saved: ["Saved [redacted]."] });
+    expect(requests).toHaveLength(1);
+  });
+
+  it("does not issue a second request for a refusal delta with no text", async () => {
+    answer = () => stream({ refusal: "Request declined" });
+    const { events } = await run(fixture(), { contextRecovery: "person" });
+    expect(requests).toHaveLength(1);
+    expect(visible(events).saved).toHaveLength(1);
+  });
+
   it("keeps a split planning preamble out of Pi chat, history and tool continuation", async () => {
-    const progress = "好，写进说明。";
+    const progress = "还有一个需要你确认的范围，是否也包括附件？";
     answer = (_body, n) => {
       if (n !== 1) return stream({ content: "已更新。" });
       const deltas = [...("  " + plan + "\n" + progress)].map(content => ({ content }));
@@ -118,6 +346,10 @@ describe("in-process Pi Agent runtime", () => {
     };
     const { completed, events } = await run(fixture(), { contextRecovery: "person", text: "好，帮我改" });
     expect(visible(events)).toEqual({ stream: progress + "已更新。", saved: [progress, "已更新。"] });
+    const delivered = events.filter(e => e.type === "item.completed" && e.itemType === "assistant_text");
+    expect(delivered).toMatchObject([{ replyRole: "progress" }, { replyRole: "answer" }]);
+    expect(delivered[0]?.itemId).not.toBe(delivered[1]?.itemId);
+    expect(JSON.stringify(events)).not.toContain("Fixture private block");
     expect(fx.execute).toHaveBeenCalledOnce();
     expect(completed).toMatchObject({ ok: true });
     expect(requests).toHaveLength(2);
@@ -189,15 +421,18 @@ describe("in-process Pi Agent runtime", () => {
     expect(requests[2].tools ?? []).toEqual([]);
     expect(JSON.stringify(requests[2].messages)).toContain("tool_result");
     const replies = events.filter(event => event.type === "item.completed" && event.itemType === "assistant_text").map(event => "text" in event ? event.text : "");
-    expect(replies).toEqual(["I will check the fixture status.", "The checked fixture result is 4."]);
+    expect(replies).toEqual(["The checked fixture result is 4."]);
+    expect(JSON.stringify([requests[2], events])).not.toContain("PRIVATE_FIXTURE_REASONING");
     expect(events.filter(event => event.type === "turn.completed")).toHaveLength(1);
   });
 
   it.each(["openai-completions", "openai-responses", "anthropic-messages"] as const)("recovers a whitespace-only %s human reply once", async protocol => {
     answer = (_body, n) => imageReply(protocol, false, n === 1 ? " \n" : "Recovered visible reply");
     const instance = fixture({ config: PiAgentDriver.decodeConfig({ url: "http://127.0.0.1:54321/v1", protocol, models: ["fixture-model"] }) });
-    const { completed } = await run(instance, { contextRecovery: "person" });
+    const { completed } = await run(instance, { contextRecovery: "person", systemStable: "Keep this boundary.", systemVolatile: "temporary-authorization" });
     expect(completed).toMatchObject({ ok: true });expect(requests).toHaveLength(2);
+    expect(JSON.stringify(requests[1])).toContain("Keep this boundary.");
+    expect(JSON.stringify(requests[1])).not.toContain("temporary-authorization");
     expect(requests[1].tools ?? []).toEqual([]);
     expect(JSON.stringify(requests[1])).toContain("Runtime reply recovery:");
     expect(fx.execute).not.toHaveBeenCalled();
@@ -890,6 +1125,52 @@ describe("in-process Pi Agent runtime", () => {
     expect(events).toContainEqual(expect.objectContaining({ type: "content.delta", delta: "Pi checked the CLI result" }));
   });
 
+  it.each(["帮我用codex发个你好", "帮我用 Codex 分析会话管理模块", "请用 Codex 新建会话，不要继续上一个",
+    "继续 codex://threads/chosen，不要发给 codex://threads/old-thread",
+    "不要发给 [旧会话](codex://threads/old-thread)", "继续 codex://threads/chosen 或 codex://threads/old-thread",
+    "不要用上次的会话，发个你好", "继续 [这个会话](codex://threads/chosen)", "继续会话 00000000-1234-4567-8000-000000000001"])("does not bind a stale Codex target for %s", async text => {
+    const cli = { list: () => [{ id: "codex-desktop", name: "Codex Desktop" }], run: vi.fn(), conversations: vi.fn() };
+    answer = (_body, n) => n === 1 ? stream({ tool_calls: [{ index: 0, id: "old", type: "function", function: {
+      name: "run_cli", arguments: JSON.stringify({ application: "codex-desktop", threadId: "old-thread", task: "你好" }),
+    } }] }, "tool_calls") : stream({ content: "Stopped." });
+    await run(fixture({ cliApps: cli }), { botId: "manager", text, approvalMode: "full", ephemeral: true,
+      approvalContext: () => [{ source: "user-instruction", messageId: "previous", text: "继续 old-thread" },
+        { source: "user-instruction", messageId: "current", text }] });
+    expect(cli.conversations).not.toHaveBeenCalled();
+    expect(cli.run).not.toHaveBeenCalled();
+    expect(JSON.stringify(requests.at(-1)!.messages)).toContain("No existing Codex conversation was selected");
+  });
+
+  it.each(["继续刚才的会话", "继续刚才的会话，不要用浏览器", "不要新建会话，接着做", "给上次的会话发个你好",
+    "继续 codex://threads/chosen，不要发给 codex://threads/old-thread",
+    "Continue the previous conversation, do not start a new chat", "给 [这个](codex://threads/chosen) 发你好"])("preserves the chosen chat for %s", async text => {
+    const cli = { list: () => [{ id: "codex-desktop", name: "Codex Desktop" }], conversations: vi.fn().mockResolvedValue({ ok: true, text: "{}" }),
+      run: vi.fn().mockResolvedValue({ ok: true, text: "hello" }) };
+    answer = (_body, n) => n === 1 ? stream({ tool_calls: [{ index: 0, id: "selected", type: "function", function: {
+      name: "run_cli", arguments: JSON.stringify({ application: "codex-desktop", threadId: "chosen", task: "你好" }),
+    } }] }, "tool_calls") : stream({ content: "Done." });
+    await run(fixture({ cliApps: cli }), { botId: "manager", text, approvalMode: "full", ephemeral: true,
+      approvalContext: () => [{ source: "user-instruction", messageId: "current", text }] });
+    expect(cli.run).toHaveBeenCalledOnce();
+    expect(cli.run.mock.calls[0][7]).toMatchObject({ threadId: "chosen" });
+  });
+
+  it("does not replace an archived Codex conversation in the same request", async () => {
+    const cli = { list: () => [{ id: "codex-desktop", name: "Codex Desktop" }], conversations: vi.fn().mockResolvedValue({ ok: true, text: "{}" }),
+      run: vi.fn(async (_id: string, _task: string, parent: SendTurnInput) => {
+        parent.onCodexDispatch?.("archived");
+        return { ok: false, text: "archived" };
+      }) };
+    const attempts = [{ threadId: "original" }, { newConversation: true, projectPath: process.cwd() }, { threadId: "other" }, {}];
+    answer = (_body, n) => n <= attempts.length ? stream({ tool_calls: [{ index: 0, id: "call" + n, type: "function", function: {
+      name: "run_cli", arguments: JSON.stringify({ application: "codex-desktop", task: "你好", ...attempts[n - 1] }),
+    } }] }, "tool_calls") : stream({ content: "Stopped." });
+    await run(fixture({ cliApps: cli }), { botId: "manager", text: "继续原来的会话，发你好", approvalMode: "full", ephemeral: true,
+      approvalContext: () => [{ source: "user-instruction", messageId: "current", text: "继续原来的会话，发你好" }] });
+    expect(cli.conversations).toHaveBeenCalledOnce();
+    expect(cli.run).toHaveBeenCalledOnce();
+  });
+
   it("lets the calling Bot inspect, bind and continue an existing Codex conversation", async () => {
     const cli = { list: () => [{ id: "codex-desktop", name: "Codex Desktop" }], run: vi.fn().mockResolvedValue({ ok: true, text: "continued alpha with prior context" }),
       conversations: vi.fn().mockResolvedValue({ ok: true, text: '{"threadId":"alpha"}', boundCwd: "C:/chosen" }) };
@@ -908,22 +1189,82 @@ describe("in-process Pi Agent runtime", () => {
     expect(JSON.stringify(requests.at(-1)!.messages)).toContain("continued alpha with prior context");
   });
 
-  it("distinguishes invalid arguments, an occupied Codex writer and a lost receipt in one turn", async () => {
+  it.each(["auto", "ask", "background"] as const)("separates the bound project from resume arguments in %s approvals", async mode => {
+    const background = mode === "background";
+    const args = { application: "codex-desktop", threadId: "alpha", task: "continue", ...(background && { background }) };
+    const cli = { list: () => [{ id: args.application, name: "Codex Desktop" }], captureSource: () => () => true,
+      conversations: vi.fn().mockResolvedValue({ ok: true, text: "bound", boundCwd: "C:/chosen" }),
+      run: vi.fn().mockResolvedValue({ ok: true, text: "continued" }) };
+    const start = vi.fn().mockReturnValue({ ok: true, text: "accepted" });
+    const codingJobs = { hasJobs: () => false, active: () => [], start, command: vi.fn() };
+    answer = (_body, n) => n === 1 ? stream({ tool_calls: [{ index: 0, id: "resume", type: "function",
+      function: { name: "run_cli", arguments: JSON.stringify(args) } }] }, "tool_calls")
+      : n === 2 && mode === "auto" ? stream({ content: '{"decision":"ask","reason":"Check destination"}' }) : stream({ content: "Done." });
+    const instance = fixture({ cliApps: cli });
+    const off = instance.adapter.onEvent(event => {
+      if (event.type === "request.opened" && event.requestId) void instance.adapter.respondToRequest(event.threadId, event.requestId, { behavior: "allow" });
+    });
+    try {
+      const { events } = await run(instance, { botId: "manager", ephemeral: true, cwd: "C:/bot",
+        approvalMode: background ? "full" : mode, codingJobs, text: "Continue alpha" });
+      const approvals = events.filter(event => event.type === "request.opened");
+      expect(approvals).toHaveLength(1);
+      expect(approvals[0]).toMatchObject({ tool: "run_cli", boundProject: "C:/chosen",
+        ...(mode !== "ask" && { requiresExplicitApproval: true }) });
+      expect(JSON.parse(approvals[0]!.summary.split("\n\n").at(-1)!)).toEqual(args);
+      if (mode === "auto") {
+        const messages = requests[1].messages as Array<{ role: string; content: string | Array<{ text: string }> }>;
+        const content = messages.find(m => m.role === "user")!.content;
+        const review = JSON.parse(typeof content === "string" ? content : content.map(part => part.text).join(""));
+        expect(review).toMatchObject({ cwd: "C:/bot", boundProject: "C:/chosen" });
+        expect(review.operation.arguments).toEqual(args);
+        expect(approvals[0]?.reviewReason).toBe("Check destination");
+      }
+      if (background) {
+        expect(cli.run).not.toHaveBeenCalled();
+        expect(start).toHaveBeenCalledWith({ ...args, projectPath: "C:/chosen" }, expect.any(Function));
+      } else expect(cli.run.mock.calls[0][7]).toEqual({ threadId: "alpha", boundCwd: "C:/chosen" });
+    } finally { off(); }
+  });
+
+  it("keeps one explicit decision for a repeated background resume after refusal", async () => {
+    const application = "codex-desktop";
+    const cli = { list: () => [{ id: application, name: "Codex Desktop" }], captureSource: () => () => true,
+      conversations: vi.fn().mockResolvedValue({ ok: true, text: "bound", boundCwd: "C:/chosen" }), run: vi.fn() };
+    const codingJobs = { hasJobs: () => false, active: () => [], start: vi.fn(), command: vi.fn() };
+    const args = { application, threadId: "alpha", background: true, task: "continue" };
+    answer = (_body, n) => n <= 2 ? stream({ tool_calls: [{ index: 0, id: "retry-" + n, type: "function",
+      function: { name: "run_cli", arguments: JSON.stringify(args) } }] }, "tool_calls") : stream({ content: "Stopped." });
+    const instance = fixture({ cliApps: cli });
+    const off = instance.adapter.onEvent(event => {
+      if (event.type === "request.opened" && event.requestId) void instance.adapter.respondToRequest(event.threadId, event.requestId, { behavior: "deny" });
+    });
+    try {
+      const { events, completed } = await run(instance, { botId: "manager", ephemeral: true, approvalMode: "full", codingJobs, text: "Continue alpha" });
+      expect(events.filter(e => e.type === "request.opened")).toHaveLength(1);
+      expect(completed).toMatchObject({ ok: false, stopReason: "permission_denied" });
+      expect(codingJobs.start).not.toHaveBeenCalled();
+      expect(cli.run).not.toHaveBeenCalled();
+    } finally { off(); }
+  });
+
+  it("distinguishes invalid arguments, an occupied Codex writer, an archived conversation and a lost receipt in one turn", async () => {
     const cli = { list: () => [{ id: "codex", name: "Codex CLI" }], conversations: vi.fn().mockResolvedValue({ ok: true, text: "{}" }),
       run: vi.fn(async (_id: string, task: string, parent: SendTurnInput) => {
-        parent.onCodexDispatch?.(task === "first" ? "writerBusy" : "submitted");
+        parent.onCodexDispatch?.(task === "first" ? "writerBusy" : task === "archived" ? "archived" : "submitted");
         return { ok: false, text: "already has an active writer" };
       }) };
     const actions = [{ threadId: "alpha", projectPath: "/project", task: "invalid" }, { threadId: "alpha", task: "first" },
-      { threadId: "alpha", task: "again" }, { threadId: "beta", task: "other" }];
+      { threadId: "alpha", task: "again" }, { threadId: "beta", task: "other" }, { threadId: "old", task: "archived" }];
     answer = (_body, n) => n <= actions.length ? stream({ tool_calls: [{ index: 0, id: `dispatch-${n}`, type: "function",
       function: { name: "run_cli", arguments: JSON.stringify({ application: "codex", ...actions[n - 1] }) } }] }, "tool_calls") : stream({ content: "Stopped." });
     const { events } = await run(fixture({ cliApps: cli }), { botId: "manager", approvalMode: "full", ephemeral: true });
-    expect(cli.run.mock.calls.map(call => call[1])).toEqual(["first", "other"]);
-    expect(cli.conversations).toHaveBeenCalledTimes(2);
+    expect(cli.run.mock.calls.map(call => call[1])).toEqual(["first", "other", "archived"]);
+    expect(cli.conversations).toHaveBeenCalledTimes(3);
     expect(events.flatMap(e => e.type === "item.completed" && e.itemType === "tool" ? [e.applicationReceipt] : [])).toMatchObject([
       { status: "unsent", reason: "invalidArgs" }, { status: "unsent", reason: "writerBusy" },
       { status: "unsent", reason: "writerBusy" }, { status: "unknown" },
+      { status: "unsent", reason: "archived", sessionId: "old" },
     ]);
   });
 

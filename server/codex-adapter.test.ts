@@ -24,6 +24,7 @@ it("continues to read native metadata without a package or with a version-only a
   expect(adapter.isGuardian({ source: { subagent: { other: "guardian_review" } } })).toBe(false);
   expect(adapter.isGuardian({ source: { subagent: { other: "guardian" } } })).toBe(true);
   expect(adapter.isGuardian({ source: { subAgent: { other: "guardian" } } })).toBe(true);
+  expect(adapter.isGuardian({ source: { sub_agent: { other: "guardian" } } })).toBe(true);
   expect(adapter.thread(row)).toBe(row);
 });
 

@@ -6,6 +6,7 @@ import { DatabaseSync } from "node:sqlite";
 import { z } from "zod";
 import { discoverDesktopApp } from "./discovery.ts";
 import { runAdapter } from "../connector-packages/adapter.ts";
+import { mappedSessionTitle, nativeSessionTitleFields } from "../native-session-mapping.ts";
 import type { WorkBuddyLocalStatus } from "../../shared/workbuddy-local.ts";
 
 export class WorkBuddyHistoryError extends Error {
@@ -37,13 +38,18 @@ export function workBuddyHistoryIdentity(source: WorkBuddyHistorySource) {
     return { account, identity: createHash("sha256").update(JSON.stringify([source.installation, profile, realpathSync(source.authFile), account, value.account.enterpriseId ?? "", value.account.type ?? ""])).digest("hex") };
   } catch (error) { if (error instanceof WorkBuddyHistoryError) throw error; throw new WorkBuddyHistoryError("account"); }
 }
-export function workBuddyHistoryList(source: WorkBuddyHistorySource, account: string): WorkBuddyHistoryRow[] {
+export function workBuddyHistoryList(source: WorkBuddyHistorySource, account: string, display = false) {
+  const fields = display ? nativeSessionTitleFields("workbuddy-desktop") : undefined;
   const file = fileInside(source.profile, join(source.profile, "workbuddy.db"));
   const db = new DatabaseSync(file, { readOnly: true, enableForeignKeyConstraints: false });
   try {
     db.exec("PRAGMA query_only = ON; PRAGMA busy_timeout = 500");
-    return db.prepare("SELECT id,cwd,user_id,title,custom_title,model,status,updated_at FROM sessions WHERE user_id = ? AND deleted_at IS NULL AND COALESCE(is_background_automation,0) = 0 AND COALESCE(is_playground,0) = 0 AND COALESCE(source_mode,'local') NOT IN ('cloud','remote') ORDER BY updated_at DESC,id LIMIT 100000").all(account)
-      .map(row => rowSchema.parse(row)).filter(row => /^[a-z]:[\\/]/i.test(row.cwd));
+    const original = ["title", "custom_title"];
+    const titles = fields ? db.prepare("PRAGMA table_info(sessions)").all().map(row => row.name)
+      .filter(key => typeof key === "string" && (original.includes(key) || fields.includes(key))) : original;
+    const select = ["id", "cwd", "user_id", ...titles, "model", "status", "updated_at"].join(",");
+    return db.prepare(`SELECT ${select} FROM sessions WHERE user_id = ? AND deleted_at IS NULL AND COALESCE(is_background_automation,0) = 0 AND COALESCE(is_playground,0) = 0 AND COALESCE(source_mode,'local') NOT IN ('cloud','remote') ORDER BY updated_at DESC,id LIMIT 100000`).all(account)
+      .map(row => ({ ...rowSchema.parse(row), displayTitle: mappedSessionTitle(row, fields)?.slice(0, 300) })).filter(row => /^[a-z]:[\\/]/i.test(row.cwd));
   } finally { db.close(); }
 }
 export function workBuddyProjectKey(cwd: string): string {

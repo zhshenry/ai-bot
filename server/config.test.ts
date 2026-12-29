@@ -769,6 +769,40 @@ describe("a config.json saved with a byte order mark", () => {
     }
   });
 
+  it("uses the Chrome driver by default only on bundled Windows desktops and respects an explicit rollback", () => {
+    const path = join(DATA_DIR, "config.json");
+    mkdirSync(DATA_DIR, { recursive: true });
+    const browserEngine = { enhancedWeb: false, egress: { localNetwork: false } };
+    writeFileSync(path, JSON.stringify({ browserEngine }));
+    try {
+      vi.stubEnv("AI_BOT_DESKTOP_PARENT", "1");
+      vi.stubEnv("AI_BOT_BROWSER_LEGACY_SHELL", undefined);
+      vi.stubEnv("AI_BOT_AGENT_BROWSER_PATH", undefined);
+      vi.stubEnv("AI_BOT_RESOURCES_PATH", undefined);
+      expect(loadConfig().browserEngine).toEqual(browserEngine);
+      vi.stubEnv("AI_BOT_RESOURCES_PATH", DATA_DIR);
+      const bundled = process.platform === "win32" && process.arch === "x64";
+      expect(loadConfig().browserEngine).toEqual(bundled ? { ...browserEngine, engine: "chrome" } : browserEngine);
+      expect(JSON.parse(readFileSync(path, "utf8")).browserEngine).toEqual(browserEngine);
+      vi.stubEnv("AI_BOT_DESKTOP_PARENT", undefined);
+      expect(loadConfig().browserEngine).toEqual(browserEngine);
+      vi.stubEnv("AI_BOT_DESKTOP_PARENT", "1");
+      vi.stubEnv("AI_BOT_BROWSER_LEGACY_SHELL", "1");
+      expect(loadConfig().browserEngine).toEqual(browserEngine);
+      vi.stubEnv("AI_BOT_BROWSER_LEGACY_SHELL", undefined);
+      vi.stubEnv("AI_BOT_AGENT_BROWSER_PATH", "custom-driver");
+      expect(loadConfig().browserEngine).toEqual(browserEngine);
+      vi.stubEnv("AI_BOT_AGENT_BROWSER_PATH", undefined);
+      for (const engine of ["agent-browser", "chrome"] as const) {
+        saveConfig({ browserEngine: { engine } });
+        expect(loadConfig().browserEngine).toEqual({ ...browserEngine, engine });
+      }
+    } finally {
+      vi.unstubAllEnvs();
+      rmSync(path, { force: true });
+    }
+  });
+
   it("keeps the browser's allow-list when the owner flips its local-sites switch", () => {
     const path = join(DATA_DIR, "config.json");
     mkdirSync(DATA_DIR, { recursive: true });

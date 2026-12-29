@@ -1,12 +1,14 @@
+import { ServiceConnectionDetail } from "./ServiceConnectionDetail";
 import { Bell, MessageCircle, UsersRound } from "lucide-react";
 import { AppDetailSection } from "./AppDetailSection";
-import { AppDisconnect, CapabilityLine, ConnectionBlock, ConnectionHeader, ConnectionList, ConnectionTips, ConnectionValue, HeroAction, RowAction } from "./DesktopConnections";
+import { AppDisconnect, ConnectionBlock, ConnectionList, ConnectionTips, ConnectionValue, HeroAction, RowAction } from "./DesktopConnections";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ChannelConnectionState, ChannelLoginStatus, ChannelStatus, ImChannelId } from "../../shared/im-channels";
 import { openExternalLink } from "@/lib/app-links";
 import { t } from "@/lib/i18n";
 import { useActiveLocale } from "@/lib/use-active-locale";
 import { api } from "@/state/api";
+import { useStoreDispatch } from "@/state/store-select";
 import { useConnectorPackage } from "./ConnectorPackage";
 import { AppCatalogRow } from "./AppCatalogRow";
 import { FeishuTables } from "./FeishuTables";
@@ -16,11 +18,28 @@ import { Segmented, Switch, SETTINGS_INLINE_INPUT, SETTINGS_INPUT } from "./Sett
 export const IM_CHANNELS = ["weixin", "qq", "feishu"] as const;
 export const IM_KEYWORDS = { weixin: "微信 weixin wechat", qq: "qq", feishu: "飞书 feishu lark" };
 
+const recentChannels = new WeakMap<ReturnType<typeof useStoreDispatch>, Partial<Record<ImChannelId, { state: ChannelConnectionState; at: number }>>>();
+const CHANNEL_REUSE_MS = 30_000;
+
 export function useChannelStates(enabled: boolean, refreshKey: number) {
-  const [states, setStates] = useState<Partial<Record<ImChannelId, ChannelConnectionState>>>({});
+  const dispatch = useStoreDispatch();
+  const [states, setStates] = useState<Partial<Record<ImChannelId, ChannelConnectionState>>>(() => {
+    const recent = recentChannels.get(dispatch);
+    const initial: Partial<Record<ImChannelId, ChannelConnectionState>> = {};
+    const now = Date.now();
+    for (const channel of IM_CHANNELS) {
+      const entry = recent?.[channel];
+      if (entry && now >= entry.at && now - entry.at < CHANNEL_REUSE_MS) initial[channel] = entry.state;
+    }
+    return initial;
+  });
   const update = useCallback((channel: ImChannelId, state: ChannelConnectionState) => {
+    const recent = recentChannels.get(dispatch) ?? {};
+    if (state === "connected" || state === "disconnected") recent[channel] = { state, at: Date.now() };
+    else delete recent[channel];
+    recentChannels.set(dispatch, recent);
     setStates(previous => previous[channel] === state ? previous : { ...previous, [channel]: state });
-  }, []);
+  }, [dispatch]);
   useEffect(() => {
     if (!enabled) return;
     const controller = new AbortController();
@@ -47,7 +66,8 @@ function ChannelIcon({ channel, size }: { channel: ImChannelId; size: number }) 
 export function ImChannelRow({ channel, state, onOpen }: { channel: ImChannelId; state?: ChannelConnectionState; onOpen(): void }) {
   return <AppCatalogRow id={channel} name={t(`imChannels.${channel}`)} icon={<ChannelIcon channel={channel} size={40} />}
     externalState={state === "failed" ? "attention" : undefined} connected={state === "connected"} onOpen={onOpen}
-    statusLabel={!state ? t("imChannels.loading") : state === "disconnected" || state === "connected" ? undefined : t(`imChannels.${state}`)} />;
+    actionLabel={!state ? t("connectors.action.checkStatus") : undefined}
+    statusLabel={state && state !== "disconnected" && state !== "connected" ? t(`imChannels.${state}`) : undefined} />;
 }
 
 export function ImChannelCard({ channel, onState }: { channel: ImChannelId; onState?(channel: ImChannelId, state: ChannelConnectionState): void }) {
@@ -133,13 +153,14 @@ export function ImChannelCard({ channel, onState }: { channel: ImChannelId; onSt
       onClick={() => connector.connect(() => void change("", "PUT", { appId, ...(secret ? { appSecret: secret } : {}) }).then(ok => { if (ok) setSecret(""); }), status?.enabled)}>{t("imChannels.connect")}</RowAction>;
   const hint = t(channel === "feishu" ? "imChannels.feishuLoginHint" : "imChannels.weixinLoginHint");
   const botName = (id: string | null | undefined) => status?.bots.find(bot => bot.id === id)?.name ?? t("imChannels.followReception");
-  return <div className="flex flex-col gap-5" data-im-channel={channel}>
-    <ConnectionHeader name={name} icon={<ChannelIcon channel={channel} size={56} />} action={status?.enabled
-      ? <HeroAction quiet disabled={busy} onClick={() => setDisconnect(status.appId)}>{t("imChannels.disconnect")}</HeroAction> : undefined} />
-    <AppDetailSection kind="capabilities">
-      <CapabilityLine title={t("appDetails.messages")} line={t(qq ? "imChannels.qqScope" : channel === "feishu" ? "imChannels.base.scope" : "imChannels.scopeFor", { name })} />
-    </AppDetailSection>
-    <AppDetailSection kind="status"><ConnectionList>
+  return <div data-app-tile={channel} data-im-channel={channel}>
+    <ServiceConnectionDetail id={channel} kind="api" name={name} icon={<ChannelIcon channel={channel} size={56} />}
+      connected={current === "connected"} pending={busy} attention={issue}
+      label={issue ? undefined : current ? t(`imChannels.${current}`) : t("common.checking")}
+      action={status?.enabled && <HeroAction quiet disabled={busy} onClick={() => setDisconnect(status.appId)}>{t("imChannels.disconnect")}</HeroAction>}
+      capability={t("appDetails.messages")} description={t(qq ? "imChannels.qqScope" : channel === "feishu" ? "imChannels.base.scope" : "imChannels.scopeFor", { name })}
+      tips={<AppDetailSection kind="tips"><ConnectionTips items={status?.enabled ? [privacy, setup] : [setup, privacy]} /></AppDetailSection>}>
+    <ConnectionList>
       <ConnectionBlock kind="channel" icon={MessageCircle} title={t("appDetails.channel")} sub={name} connector
         expanded={!status?.enabled || !!pendingLogin || issue || login.state === "failed" || login.state === "expired" || undefined}
         label={issue ? t("desktopDetail.attention") : pendingLogin ? t(login.state === "waiting" ? "imChannels.waitingScan" : "imChannels.waitingConfirm")
@@ -237,8 +258,8 @@ export function ImChannelCard({ channel, onState }: { channel: ImChannelId; onSt
           </ConnectionValue>)}
         </ConnectionBlock>}
       </>}
-    </ConnectionList></AppDetailSection>
-    <AppDetailSection kind="tips"><ConnectionTips items={status?.enabled ? [privacy, setup] : [setup, privacy]} /></AppDetailSection>
+    </ConnectionList>
+    </ServiceConnectionDetail>
     {disconnect !== undefined && status?.enabled && <AppDisconnect name={name} disabled={busy || disconnect !== status.appId}
       body={channel === "feishu" ? t("appDetails.feishuDisconnect") : t("appDetails.channelDisconnect", { name })} onCancel={() => setDisconnect(undefined)}
       onConfirm={() => { setDisconnect(undefined); void change("", "DELETE").then(ok => { if (ok) setSecret(""); }); }} />}

@@ -13,6 +13,7 @@ import { strays } from "./browser/chrome/processes.ts";
 import {
   agentBrowserDevToolsPorts,
   agentBrowserIntegration,
+  TEMPORARY_CHROME_SYSTEM_PROMPT,
   browserProfileDirectory,
   browserProfilesRoot,
   browserEngineEncryptionKey,
@@ -37,6 +38,12 @@ import {
   resolveAgentBrowserBinary,
   setBrowserViewport,
 } from "./browser-engine.ts";
+
+it("uses only the connected personal session for a temporary Chrome view", () => {
+  expect(TEMPORARY_CHROME_SYSTEM_PROMPT).toContain("temporarily connected Chrome");
+  expect(TEMPORARY_CHROME_SYSTEM_PROMPT).toContain("Never call fill_login");
+  expect(TEMPORARY_CHROME_SYSTEM_PROMPT).not.toContain("and call fill_login");
+});
 import { AGENT_BROWSER_VERSION, agentBrowserReleaseUrl, agentBrowserReleaseVersion, resolveAgentBrowserReleaseAsset } from "./browser-engine-release.ts";
 import { browserBundlePaths, browserBundleSpec, SUPPORTED_BROWSER_TARGETS } from "./browser-bundle-release.ts";
 import { spawnBotWork } from "./oom-score.ts";

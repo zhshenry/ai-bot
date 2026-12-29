@@ -24,7 +24,7 @@ export const browserEngineConfigSchema = z.object({
     { message: "browserEngine.attachCdpUrl must be a CDP port (1-65535) or an http(s)/ws(s) URL" }).optional(),
   idleTimeoutMinutes: z.number().int().min(1).max(60).optional(), // an unused browser closes after this; 10 when unset, 3 on MausBot Cloud
   egress: browserEgressConfigSchema.optional(),
-  /** "chrome" runs the bots' browsers on AI Bot's own Chrome driver, an early test; agent-browser is the default. */
+  /** Defaults to "chrome" on bundled Windows x64 desktops and "agent-browser" elsewhere. */
   engine: z.enum(["agent-browser", "chrome"]).optional(),
   enhancedWeb: z.boolean().optional(),
   /** "pane" shows the Chrome engine's browser on the desktop app as a real page the person uses directly, an early test; streamed when unset. */

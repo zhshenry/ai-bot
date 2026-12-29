@@ -336,6 +336,110 @@ async function verifiedPeer<T>(cli: string, environment: Record<string, string>,
   }, true);
 }
 
+export type CodexDeskQuery = { view: "index" | "native" | "live" | "bound"; cursor?: string; threadId?: string };
+export type CodexDeskPage = { threads: CodexConversation[]; partial: boolean; nextCursor?: string; unresolved?: number };
+
+export async function readCodexDesk(cli: string, environment: Record<string, string>, application: string, query: CodexDeskQuery,
+  signal: AbortSignal, binding?: CodexConversation): Promise<CodexDeskPage> {
+  const adapter = codexAdapter(application);
+  const main = (row: any) => !row?.ephemeral && !adapter.lineage(row).subagent && !/^sub_?agent/i.test(String(row?.source));
+  const metadata = (row: any) => codexConversation({ ...adapter.thread(row), name: typeof row.name === "string" ? row.name.trim() : "", preview: undefined });
+  const home = codexHome(nativeCliEnvironment(environment));
+  const checkHome = (reported?: string) => {
+    if (!home || !reported || !isAbsolute(reported) || relative(home, reported)) throw new Error("Codex profile changed.");
+  };
+  const read = async (request: Request, threadId: string) => {
+    const row = (await request("thread/read", { threadId, includeTurns: false })).thread;
+    if (row?.id !== threadId || row.ephemeral || adapter.isGuardian(row)) throw new Error("Invalid Codex session.");
+    return row;
+  };
+  if (query.view !== "live") return withCodexConversationRpc(cli, environment, signal, async (request, reported) => {
+    checkHome(reported);
+    if (query.view === "bound") {
+      if (!binding?.cwd || binding.id !== query.threadId) throw new Error("Binding unavailable.");
+      const row = await read(request, binding.id);
+      if (row.cwd !== binding.cwd || row.modelProvider !== binding.modelProvider || binding.createdAt != null && row.createdAt !== binding.createdAt ||
+          (binding.subagent || binding.parentThreadId) && main(row)) throw new Error("Binding changed.");
+      if (!main(row)) {
+        const parent = adapter.lineage(row).parentThreadId;
+        if (!parent || binding.parentThreadId && parent !== binding.parentThreadId) throw new Error("Unknown parent.");
+        const original = await read(request, parent);
+        if (!main(original) || original.cwd !== row.cwd) throw new Error("Parent mismatch.");
+      }
+      return { threads: [{ ...metadata(row), ...adapter.lineage(row) }], partial: false };
+    }
+    const page = adapter.page(await request("thread/list", { cursor: query.cursor, limit: 5, modelProviders: [], sortKey: "updated_at",
+      sourceKinds: adapter.sourceKinds(false), ...(query.view === "index" && { useStateDbOnly: true }) }));
+    if (page.nextCursor && (page.nextCursor === query.cursor || page.nextCursor.length > 4096)) throw new Error("Invalid Codex cursor.");
+    const threads = page.data.slice(0, 5).filter(main).map(metadata);
+    return { threads, partial: query.view === "index" || !!page.nextCursor || page.data.length > 5, nextCursor: page.nextCursor || undefined };
+  });
+
+  const result: CodexDeskPage = { threads: [], partial: true };
+  if (!sharedHome(environment)) return result;
+  const key = await withCodexConversationRpc(cli, environment, signal, (request, reported) => {
+    checkHome(reported);
+    return accountKey(request);
+  });
+  if (!key) return result;
+  const loaded = new Map<string, CodexConversation & { path: string }>();
+  let partial = false;
+  const verified = await verifiedPeer(cli, environment, signal, key, async request => {
+    const ids = new Set<string>(), cursors = new Set<string>();
+    let cursor: string | undefined;
+    do {
+      const page = adapter.page(await request("thread/loaded/list", { cursor, limit: 100 }));
+      for (const id of page.data.slice(0, 100)) {
+        if (typeof id === "string" && /^[a-z0-9][a-z0-9_-]{0,127}$/i.test(id)) ids.add(id);
+        else partial = true;
+      }
+      if (page.data.length > 100) partial = true;
+      cursor = page.nextCursor;
+      if (!cursor) break;
+      if (cursors.has(cursor) || cursor.length > 4096 || cursors.size >= 4) { partial = true; break; }
+      cursors.add(cursor);
+    } while (!signal.aborted);
+    const targets = [...ids];
+    for (let i = 0; i < targets.length; i += 8) {
+      signal.throwIfAborted();
+      await Promise.all(targets.slice(i, i + 8).map(async id => {
+        try {
+          const row = (await request("thread/read", { threadId: id, includeTurns: false })).thread;
+          if (row?.id !== id) { partial = true; return; }
+          if (!main(row)) {
+            if (!row.ephemeral && !adapter.isGuardian(row) && adapter.thread(row).status?.type === "active") partial = true;
+            return;
+          }
+          const live = metadata(row);
+          if (!hasStoredIdentity(row) || !live.cwd || !["active", "idle"].includes(live.status)) { partial = true; return; }
+          loaded.set(id, { ...live, path: row.path });
+        } catch { partial = true; }
+      }));
+    }
+    return await accountKey(request) === key;
+  });
+  if (!verified || !loaded.size) return result;
+  await withCodexConversationRpc(cli, environment, signal, async (request, reported) => {
+    checkHome(reported);
+    if (await accountKey(request) !== key) throw new Error("Codex account changed.");
+    const rows = [...loaded.values()];
+    for (let i = 0; i < rows.length; i += 8) {
+      signal.throwIfAborted();
+      await Promise.all(rows.slice(i, i + 8).map(async live => {
+        try {
+          const saved = await read(request, live.id);
+          if (!main(saved) || !sameStoredThread(saved, live)) { partial = true; return; }
+          result.threads.push({ ...metadata(saved), status: live.status, activeFlags: live.activeFlags });
+        } catch { partial = true; }
+      }));
+    }
+    if (await accountKey(request) !== key) throw new Error("Codex account changed.");
+  });
+  result.partial = partial;
+  result.unresolved = loaded.size - result.threads.length;
+  return result;
+}
+
 export async function manageCodexHistory(cli: string, environment: Record<string, string>, threadId: string,
   action: "fork" | "compact", signal: AbortSignal, assertCurrent: () => void) {
   const release = lockCodexConversation(codexConversationSource(environment), threadId);

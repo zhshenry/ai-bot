@@ -58,6 +58,7 @@ export interface DecisionRow {
   botName?: string;
   tool?: string;
   summary?: string;
+  boundProject?: string;
   /** Fixed summary words; the English remains authoritative. */
   summaryCode?: string;
   summaryParams?: ServerTextParams;

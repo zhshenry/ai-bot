@@ -922,8 +922,10 @@ describe("Store", () => {
       role: "bot",
       kind: "text",
       text: "Checking connected apps.",
-      turnId: "turn-1",
+      turnId: "turn-1", replyRole: "progress",
     });
+    expect(store.markTerminalAssistantMessage(bot.threadId, "turn-1")).toBeNull();
+    expect(new Store(selection).markTerminalAssistantMessage(bot.threadId, "turn-1")).toBeNull();
     const final = store.appendMessage(bot.threadId, {
       role: "bot",
       kind: "text",

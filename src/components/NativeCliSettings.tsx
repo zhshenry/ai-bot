@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { api, type InstanceInfo } from "@/state/store";
 import { useStoreActions } from "@/state/store-select";
@@ -9,6 +9,7 @@ import { nativeCliName } from "@/lib/native-cli-name";
 import { CLI_DEFAULT_MODEL, DESKTOP_NATIVE_KINDS, cursorDesktopNode, nativeApp, nativeCli, nativeCliInstallationSource } from "../../shared/native-cli";
 import { SettingsFoldRow, SETTINGS_INPUT } from "./SettingsPrimitives";
 import { ConnectionRow, ConnectionValue, ROW_BUTTON } from "./DesktopConnections";
+import { SettingRow } from "./AppConnectionDetail";
 import { Select } from "./Select";
 
 function nativeCandidates(instance: InstanceInfo): string[] {
@@ -214,18 +215,60 @@ export function NativeModelList({ setup, listOnly = false }: { setup: ReturnType
   </>;
 }
 
-export function NativeCliRows({ instance, onHost = false }: { instance: InstanceInfo; onHost?: boolean }) {
+function ModelRows({ setup }: { setup: ReturnType<typeof useNativeCliSetup> }) {
+  const { references } = setup;
+  return <>
+    <NativeModelList setup={setup} />
+    {references.length > 0 && <ConnectionRow title={t("nativeCli.referenceModels")} caption={t("nativeCli.referenceHint")} tone="neutral" label={t("nativeCli.modelCount", { count: String(references.length) })}>
+      <ul data-native-model-references className={MODEL_LIST}>
+        {references.map((model) => <li key={model.id} data-native-model-reference={model.id} className="min-w-0 py-1.5" title={model.id}>
+          <p className="truncate text-[13px] leading-[18px]">{model.label}</p>
+          {model.label !== model.id && <p className="truncate font-mono text-[11px] leading-4 text-ink-secondary">{model.id}</p>}
+        </li>)}
+      </ul>
+    </ConnectionRow>}
+  </>;
+}
+
+export function NativeCliModels({ instance, onHost }: { instance: InstanceInfo; onHost: boolean }) {
+  const setup = useNativeCliSetup(instance, onHost);
+  return <section data-app-detail-section="model">
+    <h4 className="mb-2 font-semibold">{t("connectionDetail.model")}</h4>
+    <div data-connection-card="">
+      <ModelRows setup={setup} />
+      {setup.error && <p role="alert" className="connection-value-body text-danger">{setup.error}</p>}
+      {setup.message && <p role="status" className="connection-value-body">{setup.message}</p>}
+    </div>
+  </section>;
+}
+
+export function NativeCliRows({ instance, onHost = false, detail }: { instance: InstanceInfo; onHost?: boolean; detail?: boolean }) {
   const pathId = useId();
   const setup = useNativeCliSetup(instance, onHost);
   const { definition, desktop, name, app, candidates, selectedProgram, path, setPath, editing, setEditing, busy, error, message,
-    directory, canOpen, detected, references, act, savePath, rescan, terminal } = setup;
+    directory, canOpen, detected, act, savePath, rescan, terminal } = setup;
   const found = !!instance.snapshot.version;
   const version = instance.snapshot.version?.match(/\d+\.\d+(?:\.\d+)?(?:[-+][\w.-]+)?/)?.[0];
   const program = desktop ? selectedProgram : instance.cli || instance.cliDefault;
   const bundledCodex = app?.instanceId === "codex-desktop";
   const pathLabel = t(app?.source === "desktop" ? "nativeCli.programPathLabel" : "nativeCli.pathLabel", { name: app?.source === "desktop" ? nativeCliName(app.name) : name });
+  const editButton = useRef<HTMLButtonElement>(null);
   const editPath = () => { setPath(instance.cli ?? ""); setEditing(!editing); };
+  const cancelPath = () => { setEditing(false); editButton.current?.focus(); };
   return <div data-native-cli-setup={instance.driverKind} className="min-w-0">
+    {detail ? <div className="mx-4" data-native-runtime={desktop ? definition.driverKind : undefined}>
+      <SettingRow label={t("connectionDetail.path")} path value={program || t("nativeCli.unset")}
+        action={<button ref={editButton} type="button" disabled={busy} aria-expanded={editing} aria-controls={pathId} onClick={editPath}>
+          {t(!detected ? "nativeCli.setPath" : app?.source === "desktop" ? "nativeCli.setProgramPath" : "nativeCli.changePath")}
+        </button>} />
+      <SettingRow label={t("connectionDetail.version")} value={instance.snapshot.notEngineCli ? t("nativeCli.wrongCli")
+        : instance.snapshot.version || t(app?.source === "desktop" ? "nativeCli.desktopNotFound" : "nativeCli.notFound")}
+        action={<button type="button" disabled={busy} onClick={() => void act(rescan)}>{t("nativeCli.rescan")}</button>} />
+      <SettingRow label={t("nativeCli.signIn")} value={t(app?.source === "desktop" ? "nativeCli.desktopSignIn" : "nativeCli.signInTerminal")}
+        action={<button type="button" disabled={busy || onHost || !detected} onClick={() => void act(terminal)}>{t("nativeCli.terminal")}</button>} />
+      <SettingRow label={t("connectionDetail.config")} path value={directory ?? t("nativeCli.notConfigured")}
+        action={<button type="button" disabled={busy || !canOpen} onClick={() => void act(setup.openFolder)}>{t("nativeCli.openConfig")}</button>} />
+    </div> : <>
     <ConnectionValue label={t("nativeCli.state")} tone={detected ? undefined : "attention"}
       sub={found ? instance.snapshot.notEngineCli ? undefined : version ? `v${version}` : undefined
         : instance.nativeConfig?.directoryExists ? t("nativeCli.folderExists") : t("nativeCli.notConfigured")}
@@ -243,33 +286,26 @@ export function NativeCliRows({ instance, onHost = false }: { instance: Instance
     <ConnectionValue label={t("nativeCli.signIn")} actions={<button type="button" className={ROW_BUTTON} disabled={busy || onHost || !detected} onClick={() => void act(terminal)}>{t("nativeCli.terminal")}</button>}>
       {t(bundledCodex ? "nativeCli.desktopSignIn" : "nativeCli.signInTerminal")}
     </ConnectionValue>
-    <NativeModelList setup={setup} />
-    {references.length > 0 && <ConnectionRow title={t("nativeCli.referenceModels")} caption={t("nativeCli.referenceHint")} tone="neutral" label={t("nativeCli.modelCount", { count: String(references.length) })}>
-      <ul data-native-model-references className={MODEL_LIST}>
-        {references.map((model) => <li key={model.id} data-native-model-reference={model.id} className="min-w-0 py-1.5" title={model.id}>
-          <p className="truncate text-[13px] leading-[18px]">{model.label}</p>
-          {model.label !== model.id && <p className="truncate font-mono text-[11px] leading-4 text-ink-secondary">{model.id}</p>}
-        </li>)}
-      </ul>
-    </ConnectionRow>}
+    <ModelRows setup={setup} />
     <ConnectionValue label={t("nativeCli.configFolder")} mono={!!directory} sub={app?.source === "desktop" ? t("nativeCli.sourceAutoHint") : undefined}
       actions={<button type="button" className={ROW_BUTTON} disabled={busy || !canOpen} onClick={() => void act(setup.openFolder)}>{t("nativeCli.openConfig")}</button>}>
       {directory ?? t("nativeCli.notConfigured")}
     </ConnectionValue>
+    </>}
     {app?.source === "desktop" && (definition.driverKind === "cursorAgent" || definition.driverKind === "claudeAgent") && <p className="connection-value-body">{t("nativeCli.desktopCacheHint", { name })}</p>}
     {!detected && instance.nativeConfig?.directoryExists && <p className="connection-value-body">{t("nativeCli.folderWithoutCli")}</p>}
     {onHost && <p className="connection-value-body">{t("nativeCli.onHost")}</p>}
-    {editing && <form id={pathId} noValidate className="connection-value-body flex min-w-0 flex-col gap-2" onKeyDown={(event) => { if (event.key === "Escape") { event.preventDefault(); setEditing(false); } }}
+    {editing && <form id={pathId} noValidate className="connection-value-body flex min-w-0 flex-col gap-2" onKeyDown={(event) => { if (event.key === "Escape") { event.preventDefault(); cancelPath(); } }}
       onSubmit={(event) => { event.preventDefault(); if (path.trim()) void act(() => savePath(path.trim())); }}>
       {desktop && candidates.length > 0 && <Select aria-label={t("nativeCli.detectedPrograms", { name })} popup="menu" value={candidates.includes(path) ? path : ""} disabled={busy} className="w-full max-w-[240px]"
         onChange={(event) => { if (event.target.value) setPath(event.target.value); }}>
         <option value="">{t("nativeCli.codexChoose")}</option>
         {candidates.map((candidate) => <option key={candidate} value={candidate}>{sourceLabel(definition.driverKind, candidate)} · {candidate}</option>)}
       </Select>}
-      <input aria-label={pathLabel} type="text" value={path} disabled={busy} onChange={(event) => setPath(event.target.value)}
+      <input autoFocus={detail} aria-label={pathLabel} type="text" value={path} disabled={busy} onChange={(event) => setPath(event.target.value)}
         placeholder={instance.cliDefault || definition.command} spellCheck={false} className={cn(SETTINGS_INPUT, "max-w-[240px] font-mono")} />
       <div className="connection-value-actions">
-        <button type="button" disabled={busy} className={ROW_FORM_BUTTON} onClick={() => setEditing(false)}>{t("common.cancel")}</button>
+        <button type="button" disabled={busy} className={ROW_FORM_BUTTON} onClick={cancelPath}>{t("common.cancel")}</button>
         <button type="button" disabled={busy} className={ROW_FORM_BUTTON} onClick={() => void act(() => savePath(""))}>{t("nativeCli.defaultPath")}</button>
         <button type="submit" disabled={busy || !path.trim()} className={ROW_FORM_BUTTON + " ui-button-primary"}>{busy ? t("common.checking") : t("nativeCli.checkSave")}</button>
       </div>

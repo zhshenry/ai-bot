@@ -14,6 +14,18 @@ it("lets an independently created Pi Bot manage a durable Codex conversation acr
   try {
     const { bot } = await fixture.request("POST", "/api/bots", { name: "Codex manager" }, 201);
     await fixture.request("PATCH", `/api/bots/${bot.id}`, { approvalMode: "full" });
+    const detail = (view: string) => fixture.request("GET", `/api/local-ai/sessions?application=codex&botId=${bot.id}&view=${view}`);
+    const initial = await detail("live");
+    expect(initial).toMatchObject({ canRead: true, canRun: true, partial: true, threads: [] });
+    expect(initial.task).toBeUndefined();
+    expect(initial.content).toBeUndefined();
+    const preview = await detail("index&scope=" + initial.scope);
+    expect(preview.threads).toMatchObject([{ id: "chosen-native-chat", title: "Existing project", state: "unknown" }]);
+    expect(JSON.stringify(preview)).not.toContain("original blue orchid");
+    const queries = readFileSync(join(fixture.dataDir, "native-calls.jsonl"), "utf8").trim().split("\n").map(line => JSON.parse(line));
+    expect(queries.filter(q => q.method.startsWith("thread/") || q.method.startsWith("turn/"))).toMatchObject([
+      { method: "thread/list", params: { limit: 5, useStateDbOnly: true } },
+    ]);
     fixture.plan(bot.id, { steps: [
       { tool: "codex_threads", arguments: { application: "codex", action: "list" } },
       { tool: "coding_threads", arguments: { application: "codex", action: "status", threadId: "chosen-native-chat" } },
@@ -30,7 +42,12 @@ it("lets an independently created Pi Bot manage a durable Codex conversation acr
     expect(status?.output).toContain("saved-history");
     expect(status?.output).not.toContain("original blue orchid");
     expect(messages.some((message: any) => message.tool?.name === "run_cli" && message.tool.ok && message.tool.output?.includes("original blue orchid"))).toBe(true);
+    expect(await detail("live")).toMatchObject({ task: "ready", content: "ready", scope: initial.scope });
     await fixture.stop(); await fixture.start();
+    const reopened = await detail("live");
+    expect(reopened.task).toBeUndefined();
+    expect(reopened.content).toBeUndefined();
+    expect(reopened.scope).not.toBe(initial.scope);
     fixture.plan(bot.id, { steps: [
       { tool: "codex_threads", arguments: { application: "codex", action: "bindings" } },
       { tool: "run_cli", arguments: { application: "codex", threadId: "chosen-native-chat", task: "second continuation", model: "next-model", effort: "high" } },

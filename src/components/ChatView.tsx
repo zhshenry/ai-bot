@@ -109,7 +109,7 @@ import { useActiveLocale } from "@/lib/use-active-locale";
 import { COMPACT_BUBBLE } from "@/lib/compact-chip";
 import { GitReceiptCard } from "./GitReceiptCard";
 import { CodexOverviewCard } from "./CodexOverviewCard";
-import { groupTranscript, isStatusActivity, turnDurations, workedLabel } from "@/lib/activity-runs";
+import { isStatusActivity, turnDurations, workedLabel } from "@/lib/activity-runs";
 import { StatusActivityRow } from "@/components/StatusActivityRow";
 import { CancelledTurnRow } from "./CancelledTurnRow";
 import { TranscriptActivityGroup } from "./TranscriptActivityGroup";
@@ -140,7 +140,7 @@ import { pendingApprovals } from "./PendingApproval";
 import { RoutineAuthorizationCards } from "./routines/RoutineAuthorizationCards";
 import { TranscriptAnnouncer } from "./TranscriptAnnouncer";
 import { JumpToLatestButton } from "./JumpToLatestButton";
-import { BOT_BUBBLE_FINISH, isBotTextRow, joinedCorners, needsStamp, quietRow, simpleRowLayout, SIMPLE_BOT_BUBBLE, SIMPLE_BUBBLE_MAX, SIMPLE_BUBBLE_TEXT, SIMPLE_STACKED, SIMPLE_USER_BUBBLE, type BubbleJoin } from "./chat-bubble";
+import { BOT_BUBBLE_FINISH, isBotTextRow, joinedCorners, needsStamp, quietRow, simpleRowLayout, visibleTranscript, SIMPLE_BOT_BUBBLE, SIMPLE_BUBBLE_MAX, SIMPLE_BUBBLE_TEXT, SIMPLE_STACKED, SIMPLE_USER_BUBBLE, type BubbleJoin } from "./chat-bubble";
 
 const USER_COLLAPSE_CHARS = 600;
 const USER_COLLAPSE_LINES = 8;
@@ -614,8 +614,9 @@ const MessagesList = memo(function MessagesList({
     botColor: bots.find((one) => one.id === m.inbox?.from.botId)?.color ?? botColor, threadId,
     asker: bots.find((one) => one.id === (m.inbox?.from.botId ?? botId)), receipts: receipts.get(m.id), approvals: approvals.get(m.id), bots });
   const reviews = useMemo(() => groupApprovalReviews(messages, showToolCalls, [drawFrom, unreadDividerId]), [messages, showToolCalls, drawFrom, unreadDividerId]);
-  const items = useMemo(() => groupTranscript(messages), [messages, locale]);
-  const drawnFrom = useMemo(() => drawFrom ? Math.max(0, items.findIndex((item) => item.kind === "message" ? item.message.id === drawFrom || item.queries?.some(row => row.id === drawFrom) : item.messages.some((row) => row.id === drawFrom))) : 0, [items, drawFrom]);
+  const { items, drawnFrom } = useMemo(() => visibleTranscript(messages, showToolCalls, drawFrom,
+    id => reviews.get(id) === null || runApprovals.get(id) === null),
+  [messages, locale, reviews, runApprovals, showToolCalls, drawFrom]);
   const newestMessageId = messages.at(-1)?.id;
   let newestUserMessageId: string | undefined;
   for (let i = messages.length - 1; i >= 0 && !newestUserMessageId; i--) {
@@ -625,7 +626,7 @@ const MessagesList = memo(function MessagesList({
   const unreadIds = useMemo(() => unreadMessageIds(messages, unreadDividerId), [messages, unreadDividerId]);
   let dividerPlaced = false;
   const layout = useMemo(() => simple ? simpleRowLayout(items, { botId, showToolCalls, unreadIds }) : null, [simple, items, unreadIds, showToolCalls, botId]);
-  const durations = useMemo(() => simple ? turnDurations(messages) : null, [messages, simple]);
+  const durations = useMemo(() => simple && showToolCalls ? turnDurations(messages) : null, [messages, simple, showToolCalls]);
   const dividerAbove = (rows: readonly Message[]) => {
     if (!unreadIds || dividerPlaced || !rows.some((row) => unreadIds.has(row.id))) return null;
     dividerPlaced = true;
@@ -638,8 +639,8 @@ const MessagesList = memo(function MessagesList({
         const prev = previous && (previous.kind === "message" ? previous.message : previous.messages.at(-1));
         const first = item.kind === "message" ? item.message : item.messages[0];
         const newDay = needsStamp(prev, first, simple);
-        const divider = dividerAbove(item.kind === "message" ? item.queries ?? [item.message] : item.messages);
         if (i < drawnFrom) return null;
+        const divider = dividerAbove(item.kind === "message" ? item.queries ?? [item.message] : item.messages);
         if (item.kind !== "message") {
           return <TranscriptActivityGroup
             key={item.id} item={item} place={place}
@@ -649,7 +650,7 @@ const MessagesList = memo(function MessagesList({
         }
         const m = item.message;
         const tools = runApprovals.get(m.id);
-        if (tools === null) return divider && <div key={m.id} className="contents">{divider}</div>;
+        if (tools === null) return null;
         const row = (() => {
           const records = reviews.get(m.id);
           if (records !== undefined) return records && <ApprovalReviewRow records={records} />;
@@ -754,6 +755,8 @@ const MessagesList = memo(function MessagesList({
   );
 });
 
+const hiddenToolRow = (row: Message) => (row.kind === "activity" || row.kind === "digest") && quietRow(row, false);
+
 export const ChatView = memo(function ChatView({ bot: profile, inForkPanel = false, islandHistoryThrough }: { bot: Bot; inForkPanel?: boolean; islandHistoryThrough?: Pick<Message, "id" | "at"> | null }) {
   const panelLayout = use(BotComputerLayoutContext);
   const bot = useMemo(() => currentTaskBot(profile), [profile]);
@@ -799,6 +802,7 @@ export const ChatView = memo(function ChatView({ bot: profile, inForkPanel = fal
   const pinnedSignInIds = useMemo(() => new Set(pinnedSignIns.map((card) => card.message.id)), [pinnedSignIns]);
   const lookups = useMemo(() => transcriptLookups(allMessages, messages), [allMessages, messages]);
   const liveTools = useLiveToolIds(messages, bot);
+  const showToolCalls = showToolCallsEnabled(state.config);
 
   const {
     scrollRef,
@@ -807,7 +811,7 @@ export const ChatView = memo(function ChatView({ bot: profile, inForkPanel = fal
     transcriptKey,
     following, showJumpToLatest,
     windowedMessages, drawFrom,
-    hiddenCount,
+    reserveHistorySpace,
     laterCount,
     olderPending,
     showLater,
@@ -817,6 +821,7 @@ export const ChatView = memo(function ChatView({ bot: profile, inForkPanel = fal
     ownerId: bot.id,
     threadId: bot.threadId,
     messages: chatMessages,
+    quiet: showToolCalls ? undefined : hiddenToolRow,
     turnActive: Boolean(bot.busy),
     pinOn: [bot.busy, composerDock.pad],
     hasMore: !islandHistoryThrough && bot.hasMore, rests: staysInView,
@@ -830,7 +835,6 @@ export const ChatView = memo(function ChatView({ bot: profile, inForkPanel = fal
   const bots = useStoreSelector((s) => s.bots, sameDrawnBots);
   const teammates = useTeammates(); const mentionPeers = useMemo(() => [...bots.filter((peer) => peer.id !== bot.id), ...teammates.peers], [bots, bot.id, teammates]);
   const focus = state.focusMessage?.threadId === bot.threadId ? state.focusMessage : null;
-  const showToolCalls = showToolCallsEnabled(state.config) && (true);
   const tts = state.config?.tts;
   const localVoice = false;
   const locale = useActiveLocale();
@@ -880,7 +884,7 @@ export const ChatView = memo(function ChatView({ bot: profile, inForkPanel = fal
   }, [lastTypedMessage]);
 
   const lastMessage = lastNonReceipt(messages);
-  const live = useTurnLive(bot.threadId), now = useTurnNow(bot, messages, lastMessage, live, false);
+  const live = useTurnLive(bot.threadId), now = useTurnNow(bot, messages, lastMessage, live, showToolCalls);
   const toolInFlight = (lastMessage?.kind === "activity" && lastMessage.tool?.ok === undefined) || Boolean(live.status && live.status.activity !== "thinking" && live.status.activity !== "reply");
   // The mascot and its status line stay for the whole turn; only its end hides them, never a timer.
   const waiting = Boolean(bot.busy && bot.activity !== "waiting-on-you" && showWorkingDots(bot.busy, lastMessage, undefined, live.ended));
@@ -1078,13 +1082,13 @@ export const ChatView = memo(function ChatView({ bot: profile, inForkPanel = fal
           aria-live="off"
           aria-label={t("chat.conversationWith", { name: bot.name })}
         >
-          {olderPending ? (
-            <div className="flex items-center justify-center gap-2 py-3 text-xs text-ink-tertiary">
-              <span className="inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-accent border-t-transparent" />
-              <span>{t("chat.loadingEarlier")}</span>
+          {reserveHistorySpace ? (
+            <div ref={topSentinelRef} className="pointer-events-none flex h-2 w-full items-center justify-center gap-2 text-xs text-ink-tertiary" aria-hidden={!olderPending}>
+              {olderPending && <>
+                <span className="inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-accent border-t-transparent" />
+                <span>{t("chat.loadingEarlier")}</span>
+              </>}
             </div>
-          ) : hiddenCount > 0 || bot.hasMore ? (
-            <div ref={topSentinelRef} className="h-2 w-full pointer-events-none" aria-hidden="true" />
           ) : null}
           {windowedMessages.length === 0 && !islandHistoryThrough && !bot.busy && <EmptyChat bot={bot} />}
           <ChatRowsContext.Provider value={rows}><TeamMemorySavesContext value={savesToTeamMemory(bot, Boolean(team))}><LiveToolsContext value={liveTools}><ChatBusyContext value={busy}><PagePaneContext value={pagePane}>

@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { browserBundlePaths, browserBundleSpec, CHROME_VERSION, SUPPORTED_BROWSER_TARGETS } from "../server/browser-bundle-release.ts";
 import { resolveAgentBrowserReleaseAsset } from "../server/browser-engine-release.ts";
-import { BROWSER_LICENSE_FILES, browserExtractionCommand, bundleInventory, parsePrepareBrowserArgs, releaseBytes, stageBrowserTarget, targetsForPreparation, verifyAssetBytes, verifyBrowserBundle, verifyBundleInventory } from "./prepare-browser.mjs";
+import { BROWSER_LICENSE_FILES, browserExtractionCommand, bundleInventory, parsePrepareBrowserArgs, prepareDevBrowser, releaseBytes, stageBrowserTarget, targetsForPreparation, verifyAssetBytes, verifyBrowserBundle, verifyBundleInventory } from "./prepare-browser.mjs";
 
 const fixtures = [];
 function fixture() { const root = mkdtempSync(join(tmpdir(), "aibot-browser-prepare-test-")); fixtures.push(root); return root; }
@@ -81,6 +81,36 @@ describe("pinned desktop browser preparation", () => {
     fetch.mockResolvedValueOnce(new Response(Buffer.alloc(bytes.length)));
     await expect(releaseBytes(asset, root)).rejects.toThrow(/SHA-256/);
     expect(() => verifyAssetBytes(bytes.subarray(1), asset)).toThrow(/size/);
+  });
+
+  it("requests pinned assets on a clean dev launch and names the failing download without exposing redirects", async () => {
+    const root = fixture();
+    const spec = browserBundleSpec("win32-x64");
+    vi.stubEnv("AI_BOT_BROWSER_ARCHIVE_DIR", join(root, "cache"));
+    const download = vi.fn(async () => {
+      throw new TypeError("fetch failed", { cause: Object.assign(new Error("private redirect"), { code: "ENOTFOUND" }) });
+    });
+    vi.stubGlobal("fetch", download);
+    try {
+      await expect(prepareDevBrowser(root)).rejects.toThrow(/agent-browser-win32-x64.exe \(github.com\): ENOTFOUND$/);
+      expect(download.mock.calls.map(([url]) => url)).toEqual([spec.engine.url, spec.chrome.url]);
+    } finally { vi.unstubAllEnvs(); }
+  });
+
+  it("keeps the previous dev resources and package stage when offline recovery fails", async () => {
+    const root = fixture();
+    const base = join(root, ".aibot-scratch/build/native");
+    const paths = [join(base, "dev-resources/browser-engine"), join(base, "browser/win32-x64")];
+    for (const path of paths) {
+      mkdirSync(path, { recursive: true });
+      writeFileSync(join(path, "manifest.json"), "invalid");
+    }
+    vi.stubEnv("AI_BOT_BROWSER_ARCHIVE_DIR", join(root, "cache"));
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 503 })));
+    try {
+      await expect(prepareDevBrowser(root)).rejects.toThrow(/github.com.*HTTP 503/);
+      for (const path of paths) expect(readFileSync(join(path, "manifest.json"), "utf8")).toBe("invalid");
+    } finally { vi.unstubAllEnvs(); }
   });
 
   it("detects modified, missing and unexpected resource files", () => {

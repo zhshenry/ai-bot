@@ -18,6 +18,7 @@ import { AppDetailSection } from "./AppDetailSection";
 import { CapabilityLine, ConnectionBlock, ConnectionHeader, ConnectionList, ConnectionRow, ConnectionTips, DisconnectDialog, HeroAction, RowAction, type WayAction } from "./DesktopConnections";
 import type { WorkBuddyLocalStatus } from "../../shared/workbuddy-local";
 import { useConnectorPackage } from "./ConnectorPackage";
+import { LocalConnectionDetail, LocalLayout } from "./LocalConnectionDetail";
 
 type DesktopFeature = "checkin" | "history" | "control";
 
@@ -66,6 +67,7 @@ export function WorkBuddyCard({ icon, onOpen, onConnection, onActivity, refreshK
   const [status, setStatus] = useState<WorkBuddyStatus | null>(null);
   const connector = useConnectorPackage();
   const multi = !!useContext(ProductSources);
+  const view = useContext(LocalLayout);
   const [manage, setManage] = useState(false);
   const [authorize, setAuthorize] = useState<"now" | "auto">();
   const [local, setLocal] = useState<WorkBuddyLocalStatus | null>(null);
@@ -256,6 +258,15 @@ export function WorkBuddyCard({ icon, onOpen, onConnection, onActivity, refreshK
         else if (target === "control") void changeControl(true);
         else void change("disconnect", target === "all");
       }} />}
+  </>;
+  if (view) return <>
+    <LocalConnectionDetail view={view} icon={icon} connected={!!(status?.connected || local?.connected)}
+      attention={attention || failed} partial={partial} pending={busy} actionLabel={actionLabel} actionDisabled={actionDisabled} runAction={runAction}
+      sessions={{ connected: !!local?.connected, attention: !!local?.problem }}
+      tasks={{ connected: !!(control?.connected || local?.onDemand), attention: !!problem, label: labels.control, description: t("workbuddy.local.control") }}
+      checkin={{ connected: !!status?.connected, attention: !!status?.problem }}
+      tips={<AppDetailSection kind="tips"><ConnectionTips items={workBuddyTips()} /></AppDetailSection>}>{block}</LocalConnectionDetail>
+    {dialogs}
   </>;
   if (multi) return <>{block}{dialogs}</>;
   return <div data-app-tile="workbuddy-desktop" className="flex min-w-0 flex-col gap-5">

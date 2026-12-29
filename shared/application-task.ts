@@ -5,7 +5,7 @@ import { WORKBUDDY_CONTROL_PROBLEMS, type WorkBuddyControlProblem } from "./work
 export type TaskStatus = "created" | "pending" | "accepted" | "queued" | "waiting" | "completed" | "failed" | "stopped" | "unsent" | "unknown";
 export interface ApplicationReceipt {
   status: TaskStatus;
-  reason?: "invalidArgs" | "writerBusy" | "busy";
+  reason?: "invalidArgs" | "writerBusy" | "busy" | "archived";
   workbuddyProblem?: WorkBuddyControlProblem;
   sessionId?: string;
   pendingSessionId?: string;
@@ -110,8 +110,11 @@ export function weclawOutcome(row: Row): ApplicationReceipt | undefined {
 type Request = NonNullable<ReturnType<typeof applicationRequest>>;
 export function applicationResult(request: Request, tool: Step): ApplicationReceipt & { response?: string } {
   const unknown = { status: "unknown" } as const;
-  if (tool.partial || tool.ok === undefined) return unknown;
-  if (!tool.ok && tool.applicationReceipt && (request.app === "codex" || request.app === "codex-desktop")) return tool.applicationReceipt;
+  const codex = request.app === "codex" || request.app === "codex-desktop";
+  const saved = codex ? tool.applicationReceipt : undefined;
+  if (tool.partial || tool.ok === undefined)
+    return request.creating && saved && identifier(saved.sessionId) ? saved : unknown;
+  if (!tool.ok && saved) return saved;
   if (tool.clipped) return tool.applicationReceipt ?? unknown;
   const { app, creating, target } = request;
   if (app === "weclaw") {
@@ -142,8 +145,11 @@ export function applicationResult(request: Request, tool: Step): ApplicationRece
   const envelope = fields(tool.output);
   const body = envelope?.ok === tool.ok && typeof envelope?.result === "string" ? envelope.result : tool.output;
   const output = body === tool.output ? envelope : fields(body);
-  if (tool.ok && output?.status === "accepted" && output.application === app && identifier(output.jobId) && output.scope === "this host process")
+  if (tool.ok && output?.status === "accepted" && output.application === app && identifier(output.jobId) && output.scope === "this host process") {
+    if (saved?.sessionId && identifier(saved.sessionId))
+      return conflicts(output.sessionId, saved.sessionId) || conflicts(target, saved.sessionId) ? { ...unknown, targetConflict: true } : saved;
     return { status: "accepted", sessionId: identifier(output.sessionId) };
+  }
   if (app === "workbuddy-desktop" && !tool.ok) {
     const problem = WORKBUDDY_CONTROL_PROBLEMS.find(value => output?.stage === "desktop-connect" && output.status === "not-sent" && output.problem === value
       || body === "WorkBuddy desktop unavailable: " + value

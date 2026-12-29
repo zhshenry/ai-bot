@@ -41,7 +41,7 @@ import { HOST_COMPUTER_QUICK_MS, HOST_COMPUTER_READY, hostComputerDidNotStart, h
   hostComputerStartupMs, startHostComputer, watchHostComputerStart, type HostComputerStart } from "./chat-host-computer.ts";
 import { withHostFiles } from "../local-computer.ts";
 import { HOST_FILE_TOOL_NAMES } from "../host-file-tools.ts";
-import { READ_OPEN_PAGE_ONLY, readsAroundBrowser } from "../browser-tool-shape.ts";
+import { browserReceipt, READ_OPEN_PAGE_ONLY, readsAroundBrowser, type BrowserReceipt } from "../browser-tool-shape.ts";
 import { capToolList, learnToolCountLimit, shareToolBudget, toolCountLimitFromError } from "../tool-count-limit.ts";
 import type { ToolSchemaProfile } from "../tool-schema-profile.ts";
 import { allowsTool, canUseMcpServer, parseToolScope, type ToolScope } from "../../shared/tool-scope.ts";
@@ -49,7 +49,7 @@ import { OWN_APPS_SERVER } from "../../shared/own-apps.ts";
 import { CHAT_TOOL_LIMIT, type ToolBudget } from "../../shared/tool-budget.ts";
 import type { McpElicitation, McpFormAnswer } from "../gmail-mcp.ts";
 
-export interface ChatToolResult { text: string; ok: boolean; images?: ChatImagePart[]; privateWebhookBearer?: string }
+export interface ChatToolResult extends BrowserReceipt { text: string; ok: boolean; images?: ChatImagePart[]; privateWebhookBearer?: string }
 /** A dispatched operation may already have taken effect: never retry it through a new round. */
 export function welinkConfirmation(input: Record<string, unknown>, redact: (text: string) => string) {
   const text = JSON.stringify(input);
@@ -923,7 +923,8 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
       const granted = object(result._meta) ? result._meta["ai-bot/webhook-bearer"] : undefined;
       const runs = tool.agents && typeof granted === "string" && resolveAgentsCall(bridgedCallTarget(tool.name, args) ?? tool.name, args).name;
       const privateWebhookBearer = (runs === "trigger" || runs === "trigger_info") && typeof granted === "string" && /^whsec_[A-Za-z0-9_-]{20,128}$/u.test(granted) ? granted : undefined;
-      return { ...(privateWebhookBearer ? { privateWebhookBearer } : {}), text: await savedOrBounded(body, chatToolName(tool.server, tool.name), resultFolder, scrub) + hint, ok: result.isError !== true && unsupported === 0,
+      return { ...(tool.builtInBrowser && browserReceipt(result._meta, result.isError === true)),
+        ...(privateWebhookBearer ? { privateWebhookBearer } : {}), text: await savedOrBounded(body, chatToolName(tool.server, tool.name), resultFolder, scrub) + hint, ok: result.isError !== true && unsupported === 0,
         ...(images.length ? { images } : {}) };
     } catch (error) {
       const reason = error instanceof Error ? error.message : "MCP transport failed; execution outcome may be uncertain";

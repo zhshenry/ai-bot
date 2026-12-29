@@ -57,8 +57,18 @@ export function capWindowEnd({ start, end }: TranscriptWindowBounds, total: numb
   return { start, end: last >= total ? null : last };
 }
 
-export function windowEarlier(window: TranscriptWindowBounds, total: number): TranscriptWindowBounds {
-  return capWindowEnd({ start: expandWindowStart(window.start, TRANSCRIPT_WINDOW_STEP), end: window.end }, total);
+type QuietBatch = (start: number, end: number) => boolean;
+
+export function windowEarlier(window: TranscriptWindowBounds, total: number, quiet?: QuietBatch): TranscriptWindowBounds {
+  let edge = window.start;
+  const next = capWindowEnd({ start: expandWindowStart(edge, TRANSCRIPT_WINDOW_STEP), end: window.end }, total);
+  while (next.start > 0 && quiet?.(next.start, edge)) {
+    const start = expandWindowStart(next.start, TRANSCRIPT_WINDOW_STEP);
+    if ((next.end ?? total) - start > TRANSCRIPT_WINDOW_MAX) break;
+    edge = next.start;
+    next.start = start;
+  }
+  return next;
 }
 
 /** One step down: rows below join and, past the cap, rows at the top leave. */
@@ -69,9 +79,9 @@ export function windowLater({ start, end }: TranscriptWindowBounds, total: numbe
 }
 
 /** The window after `added` older rows were put in front of the transcript: a window at the top shows one step of them. */
-export function windowAfterPrepend({ start, end }: TranscriptWindowBounds, added: number, total: number): TranscriptWindowBounds {
-  const moved = { start: start === 0 ? Math.max(0, added - TRANSCRIPT_WINDOW_STEP) : start + added, end: end === null ? null : end + added };
-  return capWindowEnd(moved, total);
+export function windowAfterPrepend({ start, end }: TranscriptWindowBounds, added: number, total: number, quiet?: QuietBatch): TranscriptWindowBounds {
+  const moved = { start: start + added, end: end === null ? null : end + added };
+  return start === 0 ? windowEarlier(moved, total, quiet) : capWindowEnd(moved, total);
 }
 
 /** `window` widened to draw rows `first` to `last`, or null when that would draw more than `SELECTION_HOLD_MAX` rows. */

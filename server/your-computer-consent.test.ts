@@ -1,6 +1,49 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { CONTROL_WAITED_HELD } from "./control-client.ts";
 
-import { claimWithYourComputerConsent, yourComputerCallFrom, YourComputerDeclined } from "./your-computer-consent.ts";
+import { askToUseYourComputer, cancelYourComputerAsks, claimWithYourComputerConsent, resolveYourComputerAsk, waitForComputerConsent, yourComputerCallFrom, YourComputerDeclined, YOUR_COMPUTER_WAITING, type YourComputerBus } from "./your-computer-consent.ts";
+
+describe("waiting on one local computer card", () => {
+  const owner = { threadId: "thread", generation: "turn" };
+  function open() {
+    const messages: { card: { requestId: string } }[] = [];
+    const store = {
+      groupByThread: () => undefined, messagesFor: () => messages, patchMessage: vi.fn(),
+      appendMessage: (_: string, message: typeof messages[number]) => { messages.push(message); return message; },
+    } as unknown as YourComputerBus["store"];
+    const done = askToUseYourComputer({ store }, undefined, owner).catch(error => error);
+    return { messages, done, id: messages[0].card.requestId };
+  }
+  it.each([6, 46, 95])("resumes without replaying a stale action after %i seconds", async seconds => {
+    vi.useFakeTimers();
+    try {
+      const { messages, done, id } = open();
+      const signal = new AbortController().signal;
+      expect(YOUR_COMPUTER_WAITING).not.toMatch(/take a screenshot/i);
+      expect(waitForComputerConsent({ ...owner, generation: "other" }, YOUR_COMPUTER_WAITING, signal)).toBeUndefined();
+      expect(waitForComputerConsent(owner, "unrelated failure", signal)).toBeUndefined();
+      const waiting = seconds > 45 ? waitForComputerConsent(owner, YOUR_COMPUTER_WAITING, signal) : undefined;
+      await vi.advanceTimersByTimeAsync(seconds * 1000);
+      expect(messages).toHaveLength(1);
+      expect(resolveYourComputerAsk(id, "allow")).toBe(true);
+      await expect(waiting ?? waitForComputerConsent(owner, CONTROL_WAITED_HELD, signal)).resolves.toBe("allowed");
+      expect(waitForComputerConsent(owner, YOUR_COMPUTER_WAITING, signal)).toBeUndefined();
+      expect(resolveYourComputerAsk(id, "allow")).toBe(false);
+      await done;
+    } finally { cancelYourComputerAsks(owner.threadId); vi.useRealTimers(); }
+  });
+  it.each(["abort", "deny", "end"])("closes the pending request on %s", async outcome => {
+    const { done, id } = open();
+    const controller = new AbortController();
+    const waiting = waitForComputerConsent(owner, YOUR_COMPUTER_WAITING, controller.signal);
+    if (outcome === "abort") controller.abort();
+    else if (outcome === "deny") resolveYourComputerAsk(id, "deny");
+    else cancelYourComputerAsks(owner.threadId, owner.generation);
+    await expect(waiting).resolves.toBe(outcome === "deny" ? "denied" : "ended");
+    expect(resolveYourComputerAsk(id, "allow")).toBe(false);
+    await expect(done).resolves.toBeInstanceOf(YourComputerDeclined);
+  });
+});
 
 describe("claimWithYourComputerConsent", () => {
   const run = (levels: boolean[], answer: "allow" | "deny" = "allow") => {

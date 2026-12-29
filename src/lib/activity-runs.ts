@@ -53,10 +53,19 @@ export function isBrowserStep(message: Message): boolean {
     isToolStep(message) && toolSurfaceKind(message.tool.name) === "browser";
 }
 
+export function browserIssue(message: Message) {
+  const { ok, output = "", input = "" } = message.tool!;
+  if (/AI Bot 已尝试提交，操作结果未知|本次已尝试操作，业务结果待核实|AI Bot 安全检查 \[already_attempted\]|"code"\s*:\s*"write_unknown"/.test(output)) return "unknown";
+  if (ok !== false) return;
+  if (/AI Bot 安全检查 \[|未执行该操作|"executed"\s*:\s*false/.test(output)) return "blocked";
+  if (/"checkpoint"\s*:\s*\{/.test(input)) return "unknown";
+  return "failed";
+}
+
 type TurnFold = Extract<TranscriptItem, { kind: "turn" }>;
 
 const isNarration = (message: Message, turnId: string) =>
-  message.role === "bot" && message.kind === "text" && message.turnId === turnId && !message.turnTerminal;
+  message.role === "bot" && message.kind === "text" && message.turnId === turnId && !message.turnTerminal && message.replyRole !== "progress";
 
 /** A turn starts with the person's last message before its first row, or with that row when nobody wrote first. */
 function turnStartedAt(messages: readonly Message[], firstIndex: number, fallback: number): number {

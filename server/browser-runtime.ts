@@ -636,7 +636,7 @@ export class BrowserRuntime {
         const shaped = shapeBrowserToolResult(result, { toolName, budget: this.options.resultBudget }) as { content?: unknown[] };
         const final = extra?.parts.length && Array.isArray(shaped?.content) ? { ...shaped, content: [...shaped.content, ...extra.parts], ...(extra.failed ? { isError: true } : {}) } : shaped;
         phases.chars = resultChars(final);
-        return final;
+        return extra?.browserDocument ? { ...final, _meta: { browserDispatch: "dispatched", browserDocument: extra.browserDocument } } : final;
       }
       catch (error) {
         // An MCP timeout cannot prove the daemon stopped an accepted action, so nothing reaches the engine until it answers or a restart.

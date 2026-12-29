@@ -8,6 +8,8 @@ import { noteTurnEvent, resetTurnLive } from "@/state/turn-status";
 import { SidebarWorkingStep, useHeldText } from "./SidebarWorkingStep";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+const features = vi.hoisted(() => ({ showToolCalls: true }));
+vi.mock("@/state/store-select", () => ({ useStoreSelector: (select: (state: unknown) => unknown) => select({ config: { features } }) }));
 let root: Root;
 let host: HTMLDivElement;
 beforeEach(() => { vi.useFakeTimers(); host = document.createElement("div"); root = createRoot(host); });
@@ -21,6 +23,12 @@ describe("sidebar working line", () => {
   it("names the kind of step, never the command itself", () => {
     act(() => root.render(createElement(SidebarWorkingStep, { bot, last: commandStep("sleep 240") })));
     expect(phrase()).toBe("Running a command");
+    try {
+      features.showToolCalls = false;
+      act(() => root.render(createElement(SidebarWorkingStep, { bot, last: commandStep("secret-marker") })));
+      expect(phrase()).toBe("Working");
+      expect(host.innerHTML).not.toContain("secret-marker");
+    } finally { features.showToolCalls = true; }
   });
 
   it("drops the command from the engine's live status too", () => {

@@ -5,11 +5,11 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Bot, Group, Message } from "@/state/store";
 
-const fixture = vi.hoisted(() => ({ dispatch: vi.fn() }));
+const fixture = vi.hoisted(() => ({ dispatch: vi.fn(), features: { showToolCalls: false } }));
 vi.mock("@/state/store", async (importOriginal) => {
   const original = await importOriginal<typeof import("@/state/store")>();
   return { ...original, useStore: () => ({
-    state: { ...original.initialState, bots: [] as Bot[] },
+    state: { ...original.initialState, bots: [] as Bot[], config: { features: fixture.features } },
     dispatch: fixture.dispatch,
   }) };
 });
@@ -42,6 +42,7 @@ const transcript = (messages: Message[]) => createElement(Transcript, {
 
 beforeEach(() => {
   fixture.dispatch.mockClear();
+  fixture.features.showToolCalls = false;
   host = document.createElement("div");
   document.body.append(host);
   root = createRoot(host);
@@ -52,15 +53,31 @@ afterEach(() => {
 });
 
 describe("a member's room reply", () => {
+  it("keeps an unknown submission visible without revealing the room's browser step", () => {
+    const step: Message = { id: "step", role: "bot", kind: "activity", from, at: 3000, turnId: "turn-1",
+      tool: { name: "agent_browser_click", input: "sensitive-query", output: '{"code":"write_unknown"}', ok: false } };
+    const retry = { ...step, id: "retry", tool: { ...step.tool!, output: "AI Bot 安全检查 [already_attempted]" } };
+    render(transcript([ask, step, { ...step, id: "review", tool: { name: "notice: Automatic review: allow. Auto" } }, retry]));
+    expect(host.textContent?.match(/Submission unverified/g)).toHaveLength(1);
+    render(transcript([ask, step, { ...retry, from: { ...from, botId: "bee" } }]));
+    expect(host.textContent?.match(/Submission unverified/g)).toHaveLength(2);
+    expect(host.innerHTML).not.toMatch(/sensitive-query|agent_browser_click|write_unknown/);
+  });
+
   it("shows the final message and folds the turn's working notes above it", () => {
     const messages = [
       ask,
       note("n1", "I'll check my own work history…", 2_000),
       note("n2", "Good, correct layer id…", 3_000),
+      { ...note("progress", "Two files require your permission.", 4_000), replyRole: "progress" as const },
       { ...note("final", "Fixed: the title now reads Launch.", 9_000), turnTerminal: true },
     ];
     render(transcript(messages));
     expect(host.textContent).toContain("Fixed: the title now reads Launch.");
+    expect(host.textContent).toContain("Two files require your permission.");
+    expect(host.textContent).not.toMatch(/Worked for|Good, correct layer id/);
+    fixture.features.showToolCalls = true;
+    render(transcript(messages));
     expect(host.textContent).toContain("Worked for");
     expect(host.textContent).not.toContain("Good, correct layer id");
     const toggle = [...host.querySelectorAll("button")].find((button) => button.textContent?.includes("Worked for"))!;

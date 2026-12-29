@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronDown, ChevronUp, Search, X } from "lucide-react";
 
 import { landOnSearchHit } from "@/lib/focus-message";
 import { t } from "@/lib/i18n";
 import { imeComposing } from "@/lib/send-key";
-import type { SearchHit } from "@/lib/search-hit";
+import { type SearchHit, visibleSearchHits } from "@/lib/search-hit";
+import { showToolCallsEnabled } from "@/lib/feature-flags";
 import { useShowThreads } from "@/lib/thread-preferences";
 import { api, useStore } from "@/state/store";
 
@@ -14,7 +15,9 @@ export function ChatFindBar({ threadId, onClose, inForkPanel = false }: { thread
   const inputRef = useRef<HTMLInputElement>(null);
   const requestRef = useRef(0);
   const [query, setQuery] = useState("");
-  const [hits, setHits] = useState<SearchHit[]>([]);
+  const [results, setHits] = useState<SearchHit[]>([]);
+  const showTools = showToolCallsEnabled(state.config);
+  const hits = useMemo(() => visibleSearchHits(results, showTools), [results, showTools]);
   const [index, setIndex] = useState(0);
   const [loading, setLoading] = useState(false);
 

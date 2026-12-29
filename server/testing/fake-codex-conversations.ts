@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createInterface } from "node:readline";
 import { connect } from "node:net";
 
@@ -97,10 +97,11 @@ for await (const line of createInterface({ input: process.stdin })) {
       stored.turns[created.id] = [];
       if (params.ephemeral) transient = stored;
       else writeFileSync(file, JSON.stringify(stored));
-      reply({ thread: created, model: created.model, modelProvider: created.modelProvider, sandbox: { type: "dangerFullAccess" } });
+      reply({ thread: created, model: created.model, modelProvider: created.modelProvider, sandbox: { type: stored.sandbox ?? "dangerFullAccess" } });
       break;
     }
     case "thread/resume":
+      if (stored.archived) { send({ id, error: { code: -32600, message: `session ${params.threadId} is archived. Run codex unarchive ${params.threadId} to unarchive it first.` } }); break; }
       if (stored.writerBusy) { send({ id, error: { code: -32600, message: `thread ${params.threadId} already has an active writer` } }); break; }
       if (!thread || stored.refuseResume) { missing(); break; }
       threadId = params.threadId;
@@ -110,6 +111,10 @@ for await (const line of createInterface({ input: process.stdin })) {
       break;
     case "turn/start": {
       if (!thread || stored.hang) break;
+      if (stored.waitForTurn) {
+        const deadline = Date.now() + 30000;
+        while (!existsSync(stored.waitForTurn) && Date.now() < deadline) await new Promise(resolve => setTimeout(resolve, 25));
+      }
       if (params.model) thread.model = params.model;
       turnId = crypto.randomUUID(); threadId = params.threadId;
       if (stored.dropAck) {

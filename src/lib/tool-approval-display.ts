@@ -65,6 +65,17 @@ export function describeTool(tool: string, detail: string, checkinStatusApp?: Op
   if (server && !RESERVED_MCP_NAMES.has(server)) {
     return { source: "mcp", icon: "link", title: label };
   }
+  if (tool === "run_cli" && typeof args?.application === "string" && typeof args.task === "string") {
+    const app = NATIVE_APPS.find(item => item.instanceId === args.application || item.name === args.application);
+    if (app) {
+      const session = typeof args.threadId === "string" && args.threadId;
+      const project = args.newConversation === true && typeof args.projectPath === "string" && args.projectPath;
+      const action = session ? t(args.background === true ? "toolApproval.resumeBackground" : "composer.send.message")
+        : project ? t(args.background === true ? "toolApproval.newBackground" : "toolApproval.newSession") : t("toolApproval.runTask");
+      return { source: "connector", icon: app.driverKind === "codex" ? "codex" : "link", title: app.name + " · " + action,
+        target: session ? [t("sessionControl.session"), session] : project ? [t("appTask.project"), project] : undefined };
+    }
+  }
   if ((!server || server === "agents" || server === "ogb") && ["codex_threads", "coding_threads", "coding_session_control"].includes(operation)) {
     const id = typeof args?.application === "string" ? args.application : operation === "codex_threads" ? "codex" : "";
     const app = NATIVE_APPS.find(item => item.instanceId === id || item.name === id);
@@ -114,7 +125,8 @@ export function approvalDisplay(card: OptionCardData, detail: string) {
   const display: Display = card.yourComputer
     ? { source: "device", icon: "computer", title: t("toolApproval.origin.computer"), scope: t("toolApproval.once") }
     : describeTool(approvalTool(card) ?? "", detail, card.checkinStatusApp);
-  const held = tFromServer(card.heldCode, card.held);
+  const held = card.tool === "run_cli" && card.heldCode === "approval.held.sandbox" && parameters(detail)?.background === true
+    ? t("toolApproval.backgroundConfirm") : tFromServer(card.heldCode, card.held);
   const missing = held === en["server.toolReview.missing"] || held === t("server.toolReview.missing");
   return { ...display, scope: missing ? t("toolApproval.origin.unknown") : display.scope,
     notice: missing ? t("server.toolReview.missing") : held, missing };

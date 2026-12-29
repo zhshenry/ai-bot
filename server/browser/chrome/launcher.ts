@@ -5,10 +5,11 @@ import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
 
 import { CHROME_VERSION } from "../../browser-bundle-release.ts";
-import { verifyWindowsBundle } from "./bundled.ts";
-import { reserveShellProfile } from "./profile.ts";
-import { browserEngineStatus } from "../../browser-engine.ts";
-import { attachesToChrome, ownsBrowserViewport, type BrowserLaunch } from "../../browser-runtime.ts";
+import { verifyWindowsBundle, windowsBundle } from "./bundled.ts";
+import { bindProfile, sharedProfile } from "./shared-profile.ts";
+import { reserveShellProfile, versionOf } from "./profile.ts";
+import { browserEngineStatus, browserProfileDirectory, consumeShellState, windowsShellEnvironment } from "../../browser-engine.ts";
+import { attachesToChrome, browserRuntimeEnv, ownsBrowserViewport, type BrowserLaunch } from "../../browser-runtime.ts";
 import { DATA_DIR } from "../../config.ts";
 import { augmentedPath } from "../../env-path.ts";
 import { calibrateIdentity, chromeFingerprint, loadOrCalibrateIdentity, type CalibratedIdentity } from "./calibrate.ts";
@@ -115,6 +116,10 @@ export class ChromeLauncher implements BrowserLaunch {
     return box ? { box } : {};
   }
 
+  private get packagedWindows(): boolean {
+    return this.host.platform === "win32" && this.host.arch === "x64" && !!this.host.env.AI_BOT_RESOURCES_PATH;
+  }
+
   plan(): ChromePlan {
     // Once a download has started, a browser agent-browser's PATH shows later must not switch a session's launcher.
     const downloading = this.state.kind === "preparing" || this.state.kind === "downloading";
@@ -146,7 +151,7 @@ export class ChromeLauncher implements BrowserLaunch {
 
   /** What agent-browser's environment gains: nothing while the engine keeps its own browser. */
   env(): Record<string, string> {
-    if (this.state.kind === "failed" || this.plan().kind === "legacy") return {};
+    if ((this.state.kind === "failed" && !this.packagedWindows) || this.plan().kind === "legacy") return {};
     void this.prepare();
     this.followTimeZone();
     this.followLanguage();
@@ -194,7 +199,7 @@ export class ChromeLauncher implements BrowserLaunch {
     if (this.state.kind === "failed" || (this.state.kind === "ready" && this.fresh(this.state))) return Promise.resolve();
     const plan = this.plan();
     if (plan.kind === "legacy") return Promise.resolve();
-    const previous = this.state.kind === "ready" && this.state.chrome.source !== "bundled" ? this.state : null;
+    const previous = this.state.kind === "ready" && !this.packagedWindows ? this.state : null;
     if (!previous) this.state = { kind: "preparing" };
     this.preparing = this.prepareFor(plan).then((ready) => {
       this.state = ready;
@@ -204,50 +209,60 @@ export class ChromeLauncher implements BrowserLaunch {
       // A launcher that already works is kept as it is: switching browsers under a running session would lose its pages.
       this.state = previous ? { ...previous, fingerprint: this.fingerprintOr(previous) } : { kind: "failed", reason: message(error), cause: error };
       const action = previous ? "keeping the browser already set up"
-        : plan.kind === "chrome" && plan.chrome.source === "bundled" ? "the next call will retry the same driver" : "bots keep the engine's own browser";
+        : this.packagedWindows ? "the next call will retry the same driver" : "bots keep the engine's own browser";
       this.log(`browser: Chrome could not be prepared (${message(error)}); ${action}`);
     }).finally(() => { this.preparing = null; });
     return this.preparing;
   }
 
+  async profileVersion(): Promise<string> {
+    const plan = this.plan();
+    if (plan.kind === "legacy") {
+      if (!plan.bundled && this.host.env.AI_BOT_BROWSER_LEGACY_SHELL?.trim() !== "1") throw new Error(plan.reason);
+      verifyWindowsBundle(this.host.env);
+      return CHROME_VERSION;
+    }
+    return (await this.binary()).identity.userAgentMetadata.fullVersion;
+  }
+
   async ready(spec: LaunchSpec): Promise<void> {
     const env = spec.env;
-    if (env && !attachesToChrome(env) && this.host.platform === "win32" && this.host.arch === "x64" && this.host.env.AI_BOT_RESOURCES_PATH) {
-      const plan = this.plan();
-      if (plan.kind === "legacy" && this.managedEngine()?.managed) {
-        if (!plan.bundled && this.host.env.AI_BOT_BROWSER_LEGACY_SHELL?.trim() !== "1") throw new Error(plan.reason);
-        const bundle = verifyWindowsBundle(this.host.env);
-        if (env.AGENT_BROWSER_EXECUTABLE_PATH !== bundle.launcher || spec.command !== bundle.engine) throw new Error("内置浏览器启动路径与安装包不一致。");
-        if (env.AGENT_BROWSER_PROFILE) reserveShellProfile(env.AGENT_BROWSER_PROFILE, env.AGENT_BROWSER_SESSION!, CHROME_VERSION, true);
-        return;
+    if (!env || attachesToChrome(env)) return;
+    if (this.packagedWindows && this.managedEngine()?.managed) {
+      const bundle = windowsBundle(this.host.env.AI_BOT_RESOURCES_PATH!);
+      const legacy = this.plan().kind === "legacy";
+      if (spec.command !== bundle.engine || (legacy ? env.AGENT_BROWSER_EXECUTABLE_PATH !== bundle.launcher : !this.uses(spec))) {
+        throw new Error("内置浏览器启动路径与安装包不一致。");
       }
+      const version = await this.profileVersion();
+      if (env.AI_BOT_SHELL_KEY) {
+        const shared = sharedProfile(this.options.dataDir, env.AI_BOT_SHELL_KEY, env.AGENT_BROWSER_SESSION!, version);
+        if (shared.dir !== env.AGENT_BROWSER_PROFILE || shared.restore !== env.AGENT_BROWSER_RESTORE) throw new Error("浏览器登录目录已变更。");
+        bindProfile(shared);
+      } else if (env.AGENT_BROWSER_PROFILE) {
+        const session = env.AGENT_BROWSER_SESSION!;
+        if (env.AGENT_BROWSER_PROFILE !== browserProfileDirectory(session, this.options.dataDir)) throw new Error("浏览器登录目录已变更。");
+        reserveShellProfile(env.AGENT_BROWSER_PROFILE, session, version, true);
+      }
+      if (legacy) return;
+    } else {
+      if (!this.uses(spec)) return;
+      await this.waitReady(true);
     }
-    if (!this.uses(spec)) return;
-    let timer: NodeJS.Timeout | undefined;
-    const done = await Promise.race([
-      this.prepare().then(() => true),
-      new Promise<false>((resolve) => { timer = setTimeout(() => resolve(false), this.options.readyWaitMs); timer.unref?.(); }),
-    ]);
-    clearTimeout(timer);
-    if (!done) {
-      const state = this.state;
-      throw new Error(state.kind === "downloading"
-        ? `Getting the browser ready (${megabytes(state.progress.received)} of ${megabytes(state.progress.total)} MB). Try again in a minute.`
-        : "Getting the browser ready. Try again in a moment.");
-    }
-    if (this.state.kind === "failed") throw new Error(`Chrome could not be started (${this.state.reason}). Try again: your next browser call uses the built-in browser.`);
     this.followLanguage();
-    if (this.options.platform === "win32" && this.state.kind === "ready" && this.state.launcher && spec.env) {
+    if (this.options.platform === "win32" && this.state.kind === "ready") {
       // agent-browser 0.45 uses CreateProcessW directly on Windows and accepts newline-delimited AGENT_BROWSER_ARGS.
-      const args = this.windowsArgs.get(spec) ?? spec.env.AGENT_BROWSER_ARGS ?? "";
+      const args = this.windowsArgs.get(spec) ?? env.AGENT_BROWSER_ARGS ?? "";
       this.windowsArgs.set(spec, args);
-      spec.env.AGENT_BROWSER_EXECUTABLE_PATH = this.state.chrome.path;
-      spec.env.AGENT_BROWSER_ARGS = [args, ...launcherFlags(this.state.launcher, "win32")].filter(Boolean).join("\n");
+      env.AGENT_BROWSER_EXECUTABLE_PATH = this.state.chrome.path;
+      if (this.state.chrome.source === "bundled") Object.assign(env, windowsShellEnvironment(spec.command, { ...env, AGENT_BROWSER_ARGS: args }, "win32", this.host.env.AI_BOT_RESOURCES_PATH));
+      else if (this.state.launcher) env.AGENT_BROWSER_ARGS = [args, ...launcherFlags(this.state.launcher, "win32")].filter(Boolean).join("\n");
     }
   }
 
   async started(session: string, spec: LaunchSpec): Promise<void> {
-    if (this.state.kind !== "ready" || !this.uses(spec) || !ownsBrowserViewport(spec.env ?? {})) return;
+    if (spec.env?.AI_BOT_SHELL_KEY) consumeShellState(browserRuntimeEnv({ ...spec.env, AGENT_BROWSER_SESSION: session }));
+    if (this.state.kind !== "ready" || this.state.chrome.source === "bundled" || !this.uses(spec) || !ownsBrowserViewport(spec.env ?? {})) return;
     await this.sidecars.ensure(session, spec, { ...this.state.identity, acceptLanguage: languageList(this.resolvedLanguage()) });
   }
 
@@ -286,6 +301,7 @@ export class ChromeLauncher implements BrowserLaunch {
 
   private async prepareFor(plan: Exclude<ChromePlan, { kind: "legacy" }>): Promise<Ready> {
     let chrome = plan.kind === "download" ? await this.download(plan.pin) : plan.chrome;
+    const bundle = this.packagedWindows ? verifyWindowsBundle(this.host.env) : null;
     let identity: CalibratedIdentity;
     try {
       identity = await this.identityOf(chrome);
@@ -294,6 +310,10 @@ export class ChromeLauncher implements BrowserLaunch {
       if (plan.fallback) {
         this.log(`browser: Google Chrome at ${chrome.path} could not start headless (${message(error)}); using Chrome for Testing`);
         chrome = await this.download(plan.fallback);
+        identity = await this.identityOf(chrome);
+      } else if (bundle) {
+        this.log(`browser: Google Chrome could not start headless (${message(error)}); using the bundled Chromium`);
+        chrome = { path: bundle.launcher, source: "bundled" };
         identity = await this.identityOf(chrome);
       } else if (this.options.platform === "win32") {
         const edge = installedMicrosoftEdge(this.host);
@@ -307,7 +327,7 @@ export class ChromeLauncher implements BrowserLaunch {
     }
     const { env, platform } = this.options;
     let launcher: LauncherSettings | undefined;
-    if (this.options.wrapper !== false) {
+    if (this.options.wrapper !== false && chrome.source !== "bundled") {
       this.screen ??= this.options.screen ? this.options.screen() : primaryScreen(platform, env);
       launcher = {
         chrome: chrome.path, userAgent: identity.userAgent, screen: await this.screen,
@@ -320,7 +340,7 @@ export class ChromeLauncher implements BrowserLaunch {
         await (this.options.checkLauncher ?? runsLauncher)(this.path, this.chromeEnv());
       }
     }
-    return { kind: "ready", chrome, identity: { userAgent: identity.userAgent, userAgentMetadata: identity.userAgentMetadata }, product: identity.product, fingerprint: chromeFingerprint(chrome.path), ...(launcher ? { launcher } : {}) };
+    return { kind: "ready", chrome, identity: { userAgent: identity.userAgent, userAgentMetadata: identity.userAgentMetadata }, product: identity.product, fingerprint: identity.fingerprint, ...(launcher ? { launcher } : {}) };
   }
 
   private async download(pin: ChromeForTestingPin): Promise<FoundChrome> {
@@ -344,7 +364,6 @@ export class ChromeLauncher implements BrowserLaunch {
       : calibrateIdentity;
     const host = this.options.platform === "linux" && existsSync("/.dockerenv") ? "container" : "desktop";
     const shell = chrome.source === "bundled";
-    if (shell) verifyWindowsBundle(env);
     const options = { executablePath: chrome.path, host, env, ...(shell ? { shellVersion: CHROME_VERSION } : {}), sandbox: this.options.sandbox ?? !needsNoSandbox(env) } as const;
     return (await loadOrCalibrateIdentity(this.options.dataDir, options, calibrate)).identity;
   }
@@ -353,10 +372,20 @@ export class ChromeLauncher implements BrowserLaunch {
   async binary(): Promise<{ path: string; identity: ChromeIdentity; product: string; source: FoundChrome["source"] }> {
     const plan = this.plan();
     if (plan.kind === "legacy") throw new Error(`no Chrome to run here (${plan.reason})`);
-    if (plan.kind === "chrome" && plan.chrome.source === "bundled") {
+    if (this.packagedWindows) {
       verifyWindowsBundle(this.host.env);
       if (this.state.kind === "failed") this.state = { kind: "idle" };
     }
+    const state = await this.waitReady(false);
+    if (this.packagedWindows) {
+      if (!this.fresh(state)) throw new Error("浏览器版本已变更，请重试。");
+      const version = state.identity.userAgentMetadata.fullVersion;
+      if (!/^\d+\.\d+\.\d+\.\d+$/.test(version) || version !== versionOf(state.product)) throw new Error("无法确认浏览器版本。");
+    }
+    return { path: state.chrome.path, identity: state.identity, product: state.product, source: state.chrome.source };
+  }
+
+  private async waitReady(agentBrowser: boolean): Promise<Ready> {
     let timer: NodeJS.Timeout | undefined;
     const done = await Promise.race([
       this.prepare().then(() => true),
@@ -369,9 +398,12 @@ export class ChromeLauncher implements BrowserLaunch {
         ? `Getting the browser ready (${megabytes(state.progress.received)} of ${megabytes(state.progress.total)} MB). Try again in a minute.`
         : "Getting the browser ready. Try again in a moment.");
     }
-    if (state.kind === "failed") throw new Error(`Chrome could not be started (${state.reason}).`, { cause: state.cause });
+    if (state.kind === "failed") {
+      const retry = agentBrowser ? " Try again: your next browser call uses the built-in browser." : "";
+      throw new Error(`Chrome could not be started (${state.reason}).${retry}`, { cause: state.cause });
+    }
     if (state.kind !== "ready") throw new Error("Chrome is not ready yet. Try again in a moment.");
-    return { path: state.chrome.path, identity: state.identity, product: state.product, source: state.chrome.source };
+    return state;
   }
 
   private managedEngine(): ChromeEngine | null {

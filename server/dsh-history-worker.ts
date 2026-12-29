@@ -6,7 +6,7 @@ import type { NativeConversationQuery } from "./native-conversations.ts";
 
 const hash = (value: unknown) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
 const limit = (query: NativeConversationQuery) => Math.max(1, Math.min(50, Math.trunc(query.limit || 20)));
-async function main(input:{root:string;query:NativeConversationQuery}){
+async function main(input:{root:string;query:NativeConversationQuery;titleFields?:readonly string[]}){
     const paths=new Map<string,string>(), budget={bytes:0};
     const directories=(path:string)=>readdirSync(path,{withFileTypes:true}).filter(entry=>entry.isDirectory());
     try {
@@ -31,7 +31,7 @@ async function main(input:{root:string;query:NativeConversationQuery}){
     if (query.action === "list") {
       const listed=[];
       for(const [id,dir] of paths){
-        const log=await readDshLog(dir,id,budget);
+        const log=await readDshLog(dir,id,budget,input.titleFields);
         if(log) listed.push({thread:log.thread,revision:log.revision});
       }
       listed.sort((a,b)=>b.thread.updatedAt-a.thread.updatedAt || a.thread.id.localeCompare(b.thread.id));
@@ -43,7 +43,7 @@ async function main(input:{root:string;query:NativeConversationQuery}){
     }
     if (!query.threadId) throw new Error("Choose an exact DSH session ID.");
     const dir=paths.get(query.threadId);
-    const log=dir && await readDshLog(dir,query.threadId,budget);
+    const log=dir && await readDshLog(dir,query.threadId,budget,input.titleFields);
     if(!log) throw new Error("No matching project session.");
     const {thread,revision,turns}=log;
     if (query.action === "inspect") return { thread, source: "saved-native-log", liveStatus: "unknown" };

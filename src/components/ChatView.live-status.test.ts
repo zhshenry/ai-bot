@@ -10,10 +10,11 @@ import type { ModelPicker } from "./ModelPicker";
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const dispatch = vi.hoisted(() => vi.fn());
+const features = vi.hoisted(() => ({ showToolCalls: true }));
 vi.mock("@/state/store", async (importOriginal) => {
   const original = await importOriginal<typeof import("@/state/store")>();
   return { ...original, useStore: () => ({
-    state: { ...original.initialState, config: null, instances: [{ instanceId: "test", driverKind: "claudeAgent", displayName: "Test" } as InstanceInfo] },
+    state: { ...original.initialState, config: { features }, instances: [{ instanceId: "test", driverKind: "claudeAgent", displayName: "Test" } as InstanceInfo] },
     dispatch,
   }) };
 });
@@ -221,6 +222,20 @@ describe("what the bot is doing right now", () => {
     act(() => probe.unmount());
   });
 
+  it("keeps only a non-interactive working line when tool calls are hidden", () => {
+    try {
+      features.showToolCalls = false;
+      engine({ type: "turn.started" });
+      render(busyBot([ask, search]));
+      expect(statusLine()).toBe("Working");
+      expect(toggle()).toBeNull();
+      engine({ type: "turn.progress", activity: "command", itemId: "b1", target: "scrape.py" } as Partial<RuntimeEvent>);
+      render(busyBot([ask]));
+      expect(statusLine()).toBe("Working");
+      expect(mascot()?.querySelector("button, .turn-now-chevron, [data-now-card]")).toBeNull();
+    } finally { features.showToolCalls = true; }
+  });
+
   it("shows a running command's last lines of output in the card, and the time since they came on the line", () => {
     engine({ type: "turn.started" });
     engine({ type: "item.started", itemType: "tool", itemId: "b1", title: "Bash" } as Partial<RuntimeEvent>);
@@ -231,6 +246,19 @@ describe("what the bot is doing right now", () => {
     expect(detail()).toBe("Working · 1m 12s · Running scrape.py");
     act(() => toggle()!.click());
     expect(host.querySelector("[data-now-output]")?.textContent).toBe("page 39 of 40\npage 40 of 40");
+    try {
+      features.showToolCalls = false;
+      render(busyBot([ask, bash]));
+      expect(host.innerHTML).not.toMatch(/page 39|page 40|scrape\.py|last output|data-now-output/);
+      expect(detail()).toBe("Working · 1m 12s");
+      expect(toggle()).toBeNull();
+      expect(host.querySelector("[data-now-card]")).toBeNull();
+      features.showToolCalls = true;
+      render(busyBot([ask, bash]));
+      expect(toggle()?.getAttribute("aria-expanded")).toBe("false");
+      act(() => toggle()!.click());
+      expect(host.querySelector("[data-now-card]")?.textContent).toContain("Open execution records");
+    } finally { features.showToolCalls = true; }
   });
 
   it("keeps an idle step's status while its card unfolds", () => {

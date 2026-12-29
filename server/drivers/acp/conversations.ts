@@ -3,6 +3,7 @@ import { acpEdit, type AcpHistoryQuery } from "../../native-history-actions.ts";
 import { isAbsolute } from "node:path";
 import { killCliTree, spawnCli } from "../../procs.ts";
 import type { NativeConversation, NativeHistory } from "../../native-conversations.ts";
+import { mappedSessionTitle, nativeSessionTitleFields } from "../../native-session-mapping.ts";
 
 interface Connection {
   command: string;
@@ -14,9 +15,9 @@ interface Connection {
   auth(methods: Array<{ id?: string }>): string | null;
 }
 
-function session(value: any): NativeConversation {
+function session(value: any, titleFields?: readonly string[]): NativeConversation {
   if (typeof value?.sessionId !== "string" || typeof value.cwd !== "string" || !isAbsolute(value.cwd)) throw new Error("The engine returned incomplete native session metadata.");
-  return { id: value.sessionId, title: String(value.title || value.sessionId).slice(0, 500), cwd: value.cwd,
+  return { id: value.sessionId, title: String(mappedSessionTitle(value, titleFields) || value.title || value.sessionId).slice(0, 500), cwd: value.cwd,
     status: typeof value.status === "string" ? value.status : typeof value.status?.type === "string" ? value.status.type : "notLoaded", ephemeral: value.ephemeral === true,
     ...(typeof value.modelId === "string" ? { model: value.modelId } : {}),
     ...(value.updatedAt ? { updatedAt: Date.parse(value.updatedAt) } : {}) };
@@ -34,6 +35,7 @@ function selectedModel(result: any): string | undefined {
 
 export async function readAcpConversations(connection: Connection, query: AcpHistoryQuery, signal: AbortSignal): Promise<NativeHistory> {
   signal.throwIfAborted();
+  const titleFields = nativeSessionTitleFields(query.application);
   const child = spawnCli(connection.command, connection.args, { env: connection.env, cwd: connection.cwd, stdio: ["pipe", "pipe", "pipe"] });
   let serial = 0, buffer = "", bytes = 0, failure: Error | undefined, loaded: string | undefined;
   const pending = new Map<number, { resolve(value: any): void; reject(error: Error): void }>();
@@ -103,7 +105,7 @@ export async function readAcpConversations(connection: Connection, query: AcpHis
       const result = await list(position.cursor), limit = Math.max(1, Math.min(50, Math.trunc(query.limit || 20)));
       const entries = result.sessions ?? [], end = position.offset + limit;
       const next = end < entries.length ? { cursor: position.cursor, offset: end } : result.nextCursor ? { cursor: result.nextCursor, offset: 0 } : null;
-      return { capabilities, threads: entries.slice(position.offset, end).map(session), nextCursor: next ? Buffer.from(JSON.stringify(next)).toString("base64url") : null };
+      return { capabilities, threads: entries.slice(position.offset, end).map((row: unknown) => session(row, titleFields)), nextCursor: next ? Buffer.from(JSON.stringify(next)).toString("base64url") : null };
     }
     if (!query.threadId) throw new Error("Choose the exact session ID from the native session list.");
     let found: any, cursor: string | undefined;
@@ -116,7 +118,7 @@ export async function readAcpConversations(connection: Connection, query: AcpHis
       cursor = result.nextCursor; seen.add(cursor!);
     }
     if (!found) throw new Error("This session was not found in the connected engine's native history.");
-    const thread = session(found), method = connection.resumeMethod === "resume" ? "session/resume" : "session/load";
+    const thread = session(found, titleFields), method = connection.resumeMethod === "resume" ? "session/resume" : "session/load";
     if (thread.ephemeral || thread.status !== "idle" && thread.status !== "notLoaded") throw new Error("This native conversation is busy or temporary. Finish its current task before restoring it.");
     const edit=query[acpEdit];
     if(edit?.action==="fork"){

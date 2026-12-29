@@ -14,6 +14,7 @@ export type ComputerWant = "cloud" | "vm" | "local" | "off" | undefined;
 export interface MountedSurfaces {
   computer: Surface | null;
   browser: boolean;
+  personal?: boolean;
 }
 
 export interface SurfacePlan {
@@ -174,7 +175,7 @@ export function surfaceLabel(surface: Surface): string {
 /** This computer is the person's own: web work goes elsewhere first, and their first-use question is the harness's to ask. */
 const WEB_WORK_ORDER = "For web work such as finding, booking or looking something up, use, in this order:";
 const YOUR_COMPUTER_LAST =
-  " Use their own browser or screen only when the task needs their own signed-in session and nothing else works. Before your first action on it in a request, AI Bot asks them once whether you may, at every approval level except Full access: do not ask in chat yourself, and if they say no, finish another way. " + PLAIN_WORDS;
+  " Use their desktop browser or screen for explicitly requested desktop work only. A failed page or missing sign-in is not a request for desktop access. Before your first action on it in a request, AI Bot asks them once whether you may, at every approval level except Full access: do not ask in chat yourself, and if they say no, stop that operation. " + PLAIN_WORDS;
 const YOUR_COMPUTER_BESIDE_BROWSER =
   ` This computer is the person's own: their screen, their apps and the browsers they are signed in to. ${WEB_WORK_ORDER} a connected app that does it, your built-in browser, a cloud computer if select_computer offers one.${YOUR_COMPUTER_LAST}`;
 const YOUR_COMPUTER_ALONE =
@@ -315,13 +316,13 @@ export function surfacePrompt(
   let text = "";
   if (mounted.computer === "local" && !opts.cloudHome) {
     text = mounted.browser
-      ? ` Two surfaces are mounted this turn: the built-in browser (the browser server's browser_navigate, browser_snapshot, browser_click, browser_fill and friends) and this computer (the computer server's tools). Web tasks → the built-in browser. Desktop apps, files and shell → this computer tools. ${BOTH_IN_ONE_TASK} If you need the user to sign in, say which surface — the Browser tab or this computer.${YOUR_COMPUTER_BESIDE_BROWSER}`
+      ? ` Two surfaces are mounted this turn: the built-in browser (the browser server's mounted agent_browser tools) and this computer (the computer server's tools). Web tasks → the built-in browser. Desktop apps, files and shell → this computer tools. ${BOTH_IN_ONE_TASK} If you need the user to sign in, say which surface — the Browser tab or this computer.${YOUR_COMPUTER_BESIDE_BROWSER}`
       : YOUR_COMPUTER_ALONE;
   } else if (computer && mounted.browser) {
     // The two browsers usually share no cookies: "Web tasks → the built-in browser" alone sent a bot whose site was
     // signed in on the computer to a signed-out tab, where it asked the person to sign in again.
     text =
-      ` Two surfaces are mounted this turn: the built-in browser (the browser server's browser_navigate, browser_snapshot, browser_click, browser_fill and friends) and ${computer} (the computer server's tools). Web tasks → the built-in browser. Desktop apps, files and shell → ${computer} tools. ${BOTH_IN_ONE_TASK} If you need the user to sign in, say which surface — the Browser tab or ${computer}. The built-in browser and ${computer} may not share sign-ins. When you pick the surface for a new task and the user did not name a place, if you already saw its site signed in on ${computer} with the account it needs, pick ${computer} instead of the Browser tab, unless the task needs something already in the Browser tab, such as a cart; if the site turns out signed out on ${computer}, use the Browser tab when it is signed in there.`;
+      ` Two surfaces are mounted this turn: the built-in browser (the browser server's mounted agent_browser tools) and ${computer} (the computer server's tools). Web tasks → the built-in browser. Desktop apps, files and shell → ${computer} tools. ${BOTH_IN_ONE_TASK} If you need the user to sign in, say which surface — the Browser tab or ${computer}. The built-in browser and ${computer} may not share sign-ins. When you pick the surface for a new task and the user did not name a place, if you already saw its site signed in on ${computer} with the account it needs, pick ${computer} instead of the Browser tab, unless the task needs something already in the Browser tab, such as a cart; if the site turns out signed out on ${computer}, use the Browser tab when it is signed in there.`;
   } else if (computer) {
     text =
       ` Everything you do on screen happens on ${computer}, web pages included, through its own browser; there is no separate built-in browser this turn. If you need the user to sign in, tell them it is on ${computer}.`;
@@ -358,5 +359,10 @@ export function surfacePrompt(
   if (opts.thisComputer && !opts.cloudHome && !reportBack && mounted.computer !== "local") {
     text += ownFilesSentence(opts.thisComputer, mounted.computer, Boolean(opts.canSelect), opts.lentToServer);
   }
+  if (mounted.browser && mounted.personal) text = text.replaceAll("built-in browser", "connected personal Chrome");
+  if (mounted.browser) {
+    text += " For a specific webpage or revisit, use the selected Browser tab first. List tabs, reuse the original, then use only the person's unambiguous stable read-only link. A previous preview is not the original. If unclear, ask. Never switch accounts or use the desktop on a browser failure. Verify the actual page and requested content after navigation. A 403 does not prove why access failed. Never substitute an embed or API. Use an explicitly accepted, verified matching public preview only in a separate tab. Report missing context and do not compare counts across sources.";
+    if (mounted.personal) text += " My Chrome uses the person's browser session, independently of desktop access. Confirm that the requested tab is available.";
+  } else if (mounted.computer === "local" && !opts.pinned) text += " The Browser tab is unavailable. Report that for a requested browser task. Do not automatically open the person's desktop browser.";
   return text + (opts.note ?? "");
 }

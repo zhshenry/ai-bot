@@ -13,10 +13,12 @@ import { Select } from "./Select";
 import { browserScope } from "@/lib/team-browser";
 
 /** Security: the server owns session routing and erasure; this UI never handles cookies or partitions. */
-export function BrowserProfilesManager({ bot, onProfileChanged, disabled = false }: {
+export function BrowserProfilesManager({ bot, onProfileChanged, disabled = false, creating = false, quickStart = false }: {
   bot?: Bot;
   onProfileChanged?: () => void;
   disabled?: boolean;
+  creating?: boolean;
+  quickStart?: boolean;
 }) {
   const { state, dispatch, flushBotPatches } = useStore();
   const settingsLook = useContext(SettingsLook);
@@ -29,6 +31,7 @@ export function BrowserProfilesManager({ bot, onProfileChanged, disabled = false
   const [canManage, setCanManage] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
   const [name, setName] = useState("");
+  const [created, setCreated] = useState("");
   const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null);
   const [adding, setAdding] = useState(false);
   const [error, setError] = useState("");
@@ -71,11 +74,18 @@ export function BrowserProfilesManager({ bot, onProfileChanged, disabled = false
   };
 
   const create = async () => {
-    if (locked || !name.trim() || profiles.length >= 20) return;
+    const label = quickStart && currentBot
+      ? t("settings.profiles.freshName", { name: currentBot.name.slice(0, 24), number: profiles.length + 1 }) : name.trim();
+    if (locked || !label || profiles.length >= 20 || (quickStart && (currentBot?.busy || created))) return;
     setBusy(true);
     setError("");
     try {
-      if (await save([...profiles, { id: newBrowserProfileId(), name: name.trim() }])) setName("");
+      const profile = { id: newBrowserProfileId(), name: label };
+      if (!await save([...profiles, profile])) return;
+      if (quickStart) {
+        setCreated(label);
+        await select(profile.id);
+      } else setName("");
     } finally {
       setBusy(false);
     }
@@ -149,6 +159,16 @@ export function BrowserProfilesManager({ bot, onProfileChanged, disabled = false
   };
 
   if (canManage === false) return <p className="text-[12px] text-ink-secondary">{t("settings.profiles.ownerOnly")}</p>;
+  if (quickStart) {
+    if (created && !busy) return <span>{t("settings.profiles.chooseSaved", { name: created })}</span>;
+    if (profiles.length >= 20) return <span>{t("settings.profiles.limit")}</span>;
+    if (currentBot?.busy) return <span>{t("settings.profiles.stopToSwitch")}</span>;
+    return <>
+      <span>{t("settings.profiles.freshScope")}</span>
+      <button type="button" disabled={locked} aria-busy={busy} className="ui-button ui-button-md ui-button-primary rounded-full" onClick={() => void create()}>{t("settings.profiles.createAndUse")}</button>
+      {error && <span className="text-danger">{error}</span>}
+    </>;
+  }
 
   const inputClass = "min-w-0 flex-1 rounded-md border border-hairline/40 bg-inset px-2.5 py-2 text-[13px] text-ink outline-none focus:border-accent disabled:opacity-50";
   const buttonClass = "shrink-0 rounded-md bg-control px-2.5 py-2 text-[12px] text-ink hover:bg-raised-hover disabled:opacity-50";
@@ -240,12 +260,12 @@ export function BrowserProfilesManager({ bot, onProfileChanged, disabled = false
             {chromeNote}
             {!myChrome && <p className="text-[11px] leading-relaxed text-ink-secondary">{t("settings.profiles.myChromeShare")}</p>}
           </>
-            : (selected === "" || selectedProfile) && (
+            : !creating && (selected === "" || selectedProfile) && (
               <SignedInSites key={`${currentBot.id}:${selected}`} target={{ bot: currentBot.id }} scope={browserScope(state.config?.team, bot?.threadId)} sharedBy={selected ? usersOf(selected) : [currentBot.name]} disabled={locked} />
             )}
         </div>
       )}
-      <details open={!currentBot} className="min-w-0">
+      <details open={!currentBot || creating} className="min-w-0">
         <summary className="cursor-pointer text-[12px] font-medium text-ink-secondary hover:text-ink">{t("settings.profiles.manage")}</summary>
         <div className="mt-3 flex flex-col gap-3">
           <form className="flex flex-wrap gap-2" onSubmit={(event) => { event.preventDefault(); void create(); }}>

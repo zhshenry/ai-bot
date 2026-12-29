@@ -27,6 +27,7 @@ export interface PackageGate {
   installed: boolean;
   checking: boolean;
   row?: ReactNode;
+  updateUnavailable?: boolean;
   update?: ReactNode;
   menu?: ReactNode;
   stateNote?: string;
@@ -336,8 +337,9 @@ export function ConnectorPackage({ id, name, enabled: supported, enterpriseEnabl
 
   const visible = (checking || enabled || enabled === undefined && isPublicConnectorId(id)) && status?.configured !== false;
   const version = availableUpdate(status, legacy);
-  const notice = refresh === "checking" ? t("common.checking") : status?.offline ? t(problemMessage(status.problem, "package.offline"))
-    + (status.cachedVersion ? " " + t("package.cachedVersion", { version: status.cachedVersion }) : "")
+  const offlineMessage = status?.offline && problemMessage(status.problem, "package.offline");
+  const notice = refresh === "checking" ? t("common.checking") : offlineMessage ? t(offlineMessage)
+    + (status?.cachedVersion ? " " + t("package.cachedVersion", { version: status.cachedVersion }) : "")
     : refresh === "done" && status ? refreshResult(status, legacy) : undefined;
   const label = !status ? checkError ?? "common.checking"
     : installed?.revoked ? "package.revoked" : installed && !installed.enabled ? "package.disabled"
@@ -354,6 +356,7 @@ export function ConnectorPackage({ id, name, enabled: supported, enterpriseEnabl
     installed: usable,
     checking,
     stateNote: note,
+    updateUnavailable: visible && !checkError && refresh !== "checking" && offlineMessage === "package.offline" && !status?.cachedVersion,
     connect: (action, existing, summary) => {
       if (checking || management.current || active.current) return;
       if (enabled === false || status?.configured === false || usable && !status?.missingDependency

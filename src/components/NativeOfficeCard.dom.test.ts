@@ -46,6 +46,7 @@ test.each(["en", "zh"] as const)("Tencent Meeting uses local device authorizatio
   Object.assign(status, { connected: true, configured: true, account: "Alice_1", auth: { state: "ready" } });
   await poll();
   expect(host.textContent).toContain("Alice_1");
+  expect(host.textContent).not.toContain("WeLink");
   expect(host.textContent).toContain(t("apps.connected"));
 });
 function deferred<T>() { let resolve!: (value: T) => void; const promise = new Promise<T>(done => { resolve = done; }); return { promise, resolve }; }

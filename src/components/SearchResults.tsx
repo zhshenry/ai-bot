@@ -3,7 +3,8 @@ import { GitBranch, Wrench } from "lucide-react";
 import { api, useStore, formatTime } from "@/state/store";
 import { BotAvatar } from "./Avatar";
 import { cn } from "@/lib/cn";
-import type { SearchHit } from "@/lib/search-hit";
+import { type SearchHit, visibleSearchHits } from "@/lib/search-hit";
+import { showToolCallsEnabled } from "@/lib/feature-flags";
 import { landOnSearchHit } from "@/lib/focus-message";
 import { useShowThreads } from "@/lib/thread-preferences";
 import { t } from "@/lib/i18n";
@@ -14,7 +15,8 @@ const DEBOUNCE_MS = 250;
 export function SearchResults({ query, onLanded }: { query: string; onLanded: () => void }) {
   const { state, dispatch } = useStore();
   const showThreads = useShowThreads();
-  const [hits, setHits] = useState<SearchHit[] | null>(null);
+  const [results, setHits] = useState<SearchHit[] | null>(null);
+  const hits = results && visibleSearchHits(results, showToolCallsEnabled(state.config));
   const [error, setError] = useState<string | null>(null);
   const q = query.trim();
 

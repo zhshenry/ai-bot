@@ -12,6 +12,13 @@ const event = (fields: Partial<RequestOpened> = {}): RequestOpened => ({
 const context = { permission: true, guestDriven: false };
 
 describe("runtime request-card projection", () => {
+  it("shows the verified project separately from the review reason and submitted arguments", () => {
+    const args = '{"application":"codex-desktop","threadId":"alpha","task":"continue"}';
+    const fields = runtimeRequestCardFields(event({ tool: "run_cli", boundProject: "C:/chosen", reviewReason: "Check it",
+      summary: "Check it\n\n" + args }), context);
+    expect(fields).toMatchObject({ subtitle: args, held: "Check it", boundProject: "C:/chosen" });
+  });
+
   it("keeps the native command, grant and held note without turning the display summary into a command", () => {
     const command = { command: "ls memory", cwd: "/workspace", providerInstanceId: "fixture" };
     expect(runtimeRequestCardFields(event({ approvalScope: "local-computer", allowSession: true }), {

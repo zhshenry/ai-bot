@@ -41,7 +41,7 @@ import { isRemoteMcpListing, type McpServerListing } from "./mcp-draft";
 import { HOSTED_KEY_HEADER, HOSTED_MCP_APPS, hostedConnections, hostedMcpApp, hostedServerName, mcpServerConnected, ownMcpServer, type HostedApp, type HostedMcpAppId } from "@/lib/hosted-mcp-apps";
 import { isRetiredAppServer } from "../../shared/retired-connected-apps";
 import { CHAT_TOOL_LIMIT, chatToolBudgetFit } from "../../shared/tool-budget";
-import { McpAppDetails } from "./McpAppDetails";
+import { McpAppDetails, mcpEndpoint } from "./McpAppDetails";
 import { ConfirmDialog } from "./ConfirmDialog";
 
 export interface ProbeResult {
@@ -656,13 +656,6 @@ export function McpServersPanel({ embedded = false, startAdding = false, onBusy,
       }} />;
   }
 
-  const headerClass = hostedCards?.page
-    ? "flex flex-wrap items-center gap-2 sm:gap-4 max-sm:[&>:first-child]:size-9 max-sm:[&>button]:px-2! max-sm:[&>button]:text-[12px]!"
-    : "flex items-center gap-3";
-  const nameClass = hostedCards?.page
-    ? "min-w-0 [overflow-wrap:anywhere] text-[16px] font-semibold leading-6 text-ink sm:text-[20px] sm:leading-7"
-    : "truncate text-[14px] font-semibold leading-5 text-ink";
-
   function renderHostedCard(app: HostedApp) {
     const server = servers?.find((listed) => hostedOf(listed) === app);
     const connected = Boolean(connections?.[app.id]);
@@ -678,17 +671,8 @@ export function McpServersPanel({ embedded = false, startAdding = false, onBusy,
     const mine = busy === `hosted:${app.id}` || (server !== undefined && (signingIn === server.name || busy === `signout:${server.name}`));
     if (hostedCards?.onOpen) return <AppCatalogRow id={app.id} name={app.label} externalState={!connected && server ? mcpHealth(server) : undefined} icon={<HostedMcpIcon app={app} />} connected={connected} onOpen={() => hostedCards.onOpen!(app)} />;
     const page = hostedCards?.page === true;
-    return <div data-app-tile={app.id} className={page ? "flex min-w-0 flex-col gap-5" : "flex min-w-0 flex-col rounded-xl px-2 py-2 transition-colors hover:bg-raised/40"}>
-      <div className={headerClass}>
-        <HostedMcpIcon app={app} large={page} />
-        <div className={page ? "min-w-0 flex-auto" : "min-w-0 flex-1"}>
-          <div className="flex min-w-0 items-center gap-1.5">
-            <span className={nameClass}>{app.label}</span>
-            {!page && connected && <Check size={13} strokeWidth={2.5} className="shrink-0 text-success" aria-label={t("apps.connected")} />}
-          </div>
-          {!page && <p className="truncate text-[13px] leading-[18px] text-ink-secondary" title={t(app.description)}>{t(app.description)}</p>}
-        </div>
-        <ConnectorActions>{server && signingIn === server.name ? <button type="button" data-app-action={page || undefined} onClick={() => signInAbort.current?.abort()} className="inline-flex h-7 shrink-0 items-center rounded-full bg-control/80 px-3 text-[13px] font-medium leading-5 text-ink">{t("mcp.auth.cancel")}</button> :
+    const icon = <HostedMcpIcon app={app} large={page} />;
+    const action = server && signingIn === server.name ? <button type="button" data-app-action={page || undefined} onClick={() => signInAbort.current?.abort()} className="inline-flex h-7 shrink-0 items-center rounded-full bg-control/80 px-3 text-[13px] font-medium leading-5 text-ink">{t("mcp.auth.cancel")}</button> :
           <button type="button" data-app-action={page || undefined} data-app-connect={page && !connected && !setupOpen || undefined} aria-label={page && savedKey && !setupOpen ? t("githubMcp.changeKey") : t(connected ? "hostedMcp.disconnect" : setupOpen ? "hostedMcp.cancelSetup" : "hostedMcp.connect", { service: app.label })}
             aria-expanded={("key" in app || app.oauth) && !connected ? setupOpen : undefined} aria-controls={setupOpen ? `hosted-${oauthSetupOpen ? "oauth" : "key"}-${app.id}` : undefined}
             disabled={pending || (servers !== null && !connected && blocked)}
@@ -698,9 +682,20 @@ export function McpServersPanel({ embedded = false, startAdding = false, onBusy,
             }}
             className={page ? "ui-button shrink-0 rounded-full px-4" : "inline-flex h-7 min-w-[64px] shrink-0 items-center justify-center gap-2 rounded-full bg-control/80 px-3 text-[13px] font-medium leading-5 text-ink hover:bg-raised-hover disabled:opacity-40"}>
             {pending && (mine || busy === "load") && !setupOpen ? <Loader2 size={14} className="animate-spin" /> : servers === null ? t("connectors.action.retry") : setupOpen ? t("mcp.auth.cancel") : page && savedKey ? t("githubMcp.changeKey") : t(connected ? "connectors.disconnect" : "connectors.action.connect")}
-          </button>}</ConnectorActions>
-      </div>
-      <McpAppDetails page={page} app={app} server={server} connected={connected} attention={Boolean(failed || savedKey)} pending={mine || servers === null}
+          </button>;
+    return <div data-app-tile={app.id} className={page ? "flex min-w-0 flex-col gap-5" : "flex min-w-0 flex-col rounded-xl px-2 py-2 transition-colors hover:bg-raised/40"}>
+      {!page && <div className="flex items-center gap-3">
+        {icon}
+        <div className="min-w-0 flex-1">
+          <div className="flex min-w-0 items-center gap-1.5">
+            <span className="truncate text-[14px] font-semibold leading-5 text-ink">{app.label}</span>
+            {connected && <Check size={13} strokeWidth={2.5} className="shrink-0 text-success" aria-label={t("apps.connected")} />}
+          </div>
+          <p className="truncate text-[13px] leading-[18px] text-ink-secondary" title={t(app.description)}>{t(app.description)}</p>
+        </div>
+        <ConnectorActions>{action}</ConnectorActions>
+      </div>}
+      <McpAppDetails page={page} icon={icon} action={action} refresh={load} app={app} server={server} connected={connected} attention={Boolean(failed || savedKey)} pending={mine || servers === null}
         label={t(servers === null ? "common.checking" : failed ? "desktopDetail.attention" : connected ? "apps.connected" : savedKey ? "githubMcp.saved" : "apps.detail.disconnected")}>
       {"key" in app && keySetupOpen && servers !== null && <form id={`hosted-key-${app.id}`} noValidate className="mt-2 flex flex-col items-start gap-2"
         onSubmit={(event) => { event.preventDefault(); connector.connect(() => void connectHosted(app), !!server); }}>
@@ -761,28 +756,30 @@ export function McpServersPanel({ embedded = false, startAdding = false, onBusy,
     const needsSignIn = isRemoteMcpListing(server) && server.auth === "needs-sign-in";
     const result = probe[server.name];
     const failure = result && !result.ok && !result.auth ? t("mcp.check.failed", { reason: failureReason(server, result) }) : null;
-    const status = needsSignIn ? t("mcp.auth.needsSignIn") : server.offFor?.length ? t("mcp.offFor", { bots: server.offFor.map(botName).join(", ") }) : isRemoteMcpListing(server) ? server.url : [server.command, ...server.args].join(" ");
+    const status = needsSignIn ? t("mcp.auth.needsSignIn") : server.offFor?.length ? t("mcp.offFor", { bots: server.offFor.map(botName).join(", ") }) : mcpEndpoint(server);
     if (hostedCards?.onOpenServer) return <AppCatalogRow key={server.name} id={server.name} name={server.name}
       icon={<div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-raised text-ink-secondary">{isRemoteMcpListing(server) ? <Globe size={19} /> : <ServerCog size={19} />}</div>}
       caption={t(isRemoteMcpListing(server) ? "hub.remote" : "hub.local")} externalState={mcpHealth(server)} connected={mcpHealth(server) === "connected"} onOpen={() => hostedCards.onOpenServer!(server)} data-mcp-tile="" />;
-    return <div key={server.name} data-app-tile={server.name} data-mcp-tile="" className={page ? "flex min-w-0 flex-col gap-5" : "flex min-w-0 flex-col rounded-xl px-2 py-2 transition-colors hover:bg-raised/40"}>
-      <div className={headerClass}>
-        <div className={page ? "flex size-14 shrink-0 items-center justify-center rounded-2xl bg-raised text-ink-secondary" : "flex size-10 shrink-0 items-center justify-center rounded-[8px] bg-raised text-ink-secondary"}>{isRemoteMcpListing(server) ? <Globe size={page ? 26 : 19} /> : <ServerCog size={page ? 26 : 19} />}</div>
-        <div className="min-w-0 flex-1">
-          <div className="flex min-w-0 items-center gap-1.5">
-            <span className={nameClass}>{server.name}</span>
-            {!page && mcpServerConnected(server) && <Check size={13} strokeWidth={2.5} className="shrink-0 text-success" aria-label={t("apps.connected")} />}
-          </div>
-          {!page && <p className={cn("truncate text-[13px] leading-[18px]", needsSignIn ? "text-warning" : "text-ink-secondary")} title={status}>{status}</p>}
-        </div>
-        {signingIn === server.name
+    const icon = <div className={page ? "flex size-14 shrink-0 items-center justify-center rounded-2xl bg-raised text-ink-secondary" : "flex size-10 shrink-0 items-center justify-center rounded-[8px] bg-raised text-ink-secondary"}>{isRemoteMcpListing(server) ? <Globe size={page ? 26 : 19} /> : <ServerCog size={page ? 26 : 19} />}</div>;
+    const action = signingIn === server.name
           ? <button type="button" data-app-action={page || undefined} onClick={() => signInAbort.current?.abort()} className="inline-flex h-7 shrink-0 items-center rounded-full bg-control/80 px-3 text-[13px] font-medium leading-5 text-ink">{t("mcp.auth.cancel")}</button>
           : <button type="button" data-app-action={page || undefined} disabled={needsSignIn && (busy !== null || signingIn !== null || Boolean(server.managedBy))} onClick={() => void (needsSignIn ? signIn(server) : manage())}
               className="inline-flex h-7 min-w-[64px] shrink-0 items-center justify-center rounded-full bg-control/80 px-3 text-[13px] font-medium leading-5 text-ink hover:bg-raised-hover disabled:opacity-40">
               {t(needsSignIn ? "mcp.auth.signIn" : "apps.mcp.manage")}
-            </button>}
-      </div>
-      <McpAppDetails page={page} server={server} connected={mcpServerConnected(server)} attention={Boolean(failure || needsSignIn || server.keyOff)} pending={signingIn === server.name}
+            </button>;
+    return <div key={server.name} data-app-tile={server.name} data-mcp-tile="" className={page ? "flex min-w-0 flex-col gap-5" : "flex min-w-0 flex-col rounded-xl px-2 py-2 transition-colors hover:bg-raised/40"}>
+      {!page && <div className="flex items-center gap-3">
+        {icon}
+        <div className="min-w-0 flex-1">
+          <div className="flex min-w-0 items-center gap-1.5">
+            <span className="truncate text-[14px] font-semibold leading-5 text-ink">{server.name}</span>
+            {mcpServerConnected(server) && <Check size={13} strokeWidth={2.5} className="shrink-0 text-success" aria-label={t("apps.connected")} />}
+          </div>
+          <p className={cn("truncate text-[13px] leading-[18px]", needsSignIn ? "text-warning" : "text-ink-secondary")} title={status}>{status}</p>
+        </div>
+        {action}
+      </div>}
+      <McpAppDetails page={page} icon={icon} action={action} refresh={load} server={server} connected={mcpServerConnected(server)} attention={Boolean(failure || needsSignIn || server.keyOff)} pending={signingIn === server.name}
         restriction={server.offFor?.length ? t("mcp.offFor", { bots: server.offFor.map(botName).join(", ") }) : undefined}
         label={t(needsSignIn ? "mcp.auth.needsSignIn" : failure || server.keyOff ? "desktopDetail.attention" : mcpServerConnected(server) ? "apps.connected" : "apps.detail.disconnected")}>
         {server.keyOff && <p className="text-[13px] text-warning">{t("mcp.keyOff")}</p>}
@@ -910,7 +907,7 @@ export function McpServersPanel({ embedded = false, startAdding = false, onBusy,
                       {server.bot && <div data-mcp-own-bot className="mt-1 text-[12px] text-ink-secondary">{t("mcp.ownBot", { bot: botName(server.bot) })}</div>}
                       {server.offFor?.length ? <div data-mcp-off-for className="mt-1 text-[12px] text-ink-secondary">{t("mcp.offFor", { bots: server.offFor.map(botName).join(", ") })}</div> : null}
                       {server.keyOff && <div data-mcp-key-off className="mt-1 text-[12px] text-warning">{t("mcp.keyOff")}</div>}
-                      <div className="mt-1 truncate font-mono text-[12px] text-ink-secondary">{isRemoteMcpListing(server) ? server.url : [server.command, ...server.args].join(" ")}</div>
+                      <div className="mt-1 truncate font-mono text-[12px] text-ink-secondary">{mcpEndpoint(server)}</div>
                       {isRemoteMcpListing(server)
                         ? server.headerKeys.length > 0 && <div className="mt-1 truncate text-[11px] text-ink-secondary">{t("mcp.headersSaved", { keys: server.headerKeys.join(", ") })}</div>
                         : server.envKeys.length > 0 && <div className="mt-1 truncate text-[11px] text-ink-secondary">{t("mcp.secretsSaved", { keys: server.envKeys.join(", ") })}</div>}

@@ -6,3 +6,5 @@ export declare function ownAddresses(interfaces?: ReturnType<typeof networkInter
 export declare function ownSubnets(interfaces?: ReturnType<typeof networkInterfaces>): BlockList;
 export declare function addressClass(raw: string, own?: BlockList): AddressClass;
 export declare function listed(list: BlockList, raw: string): boolean;
+export declare function isLoopback(raw: string): boolean;
+export declare function isTeredo(raw: string): boolean;

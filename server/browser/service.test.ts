@@ -293,6 +293,50 @@ describe("the bots' browser tools", () => {
   });
 });
 
+describe("automatic browser previews", () => {
+  it("does not guess a tab when Chrome loses its active page", async () => {
+    const { service, call, target } = setup();
+    await call("agent_browser_open", { url: "https://example.com/form" });
+    await call("agent_browser_tabs", { action: "new", url: "https://example.com/other" });
+    const profile = service.profile(target);
+    const { browser } = profile.run!;
+    await browser.closePage(browser.activePage!);
+    expect(browser.activePage).toBeNull();
+    expect(profile.active()).not.toBeNull();
+    await expect(service.previewFrame(target.session)).rejects.toThrow("no open page");
+  });
+
+  it("skips capture if a different tab comes forward while checking for secrets", async () => {
+    const { service, call, target, backend } = setup();
+    await call("agent_browser_open", { url: "https://example.com/form" });
+    const profile = service.profile(target);
+    const first = profile.active()!;
+    await call("agent_browser_tabs", { action: "new", url: "https://example.com/other" });
+    vi.spyOn(profile.active()!.page.secrets, "present").mockImplementationOnce(async () => {
+      await first.page.bringToFront();
+      return false;
+    });
+    await expect(service.previewFrame(target.session)).rejects.toThrow("page changed");
+    expect(backend.chrome.sent.some(({ method }) => method === "Page.captureScreenshot")).toBe(false);
+    await expect(service.previewFrame(target.session)).resolves.toMatchObject({ format: "jpeg" });
+  });
+
+  it("drops a capture when the same URL reloads before Chrome returns the image", async () => {
+    const { service, call, target, backend } = setup();
+    await call("agent_browser_open", { url: "https://example.com/form" });
+    const { page } = service.profile(target).active()!;
+    backend.chrome.delay = (method) => {
+      if (method === "Page.captureScreenshot") {
+        const frame = { id: page.targetId, url: page.url(), loaderId: "reloaded" };
+        backend.chrome.event("Page.frameNavigated", { frame }, page.session.id!);
+      }
+      return 0;
+    };
+    await expect(service.previewFrame(target.session)).rejects.toThrow("page changed");
+    expect(page.lifecycle.loaderId).toBe("reloaded");
+  });
+});
+
 describe("a person and the bot sharing one browser", () => {
   it("lets the bot only read the tab in front while a person holds the browser, and act again on release", async () => {
     const { service, call, target, backend } = setup();

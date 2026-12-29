@@ -3,7 +3,7 @@
     "manifest.json": {
       "id": "qoder-cn-desktop",
       "source": "public",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "minHost": "0.4.0",
       "api": 1,
       "platform": "win32-x64",
@@ -27,5 +27,5 @@
       ]
     }
   },
-  "changes": "改进桌面安装目录识别与会话进度展示。"
+  "changes": "兼容 Qoder CN 桌面会话列表中的新标题字段，保留原生改名校验。"
 }

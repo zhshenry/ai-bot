@@ -3,7 +3,7 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
-  chmodSync, copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync,
+  chmodSync, copyFileSync, cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync,
   readFileSync, readdirSync, readlinkSync, realpathSync, renameSync, rmSync,
   writeFileSync,
 } from "node:fs";
@@ -122,14 +122,19 @@ export async function releaseBytes(asset, cacheDirectory) {
       rmSync(cached, { force: true });
     }
   }
-  const response = await fetch(asset.url, { signal: AbortSignal.timeout(600_000), redirect: "follow" });
-  if (!response.ok) throw new Error(`Could not download ${asset.asset}: HTTP ${response.status}`);
   const parts = [];
   let size = 0;
-  for await (const part of response.body) {
-    size += part.length;
-    if (size > asset.bytes) throw new Error(`${asset.asset} exceeded its pinned size`);
-    parts.push(part);
+  try {
+    const response = await fetch(asset.url, { signal: AbortSignal.timeout(600_000), redirect: "follow" });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    for await (const part of response.body) {
+      size += part.length;
+      if (size > asset.bytes) throw new Error("exceeded its pinned size");
+      parts.push(part);
+    }
+  } catch (error) {
+    const reason = error.cause?.code || error.cause?.message || error.message;
+    throw new Error(`Could not download ${asset.asset} (${new URL(asset.url).host}): ${reason}`, { cause: error });
   }
   const bytes = Buffer.concat(parts);
   verifyAssetBytes(bytes, asset);
@@ -165,33 +170,37 @@ function extract(archive, directory) {
   if (result.error || result.status !== 0) throw new Error(`Browser archive extraction failed: ${result.error?.message ?? result.stderr ?? result.status}`);
 }
 
-export async function stageBrowserTarget(root, target, { cacheDirectory = process.env.AI_BOT_BROWSER_ARCHIVE_DIR ?? join(root, ".aibot-scratch/build/native", "browser-archives") } = {}) {
+function verified(directory, target) {
+  if (!existsSync(directory)) return false;
+  try { verifyBrowserBundle(directory, target); return true; }
+  catch (error) { console.warn(`Browser verification failed (${directory}): ${error.message}`); return false; }
+}
+
+export async function prepareDevBrowser(root) {
+  const target = "win32-x64";
+  const resources = join(root, ".aibot-scratch/build/native/dev-resources");
+  const directory = join(resources, "browser-engine");
+  if (!verified(directory, target)) await stageBrowserTarget(root, target, { devResources: resources });
+  return {
+    AI_BOT_RESOURCES_PATH: resources,
+    AI_BOT_BROWSER_MANIFEST_SHA256: sha256(readFileSync(join(directory, "manifest.json"))),
+  };
+}
+
+export async function stageBrowserTarget(root, target, { cacheDirectory = process.env.AI_BOT_BROWSER_ARCHIVE_DIR ?? join(root, ".aibot-scratch/build/native", "browser-archives"), devResources } = {}) {
   const spec = browserBundleSpec(target);
-  const parent = join(root, ".aibot-scratch/build/native", "browser");
+  const packaged = join(root, ".aibot-scratch/build/native", "browser", target);
+  const parent = devResources ?? join(root, ".aibot-scratch/build/native", "browser");
   mkdirSync(parent, { recursive: true });
   const scratch = mkdtempSync(join(parent, `.prepare-${target}-`));
   const stage = join(scratch, "bundle");
-  const destination = join(parent, target);
+  const destination = devResources ? join(parent, "browser-engine") : packaged;
   try {
-    const [engine, chrome] = await Promise.all([releaseBytes(spec.engine, cacheDirectory), releaseBytes(spec.chrome, cacheDirectory)]);
-    mkdirSync(join(stage, "chrome"), { recursive: true });
-    const paths = browserBundlePaths(stage, target);
-    writeFileSync(paths.engine, engine, { mode: 0o755 });
-    const archive = join(scratch, spec.chrome.asset);
-    writeFileSync(archive, chrome);
-    extract(archive, join(stage, "chrome"));
-    if (target === "win32-x64") {
-      const compiler = join(process.env.SystemRoot ?? "C:\\Windows", "Microsoft.NET", "Framework64", "v4.0.30319", "csc.exe");
-      execFileSync(compiler, ["/nologo", "/target:winexe", "/platform:x64", "/optimize+", `/out:${paths.launcher}`,
-        join(sourceRoot, "native", "browser-launcher", "Program.cs")], { stdio: "inherit", windowsHide: true });
+    if (devResources && verified(packaged, target)) {
+      cpSync(packaged, stage, { recursive: true });
+    } else {
+      await extractBrowser(stage, scratch, target, spec, cacheDirectory);
     }
-    if (process.platform !== "win32") {
-      chmodSync(paths.engine, 0o755);
-      chmodSync(paths.chrome, 0o755);
-    }
-    mkdirSync(paths.licenses);
-    for (const name of BROWSER_LICENSE_FILES) copyFileSync(join(sourceRoot, "third_party", "browser", name), join(paths.licenses, name));
-    writeFileSync(paths.manifest, `${JSON.stringify({ ...spec, files: bundleInventory(stage) }, null, 2)}\n`);
     verifyBrowserBundle(stage, target);
     // Keep the previous complete tree until the new one passes every check.
     const previous = join(scratch, "previous");
@@ -206,6 +215,28 @@ export async function stageBrowserTarget(root, target, { cacheDirectory = proces
   } finally {
     rmSync(scratch, { recursive: true, force: true });
   }
+}
+
+async function extractBrowser(stage, scratch, target, spec, cacheDirectory) {
+  const [engine, chrome] = await Promise.all([releaseBytes(spec.engine, cacheDirectory), releaseBytes(spec.chrome, cacheDirectory)]);
+  mkdirSync(join(stage, "chrome"), { recursive: true });
+  const paths = browserBundlePaths(stage, target);
+  writeFileSync(paths.engine, engine, { mode: 0o755 });
+  const archive = join(scratch, spec.chrome.asset);
+  writeFileSync(archive, chrome);
+  extract(archive, join(stage, "chrome"));
+  if (target === "win32-x64") {
+    const compiler = join(process.env.SystemRoot ?? "C:\\Windows", "Microsoft.NET", "Framework64", "v4.0.30319", "csc.exe");
+    execFileSync(compiler, ["/nologo", "/target:winexe", "/platform:x64", "/optimize+", `/out:${paths.launcher}`,
+      join(sourceRoot, "native", "browser-launcher", "Program.cs")], { stdio: "inherit", windowsHide: true });
+  }
+  if (process.platform !== "win32") {
+    chmodSync(paths.engine, 0o755);
+    chmodSync(paths.chrome, 0o755);
+  }
+  mkdirSync(paths.licenses);
+  for (const name of BROWSER_LICENSE_FILES) copyFileSync(join(sourceRoot, "third_party", "browser", name), join(paths.licenses, name));
+  writeFileSync(paths.manifest, `${JSON.stringify({ ...spec, files: bundleInventory(stage) }, null, 2)}\n`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

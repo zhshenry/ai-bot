@@ -33,7 +33,7 @@ const UPLOAD_MAX_FILES = 20;
 const PICKER_CLOSED = "The page's file picker is no longer open.";
 
 type Spec = Parameters<BrowserLive["open"]>[0]["spec"];
-type Failure = { status: number; error: string };
+type Failure = { status: number; error: string; errorKey?: string };
 
 export interface BrowserViewerRouteDeps {
   upgrades: Upgrades;
@@ -137,10 +137,16 @@ export function createBrowserViewerRoutes(deps: BrowserViewerRouteDeps): RouteHa
       ? await deps.personal?.(botId, threadId, view) : null;
     if (view !== null && !personal) return json(res, 409, { error: "临时 Chrome 连接已失效。" });
     const browser = personal ? { botId, ...personal } : await deps.browser(botId, audience);
-    if ("error" in browser) return json(res, browser.status, { error: browser.error });
+    if ("error" in browser && !browser.errorKey) return json(res, browser.status, { error: browser.error });
     // Discovery may have awaited while the portal closed this owner's streams: never open a late replacement on the earlier authorization.
     const failure = await deps.authorize(req, auth);
     if (failure) return json(res, failure.status, { error: failure.error });
+    if ("error" in browser) {
+      if (method !== "GET" || live?.[2] !== "live") return json(res, browser.status, { error: browser.error, errorKey: browser.errorKey });
+      res.writeHead(200, { "Content-Type": "text/event-stream" });
+      res.end(`event: error\ndata: ${JSON.stringify({ message: browser.error, errorKey: browser.errorKey, retryable: false })}\n\n`);
+      return;
+    }
     const owner = personal ? `${ownerOf(auth)}:${personal.session}` : ownerOf(auth);
     const person = deps.person(auth);
     const isCurrent = () => deps.audience(auth, threadId) === audience && (personal ? personal.current() : deps.current(browser.botId, browser.session, auth, audience));

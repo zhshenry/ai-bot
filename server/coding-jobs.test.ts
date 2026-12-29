@@ -2,6 +2,7 @@ import { expect, it, vi } from "vitest";
 import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { createCodingJobs } from "./coding-jobs.ts";
+import { codexEvidence, forgetCodexEvidence } from "./codex-capabilities.ts";
 import type { NativeCliApps } from "./native-cli-apps.ts";
 import type { SendTurnInput, SteerOutcome } from "./contracts.ts";
 
@@ -34,6 +35,51 @@ function setup(steer?: (text: string) => Promise<SteerOutcome>, projectPath = pr
   };
   return { command, jobs, manager, run, conversations, parent, deliver, finish, jobId };
 }
+
+it("reports an archived Codex background resume as unsent on the original receipt", async () => {
+  const onReceipt = vi.fn(), deliver = vi.fn();
+  const manager = createCodingJobs({
+    apps: { list: () => [], run: async (_app, _task, turn) => {
+      turn.onCodexDispatch?.("archived");
+      return { ok: false, text: "archived" };
+    } },
+    deliver, parent: () => ({ botId: "one", threadId: "caller", text: "" }),
+  });
+  try {
+    manager.forThread("one", "caller").start({ ...input, application: "codex-desktop", threadId: "old", onReceipt }, () => true);
+    await vi.waitFor(() => expect(deliver).toHaveBeenCalledOnce());
+    expect(onReceipt.mock.calls).toEqual([[{ status: "unsent", reason: "archived", sessionId: "old" }]]);
+  } finally { manager.dispose(); }
+});
+
+it("limits desktop task previews to the starting account, Bot and chat", () => {
+  const application = "codex-desktop";
+  const parent = { botId: "one", threadId: "caller", text: "" };
+  let account = "first", local = true, model = "original";
+  const current = () => codexEvidence(parent.botId, application, ["same-home", account], model);
+  const manager = createCodingJobs({
+    apps: { list: () => [], run: async () => ({ ok: true, text: "fixture" }), codexEvidence: current },
+    deliver: vi.fn(), parent: () => local ? parent : undefined,
+  });
+  try {
+    const jobs = manager.forThread("one", "caller");
+    expect(jobs.start({ ...input, application }, () => true).ok).toBe(true);
+    const { sourceKey, scope } = current();
+    expect(jobs.active([application], sourceKey)).toHaveLength(1);
+    expect(manager.forThread("two", "caller").active([application], sourceKey)).toEqual([]);
+    expect(manager.forThread("one", "other").active([application], sourceKey)).toEqual([]);
+    forgetCodexEvidence(parent.botId);
+    expect(current().scope).not.toBe(scope);
+    expect(jobs.active([application], current().sourceKey)).toHaveLength(1);
+    model = "another";
+    expect(jobs.active([application], current().sourceKey)).toHaveLength(1);
+    account = "second";
+    expect(jobs.active([application], current().sourceKey)).toEqual([]);
+    expect(jobs.active([application])).toHaveLength(1);
+    local = false;
+    expect(jobs.active([application], sourceKey)).toEqual([]);
+  } finally { manager.dispose(); forgetCodexEvidence(parent.botId); }
+});
 
 it("normalizes new projects before reserving, reporting and resuming one background slot", async () => {
   const f = setup(undefined, project + "/.");

@@ -6,7 +6,7 @@ import { afterAll, describe, expect, it, vi } from "vitest";
 import { removeTempDir } from "../../testing/cleanup.ts";
 import { CdpBrowser } from "../cdp/browser.ts";
 import { FakeChrome } from "../testing/fake-chrome.ts";
-import { calibrateIdentity, identityFile, loadOrCalibrateIdentity, openOwnPage, type CalibratedIdentity } from "./calibrate.ts";
+import { calibrateIdentity, identityFile, loadOrCalibrateIdentity, openLoopbackPage, openOwnPage, type CalibratedIdentity } from "./calibrate.ts";
 import { FIRST_START_MS } from "./launch.ts";
 
 const folders: string[] = [];
@@ -45,6 +45,23 @@ async function firstTab(chrome: FakeChrome) {
 describe("opening a page of our own", () => {
   const url = "http://127.0.0.1:9/";
   const navigations = (chrome: FakeChrome) => chrome.sent.filter((sent) => sent.method === "Page.navigate").length;
+
+  it("replaces a Chromium-blocked ephemeral port only once, and only for its own blank loopback server", async () => {
+    const blocked = "net::ERR_UNSAFE_PORT";
+    const chrome = new FakeChrome({ navigationErrors: [blocked] });
+    await openLoopbackPage(await firstTab(chrome), 5_000);
+    const urls = chrome.sent.filter(sent => sent.method === "Page.navigate").map(sent => String(sent.params.url));
+    expect(urls).toHaveLength(2);
+    expect(urls[0]).not.toEqual(urls[1]);
+    for (const address of urls) expect(address).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/$/);
+
+    const twice = new FakeChrome({ navigationErrors: [blocked, blocked] });
+    await expect(openLoopbackPage(await firstTab(twice), 5_000)).rejects.toThrow(/ERR_UNSAFE_PORT/);
+    expect(navigations(twice)).toBe(2);
+    const other = new FakeChrome({ navigationErrors: [blocked] });
+    await expect(openOwnPage(await firstTab(other), url, 5_000)).rejects.toThrow(/ERR_UNSAFE_PORT/);
+    expect(navigations(other)).toBe(1);
+  });
 
   it("opens it again when Chrome cancels the first navigation", async () => {
     const chrome = new FakeChrome({ navigationErrors: ["net::ERR_ABORTED"] });

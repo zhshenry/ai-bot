@@ -6,8 +6,9 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { InstanceConfigMap, SendTurnInput } from "./contracts.ts";
-import { codexConversation, codexNativeModels, readCodexConversations } from "./codex-conversations.ts";
+import { codexConversation, codexNativeModels, readCodexConversations, readCodexDesk } from "./codex-conversations.ts";
 import { CodexDriver } from "./drivers/codex.ts";
+import { switchConnector } from "./connector-packages/runtime.ts";
 import { createNativeCliApps } from "./native-cli-apps.ts";
 import { removeTempDir } from "./testing/cleanup.ts";
 
@@ -88,7 +89,7 @@ async function sharedFixture() {
   const socket = new WebSocketServer({ server: http });
   const peer = {
     home, account: data.account, thread: { ...data.threads[0], status: { type: "active" } }, drop: false, persist: true, methods: [] as string[],
-    loaded: ["alpha", "other"], live: new Map<string, any>(), repeatCursor: false,
+    loaded: ["alpha", "other"], live: new Map<string, any>(), repeatCursor: false, changeAccount: false,
     close() { for (const client of socket.clients) client.terminate(); socket.close(); http.close(); },
   };
   socket.on("connection", client => client.on("message", bytes => {
@@ -101,6 +102,7 @@ async function sharedFixture() {
       case "account/read": reply({ account: peer.account }); break;
       case "thread/turns/list": reply({ data: [{ id: "active-turn", status: "inProgress" }] }); break;
       case "thread/loaded/list": {
+        if (peer.changeAccount) peer.account = { type: "chatgpt", email: "changed@example.invalid" };
         const start = Number(params.cursor) || 0, end = start + (params.limit || 100);
         reply({ data: peer.loaded.slice(start, end), nextCursor: peer.repeatCursor ? "0" : end < peer.loaded.length ? String(end) : null });
         break;
@@ -121,6 +123,77 @@ async function sharedFixture() {
   }));
   return peer;
 }
+
+describe("Codex connection detail", () => {
+  it("keeps adapter previews out of live and bound titles, and rejects a mid-query account switch", async () => {
+    const peer = await sharedFixture();
+    try {
+      const data = state(), row = data.threads[0];
+      Object.assign(row, { name: null, preview: "private fallback" });
+      save(data);
+      peer.loaded = ["alpha"];
+      Object.assign(peer.thread, row, { status: { type: "active" } });
+      const adapter = readFileSync("connector-sources/apps/codex/connectors/desktop/adapter.js", "utf8").trim().replace(/^export default /, "");
+      switchConnector("codex-desktop", { instance: "fixture", config: { service: "codex-desktop", source: "desktop" }, tools: ["session"], adapter });
+      const live = () => readCodexDesk(cli, environment, "codex-desktop", { view: "live" }, signal());
+      const bound = (extra = {}) => readCodexDesk(cli, environment, "codex-desktop", { view: "bound", threadId: "alpha" }, signal(), { ...codexConversation(row), ...extra });
+      expect((await live()).threads[0].title).toBe("alpha");
+      expect((await bound()).threads[0].title).toBe("alpha");
+      await expect(bound({ parentThreadId: "beta" })).rejects.toThrow("Binding changed");
+      await expect(bound({ modelProvider: "changed" })).rejects.toThrow("Binding changed");
+      peer.changeAccount = true;
+      expect(await live()).toMatchObject({ threads: [], partial: true });
+    } finally { peer.close(); switchConnector("codex-desktop", undefined); }
+  });
+
+  it.each(["codex", "codex-desktop"])("reads one preview page of main %s sessions without fetching turns or filling gaps", async application => {
+    const row = state().threads[0];
+    save({ ...state(), threads: [
+      { ...row, name: null, preview: "private message" },
+      { ...row, id: "child", source: { subAgent: { threadSpawn: { parentThreadId: "alpha" } } } },
+      { ...row, id: "guard", source: { subagent: { other: "guardian" } } },
+      { ...row, id: "tmp", ephemeral: true }, { ...row, id: "dup", source: "subAgent" },
+      { ...row, id: "later" },
+    ] });
+    const first = await readCodexDesk(cli, environment, application, { view: "index" }, signal());
+    expect(first.threads.map(t => t.title)).toEqual(["alpha"]);
+    expect(first.nextCursor).toBe("5");
+    expect(JSON.stringify(first)).not.toContain("private");
+    expect(calls().filter(call => call.method.startsWith("thread/")).map(call => call.method)).toEqual(["thread/list"]);
+    const params = calls().find(call => call.method === "thread/list").params;
+    expect(params).toMatchObject({ limit: 5, useStateDbOnly: true, sortKey: "updated_at" });
+    expect(params.sourceKinds.some((kind: string) => kind.startsWith("sub"))).toBe(false);
+    expect((await readCodexDesk(cli, environment, application, { view: "index", cursor: "5" }, signal())).threads[0].id).toBe("later");
+    await readCodexDesk(cli, environment, application, { view: "native" }, signal());
+    expect(calls().filter(c => c.method === "thread/list").at(-1).params).not.toHaveProperty("useStateDbOnly");
+  });
+
+  it("verifies loaded mains beyond the hundredth ID, excluding child-only work without reading turns", async () => {
+    const peer = await sharedFixture();
+    try {
+      const data = state();
+      data.threads = Array.from({ length: 103 }, (_, i) => {
+        const id = "row-" + i;
+        const source = i < 100 ? { subagent: { thread_spawn: { parent_thread_id: "row-100" } } } : "vscode";
+        const row = { ...data.threads[0], id, source, path: join(scratch, id + ".jsonl") };
+        peer.live.set(id, { ...row, status: { type: "active", activeFlags: i === 101 ? ["waitingOnApproval"] : i === 102 ? ["waitingOnUserInput"] : [] } });
+        return row;
+      });
+      peer.loaded = [...peer.live.keys(), "row-100"];
+      save(data);
+      const live = await apps().codexDesk!("codex", { view: "live" }, parent, signal());
+      expect(live.threads.map(t => t.id).sort()).toEqual(["row-100", "row-101", "row-102"]);
+      expect(live.partial).toBe(true);
+      expect(peer.methods.filter(method => method === "thread/loaded/list")).toHaveLength(2);
+      expect(peer.methods).not.toContain("thread/turns/list");
+      expect(calls().some(c => c.params.includeTurns || c.method === "thread/list" || c.method === "thread/turns/list")).toBe(false);
+      peer.loaded = ["row-1"];
+      expect((await apps().codexDesk!("codex", { view: "live" }, parent, signal())).threads).toEqual([]);
+      peer.account = { type: "chatgpt", email: "different@example.invalid" };
+      expect(await apps().codexDesk!("codex", { view: "live" }, parent, signal())).toMatchObject({ threads: [], partial: true });
+    } finally { peer.close(); }
+  });
+});
 
 describe("Codex native conversation management", () => {
   const overview = () => readCodexConversations(cli, environment, {
@@ -605,6 +678,7 @@ describe("Codex native conversation management", () => {
 
   it.each([
     ["writerBusy", ["writerBusy"]],
+    ["archived", ["archived"]],
     ["dropAck", ["submitted"]],
     ["failTurn", ["submitted", "failed"]],
   ] as const)("reports the dispatch boundary for %s without replay", async (mode, expected) => {
@@ -616,7 +690,8 @@ describe("Codex native conversation management", () => {
     expect(result.ok).toBe(false);
     expect(stages).toEqual(expected);
     expect(calls().filter(c => c.method === "thread/resume")).toHaveLength(1);
-    expect(calls().filter(c => c.method === "turn/start")).toHaveLength(mode === "writerBusy" ? 0 : 1);
+    expect(calls().filter(c => c.method === "turn/start")).toHaveLength(mode === "writerBusy" || mode === "archived" ? 0 : 1);
+    expect(calls().some(c => c.method === "thread/unarchive")).toBe(false);
     expect(calls().some(c => c.method === "thread/start")).toBe(false);
   });
 

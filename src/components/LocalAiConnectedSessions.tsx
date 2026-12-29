@@ -12,6 +12,7 @@ import { Select } from "./Select";
 type Sessions = {
   profile?: { legacy: boolean; token: string };
   unavailable?: boolean;
+  nextCursor?: string | null;
   threads: LocalAiNativeSession[];
   selectedBotId: string;
   bots: (LocalAiAuthorizedBot & { canBind: boolean })[];
@@ -28,7 +29,7 @@ export function LocalAiConnectedSessions({ appName, sources, onContinue }: {
   const [choice, setChoice] = useState("");
   const application = (sources.find(source => source.id === choice) ?? sources[0])?.id;
   if (!application) return null;
-  return <AppDetailSection kind="sessions">
+  return <AppDetailSection kind="sessions" page={sources.length > 1}>
     {sources.length > 1 && <Select popup="menu" value={application} aria-label={t("nativeCli.source")}
       onChange={event => setChoice(event.currentTarget.value)}>
       {sources.map(source => <option key={source.id} value={source.id}>{source.name}</option>)}
@@ -41,18 +42,23 @@ function SourceSessions({ application, appName, onContinue }: {
   application: string; appName: string; onContinue(botId: string): void;
 }) {
   const [data, setData] = useState<Sessions>();
+  const [pages, setPages] = useState<string[]>([]);
   const [switching, setSwitching] = useState(false);
   const [notice, setNotice] = useState<"loadError" | "actionError" | "focused" | "stopRequested" | "compacted" | "compactSkipped" | "compactStarted">();
   const selection = useRef<string | undefined>(undefined);
   const [loading, setLoading] = useState(true);
   const current = useRef<AbortController | null>(null);
+  const list = useRef<HTMLDivElement>(null);
   async function request(botId = selection.current, operation?: { action: Action; threadId: string; title?: string; stopToken?: string }
-    | { action: "profile"; legacy: boolean; token: string }) {
+    | { action: "profile"; legacy: boolean; token: string }, cursors: string[] = []) {
     if (current.current) return;
     const controller = new AbortController();
     const options = { signal: controller.signal, timeoutMs: 35_000 };
     current.current = controller;
     selection.current = botId;
+    if (list.current?.contains(document.activeElement)) {
+      list.current.closest<HTMLElement>("[data-local-session-dialog]")?.focus({ preventScroll: true });
+    }
     setLoading(true);
     setNotice(undefined);
     try {
@@ -70,13 +76,17 @@ function SourceSessions({ application, appName, onContinue }: {
         }
       }
       const query = new URLSearchParams({ application });
+      if (application !== "codex" && application !== "codex-desktop") query.set("view", "page");
       if (botId) query.set("botId", botId);
+      const cursor = cursors.at(-1);
+      if (cursor) query.set("cursor", cursor);
       const updated = await api<Sessions>(endpoint + "?" + query, options);
       if (controller.signal.aborted) return;
       if ((botId && updated.selectedBotId !== botId) || !updated.bots?.some(bot => bot.id === updated.selectedBotId) || !Array.isArray(updated.threads)) {
         throw new Error("Missing authorized Bot");
       }
       selection.current = updated.selectedBotId;
+      setPages(cursors);
       setData({ ...updated, threads: updated.threads.map(thread => ({ ...thread, canStop: !!thread.canStop && !!thread.stopToken })) });
     } catch {
       if (!controller.signal.aborted) {
@@ -91,8 +101,9 @@ function SourceSessions({ application, appName, onContinue }: {
     }
   }
   useEffect(() => {
-    void request();
-    return () => { current.current?.abort(); current.current = null; };
+    let cancelled = false;
+    queueMicrotask(() => { if (!cancelled) void request(); });
+    return () => { cancelled = true; current.current?.abort(); current.current = null; };
   }, [application]);
   const run = (action: Action, session: LocalAiNativeSession, title?: string, botId = data?.selectedBotId) =>
     request(botId, { action, threadId: session.id, title });
@@ -109,6 +120,7 @@ function SourceSessions({ application, appName, onContinue }: {
       if (session.boundBotId && session.boundBotId === data?.selectedBotId) onContinue(session.boundBotId);
     },
   };
+  const next = data?.nextCursor && !pages.includes(data.nextCursor) ? data.nextCursor : undefined;
   const switchLabel = t(data?.profile?.legacy ? "localAi.sessions.currentProfile" : "localAi.sessions.previousProfile");
   return <>
     {notice && <p role={data ? "status" : "alert"} className="text-[13px]">
@@ -131,8 +143,17 @@ function SourceSessions({ application, appName, onContinue }: {
             if (data.profile) void request(data.selectedBotId, { action: "profile", legacy: !data.profile.legacy, token: data.profile.token });
           }} />
       </div>}
-      {data.unavailable ? <p role="status">{t("localAi.sessions.loadError")}</p> : <div inert={loading} aria-busy={loading}>
-        <LocalAiSessionsDesk key={data.selectedBotId} appName={appName} sessions={data.threads}
+      {data.unavailable ? <p role="status">{t("localAi.sessions.loadError")}
+        <button type="button" disabled={loading} className="ms-2 text-accent-text" onClick={() => void request()}>{t("connectors.action.retry")}</button>
+      </p> : <div ref={list} inert={loading} aria-busy={loading}>
+        {(next || pages.length > 0) && <div className="mb-2 flex flex-wrap items-center gap-2">
+          <span className="me-auto text-xs text-ink-secondary">{t("connectionDetail.loadedHint")}</span>
+          <button className="ui-button ui-button-xs" type="button" data-session-page="previous" disabled={loading || !pages.length}
+            onClick={() => void request(data.selectedBotId, undefined, pages.slice(0, -1))}>{t("intelligentUi.previous")}</button>
+          <button className="ui-button ui-button-xs" type="button" data-session-page="next" disabled={loading || !next}
+            onClick={() => next && void request(data.selectedBotId, undefined, [...pages, next])}>{t("intelligentUi.next")}</button>
+        </div>}
+        <LocalAiSessionsDesk key={JSON.stringify([data.selectedBotId, pages.length])} appName={appName} sessions={data.threads}
           capabilities={data.capabilities} bots={data.bots.filter(bot => bot.canBind)} loading={loading} actions={actions} />
       </div>}
     </>}

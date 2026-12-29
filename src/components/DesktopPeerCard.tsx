@@ -13,6 +13,7 @@ import type { WorkBuddyStatus } from "../../shared/workbuddy";
 import type { ReportDesktopActivity } from "@/lib/local-ai-apps";
 import { openExternalLink } from "@/lib/app-links";
 import { useConnectorPackage } from "./ConnectorPackage";
+import { LocalConnectionDetail, LocalLayout } from "./LocalConnectionDetail";
 import { ProductSources } from "./ProductSources";
 
 export function DesktopPeerCard({ id, icon, onOpen, cliConnected, onConnection, onActivity, refreshKey = 0, primary = false }: {
@@ -22,6 +23,7 @@ export function DesktopPeerCard({ id, icon, onOpen, cliConnected, onConnection, 
   const [status, setStatus] = useState<DesktopPeerStatus | null>(null);
   const connector = useConnectorPackage();
   const multi = !!useContext(ProductSources);
+  const view = useContext(LocalLayout);
   const [busy, setBusy] = useState(false), [failed, setFailed] = useState(false);
   const report = useRef(onConnection); report.current = onConnection;
   const active = useRef<AbortController | null>(null), connecting = useRef<string | undefined>(undefined), pending = useRef(false), generation = useRef(0);
@@ -143,6 +145,17 @@ export function DesktopPeerCard({ id, icon, onOpen, cliConnected, onConnection, 
         else if (disconnectTarget === "checkin") void changeSignin(true);
         else void change({ forceDisconnect: true });
       }} />}
+  </>;
+  if (view) return <>
+    <LocalConnectionDetail view={view} icon={icon} connected={peerConnected} attention={failed || problem} partial={!officeAce && peerPartial}
+      pending={busy} actionLabel={actionLabel} actionDisabled={actionDisabled} runAction={runAction}
+      sessions={{ connected: desktop, attention: !!status?.problem }}
+      tasks={{ connected: desktop, attention: failed || !!status?.problem,
+        label: status?.onDemand && !status.connected && !problem && !failed ? t("desktopDetail.authorized") : undefined,
+        description: t(officeAce ? "officeAce.sessions" : "desktopPeer.sessions") }}
+      checkin={officeAce ? undefined : { connected: !!signin?.connected, attention: !!signin?.problem }}
+      tips={<AppDetailSection kind="tips"><ConnectionTips items={desktopPeerTips(id)} /></AppDetailSection>}>{block}</LocalConnectionDetail>
+    {dialogs}
   </>;
   if (multi) return <>{block}{dialogs}</>;
   return <div data-app-tile={id} className="flex min-w-0 flex-col gap-5">

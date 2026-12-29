@@ -14,7 +14,8 @@ import { BOTS_SECTION_ID, PINNED_SECTION_ID, orderedSidebarSections, partitionSi
 import { loadSectionOrder, loadSimpleSectionOrder } from "@/lib/sidebar-preferences";
 import { useShowThreads } from "@/lib/thread-preferences";
 import { cn } from "@/lib/cn";
-import type { SearchHit } from "@/lib/search-hit";
+import { type SearchHit, visibleSearchHits } from "@/lib/search-hit";
+import { showToolCallsEnabled } from "@/lib/feature-flags";
 import { landOnSearchHit } from "@/lib/focus-message";
 import { imeComposing } from "@/lib/send-key";
 
@@ -34,6 +35,7 @@ export function openCommandPalette() {
 export const CommandPalette = memo(function CommandPalette({ onOpenChange }: { onOpenChange?: (open: boolean) => void }) {
   const store = useStoreRef(), dispatch = store.dispatch, allBots = useBotsApartFromTurns(), groups = useGroupsApartFromTurns();
   const sections = useStoreSelector((state) => state.sections);
+  const showTools = useStoreSelector(state => showToolCallsEnabled(state.config));
   const viewerEmail = useViewerEmail();
   useActiveLocale();
   const showThreads = useShowThreads();
@@ -109,7 +111,7 @@ export const CommandPalette = memo(function CommandPalette({ onOpenChange }: { o
     })),
   ];
   const rooms = activeFilter === "all" || activeFilter === "room" ? rankByName(groups, q) : [];
-  const hits = searchMessages ? messageHits ?? [] : [];
+  const hits = searchMessages ? visibleSearchHits(messageHits ?? [], showTools) : [];
   const entries: PaletteEntry[] = [
     ...directories.flatMap((section) => section.bots.map((bot): PaletteEntry => ({ kind: "bot", bot }))),
     ...rooms.map((group): PaletteEntry => ({ kind: "room", group })),

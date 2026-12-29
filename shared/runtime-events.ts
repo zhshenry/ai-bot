@@ -15,6 +15,11 @@ export interface ModelVariantOption {
   label: string;
 }
 
+export interface ReplyRoleField {
+  /** Intermediate updates stay readable but never stand in for a delivered result. */
+  replyRole?: "progress" | "answer";
+}
+
 export interface ModelVariantState {
   options: ModelVariantOption[];
   currentValue?: string;
@@ -120,13 +125,13 @@ export type RuntimeEvent = RuntimeEventBase &
     /** What the engine is doing right now (a tool call being written or run), for the chat's status line. Live only:
      * the bus coalesces it and never writes it to the event log; nothing stores it. */
     | Omit<TurnProgressFields, "itemId">
-    | { type: "item.completed"; itemType: "tool"; ok: boolean; output?: string; applicationReceipt?: import("./application-task.ts").ApplicationReceipt }
-    | { type: "item.completed"; itemType: "assistant_text"; text: string; uiSnapshot?: import("./intelligent-ui.ts").UiAnswer }
+    | { type: "item.completed"; itemType: "tool"; ok: boolean; output?: string; applicationReceipt?: import("./application-task.ts").ApplicationReceipt; browserReading?: import("./browser-source.ts").BrowserReadingResult; browserDispatch?: import("./browser-source.ts").BrowserDispatch; browserEmpty?: true; browserScreenshotRequested?: true | "verified"; browserTabAction?: "list" | "new" | "switch" | "close" }
+    | ReplyRoleField & { type: "item.completed"; itemType: "assistant_text"; text: string; uiSnapshot?: import("./intelligent-ui.ts").UiAnswer }
     /** Provider-generated raster bytes, folded into the private attachment
      * store and never forwarded to renderer SSE. `fromTool`: a tool's result
      * returned the image to the engine; the bot did not make or send it. */
-    | { type: "item.completed"; itemType: "assistant_image"; data: string; alt?: string; fromTool?: true }
-    | { type: "content.delta"; streamKind: "assistant_text" | "reasoning_text"; delta: string; /** A room reply as it goes out: the member speaking. */ botId?: string;
+    | { type: "item.completed"; itemType: "assistant_image"; data: string; alt?: string; fromTool?: true; browserScreenshot?: true; browserScreenshotRequested?: true | "verified"; browserEmpty?: true }
+    | ReplyRoleField & { type: "content.delta"; streamKind: "assistant_text" | "reasoning_text"; delta: string; /** A room reply as it goes out: the member speaking. */ botId?: string;
         /** When present, replaces the entire item, including any earlier preview. */
         uiSnapshot?: import("./intelligent-ui.ts").UiAnswer }
     | {
@@ -156,12 +161,15 @@ export type RuntimeEvent = RuntimeEventBase &
          * from model-authored final output. Untrusted-input rules apply either
          * way. */
         origin?: "tool" | "output";
+        /** Local actions never share remembered grants with cloud/tool approvals. */
         approvalScope?: "local-computer";
         /** Refuses remembered grants. Full may answer provider sandbox widening;
          * per-transaction confirmation still applies. */
         requiresExplicitApproval?: boolean;
         /** Redacted Auto review rationale for a one-time human decision. */
         reviewReason?: string;
+        /** Project resolved from a bound conversation, separate from submitted tool arguments. */
+        boundProject?: string;
         /** Whether the provider's own automatic reviewer was running when it
          * raised this request. Claude reports its effective permission mode in
          * its init frame and silently starts in Manual when Auto is unavailable

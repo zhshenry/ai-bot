@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, rmSync, unlinkSync } from "node:fs";
 import { join } from "node:path"; import { isDeepStrictEqual } from "node:util";
-
+import { forgetCodexEvidence } from "./codex-capabilities.ts";
 import { writeFileAtomic } from "./atomic.ts"; import { BOTS_FILE, JsonRegistry, persistedPin, type RegistryDurability, type RegistryStore } from "./registry-store.ts"; import { discardNativeLog } from "./drivers/native.ts";
 import { commitRegistryChange, deferrablePatch, keptRevocation, saveRegistryFor, touchesPermissions } from "./registry-save.ts";
 import { parseToolScope, toolScopeWidens } from "../shared/tool-scope.ts"; import { grantScopedApps } from "../shared/connector-scopes.ts"; import { dropRetiredApps } from "./retired-apps.ts";
@@ -1069,7 +1069,7 @@ export class Store {
     const path = this.activePath(threadId);
     for (let i = path.length - 1; i >= 0; i -= 1) {
       const message = path[i];
-      if (message.role === "bot" && message.kind === "text" && message.turnId === turnId) {
+      if (message.role === "bot" && message.kind === "text" && message.turnId === turnId && message.replyRole !== "progress") {
         if (message.turnTerminal) return message;
         return this.patchMessage(threadId, message.id, { turnTerminal: true, turnCompletedAt: Date.now() });
       }
@@ -1380,6 +1380,7 @@ export class Store {
     }
     // Persist removal before deleting data: a failed save must leave the bot recoverable.
     this.registry.deleteOwner({ kind: "bot", id }, () => this.saveBots(nextBots));
+    forgetCodexEvidence(id);
     this.bots = nextBots;
     this.legacyActivities.delete(id);
     const rooms = this.groups.filter((g) => !g.dm && g.memberIds.includes(id));
@@ -1424,12 +1425,10 @@ export class Store {
       if (!parsed.ok) throw new Error(parsed.error);
       patch = { ...patch, toolScope: parsed.scope };
     }
+    if ((["toolScope", "toolsOff", "hidden", "approvalMode", "connectorScopes", "connectorTools"] as const).some(key => Object.hasOwn(patch, key) && !isDeepStrictEqual(bot[key], patch[key]))) forgetCodexEvidence(id);
     const wideningToolScope = Object.hasOwn(patch, "toolScope") && toolScopeWidens(bot.toolScope, patch.toolScope);
     const nextToolScope = patch.toolScope;
-    if (wideningToolScope) {
-      patch = { ...patch };
-      delete patch.toolScope;
-    }
+    if (wideningToolScope) { patch = { ...patch }; delete patch.toolScope; }
     const toAsk = patch.modelSelection ? (bot.tasks ?? []).filter((task) => task.modelSelection === undefined &&
       this.switchNeedsAsk(id, task.threadId, bot.modelSelection, patch.modelSelection!)) : [];
     // Revocations take effect in memory even when the disk write fails.
@@ -2075,6 +2074,7 @@ export class Store {
     const next = { ...bot, ...patch, approvalGrant: undefined, tasks };
     this.saveBots(this.bots.map(candidate => candidate === bot ? next : candidate));
     bot.tasks?.forEach((task, index) => Object.assign(task, tasks[index]));
+    if (bot.approvalMode !== mode) forgetCodexEvidence(botId);
     Object.assign(bot, patch, { approvalGrant: undefined });
     this.emit({ type: "bot", botId });
     return bot;

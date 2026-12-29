@@ -1,11 +1,11 @@
 import type { Message } from "@/state/store";
 import { isToolStep } from "./activity-runs";
 import { communicationDraft } from "./communication-card-data";
-import { isToolApproval, toolApprovalState } from "./tool-approvals";
+import { isToolApproval } from "./tool-approvals";
 import { localDay } from "./transcript-derivations";
 
 export type ApprovalReview = {
-  id: string; reason: string; tool?: string; approval?: Message;
+  id: string; reason: string; tool?: string;
   service?: "github" | "browser"; reused?: boolean; failed?: boolean;
 };
 
@@ -15,7 +15,7 @@ function direct(message: Message) {
 }
 
 function reviewNotice(message: Message) {
-  const activity = message.kind === "activity" && direct(message) ? message.tool : undefined;
+  const activity = message.kind === "activity" && message.role === "bot" ? message.tool : undefined;
   if (!activity?.name.startsWith("notice: ") || activity.ok === false || activity.gitReceipt || message.dataResult) return;
   const { nameCode, nameParams } = activity;
   if (nameCode) {
@@ -25,6 +25,10 @@ function reviewNotice(message: Message) {
   }
   const legacy = /^notice: (Automatic review: (?:allow|ask|deny)\. |自动审核已通过。|自动审核需要你确认。|自动审核未通过，请你决定。)(.+)$/su.exec(activity.name);
   if (legacy) return { automatic: legacy[1] === "Automatic review: allow. " || legacy[1] === "自动审核已通过。", reason: legacy[2]!, tool: undefined };
+}
+
+export function automaticReview(message: Message) {
+  return reviewNotice(message)?.automatic === true;
 }
 
 function source(message: Message) {
@@ -45,36 +49,32 @@ export function groupApprovalReviews(messages: readonly Message[], showTools: bo
     const message = messages[i]!;
     if (boundaries.includes(message.id)) previous = undefined;
     const review = reviewNotice(message);
-    if (!review) {
+    if (review?.automatic && !showTools) {
+      groups.set(message.id, null);
+      continue;
+    }
+    if (!review || !direct(message)) {
       if (showTools || !isToolStep(message)) previous = undefined;
       continue;
     }
     const key = source(message);
+    if (!review.automatic) {
+      previous = undefined;
+      const next = messages[i + 1], card = next?.card;
+      if (next && card && key && source(next) === key && !boundaries.includes(next.id) && direct(next) &&
+        isToolApproval(next) && !card.yourComputer && !card.approvalScope && !communicationDraft(next) &&
+        card.held && card.held === review.reason && (review.tool === undefined || card.tool === review.tool) &&
+        card.answeredBy?.kind !== "worker" && card.answeredBy?.kind !== "bot") {
+        groups.set(message.id, null);
+      }
+      continue;
+    }
     const record: ApprovalReview = { id: message.id, reason: review.reason, tool: review.tool };
     const params = message.tool?.nameParams;
     if (key && typeof params?.callId === "string" && failures.has(execution(message, params.callId))) record.failed = true;
-    if (review.automatic && review.tool) {
+    if (review.tool) {
       if (params?.service === "github" || params?.service === "browser") record.service = params.service;
       if (record.service === "github" && params?.reused === 1) record.reused = true;
-    }
-    if (!review.automatic) {
-      const next = messages[i + 1], card = next?.card;
-      if (!next || !card || !key || source(next) !== key || boundaries.includes(next.id) || !direct(next) ||
-        !isToolApproval(next) || card.yourComputer || card.approvalScope || communicationDraft(next) ||
-        !card.held || card.held !== review.reason || (review.tool && card.tool !== review.tool)) {
-        previous = undefined;
-        continue;
-      }
-      const state = toolApprovalState(card);
-      if (state !== "allowed" || card.answeredBy?.via || card.answeredBy?.kind === "worker" || card.answeredBy?.kind === "bot") {
-        if (state === "pending") groups.set(message.id, null);
-        previous = undefined;
-        continue;
-      }
-      record.approval = next;
-      record.tool = card.tool;
-      groups.set(next.id, null);
-      i++;
     }
     if (key && previous?.key === key) {
       previous.records.push(record);

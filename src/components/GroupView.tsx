@@ -16,7 +16,8 @@ import { WeLinkReceivedCards } from "./WeLinkCommunication";
 import { TurnPresence } from "./TurnPresence";
 import { showToolCallsEnabled } from "@/lib/feature-flags";
 import { CompactionChip, DigestChip } from "./DigestChip";
-import { roomActivityVisible } from "@/lib/room-activity";
+import { roomActivityVisible, roomBrowserWarning } from "@/lib/room-activity";
+import { quietNowPhrases } from "@/lib/friendly-activity";
 import { StatusActivityRow } from "@/components/StatusActivityRow";
 import { normalizeState } from "@/lib/mascot";
 import { botTextShowsSpeaker, laterTextOwns, runShowsSpeaker } from "@/lib/room-speaker"; import { roomAddressees } from "@/lib/room-addressees";
@@ -144,9 +145,16 @@ export const Transcript = memo(function Transcript({
   const memberOf = (id?: string) => members.find((b) => b.id === id), speakingNow = roomThreadSpeakerId(group, group.threadId);
   const messages = useLiveTranscriptLayout(group.threadId, saved, transcript, useMemo(() => roomLiveSpeaker(members, speakingNow), [members, speakingNow]));
   const folds = useMemo(() => roomTurnFolds(messages), [messages, locale]);
-  const items = useMemo(() => groupActivityRuns(messages.filter(message =>
-    !folds.hiddenIds.has(message.id) &&
-    (message.kind !== "activity" || roomActivityVisible(message, showToolCalls)))), [messages, showToolCalls, folds]);
+  const items = useMemo(() => {
+    const visible = messages.filter(message => !folds.hiddenIds.has(message.id) &&
+      (message.kind !== "activity" || roomActivityVisible(message, showToolCalls)) &&
+      (showToolCalls || message.kind !== "digest"));
+    return groupActivityRuns(showToolCalls ? visible : visible.filter((message, index) => {
+      const previous = visible[index - 1];
+      return !message.turnId || message.turnId !== previous?.turnId || message.from?.botId !== previous.from?.botId ||
+        message.requestMessageId !== previous.requestMessageId || roomBrowserWarning(message) !== "unknown" || roomBrowserWarning(previous) !== "unknown";
+    }));
+  }, [messages, showToolCalls, folds]);
   const newestMessageId = messages.at(-1)?.id;
   const newestUserMessageId = [...messages].reverse().find((message) => message.role === "user")?.id;
   const roomBusy = roomThreadWorking(group, group.threadId);
@@ -223,6 +231,7 @@ export const Transcript = memo(function Transcript({
           );
         }
         const m = item.message;
+        const warning = !showToolCalls && roomBrowserWarning(m);
         const user = m.role === "user";
         const newCluster = !prev || prev.role !== m.role || prev.from?.botId !== m.from?.botId || Boolean(prev.comm) || newDay;
         const routineOwner = m.kind === "routine.run" ? memberOf(m.from?.botId) : undefined;
@@ -272,7 +281,9 @@ export const Transcript = memo(function Transcript({
               />
             </div>
           ) : m.kind === "activity" && m.tool ? (
-            roomActivityVisible(m, showToolCalls) ? (
+            warning ? <div role="status" className="text-[13px] text-warning">
+              {warning === "unknown" ? t("browserActivity.unknown") : t("browserActivity.blocked")}
+            </div> : roomActivityVisible(m, showToolCalls) ? (
               m.dataResult ? <DataResultChip message={m} /> : isStatusActivity(m) ? <StatusActivityRow message={m} /> : isCommunicationActivity(m) ? <WeLinkReceivedCards message={m} queries={item.queries} threadId={group.threadId} /> : <RoomToolChip message={m} roomId={group.id} threadId={group.threadId} live={liveTools.has(m.id)} locale={locale} />
             ) : null
           ) : m.kind === "screen" ? (
@@ -287,7 +298,7 @@ export const Transcript = memo(function Transcript({
             )
           ) : null;
         if (!row) return divider && <div key={m.id} className="contents">{divider}</div>;
-        const fold = folds.byTerminalId.get(m.id);
+        const fold = showToolCalls && folds.byTerminalId.get(m.id);
         return (
           <div key={m.id} className="contents" data-mid={m.id}>
             {newDay && (
@@ -706,7 +717,8 @@ export function GroupView({ group, inForkPanel = false }: { group: Group; inFork
 
   const lastGroupMessage = group.messages.at(-1);
   const toolInFlight = lastGroupMessage?.kind === "activity" && lastGroupMessage.tool?.ok === undefined;
-  const live = useTurnLive(group.threadId), activity = turnNowPhrases(live.status, lastGroupMessage);
+  const showTools = useStoreSelector(s => showToolCallsEnabled(s.config));
+  const live = useTurnLive(group.threadId), activity = showTools ? turnNowPhrases(live.status, lastGroupMessage) : quietNowPhrases(live.status);
   const awaited = members.find(
     (b) => b.id === awaitedMemberId(threadWorking, group.busyBotId, lastGroupMessage),
   );
@@ -926,9 +938,9 @@ export function GroupView({ group, inForkPanel = false }: { group: Group; inFork
                 />
               }
               visible={presenceVisible} threadId={group.threadId}
-              phrases={activity?.phrases}
+              phrases={activity?.phase === "friendly:working" ? undefined : activity?.phrases}
               phase={activity?.phase}
-              size={activity?.size} hover={activity?.hover} quiet={live.status && "quiet" in live.status ? live.status.quiet : undefined}
+              size={activity?.size} hover={activity?.hover} quiet={showTools && live.status && "quiet" in live.status ? live.status.quiet : undefined}
               seed={`${group.id}:${group.turnStartedAt ?? ""}:${speaker?.id ?? ""}`}
               answering={popping !== null}
               since={speaker ? group.turnStartedAt ?? null : null}

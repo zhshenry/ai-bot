@@ -30,7 +30,7 @@ test.each(["zh", "en"] as const)("CodeHub shows connection and explicit model gr
     expect(call).toHaveBeenCalledTimes(1);
     expect(host.textContent).toContain(t("codehub.login"));
     const click = (selector: string) => act(async () => { host.querySelector<HTMLButtonElement>(selector)!.click(); });
-    const press = (label: string) => act(async () => { [...host.querySelectorAll("button")].find(b => b.textContent?.includes(label))!.click(); });
+    const press = (label: string) => act(async () => { [...host.querySelectorAll("button")].find(b => b.textContent?.trim() === label)!.click(); });
     const header = host.querySelector("[data-app-action]"), notice = host.querySelector('[data-app-detail-section="status"] > div > [role="status"]');
     await click("[data-app-action]");
     expect(host.querySelector(`select[aria-label="${t("codehub.site")}"]`)?.parentElement?.hasAttribute("data-select-menu")).toBe(true);

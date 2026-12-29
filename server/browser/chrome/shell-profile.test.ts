@@ -44,6 +44,24 @@ function backend() {
 }
 
 describe("bundled Shell profile preflight", () => {
+  it("full Windows Chrome checks the shared agent-browser profile before creating its own", async () => {
+    const session = engine.browserSessionId("safety", "");
+    const dir = engine.browserProfileDirectory(session, dataDir);
+    reserveShellProfile(dir, session, newer, true);
+    const before = snapshot(dir);
+    const launch = vi.fn(async () => { throw new Error("unexpected launch"); });
+    const local = new LocalBackend({
+      dataDir, host: "desktop", platform: "win32", launch,
+      binary: async () => ({ path: "/fake/chrome", identity: FAKE_IDENTITY }),
+      screen: async () => ({ width: 1280, height: 800, deviceScaleFactor: 1 }),
+      egressPort: async () => null,
+    });
+    await expect(local.open({ key, session, mode: "headless", fresh: true, viewport: { width: 1280, height: 800 }, downloadDir: join(dataDir, "downloads") }))
+      .rejects.toThrow(/999\.0\.0\.1/);
+    expect(launch).not.toHaveBeenCalled();
+    expect(snapshot(dir)).toEqual(before);
+  });
+
   it("does not initialize or upgrade a target during a switch check", () => {
     const dir = join(dataDir, "profile");
     checkShellProfile(dir, key, CHROME_VERSION);

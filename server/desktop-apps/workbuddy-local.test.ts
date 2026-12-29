@@ -3,12 +3,14 @@ import { mkdtempSync, readFileSync, writeFileSync, appendFileSync } from "node:f
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
+import { DatabaseSync } from "node:sqlite";
 import { createWorkBuddyHistoryFixture } from "../testing/fake-workbuddy-history.ts";
 import { removeTempDir } from "../testing/cleanup.ts";
 import { createWorkBuddyLocal } from "./workbuddy-local.ts";
 import { switchConnector } from "../connector-packages/runtime.ts";
 import type { StoredMcpServer } from "../mcp-registry.ts";
 import { workBuddyProjectKey } from "./workbuddy-history.ts";
+import { enableDesktopTitles } from "./session-mapping.fixture.ts";
 
 const cleanup: Array<() => unknown> = [];
 afterEach(async () => { for (const close of cleanup.splice(0).reverse()) await close(); });
@@ -31,6 +33,24 @@ test("an explicit local history connection uses only the Desktop account identif
   await f.value("DESKTOP_SESSION_READ", { sessionId: "native-chat" });
   expect(hash()).toEqual(before); const saved = readFileSync(join(f.dir, "aibot", "workbuddy-desktop.json"), "utf8");
   expect(JSON.stringify([saved, listed, f.servers])).not.toMatch(/PRIVATE_VENDOR_TOKEN|PRIVATE_NICKNAME|accessToken/);
+});
+test("WorkBuddy maps optional title columns only for authorized lists", async () => {
+  const f = fixture();
+  const db = new DatabaseSync(join(f.native.source.profile, "workbuddy.db"));
+  try {
+    db.exec("ALTER TABLE sessions ADD COLUMN displayTitle TEXT; UPDATE sessions SET title = NULL, displayTitle = 'Mapped'; UPDATE sessions SET custom_title = 'User title' WHERE id = 'alias-chat'");
+  } finally { db.close(); }
+  f.host.connect();
+  const list = async () => (await f.value("DESKTOP_SESSION_LIST")).sessions;
+  expect((await list())[1].title).toBe("native-chat");
+  enableDesktopTitles("workbuddy-desktop");
+  expect(await list()).toMatchObject([{ sessionId: "alias-chat", title: "User title" }, { sessionId: "native-chat", title: "Mapped" }]);
+  expect(f.host.history()[1]).toMatchObject({ id: "native-chat", title: null, custom_title: null });
+  switchConnector("workbuddy-desktop", { instance: "new-layout", tools: ["session"], config: { service: "workbuddy-desktop", source: "desktop" },
+    adapter: 'Object.assign(() => ({ title: ["thread_title"] }), { operations: ["sessionMapping"] })' });
+  expect((await list())[0].title).toBe("User title");
+  f.setBot({ mcpServers: [] });
+  expect(await f.invoke("DESKTOP_SESSION_LIST")).toMatchObject({ isError: true });
 });
 test("reads bounded native message records in their original ID and project, skipping a partially appended line", async () => {
   const f = fixture(); f.host.connect();

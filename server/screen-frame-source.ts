@@ -31,19 +31,16 @@ export function createScreenFrameSource(input: {
   let attemptedSurface: Surface | undefined;
   let last: PrivateScreenFrame | null = null;
   let lastSurface: Surface | undefined;
-  const selectedSurface = (): Surface => input.captures[source.surface]
-    ? source.surface
-    : input.captures.computer ? "computer" : "browser";
   const source = {
     surface: (input.captures.computer ? "computer" : "browser") as Surface,
     get last(): PrivateScreenFrame | null {
-      return lastSurface === selectedSurface() ? last : null;
+      return lastSurface === source.surface ? last : null;
     },
     async capture(fresh = false): Promise<void> {
       while (current) await current;
-      if (fresh && selectedSurface() === "browser") last = null;
+      if (fresh && source.surface === "browser") last = null;
       if (input.control().held) return;
-      const surface = selectedSurface();
+      const surface = source.surface;
       if (!fresh && attemptedSurface === surface && Date.now() - lastAt < input.minGapMs) return;
       attemptedSurface = surface;
       current = (async () => {
@@ -51,7 +48,7 @@ export function createScreenFrameSource(input: {
           const capture = input.captures[surface];
           if (!capture) return;
           const frame = await captureOutsideHumanControl(input.control, capture);
-          if (!frame || surface !== selectedSurface()) return;
+          if (!frame || surface !== source.surface) return;
           last = frame;
           lastSurface = surface;
           input.onFrame(frame, surface);

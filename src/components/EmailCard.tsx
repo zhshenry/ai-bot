@@ -1,4 +1,5 @@
-import { AppDisconnect, CapabilityLine, ConnectionBlock, ConnectionHeader, ConnectionList, ConnectionRow, ConnectionTips, HeroAction } from "./DesktopConnections";
+import { ServiceConnectionDetail } from "./ServiceConnectionDetail";
+import { AppDisconnect, ConnectionBlock, ConnectionList, ConnectionRow, ConnectionTips, HeroAction } from "./DesktopConnections";
 import { useConnectorPackage } from "./ConnectorPackage";
 import { useCallback, useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { Check, Loader2, Mail, MoreHorizontal, Plus } from "lucide-react";
@@ -170,9 +171,11 @@ export function EmailCard({ refreshKey = 0, onConnection, onOpen, page = false }
     onCancel={() => setRemove(undefined)} onConfirm={() => { setRemove(undefined); void disconnect(remove.address); }} />;
   if (page) return (
     <div data-app-tile="email" data-email-state={status?.state ?? "loading"} className="flex min-w-0 flex-col gap-5">
-      <ConnectionHeader name={t("email.title")} icon={<EmailIcon large />} action={hero} />
-      <AppDetailSection kind="capabilities"><CapabilityLine title={t("appDetails.mail")} line={t("email.description")} /></AppDetailSection>
-      <AppDetailSection kind="status"><ConnectionList>
+      <ServiceConnectionDetail id="email" name={t("email.title")} icon={<EmailIcon large />} kind="local"
+        connected={connected} attention={issue || loadFailed} pending={status === null && !loadFailed} action={hero}
+        capability={t("appDetails.mail")} description={t("email.description")} refresh={load}
+        tips={<AppDetailSection kind="tips"><ConnectionTips items={[t("email.help")]} /></AppDetailSection>}>
+      <ConnectionList>
         <ConnectionBlock kind="email" icon={Mail} title={t("email.accounts")} connector
           tone={connected ? issue ? "attention" : "ready" : "neutral"}
           label={t(connected ? issue ? "desktopDetail.attention" : "apps.connected" : status === null ? "common.checking" : "apps.detail.disconnected")}>
@@ -188,8 +191,8 @@ export function EmailCard({ refreshKey = 0, onConnection, onOpen, page = false }
           {open && <div className="connection-value-body"><EmailConnectForm submit={connect} /></div>}
           {error && <p role="alert" className="connection-value-body text-danger">{error}</p>}
         </ConnectionBlock>
-      </ConnectionList></AppDetailSection>
-      <AppDetailSection kind="tips"><ConnectionTips items={[t("email.help")]} /></AppDetailSection>
+      </ConnectionList>
+      </ServiceConnectionDetail>
       {disconnectDialog}
     </div>
   );

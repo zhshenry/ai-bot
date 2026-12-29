@@ -15,6 +15,7 @@ import { harnessMcpRequest } from "../harness-mcp-request.ts";
 import { resolveCliSpawn } from "../env-path.ts";
 import { codeAIRoutes } from "../routes/codeai.ts";
 import { createCodeAICoding } from "./codeai-coding.ts";
+import { enableDesktopTitles } from "./session-mapping.fixture.ts";
 import { createNativeCliApps } from "../native-cli-apps.ts";
 import type { SendTurnInput } from "../contracts.ts";
 
@@ -278,6 +279,22 @@ test("CodeAI window routes reject remote and service requests and refuse arbitra
 });
 
 const rename = { application: "codeai-desktop", action: "rename", threadId: target.sessionId, title: "原生标题" } as const;
+test("CodeAI lists mapped names without changing rename checks or exposing raw fields", async () => {
+  const f = await codingFixture();
+  Object.assign(f.provider.sessions[0], { name: null, displayTitle: "Mapped", token: "private-token" });
+  const list = async () => JSON.parse((await f.apps.conversations!({ application: rename.application, action: "list" }, f.parent, signal())).text).threads[0];
+  expect((await list()).title).toBe(target.sessionId);
+  enableDesktopTitles(rename.application);
+  const row = await list();
+  expect(row).toMatchObject({ id: target.sessionId, title: "Mapped", cwd: target.projectPath, status: "unknown" });
+  expect(JSON.stringify(row)).not.toContain("private-token");
+  const approve = vi.fn(async () => false);
+  await f.apps.control!(rename, f.parent, signal(), approve);
+  expect(approve).toHaveBeenCalledWith(expect.objectContaining({ previousTitle: target.sessionId }));
+  f.provider.sessions[0].summary = "Original summary";
+  expect((await list()).title).toBe("Original summary");
+});
+
 test("CodeAI verifies the renamed summary after confirmation and rejects revoked or stale targets", async () => {
   const f = await codingFixture();
   const control = (approve: () => Promise<boolean>) => f.apps.control!(rename, f.parent, signal(), approve);

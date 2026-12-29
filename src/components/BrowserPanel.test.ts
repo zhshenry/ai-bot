@@ -226,6 +226,22 @@ describe("a v1 live view whose stream dropped", () => {
   const live = () => FixtureEventSource.instances.at(-1)!;
   const emit = (name: string, data: unknown) => act(async () => live().emit(name, data));
 
+  it.each(["chrome", "agent-browser"])("shows a terminal, localized profile failure on %s without reconnecting on focus", async engine => {
+    fixture.state.config.browserEngine = { kind: "engine", engine };
+    await render();
+    if (engine === "chrome") {
+      await act(async () => FakeSocket.instances.at(-1)!.refuse());
+      await flush();
+    }
+    await emit("error", { retryable: false, errorKey: "serverError.browser.profileConflict", message: "ambiguous" });
+    await act(async () => { window.dispatchEvent(new Event("focus")); });
+    expect(FixtureEventSource.instances).toHaveLength(1);
+    expect(host.querySelectorAll('[role="alert"]')).toHaveLength(1);
+    expect(host.textContent).toContain("Two browser profiles");
+    expect(host.textContent).not.toMatch(/Connecting|Browser disconnected|Reconnect|ambiguous/);
+    expect(button("Manage profiles")).toBeDefined();
+  });
+
   it("asks for the hold its last view had when the person reconnects", async () => {
     fixture.state.config.browserEngine = { kind: "engine", engine: "agent-browser" };
     await render();

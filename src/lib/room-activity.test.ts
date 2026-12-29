@@ -14,6 +14,13 @@ const chip = (partial: Partial<Message>): Message => ({
 });
 
 describe("roomActivityVisible", () => {
+  it("hides only automatic allows and preserves ordinary notices and decisions", () => {
+    const auto = chip({ from: { botId: "b", name: "B", color: "red" }, tool: { name: "notice: Automatic review: allow. Internal marker" } });
+    expect(roomActivityVisible(auto, false)).toBe(false);
+    expect(roomActivityVisible(auto, true)).toBe(true);
+    expect(quietRow(auto, false)).toBe(true);
+  });
+
   it("hides an ordinary finished step unless tool calls are on", () => {
     expect(roomActivityVisible(chip({}), false)).toBe(false);
     expect(roomActivityVisible(chip({}), true)).toBe(true);

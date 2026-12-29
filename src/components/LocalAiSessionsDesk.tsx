@@ -204,7 +204,7 @@ export function LocalAiSessionsDesk({
   const [busy, setBusy] = useState(false);
   const menuContainerRef = useRef<HTMLDivElement>(null);
 
-  const runningCount = useMemo(() => sessions.filter((s) => s.state === "running" || s.state === "waiting-user").length, [sessions]);
+  const runningCount = useMemo(() => filterLocalAiSessions(sessions, "running", "").length, [sessions]);
   const boundCount = useMemo(() => sessions.filter((s) => Boolean(s.boundBotId)).length, [sessions]);
   const visible = useMemo(() => filterLocalAiSessions(sessions, filter, query), [sessions, filter, query]);
 
@@ -217,6 +217,7 @@ export function LocalAiSessionsDesk({
       if (event.key === "Escape") {
         event.preventDefault();
         event.stopPropagation();
+        menuContainerRef.current?.querySelector("button")?.focus({ preventScroll: true });
         setMenuSessionId(null);
       }
     };
@@ -371,7 +372,7 @@ export function LocalAiSessionsDesk({
                       </div>
 
                       <div className="flex flex-wrap items-center gap-1.5 sm:shrink-0">
-                        {session.boundBotId && session.boundBotName && actions?.onContinue ? (
+                        {session.boundBotId && session.boundBotName && session.canContinue !== false && actions?.onContinue ? (
                           <button
                             type="button"
                             data-app-action=""
@@ -426,6 +427,7 @@ export function LocalAiSessionsDesk({
                               <div
                                 role="menu"
                                 data-session-menu={session.id}
+                                onClickCapture={() => menuContainerRef.current?.querySelector("button")?.focus({ preventScroll: true })}
                                 className="absolute end-0 top-full z-20 mt-1 min-w-[168px] rounded-xl border border-hairline bg-menu p-1 text-ink shadow-lg"
                               >
                                 {menuItems.includes("unbind") && (

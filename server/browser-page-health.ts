@@ -14,6 +14,7 @@ export interface FailedRequest {
   status: number | null;
   type: string;
   firstParty: boolean;
+  pageDocument?: true;
   pending?: true;
   ageMs?: number;
 }
@@ -69,7 +70,7 @@ export function collapsePath(pathname: string): string {
 }
 
 /** Never headers, body (the engine keeps POST bodies, passwords included) or query. */
-export function reduceRequest(raw: unknown, pageSite: string | null, now = Date.now()): FailedRequest | null {
+export function reduceRequest(raw: unknown, pageSite: string | null, now = Date.now(), page?: string): FailedRequest | null {
   const entry = record(raw);
   if (!entry || typeof entry.url !== "string") return null;
   let url: URL;
@@ -80,6 +81,7 @@ export function reduceRequest(raw: unknown, pageSite: string | null, now = Date.
   const status = typeof entry.status === "number" && Number.isInteger(entry.status) ? entry.status : null;
   const host = url.hostname.toLowerCase().slice(0, 253);
   const reduced: FailedRequest = { method, host, path: collapsePath(url.pathname), status, type, firstParty: pageSite !== null && siteOf(host) === pageSite };
+  if (type.toLowerCase() === "document" && page && url.href.split("#")[0] === page.split("#")[0]) reduced.pageDocument = true;
   if (status === null) {
     reduced.pending = true;
     if (typeof entry.timestamp === "number" && entry.timestamp > 0) reduced.ageMs = Math.max(0, now - entry.timestamp);
@@ -174,7 +176,8 @@ export class PageHealthReader {
   pageSite(session: string): string | null { return this.sessions.get(session)?.site ?? null; }
 
   /** Null when a read failed: unknown, never "nothing". */
-  async read(session: string, read: RelayRead, thread: string | null, fresh = false): Promise<HealthDelta | null> {
+  async read(session: string, read: RelayRead, thread: string | null, fresh = false, page?: string,
+    navigation?: { url: string; after: number; failures: Map<string, number> }): Promise<HealthDelta | null> {
     const state = this.state(session);
     if (fresh) {
       if (!state.console.ready) state.console = { ready: true, count: 0, tail: [] };
@@ -206,9 +209,17 @@ export class PageHealthReader {
     const held = state.discard;
     state.discard = false;
     if (noting || held || !sameThread) return emptyDelta();
+    if (navigation) for (const raw of freshRequests) {
+      const request = record(raw);
+      if (request?.resourceType !== "Document" || typeof request.requestId !== "string" || typeof request.status !== "number" ||
+        !Number.isInteger(request.status) || request.status < 400 || request.status > 599 || typeof request.url !== "string" ||
+        request.url.split("#")[0] !== navigation.url.split("#")[0] ||
+        typeof request.timestamp !== "number" || request.timestamp < navigation.after) continue;
+      navigation.failures.set(request.requestId, request.status);
+    }
     const more: NonNullable<HealthDelta["more"]> = {};
     const delta: HealthDelta = {
-      requests: cap(freshRequests.flatMap((raw) => reduceRequest(raw, state.site) ?? []), "requests", more),
+      requests: cap(freshRequests.flatMap((raw) => reduceRequest(raw, state.site, Date.now(), page) ?? []), "requests", more),
       errors: cap(errorNews.fresh.flatMap((raw) => reduceError(raw, state.site) ?? []), "errors", more),
       console: cap(consoleNews.fresh.flatMap((raw) => {
         const value = record(raw);
@@ -237,7 +248,7 @@ export class PageHealthReader {
     };
     return {
       requests: delta.requests.filter((request) => request.firstParty && !request.pending && SHOWN_TYPES.has(request.type.toLowerCase())
-        && once(`r\u0000${request.method}\u0000${request.host}${request.path}\u0000${request.status}`)),
+        && once(`r\u0000${request.method}\u0000${request.host}${request.path}\u0000${request.status}\u0000${!!request.pageDocument}`)),
       errors: delta.errors.filter((error) => error.firstParty !== false && once(`e\u0000${error.text}`)),
       console: delta.console.filter((line) => once(`c\u0000${line.level}\u0000${line.text}`)),
     };
@@ -253,7 +264,7 @@ function plural(count: number, word: string): string { return `${count} ${word}$
 function requestSample(request: FailedRequest, pageHost: string | null): string {
   const where = request.host === pageHost ? request.path : `${request.host}${request.path}`;
   const path = where.length > SAMPLE_CHARS ? `${where.slice(0, SAMPLE_CHARS - 1)}…` : where;
-  return `${request.method} ${JSON.stringify(path)}${request.status === null ? "" : ` → ${request.status}`}`;
+  return `${request.method} ${JSON.stringify(path)}${request.status === null ? "" : ` → ${request.status}`}${request.pageDocument ? " (page document)" : ""}`;
 }
 
 /** Not GET calls, which long polls and beacons keep open. */
@@ -283,7 +294,10 @@ export function healthLine(visible: HealthDelta, waiting: readonly FailedRequest
   };
   const quoted = (text: string) => JSON.stringify(sanitizePageText(text, SAMPLE_CHARS));
   const parts: string[] = [];
-  if (visible.requests.length) parts.push(listed(visible.requests.length, "failed request", visible.requests.map((request) => requestSample(request, pageHost))));
+  if (visible.requests.length) {
+    const requests = [...visible.requests].sort((a, b) => Number(!!b.pageDocument) - Number(!!a.pageDocument));
+    parts.push(listed(requests.length, "failed request", requests.map((request) => requestSample(request, pageHost))));
+  }
   if (visible.errors.length) parts.push(listed(visible.errors.length, "uncaught error", visible.errors.map((error) => quoted(error.text))));
   if (visible.console.length) parts.push(listed(visible.console.length, "console error", visible.console.map((line) => quoted(line.text))));
   if (waiting.length) parts.push(listed(waiting.length, "request", waiting.map((request) => requestSample(request, pageHost)), ` had no answer after ${capSeconds} s`));

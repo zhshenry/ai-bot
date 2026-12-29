@@ -17,7 +17,7 @@ describe("Pi tool decisions", () => {
       expect(piToolDecision("auto", call(name))).toBe("review");
     }
   });
-  it.each(["snapshot", "get_text", "read", "status", "screenshot", "scroll"])("bounds built-in browser %s to task reads", op => {
+  it.each(["snapshot", "get_text", "read", "get_url", "screenshot", "scroll"])("bounds built-in browser %s to task reads", op => {
     const operation = "agent_browser_" + op;
     const call = { kind: "browser" as const, operation, title: operation, input: {}, ask: true };
     expect(piToolDecision("auto", call, true)).toBe("allow");
@@ -28,7 +28,7 @@ describe("Pi tool decisions", () => {
     for (const input of [{ save: true }, { url: "https://elsewhere.test" }, { tab: "t2" }])
       expect(piToolDecision("auto", { ...call, input }, true)).toBe("review");
   });
-  it.each(["open", "press", "eval", "click", "upload"])("reviews browser %s", op => {
+  it.each(["open", "press", "eval", "click", "upload", "status", "tabs", "tab_list"])("reviews browser %s", op => {
     expect(piToolDecision("auto", { title: op, kind: "browser", operation: "agent_browser_" + op, input: {}, ask: true }, true)).toBe("review");
   });
   it("keeps transaction, recovery and desktop confirmation at every level", () => {

@@ -2,6 +2,7 @@
 // repeated on every tool, and every result arrives twice (text plus a 3-5x larger structuredContent that Codex keeps in history).
 import { BrowserHostError, loaderMissingLibrary } from "./browser/chrome/host-setup.ts";
 import { trimResultText } from "./mcp-trim.ts";
+import type { BrowserDispatch, BrowserDocumentFailure } from "../shared/browser-source.ts";
 
 /** A model must never set these: `session` reaches another bot's browser, `extraArgs`/`caCert`/`headed`/`webgpu`/`webmcp`
  * change the launch (`headed` overrides AGENT_BROWSER_HEADED), `all` on close closes every bot's browser, and a
@@ -22,6 +23,21 @@ type Tool = { inputSchema?: { properties?: Record<string, unknown>; required?: u
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+}
+
+export type BrowserReceipt = { notOpened?: boolean; browserDispatch?: BrowserDispatch; browserDocument?: BrowserDocumentFailure };
+
+export function browserReceipt(meta: unknown, isError: boolean): BrowserReceipt {
+  if (!isRecord(meta)) return {};
+  const dispatch = meta.browserDispatch;
+  if (dispatch === "notOpened" && isError) return { browserDispatch: dispatch, notOpened: true };
+  if (dispatch === "unknown") return { browserDispatch: dispatch };
+  if (dispatch !== "dispatched") return {};
+  const doc = meta.browserDocument;
+  if (!isRecord(doc) || typeof doc.status !== "number" || !Number.isInteger(doc.status) || doc.status < 400 || doc.status > 599) {
+    return { browserDispatch: dispatch };
+  }
+  return { browserDispatch: dispatch, browserDocument: { status: doc.status, ...(doc.empty === true && { empty: true }) } };
 }
 
 export function verifiedBrowserNavigation(args: unknown, observation: unknown): boolean {

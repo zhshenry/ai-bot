@@ -58,7 +58,7 @@ export function followHeldTails(store: { getState(): AppState; subscribe(listene
       queued.add(threadId);
       queueMicrotask(() => {
         queued.delete(threadId);
-        dispatch({ type: "loadOlderMessages", threadId });
+        dispatch({ type: "loadOlderMessages", threadId, automatic: true });
       });
     }
   };

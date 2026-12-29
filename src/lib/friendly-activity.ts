@@ -53,3 +53,8 @@ export function friendlyNowPhrases(status: LiveStatus | null, message?: Message)
   const match = BY_PHASE.find(([phases]) => phases.includes(now.phase));
   return match ? phrases(match[1][0]!, match[1]) : phrases("generic", GENERIC);
 }
+
+export function quietNowPhrases(status: LiveStatus | null): LiveActivityPhrases {
+  if (status?.activity === "summarizing" || status?.activity === "thinking" || status?.activity === "reply") return friendlyNowPhrases(status);
+  return phrases("working", ["chat.activity.working"]);
+}
