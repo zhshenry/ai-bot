@@ -244,7 +244,7 @@ it("records a note only with its audio on disk in a long turn: folded first, sai
     const done = toolResults(request).length;
     if (done === 0) return step("c1", "Voice note on its way…", "agents_send_voice_note", { text: NOTE });
     if (done === 1) return step("c2", "Looking at the numbers.", "agents_send_voice_note", { text: "" });
-    if (done === 2) return step("c3", "Trying another way.", "agents_list_bots", { unexpected: true });
+    if (done === 2) return step("c3", "Should I include the numbers?", "agents_list_bots", { unexpected: true });
     if (done === 3) return step("c4", "Almost there.", "agents_list_bots", {});
     return say("Voice note is attached to this reply.");
   });
@@ -256,7 +256,10 @@ it("records a note only with its audio on disk in a long turn: folded first, sai
   const turn = messages.find((message) => message.text === "Voice note is attached to this reply.")?.turnId;
   expect(turn).toBeTruthy();
   const lines = messages.filter((message) => message.kind === "text" && message.turnId === turn);
-  expect(lines.length).toBeGreaterThan(1);
+  expect(lines.map(message => [message.replyRole, message.text])).toEqual([
+    ["progress", "Should I include the numbers?"],
+    ["answer", "Voice note is attached to this reply."],
+  ]);
   const failed = messages.filter((message) => message.kind === "activity" && message.turnId === turn && message.tool?.ok === false);
   expect(failed.length).toBeGreaterThanOrEqual(1);
   const notes = audioOf(messages).filter((note) => note.message.turnId === turn);

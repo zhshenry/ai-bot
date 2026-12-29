@@ -42,7 +42,10 @@ const createBot = async (name: string, behavior: "quick" | "patient" | "narrator
   const plans: Record<typeof behavior, PiBotPlan> = {
     quick: { reply: "Ready." },
     patient: { gateFile: slowGate, reply: "Work resumed." },
-    narrator: { steps: [{ tool: "trigger_info", arguments: { action: "list" }, text: "Let me check with @Ann later." }], reply: "All done here." },
+    narrator: { steps: [
+      { tool: "trigger_info", arguments: { action: "list" }, text: "Let me check with @Ann later." },
+      { tool: "trigger_info", arguments: { action: "list" }, text: "Should I ask @Ann later?" },
+    ], reply: "All done here." },
     passer: { turns: [{ reply: "(pass)" }, { reply: "Result: the title is fixed." }] },
   };
   tasks.setPlan(result.body.bot.id, plans[behavior]);
@@ -168,7 +171,7 @@ describe("a member's room reply is its final message", { timeout: 60_000 }, () =
       const { messages } = await snapshot(room.id);
       const nora_ = botTexts(messages, nora.id);
       expect(nora_.map((message) => [message.text, Boolean(message.turnTerminal)])).toEqual([
-        ["Let me check with @Ann later.", false],
+        ["Should I ask @Ann later?", false],
         ["All done here.", true],
       ]);
       expect(botTexts(messages, ann.id)).toHaveLength(0);

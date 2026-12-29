@@ -19,7 +19,7 @@ const lastUser = (request: ChatRequest) => {
   return typeof content === "string" ? content : JSON.stringify(content ?? "");
 };
 
-it("says in words that a turn nobody stopped was cut off, and retries the room request a client abort stopped", async () => {
+it.each([PARTIAL, "Which result should I show you?"])("reports the interruption after %s and retries the aborted room request", async beforeStop => {
   const requests: ChatRequest[] = [];
   const upstream = createServer(async (req, res) => {
     if (req.url === "/v1/models") {
@@ -52,7 +52,7 @@ it("says in words that a turn nobody stopped was cut off, and retries the room r
       }
       // A harmless read of the harness's own team list: like every agents
       // tool it asks nothing, and the turn goes on.
-      res.end(frame({ content: PARTIAL, tool_calls: [{ index: 0, id: "look-1", type: "function", function: { name: "agents_list_bots", arguments: "{}" } }] }, "tool_calls") + "data: [DONE]\n\n");
+      res.end(frame({ content: beforeStop, tool_calls: [{ index: 0, id: "look-1", type: "function", function: { name: "agents_list_bots", arguments: "{}" } }] }, "tool_calls") + "data: [DONE]\n\n");
       return;
     }
     res.end(frame({ content: "Done." }, "stop") + "data: [DONE]\n\n");
@@ -93,9 +93,12 @@ it("says in words that a turn nobody stopped was cut off, and retries the room r
     expect(direct.filter((message) => message.tool?.name === STOPPED_TURN_NAME)).toHaveLength(0);
     const failed = direct.filter((message) => message.kind === "activity" && message.tool?.ok === false);
     expect(failed.map((message) => message.tool.name)).toEqual([`error: ${unaskedStopMessage(CANCELLED)}`]);
-    expect(direct.some((message) => message.kind === "text" && message.text === PARTIAL)).toBe(true);
+    expect(digest.turnId).toBeTruthy();
+    const replies = direct.filter(message => message.turnId === digest.turnId && message.role === "bot" && message.kind === "text");
+    expect(replies.map(message => [message.replyRole, message.text])).toEqual(beforeStop === PARTIAL ? [] : [["progress", beforeStop]]);
+    expect(JSON.stringify(direct)).not.toContain(PARTIAL);
     expect(direct.some((message) => message.card)).toBe(false);
-    expect(digest.digest.reply).toBe(PARTIAL);
+    expect(digest.digest.reply).toBe("");
 
     const { group } = await api("POST", "/api/groups", {
       name: "Stop room", memberIds: [bot.id],

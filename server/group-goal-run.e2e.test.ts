@@ -1,5 +1,5 @@
 import { spawn, type ChildProcess } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -87,7 +87,7 @@ beforeAll(async () => {
     ],
     stopScopedLead: [
       { reply: "I am delegating this scheduled goal.\n<aibot-goal>{\"status\":\"continue\",\"next\":\"Delayed worker\",\"instruction\":\"Finish the scheduled analysis\",\"detail\":\"Waiting for the delayed worker.\"}</aibot-goal>", gateFile: stopScopedLeadFinishGate },
-      { progress: "This is unrelated direct work and should be stopped.", gateFile: stopScopedLeadFinishGate, reply: "" },
+      { progress: "This is unrelated direct work and should be stopped.", readyFile: join(home, "direct-running"), gateFile: stopScopedLeadFinishGate, reply: "" },
       "The scheduled analysis is now complete.\n<aibot-goal>{\"status\":\"completed\",\"detail\":\"Scheduled goal survived the coordinator's direct Stop.\"}</aibot-goal>",
     ],
     stopScopedWorker: [
@@ -716,8 +716,9 @@ describe("goal-driven channel runs", () => {
         expect((await api("POST", `/api/bots/${lead.id}/messages`, {
           text: "Start unrelated coordinator work",
         })).status).toBe(202);
-        await events.until(frame => frame.kind === "runtime" && frame.event.type === "content.delta"
-          && frame.event.threadId === lead.threadId && frame.event.delta.includes("This is unrelated direct work"));
+        await events.until(frame => frame.kind === "runtime" && frame.event.type === "turn.started"
+          && frame.event.threadId === lead.threadId);
+        await expect.poll(() => existsSync(join(home, "direct-running")), { timeout: 10_000 }).toBe(true);
         const state = (await api("GET", "/api/bots?messages=0")).body;
         expect(state.bots.find((bot: { id: string }) => bot.id === lead.id)?.busy).toBe(true);
       } finally { events.close(); }

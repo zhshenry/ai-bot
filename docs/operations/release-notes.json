@@ -8,7 +8,7 @@
     {
       "requirement": "REL028",
       "scope": "27 个应用、33 个来源统一连接详情和历史分页，增加主程序兼容的会话字段映射。包括 16 个本机连接器包源码和隔离测试，生产包另行分发。",
-      "receiptSha256": "0a443f4eeb0bb9f792fc3a1d4c8ae58119bb4de8da6673f97a108f871913244a",
+      "receiptSha256": "7a659152368f6c60cff3511eec67b724303c591ba54e45b36b2744f22bae2b2c",
       "files": [
         "connector-sources/apps/claude/connectors/cli/adapter.js",
         "connector-sources/apps/claude/connectors/cli/package.json",
@@ -136,7 +136,7 @@
     {
       "requirement": "REL028",
       "scope": "Codex 桌面与命令行连接能力、当前 Bot 授权、会话历史预览和任务跟踪。",
-      "receiptSha256": "97a61f79ba695a846e260165bb2b49c9b37cfb40d7e0ae63d2a17a40278d44af",
+      "receiptSha256": "2610d411754e3bc46faf429c9688ff17aeaf403392c9466ba6cbe38032073000",
       "files": [
         "src/components/AppConnectionDetail.tsx",
         "src/components/CodexConnectionDetail.tsx",
@@ -188,7 +188,7 @@
     {
       "requirement": "REL006",
       "scope": "Codex 独立请求、指定续聊与排除目标核对，原生会话创建后同步回执和动态侧栏。",
-      "receiptSha256": "0d28b49fa617dcfb4b616bb88525bc861d2db4584f81eb60f3ea87c0da326248",
+      "receiptSha256": "0620435e82de1de1a667d26f58790878569be0797820473fb4254bf944bf0c86",
       "files": [
         "server/contracts.ts",
         "server/index.ts",
@@ -226,7 +226,7 @@
     {
       "requirement": "REL019",
       "scope": "Windows x64 桌面默认使用 Chrome 控制引擎，同一 Bot 共享独立目录，兼容完整 Chrome 与随包程序。修复本机代理混合地址误拒、校准临时端口及双目录恢复。含前两版未发布的浏览器改动。",
-      "receiptSha256": "491f732bbb104a65ad5b7ea1e4887202d0cd64b52ac5a96ddd08838c12589f3e",
+      "receiptSha256": "20b05a2cc23d62a90a2a7a3675f08725d2a3438be4dac3dc9fa0a4ef51135c61",
       "files": [
         "server/browser/chrome/launcher.ts",
         "server/host/browser-switch.ts",
@@ -286,7 +286,8 @@
         "src/components/BrowserPanel.test.ts",
         "src/components/BrowserPanel.tsx",
         "src/components/BrowserProfilesManager.tsx",
-        "src/components/browser/ChromeRow.tsx"
+        "src/components/browser/ChromeRow.tsx",
+        "server/user-errors.ts"
       ],
       "releaseNotes": {
         "items": [
@@ -309,7 +310,7 @@
     {
       "requirement": "REL019",
       "scope": "主文档状态与正文核实，Bot 读取与操作提示、未执行反馈、空白及重复截图治理。含前版网页来源和授权等待修复。共享文件快照同时纳入已引用的并行改动及相关测试，只用于验证依赖，其他需求独立交接。",
-      "receiptSha256": "5141a88152c6518b0aa4a3c4d350b17ee2f3c4b0c8880f5f11482e7456073a7e",
+      "receiptSha256": "9c85e2049eda3c4dc59ea96117ee142ebf409541e98e946659538b3f307d9cbe",
       "files": [
         "server/host/browser.ts",
         "server/host/browser-access.ts",
@@ -458,7 +459,7 @@
     {
       "requirement": "REL019",
       "scope": "按最终决策者展示单聊工具审批，人工允许和拒绝保留原卡，自动放行按开关合并",
-      "receiptSha256": "c5e92b67d8b1a9e8adb7f05659837f4361763ccfac233ecb88026f12e6f72cdb",
+      "receiptSha256": "c73e39f65b9d4875ac68f768b82e3023af7271bdfb1defb9fb739c15c055e77e",
       "files": [
         "src/lib/approval-reviews.ts",
         "src/lib/approval-reviews.test.ts",
@@ -493,7 +494,7 @@
     {
       "requirement": "REL006",
       "scope": "分离既有 Codex 会话的绑定目录和提交参数，修正后台重复审批及归档回执",
-      "receiptSha256": "b7180d4e83451b6ff8b19ec883b9347718cad64d16ffe7c38529984995314411",
+      "receiptSha256": "8c034e66429c41dafabb704fd00b593c2a2fd2115aa79481062274b476630775",
       "files": [
         "server/drivers/pi-agent.ts",
         "server/drivers/pi-agent.test.ts",
@@ -541,7 +542,7 @@
     {
       "requirement": "REL027",
       "scope": "侧栏和窄栏仅在有连接器更新或升级进行中显示悬浮快览，保留无更新时点击打开应用列表。",
-      "receiptSha256": "fc7f2a591183ffe44ab5eb0c647cfff1a1eb2ce8734a7d4da747ddda69697ba5",
+      "receiptSha256": "5a0344696b9d00daf64824dab138f7c4e47abfa522d449d3daf97153b4079d20",
       "files": [
         "src/components/SidebarConnectApps.tsx",
         "src/components/SidebarConnectorUpdatePopover.tsx",
@@ -567,7 +568,7 @@
     {
       "requirement": "REL007",
       "scope": "应用列表重复打开时保留同一宿主实例最近 30 秒已核对的微信、QQ 和飞书连接状态，在后台更新。首次打开或过期时提供查看状态入口。侧栏悬停或聚焦时准备本地图标。包含对应组件测试与 REL007 验收，需求总表仅新增本项。",
-      "receiptSha256": "91774d450fee4ee9d35426fb09ff5653935d09edc0ea24c2e285b9465f68510c",
+      "receiptSha256": "6aa1341d9ae183f1a0a68b0f8b3c7aaf7b224620100d222d7e76c91051171d98",
       "files": [
         "src/components/ImChannelCard.tsx",
         "src/components/ImChannelCard.dom.test.ts",
@@ -589,7 +590,7 @@
     {
       "requirement": "REL021",
       "scope": "仅 REL021 工具调用关闭时「工作中」不提供展开入口。单聊工作状态、对应回归及 REL021 方案、清单和验收。共享需求索引只涉及 REL021。基于已有聊天进度交付，不包含其他并行任务的实现。",
-      "receiptSha256": "3de4f2f1d74fa6d43c48ec05a67487d88de4c8e4d263e49cb985c2f243c1f616",
+      "receiptSha256": "c3a2b7947edca69ced9cf30b39b6c6aee2d8387f46b1c193ec38c0dd40676bca",
       "files": [
         "docs/requirements/shared/README.md",
         "docs/requirements/shared/rel021-model-context-budget/proposal.md",
@@ -610,7 +611,7 @@
     {
       "requirement": "REL021",
       "scope": "单聊上翻历史时跳过已载入的不可见工具批次、稳定加载位置、阻止同页失败时自动循环、DEV 匿名分段计时。基于同一 REL021 已验收的聊天进度与最终答复，快照含对应展示、历史搜索、类型及用例依赖。需求索引仅涉及 REL021。不涉及连接器、服务端和权限变更。",
-      "receiptSha256": "73476ec57b5e36d441a9a52f6e3d6c51f0bdb3540a51a12430d968e604c5042f",
+      "receiptSha256": "4d0694e4338c10396edef480f83385ced4fa4360bd521e7587b8f89a0ed513e8",
       "files": [
         "docs/requirements/shared/README.md",
         "docs/requirements/shared/rel021-model-context-budget/proposal.md",
@@ -662,7 +663,7 @@
     {
       "requirement": "REL021",
       "scope": "聊天进度、工具明细可见性与最终答复。共享语言只涉及 server.model.refused 与 settings.toolCalls.short，需求索引仅涉及 REL021。现有连接器、权限和工具执行策略不扩权。",
-      "receiptSha256": "6970c31bf60fd4c93f7839c8219cbfe7811440b96b3d46ac1807fbc552be837b",
+      "receiptSha256": "6763897efdf7020fedde7e5dadd3e773cfd6c6914677d9b2f9f5e36ca5d0904d",
       "files": [
         "docs/requirements/shared/README.md",
         "docs/requirements/shared/rel021-model-context-budget/proposal.md",
@@ -714,7 +715,22 @@
         "src/lib/search-hit.test.ts",
         "src/lib/search-hit.ts",
         "src/state/live-reply.ts",
-        "src/state/store.tsx"
+        "src/state/store.tsx",
+        "server/acp-shutdown.e2e.test.ts",
+        "server/cancelled-turn.e2e.test.ts",
+        "server/delta-context.e2e.test.ts",
+        "server/group-goal-run.e2e.test.ts",
+        "server/long-running-chief.e2e.test.ts",
+        "server/openai-tools.e2e.test.ts",
+        "server/person-stop.e2e.test.ts",
+        "server/room-holds.e2e.test.ts",
+        "server/testing/pi-turn-trace.mjs",
+        "server/voice-notes-chat.e2e.test.ts",
+        "server/voice-notes.e2e.test.ts",
+        "src/components/Sidebar.i18n.test.ts",
+        "src/components/Sidebar.testkit.ts",
+        "src/components/SidebarBotListItem.expansion.test.ts",
+        "src/components/SidebarBotListItem.test.ts"
       ],
       "releaseNotes": {
         "items": [
@@ -725,6 +741,10 @@
           {
             "category": "问题修复",
             "text": "减少工作草稿混入最终回复的情况。符合条件的对话缺少有效答复时可补答一次，补答期间不调用工具。"
+          },
+          {
+            "category": "问题修复",
+            "text": "普通对话中点击停止或正常退出应用时，已显示的完整回答段落会保留在聊天记录里。"
           }
         ]
       }
@@ -732,7 +752,7 @@
     {
       "requirement": "REL019",
       "scope": "本机单聊浏览器模式下拉与个人 Chrome 首次临时直连，切回撤销，保持桌面电脑授权独立。仅交接浏览器选择相关变更，共享文件的其他并行工作另行交接。",
-      "receiptSha256": "b9c7d9fba8180cf6e6713aebb1e081c129613939b3d827021b194d3c84b3b4f5",
+      "receiptSha256": "859d9a08af7144b076ff4e5965898fb4027e944245f1f3214624652d96d8d6f1",
       "files": [
         "server/browser/temporary-chrome.ts",
         "server/browser/temporary-chrome.e2e.test.ts",
@@ -760,7 +780,7 @@
     {
       "requirement": "REL019",
       "scope": "Windows x64 桌面 dev 自动准备独立内置浏览器、校验后离线复用，失败展示原因",
-      "receiptSha256": "bd44272ed61a7a26a5cf5fe58beda3beb9753ebadde57616a42316e072e3140c",
+      "receiptSha256": "ade865ead24cf30a869b2cf5cbe704637212ddcf6605fadea04be0bda9be5d82",
       "files": [
         "scripts/prepare-browser.mjs",
         "scripts/prepare-browser.test.mjs",
@@ -779,7 +799,7 @@
     {
       "requirement": "REL002",
       "scope": "本批共享语言资源与需求总表",
-      "receiptSha256": "4eecb0bbd5b1892c57ef25000a506d11a655ab69dee1979b1d8b81ad281e9c7e",
+      "receiptSha256": "309e941cd0d8f6bcf1fdafdaabcc3683b46b9c929c0e49cc3374087c00c202d1",
       "files": [
         "docs/requirements/README.md",
         "src/locales/en.json",
@@ -802,6 +822,7 @@
     "REL025": "仅有 RC6 公开验收后的文档收尾记录，本轮无该需求的产品变更。",
     "REL029": "仅有 RC6 公开验收后的文档收尾记录，本轮无该需求的产品变更。"
   },
-  "cumulativeSha256": "6180cdf980778c1888224fce1f4002008851045d92190cc7f2d9a97b19cfd2d3",
-  "reviewed": "ab37c38d840b7e59a0c66b6be46f46dfa80426f98ae37e086cba80a22bd9735c"
+  "cumulativeSha256": "4f7badad18a6741a9d7665802ff092a8547cba03c2692b6375f54f20939a905c",
+  "feedUpdatedAt": "2026-12-30T00:00:01Z",
+  "reviewed": "df77afae5fc1dade03553a3ac77a8d5a5f5ed0478982ebd141bc51355ca1ed93"
 }

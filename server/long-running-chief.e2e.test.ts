@@ -146,7 +146,7 @@ async function chiefJob(test: (f: any) => Promise<void>) {
     const turns = (botId?: string): any[] => jsonl(`${planPath}.evidence.jsonl`).filter(turn => (turn.planKey || turn.unplanned) && (!botId || turn.botId === botId));
     const turn = (key: string) => turns().find((candidate) => candidate.planKey === key);
     const prompt = (record: any) => ownTurnText(record?.prompt);
-    const streamed = (threadId: string, text: string) => jsonl(join(dataDir, "pi-prompts.jsonl.deltas.jsonl")).some(event => event.threadId === threadId && event.delta.includes(text));
+    const providerStreamed = (threadId: string, text: string) => jsonl(join(dataDir, "pi-prompts.jsonl.provider.jsonl")).some(event => event.threadId === threadId && event.delta.includes(text));
     const messages = async (threadId: string): Promise<any[]> => (await api("GET", `/api/threads/${threadId}/messages?limit=300`)).body.messages ?? [];
     const rows = async (threadId: string) => (await messages(threadId)).map((message) => message.tool?.name).filter(Boolean) as string[];
     const said = async (threadId: string, text: string) => (await messages(threadId)).filter((message) => message.role === "bot" && message.kind === "text" && String(message.text).includes(text)).length;
@@ -195,7 +195,7 @@ async function chiefJob(test: (f: any) => Promise<void>) {
       }, { timeout: 30_000 }).toBe(true);
       await listen();
     };
-    try { await test({ api, bot, dataDir, clive, mira, eli, compat, script, newJob, say, tree, root, child, eventsOf, turns, turn, prompt, streamed, computer,
+    try { await test({ api, bot, dataDir, clive, mira, eli, compat, script, newJob, say, tree, root, child, eventsOf, turns, turn, prompt, providerStreamed, computer,
       messages, rows, final, cards, openCard, respond, tasks, gate, open, expireApprovals, stallSilentTurns, restart, notifications, nativeApprovals: () => jsonl(nativeReceipts),
       model: { requests, answer: (next: typeof answer) => { answer = next; } } }); }
     catch (error) {
@@ -375,7 +375,7 @@ it.each(["SIGTERM", "SIGKILL"] as const)("wakes the Chief after a restart cuts i
   await expect.poll(() => f.root(job)?.status, { timeout: 20_000 }).toBe("waiting");
   await expect.poll(() => migrations, { timeout: 20_000 }).toBe(1);
   const work = { mira: f.child(job, f.mira.id, "CONSULT-SCHEMA").threadId, eli: f.child(job, f.eli.id, "MIGRATE").threadId };
-  await expect.poll(() => f.streamed(work.mira, "MIRA-WORKING"), { timeout: 20_000 }).toBe(true);
+  await expect.poll(() => f.providerStreamed(work.mira, "MIRA-WORKING"), { timeout: 20_000 }).toBe(true);
   const before = f.notifications.length;
 
   await f.restart(signal);
@@ -447,7 +447,7 @@ it("tells the Chief a teammate's turn stalled, in the watchdog's words", () => c
   await f.say(job, "PHASE-STALL-JOB: have Mira run the full integration suite.");
   await expect.poll(() => f.child(job, f.mira.id, "LONG-SUITE")?.status, { timeout: 20_000 }).toBe("running");
   await expect.poll(() => f.root(job)?.status, { timeout: 20_000 }).toBe("waiting");
-  await expect.poll(() => f.streamed(f.child(job, f.mira.id, "LONG-SUITE").threadId, "SUITE-STARTED"), { timeout: 20_000 }).toBe(true);
+  await expect.poll(() => f.providerStreamed(f.child(job, f.mira.id, "LONG-SUITE").threadId, "SUITE-STARTED"), { timeout: 20_000 }).toBe(true);
   await new Promise((resolve) => setTimeout(resolve, 300));
   await f.stallSilentTurns(() => terminal(f.child(job, f.mira.id, "LONG-SUITE")?.status));
   await f.final(job, "STALL-FINAL");
@@ -581,7 +581,7 @@ it("tells a teammate the person's job is its task, and a routine's handoff is no
   const miraCalls = f.computer(miraThread);
   await f.respond(f.mira.id, miraThread, await f.openCard(miraThread), "allow");
   const miraScreen = await miraCalls;
-  await expect.poll(() => f.streamed(miraThread, "MIRA-ON-SCREEN"), { timeout: 20_000 }).toBe(true);
+  await expect.poll(() => f.providerStreamed(miraThread, "MIRA-ON-SCREEN"), { timeout: 20_000 }).toBe(true);
   const april = await f.newJob("April export");
   await f.say(april, "PHASE-SCREEN-APRIL: have Kai export April.");
   await expect.poll(() => f.child(april, kai.id, "EXPORT-APRIL")?.threadId, { timeout: 20_000 }).toBeTruthy();

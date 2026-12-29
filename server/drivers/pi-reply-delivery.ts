@@ -112,6 +112,10 @@ export function piReplyDelivery(request: string, safe: (text: string) => string)
   let hadTool = false;
   return {
     finish(message: AssistantMessage, recovering: boolean, released = "") {
+      if (message.stopReason === "aborted" && released) {
+        message.content = [{ type: "text", text: released }];
+        return { text: released, replyRole: "answer" as const };
+      }
       const tools = message.content.some(part => part.type === "toolCall");
       const parts = message.content.filter((p): p is TextContent => p.type === "text" && Boolean(p.text.trim()));
       const phases = new Map(parts.map(p => [p, phase(p)]));

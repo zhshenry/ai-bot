@@ -41,8 +41,8 @@ async function withVoiceFixture(test: (f: any) => Promise<void>, options?: { fai
         return existsSync(dir) ? readdirSync(dir).filter((name) => name.endsWith(".mp3")) : [];
       },
       savePlan: (plan: Record<string, unknown>) => writeFileSync(planPath, JSON.stringify(plan)),
-      deltas: () => existsSync(join(dataDir, "pi-prompts.jsonl.deltas.jsonl"))
-        ? readFileSync(join(dataDir, "pi-prompts.jsonl.deltas.jsonl"), "utf8").trim().split("\n").filter(Boolean).map((line) => JSON.parse(line))
+      providerDeltas: () => existsSync(join(dataDir, "pi-prompts.jsonl.provider.jsonl"))
+        ? readFileSync(join(dataDir, "pi-prompts.jsonl.provider.jsonl"), "utf8").trim().split("\n").filter(Boolean).map((line) => JSON.parse(line))
         : [],
       evidence: () => existsSync(planPath + ".evidence.jsonl")
         ? readFileSync(planPath + ".evidence.jsonl", "utf8").trim().split("\n").filter(Boolean).map((line) => JSON.parse(line))
@@ -454,7 +454,7 @@ it("speaks every reply when the Voice setting is on: failed turns too with how t
   expect((await f.messages(failing.activeTaskId)).some((m: any) => String(m.tool?.name ?? "").startsWith("error:"))).toBe(true);
 
   await f.cli("send", "--bot", stopped.id, "--task", stopped.activeTaskId, "--text", "Start the long job.");
-  await expect.poll(() => f.deltas().some((event: any) => event.threadId === stopped.activeTaskId && event.delta === "Starting the long job."), { timeout: 20_000 }).toBe(true);
+  await expect.poll(() => f.providerDeltas().some((event: any) => event.threadId === stopped.activeTaskId && event.delta === "Starting the long job."), { timeout: 20_000 }).toBe(true);
   await f.api("/api/bots/" + stopped.id + "/interrupt", { threadId: stopped.activeTaskId });
   await f.cli("wait", "--bot", stopped.id, "--task", stopped.activeTaskId, "--timeout", "30");
   await settle(f, plain, "Once more.");

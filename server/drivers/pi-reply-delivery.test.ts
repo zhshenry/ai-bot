@@ -78,6 +78,14 @@ describe("public Pi replies", () => {
     expect(message.content).toEqual([block(released)]);
   });
 
+  it("keeps only the answer already streamed before an interruption", () => {
+    const released = "已经读取文件。\n\n";
+    const message = reply([block(released + "not yet shown")]);
+    message.stopReason = "aborted";
+    expect(piReplyDelivery("检查", safe).finish(message, false, released)).toEqual({ text: released, replyRole: "answer" });
+    expect(message.content).toEqual([block(released)]);
+  });
+
   it("does not resurrect isolated automatic text, cancelled text or a tool during recovery", () => {
     const delivery = piReplyDelivery("check", safe);
     expect(delivery.finish(reply([block(mixed)]), false).text).toBe("");

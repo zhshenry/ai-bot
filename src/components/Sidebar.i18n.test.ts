@@ -1,4 +1,5 @@
 import { createElement } from "react";
+import { renderBotRow } from "./Sidebar.testkit";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -28,8 +29,8 @@ const bot = (overrides: Partial<Bot> = {}): Bot => ({
 
 const rowProps = (value: Bot) => botRowProps(initialState, () => {}, value, { density: "comfortable", query: "", onMenu: () => {} });
 
-function renderRow(value: Bot): string {
-  return renderToStaticMarkup(createElement(BotListItem, rowProps(value)));
+function renderRow(value: Bot, showToolCalls = true): string {
+  return renderBotRow(createElement(BotListItem, rowProps(value)), showToolCalls);
 }
 
 afterEach(() => {
@@ -51,6 +52,7 @@ describe("sidebar rows", () => {
     expect(markup).toContain("总BOT");
     expect(markup).toContain(`>${t("chat.activity.thinking")}</span>`);
     expect(markup).not.toContain("Chief of Staff");
+    expect(renderRow(bot({ busy: true }), false)).toContain(`>${t("chat.activity.working")}</span>`);
 
     setLocale("zh");
     expect(renderRow(bot())).toContain(`aria-label="${t("sidebar.bot.actions", { name: "Atlas" })}"`);

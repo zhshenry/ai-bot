@@ -43,6 +43,7 @@ PiAgentDriver.create = async input => {
 const prompt = Agent.prototype.prompt;
 Agent.prototype.prompt = function (...args) {
   const record = context.getStore();
+  let stop;
   const stableSystem = record?.turn.systemStable ?? record?.turn.system ?? "";
   if (record && stableSystem && (this.state.systemPrompt === stableSystem || this.state.systemPrompt.startsWith(stableSystem + "\n\n"))) {
     const { turn, instanceId, driverKind } = record;
@@ -53,7 +54,14 @@ Agent.prototype.prompt = function (...args) {
       prompt: args[0], messages: this.state.messages, text: turn.text, approvalMode: turn.approvalMode };
     writeFileAtomic(file, JSON.stringify(trace), { durable: false });
     writeFileAtomic(file + "." + createHash("sha256").update(turn.threadId).digest("hex"), JSON.stringify(trace), { durable: false });
-    if (prompts) appendFileSync(prompts, JSON.stringify(trace) + "\n");
+    if (prompts) {
+      appendFileSync(prompts, JSON.stringify(trace) + "\n");
+      stop = this.subscribe(event => {
+        if (event.type === "message_update" && event.assistantMessageEvent.type === "text_delta") {
+          appendFileSync(prompts + ".provider.jsonl", JSON.stringify({ threadId: turn.threadId, delta: event.assistantMessageEvent.delta }) + "\n");
+        }
+      });
+    }
   }
-  return prompt.apply(this, args);
+  return prompt.apply(this, args).finally(() => stop?.());
 };

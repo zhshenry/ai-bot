@@ -1,5 +1,5 @@
 import { createElement } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
+import { renderBotRow } from "./Sidebar.testkit";
 import { describe, expect, it, vi } from "vitest";
 import { initialState, type Bot } from "@/state/store";
 import { BotListItem, botRowProps } from "./Sidebar";
@@ -18,7 +18,7 @@ const bot: Bot = {
 };
 const render = (candidate: Bot, query = "", revealThread: typeof initialState.revealThread = null) => {
   const state = { ...initialState, activeView: "chat" as const, selectedId: candidate.id, revealThread };
-  return renderToStaticMarkup(createElement(BotListItem, botRowProps(state, vi.fn(), candidate, { query, density: "comfortable", onMenu: vi.fn() })));
+  return renderBotRow(createElement(BotListItem, botRowProps(state, vi.fn(), candidate, { query, density: "comfortable", onMenu: vi.fn() })));
 };
 function expectOneSelectedRow(markup: string) {
   expect(markup.match(/<div[^>]*data-sidebar-bot-row="atlas"[^>]*>/)?.[0]).toContain('aria-current="page"');

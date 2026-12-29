@@ -35,6 +35,7 @@ type ChatRequest = {
 const CONTEXT_NOTE = "Context from AI Bot updated since this conversation started; it replaces any earlier copy:";
 const MEMORY = "Your memory (MEMORY.md):\n# Memory\n- Fixture prefers concise replies.";
 // Team availability changes whenever a teammate starts or finishes, so it must never reach the cached system message.
+const QUESTION = "Which file should I show you next?";
 const ANNOUNCEMENT = "I'm working in the Cua Local VM and will launch XFCE Terminal first.";
 function delivered(request: ChatRequest) {
   const system = request.messages.find((message) => message.role === "system")?.content ?? "";
@@ -74,13 +75,13 @@ it.each(["Compatible API", "Groq API", "Llama API"])("%s runs structured MCP cal
     const frame = (delta: unknown, finish_reason: string | null) => `data: ${JSON.stringify({ id: "fixture-result", object: "chat.completion.chunk", created: 1, model: "fixture-model", choices: [{ index: 0, delta, finish_reason }] })}\n\n`;
     res.writeHead(200, { "content-type": "text/event-stream" });
     if (body.messages.some(message => message.role === "tool")) {
-      res.end(frame({ content: ["allow", "selected", "progress"].includes(scenario) ? "The artifact was created." : "The operation was refused." }, "stop") + "data: [DONE]\n\n");
+      res.end(frame({ content: ["allow", "selected", "progress", "announcement"].includes(scenario) ? "The artifact was created." : "The operation was refused." }, "stop") + "data: [DONE]\n\n");
     } else if (["text", "ordinary", "scope-empty"].includes(scenario)) {
       res.end(frame({ content: scenario === "text" ? JSON.stringify(call) : "Hello from the fixture." }, "stop") + "data: [DONE]\n\n");
     } else if (scenario === "bad-args" || scenario === "bad-args-secret") {
       res.end(frame({ tool_calls: [{ ...call, function: { name: call.function.name, arguments: scenario === "bad-args" ? '["verified"]' : SECRET_ARGS } }] }, "tool_calls") + "data: [DONE]\n\n");
     } else {
-      res.write(frame({ ...(scenario === "progress" ? { content: ANNOUNCEMENT } : {}), tool_calls: [{ ...call, function: { name: call.function.name, arguments: '{"content":' } }] }, null));
+      res.write(frame({ ...(scenario === "progress" ? { content: QUESTION } : scenario === "announcement" ? { content: ANNOUNCEMENT } : {}), tool_calls: [{ ...call, function: { name: call.function.name, arguments: '{"content":' } }] }, null));
       res.end(frame({ tool_calls: [{ index: 0, function: { arguments: '"verified"}' } }] }, "tool_calls") + "data: [DONE]\n\n");
     }
   });
@@ -108,7 +109,7 @@ it.each(["Compatible API", "Groq API", "Llama API"])("%s runs structured MCP cal
     for (const starter of (await api("GET", "/api/bots?messages=0")).bots) await api("PATCH", `/api/bots/${starter.id}`, { mcpServers: [] });
     const script = join(fixture.info.dataDir, "fixture-mcp.mjs");
     writeFileSync(script, MCP_FIXTURE);
-    for (const mode of ["allow", "deny", "cancel", "text", "ordinary", "selected", "scope-empty", "progress", "bad-args", "bad-args-secret"]) {
+    for (const mode of ["allow", "deny", "cancel", "text", "ordinary", "selected", "scope-empty", "progress", "announcement", "bad-args", "bad-args-secret"]) {
       scenario = mode;
       const artifact = join(fixture.info.dataDir, mode + "-artifact.txt"), startup = join(fixture.info.dataDir, mode + "-started.txt");
       await api("POST", "/api/mcp/servers", { name: mode, command: process.execPath, args: [script], env: { FIXTURE_ARTIFACT: artifact, FIXTURE_STARTED: startup }, enabled: true });
@@ -124,7 +125,7 @@ it.each(["Compatible API", "Groq API", "Llama API"])("%s runs structured MCP cal
       await control(["send", "--bot", bot.id, "--text", "Write the verification artifact if a structured tool is requested."]);
       const wait = () => control(["wait", "--bot", bot.id, "--timeout", "20"]);
       let settled = await wait();
-      if (["allow", "deny", "cancel", "selected", "progress"].includes(mode)) {
+      if (["allow", "deny", "cancel", "selected", "progress", "announcement"].includes(mode)) {
         expect(settled.status, mode).toBe("needs-user");
         expect(existsSync(artifact)).toBe(false);
         const card = (await api("GET", `/api/threads/${bot.threadId}/messages`)).messages.find((row: any) => row.card?.requestId && !row.card.answered)?.card;
@@ -137,7 +138,7 @@ it.each(["Compatible API", "Groq API", "Llama API"])("%s runs structured MCP cal
       expect(current.length, mode).toBeGreaterThanOrEqual(1);
       expectMemoryInTurn(current[0], "Write the verification artifact if a structured tool is requested.");
       const rows = (await api("GET", `/api/threads/${bot.threadId}/messages`)).messages as any[];
-      const allowed = ["allow", "selected", "progress"].includes(mode);
+      const allowed = ["allow", "selected", "progress", "announcement"].includes(mode);
       expect(existsSync(artifact), mode).toBe(allowed);
       if (allowed) {
         expect(settled.status).toBe("settled");
@@ -156,7 +157,13 @@ it.each(["Compatible API", "Groq API", "Llama API"])("%s runs structured MCP cal
         expect(rows.some(row => row.tool?.ok === false)).toBe(true);
       }
       else if (mode !== "cancel") expect(settled.status, mode).toBe("settled");
-      if (mode === "progress") expect(rows.some(row => row.text === ANNOUNCEMENT)).toBe(true);
+      if (mode === "progress" || mode === "announcement") {
+        const replies = rows.filter(row => row.role === "bot" && row.kind === "text");
+        expect(replies.filter(row => row.replyRole === "progress").map(row => row.text)).toEqual(mode === "progress" ? [QUESTION] : []);
+        expect(replies.filter(row => row.replyRole === "answer").map(row => row.text)).toEqual(["The artifact was created."]);
+        expect(JSON.stringify(rows)).not.toContain(ANNOUNCEMENT);
+        expect(JSON.stringify(current.at(-1)!.messages)).not.toContain(ANNOUNCEMENT);
+      }
       if (mode === "text") expect(rows.some(row => row.text?.includes("fixture-call"))).toBe(true);
       if (mode === "scope-empty") {
         expect(current[0].tools ?? []).toHaveLength(0);

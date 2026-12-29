@@ -64,8 +64,8 @@ async function fixture(test: (f: any) => Promise<void>, options: { env?: NodeJS.
     };
     const turns = (botId = chief.id) => jsonl(`${planPath}.evidence.jsonl`).filter((turn: any) => turn.botId === botId);
     const prompt = (turn: any) => ownTurnText(turn?.prompt);
-    const streamed = (fragment: string, threadId = thread) => expect.poll(
-      () => jsonl(join(dataDir, "pi-prompts.jsonl.deltas.jsonl")).some(row => row.threadId === threadId && row.delta.includes(fragment)),
+    const providerStreamed = (fragment: string, threadId = thread) => expect.poll(
+      () => jsonl(join(dataDir, "pi-prompts.jsonl.provider.jsonl")).some(row => row.threadId === threadId && row.delta.includes(fragment)),
       { timeout: 15_000 }).toBe(true);
     const messages = async (threadId = thread) => (await api(`/api/threads/${threadId}/messages`)).messages;
     const nodes = () => readHandoffs(dataDir);
@@ -118,7 +118,7 @@ async function fixture(test: (f: any) => Promise<void>, options: { env?: NodeJS.
       }, { timeout: 20_000 }).toBe(true);
     };
     await test({ session, dataDir, cli, api, chief, lead, qa, ops, plan, save, send, wait, idle, turns, prompt, messages, nodes, root, task, handed,
-      nativeSession, consumed, streamed, breakSavedSession, sessionRecovered, addConnection, selectPi, modelContext, selectModel, delegate, gate, open, thread, restart });
+      nativeSession, consumed, providerStreamed, breakSavedSession, sessionRecovered, addConnection, selectPi, modelContext, selectModel, delegate, gate, open, thread, restart });
   } finally {
     if (restarted) await waitForExit(restarted, { signal: "SIGTERM" });
     await session.close();
@@ -609,7 +609,7 @@ it.each(["SIGTERM", "SIGKILL"] as const)("runs each teammate turn a restart cut 
     await expect.poll(() => f.root()?.status, { timeout: 15_000 }).toBe("waiting");
     await expect.poll(() => chats.length, { timeout: 15_000 }).toBe(1);
     const workThreads = Object.fromEntries(f.nodes().filter((node: any) => node.parentId).map((node: any) => [node.botId, node.threadId]));
-    await f.streamed("LEAD_WORKING", workThreads[f.lead.id]);
+    await f.providerStreamed("LEAD_WORKING", workThreads[f.lead.id]);
     f.plan[f.qa.id] = { reply: "never answered", gateFile: f.gate("qa-never") };
     f.save();
     await f.api(`/api/bots/${f.qa.id}/messages`, { text: "Check the release notes.", threadId: f.qa.activeTaskId });
@@ -954,7 +954,7 @@ it("offers a steered message again when the turn fails before the provider used 
   await f.send("Warm up.");
   await f.wait();
   await f.send("Start on the report.");
-  await f.streamed("Looking into it");
+  await f.providerStreamed("Looking into it");
   expect((await f.send("UNUSED_STEER also cover costs")).steered).toBe(true);
   f.open(f.gate("turn"));
   await f.idle();
@@ -970,7 +970,7 @@ it("does not offer a steered message again after the person stops the turn it we
   await f.send("Warm up.");
   await f.wait();
   await f.send("Start on the report.");
-  await f.streamed("Looking into it");
+  await f.providerStreamed("Looking into it");
   expect((await f.send("STOPPED_TURN_STEER also cover costs")).steered).toBe(true);
   await f.api(`/api/bots/${f.chief.id}/interrupt`, { threadId: f.thread });
   await f.idle();
@@ -1106,10 +1106,10 @@ it("offers a steered message again when only output of the model call already ru
   await f.send("Warm up.");
   await f.wait();
   await f.send("Start on the report.");
-  await f.streamed("Looking into it");
+  await f.providerStreamed("Looking into it");
   expect((await f.send("BUFFERED_STEER also cover costs")).steered).toBe(true);
   f.open(f.gate("turn"));
-  await f.streamed("Still answering the first question");
+  await f.providerStreamed("Still answering the first question");
   await f.idle();
   await f.send("Is it done?");
   await f.wait();

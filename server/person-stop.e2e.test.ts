@@ -58,17 +58,19 @@ it("ends a stopped turn with one quiet stop, keeps what it said, and a second St
 
     // A Stop after half an answer: the chat keeps the words, and so does the turn's digest.
     const partial = (await api("POST", "/api/bots", { name: "Halfway" }, 201)).bot;
-    writeFileSync(plans, JSON.stringify({ [partial.id]: { progress: "half an answer, then silence", gateFile: join(dataDir, "partial-turn-release") } }));
+    await api("PATCH", `/api/bots/${partial.id}`, { toolScope: { allow: [] } });
+    writeFileSync(plans, JSON.stringify({ [partial.id]: { progress: "First paragraph of the answer.\n\nUnfinished draft", gateFile: join(dataDir, "partial-turn-release") } }));
     await api("POST", `/api/bots/${partial.id}/messages`, { threadId: partial.threadId, text: "Start, then stall." }, 202);
     const halfway = (await stream.until((frame) => frame.kind === "runtime" && frame.event?.type === "content.delta"
       && frame.event.threadId === partial.threadId)).event.turnId;
     await api("POST", `/api/bots/${partial.id}/interrupt`, { threadId: partial.threadId, turnId: halfway });
     const digest = await expect.poll(async () => (await messages(partial.threadId)).find((message) => message.kind === "digest"), { timeout: 20_000 }).toBeTruthy()
       .then(async () => (await messages(partial.threadId)).find((message) => message.kind === "digest"));
-    expect(JSON.stringify(digest.digest)).toContain("half an answer, then silence");
+    expect(JSON.stringify(digest.digest)).toContain("First paragraph of the answer.");
     const after = await messages(partial.threadId);
+    expect(JSON.stringify(after)).not.toContain("Unfinished draft");
     expect(after.filter((message) => message.tool?.name === PERSON_STOPPED_TURN_NAME)).toHaveLength(1);
-    expect(after.some((message) => message.kind === "text" && message.text === "half an answer, then silence")).toBe(true);
+    expect(after.some((message) => message.kind === "text" && message.text?.trim() === "First paragraph of the answer.")).toBe(true);
   } finally {
     stream?.close();
     await fixture.close();

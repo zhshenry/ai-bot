@@ -41,14 +41,16 @@ it("keeps a streamed Pi partial reply in the transcript across graceful shutdown
     await start();
 
     const { bot } = await cli("new-bot", "--name", "Shutdown probe");
+    const config = await fetch(`${url}/api/bots/${bot.id}`, { method: "PATCH", headers: { "content-type": "application/json", origin: url }, body: JSON.stringify({ toolScope: { allow: [] } }) });
+    expect(config.ok).toBe(true);
     writeFileSync(join(dataDir, "room-plan.json"), JSON.stringify({
-      [bot.id]: { progress: "half an answer, then silence", gateFile: join(dataDir, "never-release") },
+      [bot.id]: { progress: "First paragraph of the answer.\n\nUnfinished draft", gateFile: join(dataDir, "never-release") },
     }));
     await cli("send", "--bot", bot.id, "--task", bot.activeTaskId, "--text", "hello");
     await expect.poll(() => {
       try {
         return readFileSync(join(dataDir, "events", `${bot.activeTaskId}.ndjson`), "utf8")
-          .includes('"delta":"half an answer, then silence"');
+          .includes('"delta":"First paragraph of the answer.\\n\\n"');
       } catch { return false; }
     }, { timeout: 15_000 }).toBe(true);
 
@@ -56,13 +58,14 @@ it("keeps a streamed Pi partial reply in the transcript across graceful shutdown
     expect(server.exitCode).toBe(0);
     const db = new DatabaseSync(join(dataDir, "messages.db"), { readOnly: true });
     try {
-      expect(db.prepare("SELECT text FROM messages WHERE thread_id = ? AND role = 'bot' AND kind = 'text' AND text = ?")
-        .all(bot.activeTaskId, "half an answer, then silence")).toEqual([{ text: "half an answer, then silence" }]);
+      expect(db.prepare("SELECT text FROM messages WHERE thread_id = ? AND role = 'bot' AND kind = 'text' AND text LIKE ?")
+        .all(bot.activeTaskId, "First paragraph%").map(row => String(row.text).trim())).toEqual(["First paragraph of the answer."]);
     } finally { db.close(); }
 
     await start();
     const transcript = await cli("messages", "--bot", bot.id, "--task", bot.activeTaskId, "--limit", "20");
-    expect(JSON.stringify(transcript)).toContain("half an answer, then silence");
+    expect(JSON.stringify(transcript)).not.toContain("Unfinished draft");
+    expect(JSON.stringify(transcript)).toContain("First paragraph of the answer.");
   } finally {
     await stop();
     await fixture.close();
