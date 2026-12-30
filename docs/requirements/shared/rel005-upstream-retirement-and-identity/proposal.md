@@ -1,5 +1,7 @@
 # REL005 · 上游残留退役与 AI Bot 身份统一
 
+[v0.4.0-rc.7](../rel002-release-and-issue-workflow/release-v0.4.0-rc.7-20261230.md#rc-发行结果) 已发布 Windows 预发布版。切换 Bot 时，电脑面板直接更新内容，手动关闭再打开时仍保留滑入效果。
+
 [v0.3.0-rc.2](../rel002-release-and-issue-workflow/release-v0.3.0-rc.2-20261221.md#rc-发行结果) 已包含中文回复逐步显示和阅读位置保持。Windows 主程序安装和升级已验收。
 
 ## 中文流式回复与工具动效

@@ -1,5 +1,7 @@
 # REL028 · 应用通用能力组合与动态化架构实施清单
 
+[v0.4.0-rc.7](../rel002-release-and-issue-workflow/release-v0.4.0-rc.7-20261230.md#rc-发行结果) 已发布 Windows 预发布版。主程序包含应用详情、按来源查看历史和连接器字段映射支持。16 个本机连接器包的签发与分发独立进行。
+
 ## 第 6 步 · 现有应用逐项迁移
 
 - [x] [逐应用核对与取舍](design/application-migration.md)，含 18 个本机 AI 来源和其余 15 个来源。

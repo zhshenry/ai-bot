@@ -1,0 +1,14 @@
+{
+  "repository": "zhshenry/ai-bot",
+  "event": "workflow_dispatch",
+  "runId": "52693304698",
+  "attempt": "2",
+  "tested": "d663068cd199474f3c4aae916844a98b20d9d484",
+  "verifier": "d1d42ccb473f7843a0713016c54a0bd58e693f30",
+  "releaseTag": "v0.4.0-rc.7",
+  "releaseChannel": "published",
+  "parents": [
+    ""
+  ],
+  "createdAt": "2026-12-30T06:22:54.479Z"
+}

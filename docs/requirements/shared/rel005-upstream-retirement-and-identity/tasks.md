@@ -1,5 +1,7 @@
 # REL001–006 收尾任务 · 2026-11-30
 
+[v0.4.0-rc.7](../rel002-release-and-issue-workflow/release-v0.4.0-rc.7-20261230.md#rc-发行结果) 已发布 Windows 预发布版。切换 Bot 时，电脑面板直接更新内容，手动关闭再打开时仍保留滑入效果。
+
 - [x] 2026-12-29 · [电脑面板原位切换](proposal.md#切换-bot-时保持右侧栏展开)已完成外框复用、各 Bot 内容隔离和[逐帧验证](qa-bot-overview-20261215.md#电脑面板原位切换)。候选与发行另验。
 
 [v0.3.0-rc.2](../rel002-release-and-issue-workflow/release-v0.3.0-rc.2-20261221.md#rc-发行结果) 已包含中文回复逐步显示和阅读位置保持。Windows 主程序安装和升级已验收。

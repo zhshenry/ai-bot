@@ -1,5 +1,7 @@
 # AI Bot 需求文档规范与总表
 
+[v0.4.0-rc.7](shared/rel002-release-and-issue-workflow/release-v0.4.0-rc.7-20261230.md#rc-发行结果) 已发布 Windows 预发布版。本轮更新浏览器、电脑面板、应用连接、Codex 会话和聊天审批。生产连接器目录独立发布。
+
 2026-12-30 · REL006 [Codex 会话选择与回执同步](shared/rel006-native-cli-and-desktop-connections/proposal.md#codex-会话选择与回执同步)已在本地主程序实现。新请求独立处理，前台和后台创建的持久会话按原生编号同步到动态。真实桌面与发布待验。
 
 2026-12-30 · REL019 [Windows 浏览器统一体验](shared/rel019-tool-approval-and-file-protection/proposal.md#windows-浏览器统一体验)本地已实现。桌面默认启用 Chrome 控制引擎，独立 Bot 配置下验证了原帖、登录、表单、反馈与性能。集成和 RC 另验。
