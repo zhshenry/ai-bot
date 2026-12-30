@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, statSyn
 import { homedir, tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { promisify } from "node:util";
-import { connectPage, launchDesktop, until } from "./desktop-verification.mjs";
+import { connectPage, launchDesktop, until, waitForUpgradeCommit } from "./desktop-verification.mjs";
 import { releaseVersion } from "./release-version.mjs";
 import { launchUpgradeCompanion } from "./upgrade-companion.mjs";
 
@@ -148,6 +148,9 @@ try {
   if (restarted) {
     assert.equal(restarted.version, version);
     await until(hasWorkspace, 90_000, "workspace after the automatic restart");
+    await waitForUpgradeCommit(executable, restarted, installedProcess);
+    assert.equal(bundleSha256(), publishedBundleSha256);
+    accept("The installer confirmed startup and retained the published app bundle");
     companion.verify();
     accept("An external app launched from the installation directory stayed running across the upgrade");
     await companion.close();

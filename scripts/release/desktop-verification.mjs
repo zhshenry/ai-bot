@@ -1,12 +1,20 @@
+import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import { createServer } from "node:net";
-import { mkdirSync, writeFileSync } from "node:fs";
-import { dirname } from "node:path";
+import { mkdirSync, readdirSync, writeFileSync } from "node:fs";
+import { basename, dirname } from "node:path";
 
 export async function until(read, timeout = 30_000, label = "desktop state") {
   const deadline = Date.now() + timeout;
   while (Date.now() < deadline) { const value = await read(); if (value) return value; await new Promise(resolve => setTimeout(resolve, 200)); }
   throw new Error("Timed out waiting for " + label);
+}
+export async function waitForUpgradeCommit(executable, restarted, installedProcess) {
+  const directory = dirname(executable);
+  const backup = basename(directory) + ".previous-";
+  // The staged installer removes its backup only after the main window confirms startup.
+  await until(() => !readdirSync(dirname(directory)).some(name => name.startsWith(backup)), 150_000, "installer startup confirmation");
+  assert.deepEqual(await installedProcess(), restarted, "The automatically restarted application must still be running");
 }
 export const freePort = () => new Promise((resolve, reject) => {
   const server = createServer(); server.once("error", reject); server.listen(30_000 + Math.floor(Math.random() * 20_000), "127.0.0.1", () => { const port = server.address().port; server.close(() => resolve(port)); });

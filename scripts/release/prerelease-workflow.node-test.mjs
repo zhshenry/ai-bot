@@ -1,12 +1,35 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmdirSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 import { parse } from "yaml";
+import { waitForUpgradeCommit } from "./desktop-verification.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const workflow = parse(readFileSync(new URL("../../.github/workflows/ai-bot-release-verification.yml", import.meta.url), "utf8"));
+
+test("a healthy workspace cannot end the upgrade while the installer can still roll back", async t => {
+  const home = mkdtempSync(join(tmpdir(), "ai-bot-upgrade-confirm-"));
+  const previous = join(home, "app.previous-{token}");
+  const executable = join(home, "app", "AI Bot.exe");
+  const restarted = { pid: 42, version: "1.2.0" };
+  t.after(() => rmdirSync(home));
+  mkdirSync(previous);
+  let reads = 0;
+  const ready = waitForUpgradeCommit(executable, restarted, async () => { reads++; return restarted; });
+  try {
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(reads, 0);
+  } finally { rmdirSync(previous); }
+  await ready;
+  assert.equal(reads, 1);
+  for (const app of [null, { ...restarted, pid: 43 }, { ...restarted, version: "1.1.0" }]) {
+    await assert.rejects(waitForUpgradeCommit(executable, restarted, async () => app), /must still be running/);
+  }
+});
 
 test("release verification derives the channel from the exact tag without another manual toggle", () => {
   assert.equal(workflow.on.workflow_dispatch.inputs.prerelease, undefined);
