@@ -19,8 +19,9 @@ it("upgrades only prior local schedules, keeps newer progress and waits once for
     const other = await create("Another");
     const path = "/api/routines/" + task.id;
     const { bot: author } = await request("POST", "/api/bots", { name: "Author", settings: { approvalMode: "ask" } }, 201);
+    const approvedTime = String((new Date().getHours() + 6) % 24).padStart(2, "0") + ":30";
     writeFileSync(fixture.planPath, JSON.stringify({ [author.id]: { steps: [{ tool: "trigger", arguments: {
-      action: "create", when: "schedule", name: "Approved", instructions: "Check daily", schedule: { type: "daily", time: "10:30" },
+      action: "create", when: "schedule", name: "Approved", instructions: "Check daily", schedule: { type: "daily", time: approvedTime },
     } }], reply: "Saved." } }));
     await request("POST", "/api/bots/" + author.id + "/messages", { text: "Create a daily check" }, 202);
     const thread = "/api/threads/" + author.threadId;

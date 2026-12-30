@@ -310,7 +310,7 @@
     {
       "requirement": "REL019",
       "scope": "主文档状态与正文核实，Bot 读取与操作提示、未执行反馈、空白及重复截图治理。含前版网页来源和授权等待修复。共享文件快照同时纳入已引用的并行改动及相关测试，只用于验证依赖，其他需求独立交接。",
-      "receiptSha256": "9c85e2049eda3c4dc59ea96117ee142ebf409541e98e946659538b3f307d9cbe",
+      "receiptSha256": "dc1a02225ceac98649bbb749469de7f67f394d9d21539e5f168e75dab064c763",
       "files": [
         "server/host/browser.ts",
         "server/host/browser-access.ts",
@@ -752,7 +752,7 @@
     {
       "requirement": "REL019",
       "scope": "本机单聊浏览器模式下拉与个人 Chrome 首次临时直连，切回撤销，保持桌面电脑授权独立。仅交接浏览器选择相关变更，共享文件的其他并行工作另行交接。",
-      "receiptSha256": "859d9a08af7144b076ff4e5965898fb4027e944245f1f3214624652d96d8d6f1",
+      "receiptSha256": "6edb4f12a4042aff9bfaafac9eeabdfd1f6feed7beace43ed6c4c8c555a5777d",
       "files": [
         "server/browser/temporary-chrome.ts",
         "server/browser/temporary-chrome.e2e.test.ts",
@@ -797,13 +797,48 @@
       }
     },
     {
+      "requirement": "REL005",
+      "scope": "电脑面板在切换 Bot 时原位更新内容，保留独立标签页、焦点和手动开合。",
+      "receiptSha256": "d115c416cd8a8bfa07456fbd78a1039fd7ba9de27f4dde5622f71e120a937000",
+      "files": [
+        "src/App.tsx",
+        "src/App.inbox-panel.test.ts",
+        "src/components/ComputerPanel.tsx",
+        "src/components/ComputerPanel.simple.test.ts",
+        "src/lib/computer-panel-focus.ts",
+        "docs/requirements/shared/rel005-upstream-retirement-and-identity/proposal.md",
+        "docs/requirements/shared/rel005-upstream-retirement-and-identity/tasks.md",
+        "docs/requirements/shared/rel005-upstream-retirement-and-identity/qa-bot-overview-20261215.md"
+      ],
+      "releaseNotes": {
+        "items": [
+          {
+            "category": "体验优化",
+            "text": "电脑面板打开时，切换 Bot 会直接更新内容，不再重复播放滑入动画。"
+          }
+        ]
+      }
+    },
+    {
+      "requirement": "REL002",
+      "scope": "隔离例行任务授权与升级测试的调度时刻，保留聊天改期、重启恢复、拒绝及手动触发断言。",
+      "receiptSha256": "e0ddf65fe5efa8e48e1cbf277d1a8eceaa24c87fc36e9db68c28d84cf0ca2dcb",
+      "files": [
+        "server/routine-authorization.e2e.test.ts",
+        "server/routine-upgrade.e2e.test.ts"
+      ],
+      "releaseNotes": {
+        "internalReason": "仅调整隔离测试的日程，避免测试中意外触发自动任务。实际调度和权限逻辑不变。"
+      }
+    },
+    {
       "requirement": "REL002",
       "scope": "本批共享语言资源与需求总表",
-      "receiptSha256": "309e941cd0d8f6bcf1fdafdaabcc3683b46b9c929c0e49cc3374087c00c202d1",
+      "receiptSha256": "14a10d47f09c4a3fc369faefc9b4646515c8ee73b5c3026b3d86a3e9251a5d89",
       "files": [
-        "docs/requirements/README.md",
         "src/locales/en.json",
         "src/locales/zh.json",
+        "docs/requirements/README.md",
         "src/locales/source-hashes.json"
       ],
       "releaseNotes": {
@@ -822,7 +857,7 @@
     "REL025": "仅有 RC6 公开验收后的文档收尾记录，本轮无该需求的产品变更。",
     "REL029": "仅有 RC6 公开验收后的文档收尾记录，本轮无该需求的产品变更。"
   },
-  "cumulativeSha256": "4f7badad18a6741a9d7665802ff092a8547cba03c2692b6375f54f20939a905c",
-  "feedUpdatedAt": "2026-12-30T00:00:01Z",
-  "reviewed": "df77afae5fc1dade03553a3ac77a8d5a5f5ed0478982ebd141bc51355ca1ed93"
+  "cumulativeSha256": "db30fd7e0e70dcfb6d5a67206c2293ca13eeed003f9a3d2db7e7bde402ea63f5",
+  "feedUpdatedAt": "2026-12-30T00:00:02Z",
+  "reviewed": "22cbaf22d2cf019a535ae47610ee5518aad0db96f4dd17ef1b10378675bf73f0"
 }

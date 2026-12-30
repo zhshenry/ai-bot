@@ -92,7 +92,7 @@ vi.mock("@/state/store", async (importOriginal) => ({
   }),
 }));
 
-const { ComputerPanel } = await import("./ComputerPanel");
+const { ComputerPanelContent } = await import("./ComputerPanel");
 const { FullScreenButton } = await import("./FullScreenButton");
 const { CloudBackendPicker } = await import("./CloudBackendPicker");
 const { SimpleVpsChoices } = await import("./SimpleVpsChoices");
@@ -146,7 +146,7 @@ function render(forBot: Bot, props: { onOpenVmWorkspace?: (botId: string) => voi
   let tree: ReactNode = null;
   function Capture() {
     fixture.index = 0;
-    tree = ComputerPanel({ bot: forBot, ...props });
+    tree = ComputerPanelContent({ bot: forBot, ...props, panelRef: { current: null } });
     fixture.own = fixture.index;
     return tree;
   }

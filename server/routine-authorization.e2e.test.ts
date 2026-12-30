@@ -5,6 +5,8 @@ import { localFixtureClient } from "./testing/local-api.ts";
 import { launchRestartableServer } from "./testing/restartable-server.ts";
 import { hostTimeout } from "./testing/host-timeout.ts";
 
+const futureHour = String((new Date().getHours() + 6) % 24).padStart(2, "0");
+
 test("chat rescheduling keeps the grant and a previously missed refresh is repaired after the original upgrade", async () => {
   let reviews = 0;
   const fixture = await launchRestartableServer({ scripted: true, generateText: async prompt => {
@@ -26,9 +28,10 @@ test("chat rescheduling keeps the grant and a previously missed refresh is repai
       await request("POST", thread + "/respond", { requestId: (await pending()).requestId, behavior: "allow" });
       await expect.poll(async () => (await request("GET", "/api/bots")).bots.find((b: any) => b.id === bot.id).busy, { timeout: hostTimeout(20000) }).toBe(false);
     };
+    const initial = futureHour + ":00", revised = futureHour + ":30", unverified = futureHour + ":45";
     const daily = (time: string) => ({ type: "daily", time });
-    plan({ action: "create", when: "schedule", name: "Status", instructions: "Check the status page", schedule: daily("09:00") });
-    await manual("Create a daily status check at 09:00");
+    plan({ action: "create", when: "schedule", name: "Status", instructions: "Check the status page", schedule: daily(initial) });
+    await manual("Create a daily status check at " + initial);
     const task = async () => (await request("GET", "/api/routines")).routines[0];
     const id = (await task()).id;
     const auth = async () => (await request("GET", "/api/routines/" + id + "/authorization")).authorized;
@@ -36,10 +39,10 @@ test("chat rescheduling keeps the grant and a previously missed refresh is repai
     const owners = join(fixture.dataDir, "owner-routines.json");
     const original = readFileSync(owners);
     await request("PATCH", "/api/bots/" + bot.id, { approvalMode: "auto" });
-    plan({ action: "update", trigger_id: id, schedule: daily("09:30") });
-    await turn(bot, "Change the time to 09:30");
+    plan({ action: "update", trigger_id: id, schedule: daily(revised) });
+    await turn(bot, "Change the time to " + revised);
     expect(reviews).toBe(1);
-    expect((await task()).schedule.time).toBe("09:30");
+    expect((await task()).schedule.time).toBe(revised);
     expect(await auth()).toBe(true);
     await fixture.stop();
     writeFileSync(owners, original);
@@ -80,9 +83,9 @@ test("chat rescheduling keeps the grant and a previously missed refresh is repai
     await fixture.start();
     expect(await auth()).toBe(false);
     await request("POST", "/api/routines/" + id + "/run", undefined, 409);
-    plan({ action: "update", trigger_id: id, schedule: daily("09:45") });
-    await turn(bot, "Change the time to 09:45");
-    expect((await task()).schedule.time).toBe("09:45");
+    plan({ action: "update", trigger_id: id, schedule: daily(unverified) });
+    await turn(bot, "Change the time to " + unverified);
+    expect((await task()).schedule.time).toBe(unverified);
     expect(await auth()).toBe(false);
     expect((await request("GET", "/api/routines/upgrade")).tasks).toEqual([expect.objectContaining({ id, approval: true })]);
     const path = "/api/routines/" + id + "/authorization";
@@ -99,7 +102,7 @@ test("explicit chat retry and manual run share a review, and only always persist
   try {
     const { bot } = await request("POST", "/api/bots", { name: "Owner", settings: { approvalMode: "auto" } }, 201);
     const { routine } = await request("POST", "/api/routines", { name: "每日签到", prompt: "Check status", botId: bot.id,
-      schedule: { type: "daily", time: "10:30" } }, 201);
+      schedule: { type: "daily", time: futureHour + ":30" } }, 201);
     const path = "/api/routines/" + routine.id;
     const state = () => request("GET", "/api/routines");
     const task = async () => (await state()).routines[0];
@@ -146,7 +149,7 @@ test("only confirming the current local task authorizes it, without editing it o
   const { request } = localFixtureClient(fixture.url);
   try {
     const { bot } = await request("POST", "/api/bots", { name: "Task owner", settings: { approvalMode: "ask" } }, 201);
-    const schedule = { type: "daily", time: "10:30" };
+    const schedule = { type: "daily", time: futureHour + ":30" };
     const { routine } = await request("POST", "/api/routines", { name: "Existing", prompt: "Check updates", botId: bot.id, schedule }, 201);
     const path = "/api/routines/" + routine.id + "/authorization";
     await fixture.stop();
@@ -155,7 +158,7 @@ test("only confirming the current local task authorizes it, without editing it o
     const prior = await request("GET", path);
     expect(prior.authorized).toBe(false);
     await request("POST", path, { confirm: true }, 409);
-    await request("PATCH", "/api/routines/" + routine.id, { schedule: { ...schedule, time: "12:00" } });
+    await request("PATCH", "/api/routines/" + routine.id, { schedule: { ...schedule, time: futureHour + ":45" } });
     await request("POST", path, { fingerprint: prior.fingerprint, updatedAt: prior.updatedAt }, 409);
     const current = await request("GET", path);
     expect(current.authorized).toBe(false);
@@ -170,7 +173,7 @@ test("only confirming the current local task authorizes it, without editing it o
       action: "create", when: "schedule", name: "Daily brief", instructions: "Check public updates", schedule,
       initial_state_json: JSON.stringify({ last_commit_sha: "abc", tags: ["v1"] }),
     } }, { tool: "propose_profile", arguments: { soul: "Always monitor this repository.", reason: "New schedule" } }], reply: "Saved." } }));
-    await request("POST", "/api/bots/" + bot.id + "/messages", { text: "Create a daily brief at 10:30" }, 202);
+    await request("POST", "/api/bots/" + bot.id + "/messages", { text: "Create a daily brief at " + schedule.time }, 202);
     const thread = "/api/threads/" + bot.threadId;
     const pending = async () => (await request("GET", thread + "/messages")).messages.find((m: any) => m.card?.routineRequest && !m.card.answered)?.card;
     await expect.poll(pending, { timeout: hostTimeout(20000) }).toBeTruthy();

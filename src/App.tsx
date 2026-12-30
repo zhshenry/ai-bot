@@ -514,7 +514,6 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
         </main>
       )}
       </div>
-      {/* Sibling panels need distinct keys: two keyed `bot.id` collide in React's keyed reconciliation. */}
       {state.settingsOpen && bot && (
         remoteClient
           ? <RemoteAgentSettingsPanel bot={bot} overlay={state.computerOpen && !twoSidePanelsFit} />
@@ -525,7 +524,7 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
           <RemoteDesktopPanel key={`computer:${bot.id}`} bot={bot} />
         ) : (
           <ComputerPanel
-            key={`computer:${bot.id}`}
+            key="computer"
             bot={bot}
             hidden={!botComputerLayout.computerVisible}
             onOpenVmWorkspace={openLocalVmWorkspace}

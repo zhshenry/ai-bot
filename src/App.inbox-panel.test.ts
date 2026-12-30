@@ -120,6 +120,24 @@ it("keeps the open Bot sidebar in place but resets editing when switching Bots",
   expect(panel.querySelector("#bot-settings-title")?.textContent).toContain(next.name);
 });
 
+it("keeps the Computer panel in place and restores each Bot's own tab", async () => {
+  await (await import("./components/lazy-screens")).ComputerPanel.preload();
+  const next = {
+    ...bot, id: "second", name: "Second", threadId: "second-thread",
+    tasks: bot.tasks?.map((task) => ({ ...task, threadId: "second-thread" })),
+  };
+  localStorage.setItem("aibot-computer-panel-view:second", "browser");
+  await mount({ computerOpen: true, bots: [bot, next] });
+  const panel = host.querySelector("[data-computer-panel]")!;
+  for (const target of [bot, next, bot]) {
+    await act(async () => scene.dispatch({ type: "select", id: target.id }));
+    expect(host.querySelector("[data-computer-panel]") === panel).toBe(true);
+    expect(panel.querySelector("#computer-panel-title")?.textContent).toContain(target.name);
+    expect(panel.querySelector('[role="tab"][aria-selected="true"]')?.id)
+      .toBe(`computer-panel-tabs-tab-${target === bot ? "computer" : "browser"}`);
+  }
+});
+
 it("keeps existing panel combinations when Inbox is closed", async () => {
   await mount({ settingsOpen: true, computerOpen: true });
   expect(scene.state?.settingsOpen).toBe(true);

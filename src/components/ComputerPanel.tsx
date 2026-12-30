@@ -2,7 +2,7 @@ import { cloudEngineOf } from "@/lib/remote-desktop";
 import { canWorkOnCloud } from "../../shared/cloud-computer";
 import { viewerTargetId } from "../../shared/desktop-viewer";
 import { Switch } from "./SettingsPrimitives";
-import { lazy, Suspense, use, useCallback, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, use, useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { z } from "zod";
 import { waitForLocalVmReady } from "@/lib/local-vm-readiness";
 import { Bot as BotIcon, Columns2, Globe, Hand, Loader2, Maximize2, Monitor, Moon, Power, X } from "lucide-react";
@@ -113,18 +113,60 @@ const computerControlSnapshotSchema = z.object({
   owned: z.boolean().optional(),
 }).passthrough();
 
-export function ComputerPanel({
-  bot: profileBot,
-  onOpenVmWorkspace,
-  hidden = false,
-}: {
+type ComputerPanelProps = {
   bot: Bot;
   onOpenVmWorkspace?: (botId: string) => void;
   hidden?: boolean;
-}) {
+};
+
+export function ComputerPanel({ hidden = false, ...props }: ComputerPanelProps) {
+  const panelRef = useRef<HTMLElement>(null);
+  const { panelWidth, maxWidth, separatorRef, separatorWidth, onSeparatorKeyDown, onResizeStart, onResizeMove, onResizeEnd } = useComputerPanelResize({ columns: true });
+  return (
+    <aside
+      className={cn(
+        "animate-panel-in relative flex h-full max-w-full shrink-0 flex-col border-l border-hairline/40 bg-app motion-reduce:animate-none",
+        "max-md:absolute max-md:inset-0 max-md:z-40 max-md:w-full!",
+        hidden && "hidden!",
+      )}
+      ref={panelRef}
+      data-computer-panel
+      role="dialog"
+      aria-labelledby="computer-panel-title"
+      hidden={hidden}
+      inert={hidden}
+      aria-hidden={hidden || undefined}
+      style={{ width: panelWidth }}
+    >
+      <div
+        ref={separatorRef}
+        role="separator"
+        aria-orientation="vertical"
+        aria-label={t("computer.resizeAria")}
+        aria-valuemin={PANEL_MIN_WIDTH}
+        aria-valuemax={maxWidth}
+        aria-valuenow={separatorWidth ?? undefined}
+        tabIndex={0}
+        onKeyDown={onSeparatorKeyDown}
+        onPointerDown={onResizeStart}
+        onPointerMove={onResizeMove}
+        onPointerUp={onResizeEnd}
+        onPointerCancel={onResizeEnd}
+        className="absolute inset-y-0 left-0 z-10 w-1.5 cursor-col-resize hover:bg-accent/40 focus-visible:bg-accent/60 max-md:hidden"
+      />
+      <ComputerPanelContent key={props.bot.id} {...props} hidden={hidden} panelRef={panelRef} />
+    </aside>
+  );
+}
+
+export function ComputerPanelContent({
+  bot: profileBot,
+  onOpenVmWorkspace,
+  hidden = false,
+  panelRef,
+}: ComputerPanelProps & { panelRef: RefObject<HTMLElement | null> }) {
   const { dragProps } = useCaptionChrome();
   const layout = use(BotComputerLayoutContext);
-  const { panelWidth, maxWidth, separatorRef, separatorWidth, onSeparatorKeyDown, onResizeStart, onResizeMove, onResizeEnd } = useComputerPanelResize({ columns: true });
   const { state, dispatch, flushBotPatches } = useStore();
   const liveTask = profileBot.tasks?.find((task) => task.threadId === profileBot.threadId);
   const livePlace = effectivePlace(profileBot, liveTask);
@@ -252,7 +294,7 @@ export function ComputerPanel({
   const [dataRequest, setDataRequest] = useState<{ id: string; requestId: number }>();
   const panelTabs = computerPanelTabs();
   const panelView = resolveComputerPanelView(storedPanelView);
-  const panelRef = useComputerPanelEntry(profileBot.id, panelView, false, !hidden);
+  useComputerPanelEntry(profileBot.id, panelView, false, !hidden, panelRef);
   const closePanel = () => {
     releaseComputerPanelFocus(panelRef.current, profileBot.id);
     dispatch({ type: "toggleComputer", open: false });
@@ -1225,37 +1267,6 @@ export function ComputerPanel({
 
   return (
     <>
-    <aside
-      className={cn(
-        "animate-panel-in relative flex h-full max-w-full shrink-0 flex-col border-l border-hairline/40 bg-app motion-reduce:animate-none",
-        "max-md:absolute max-md:inset-0 max-md:z-40 max-md:w-full!",
-        hidden && "hidden!",
-      )}
-      ref={panelRef}
-      data-computer-panel
-      role="dialog"
-      aria-labelledby="computer-panel-title"
-      hidden={hidden}
-      inert={hidden}
-      aria-hidden={hidden || undefined}
-      style={{ width: panelWidth }}
-    >
-      <div
-        ref={separatorRef}
-        role="separator"
-        aria-orientation="vertical"
-        aria-label={t("computer.resizeAria")}
-        aria-valuemin={PANEL_MIN_WIDTH}
-        aria-valuemax={maxWidth}
-        aria-valuenow={separatorWidth ?? undefined}
-        tabIndex={0}
-        onKeyDown={onSeparatorKeyDown}
-        onPointerDown={onResizeStart}
-        onPointerMove={onResizeMove}
-        onPointerUp={onResizeEnd}
-        onPointerCancel={onResizeEnd}
-        className="absolute inset-y-0 left-0 z-10 w-1.5 cursor-col-resize hover:bg-accent/40 focus-visible:bg-accent/60 max-md:hidden"
-      />
       {/* ml-1.5 keeps the drag region clear of the resize handle: a later drag region in the DOM wins. */}
       <div {...dragProps} className="ml-1.5 flex h-[50px] shrink-0 items-start gap-2.5 pl-[7px] pr-[13px] pt-[13px]">
         <div className="flex h-[34px] min-w-0 flex-1 items-center gap-2 ps-1 text-[14px]">
@@ -1655,7 +1666,6 @@ export function ComputerPanel({
       </div>
       )}
 
-    </aside>
     <LocalComputerAutoWarning
       open={localAutoWarningTarget !== null}
       onCancel={() => setLocalAutoWarningTarget(null)}

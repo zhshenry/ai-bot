@@ -70,8 +70,9 @@ export function focusComputerPanelEntry(root: HTMLElement | null): void {
 /** A panel's side of the hand-off: the one-shot intent is taken on the first
  * render, the entry point is focused a frame later, and the ring then follows
  * `selection` (the panel's own tab) until the keyboard user leaves the tab row. */
-export function useComputerPanelEntry(botId: string, selection?: unknown, focusOnOpen = false, visible = true): RefObject<HTMLElement | null> {
-  const panelRef = useRef<HTMLElement>(null);
+export function useComputerPanelEntry(botId: string, selection?: unknown, focusOnOpen = false, visible = true, root?: RefObject<HTMLElement | null>): RefObject<HTMLElement | null> {
+  const ownRef = useRef<HTMLElement>(null);
+  const panelRef = root ?? ownRef;
   // One shot per open, and it must survive React's double-invoked development effects.
   const entryFocus = useRef<boolean | undefined>(undefined);
   const entered = useRef(false);

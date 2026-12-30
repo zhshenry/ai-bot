@@ -8,6 +8,8 @@
 
 2026-12-29 · REL007 [应用列表再次打开](shared/rel007-domestic-app-catalog-and-im-channels/qa.md#应用列表再次打开)时先显示近期连接状态，后台核对变化。已在本地隔离环境验证，未发布。
 
+2026-12-29 · REL005 [电脑面板原位切换](shared/rel005-upstream-retirement-and-identity/proposal.md#切换-bot-时保持右侧栏展开)已在本地验证。切换 Bot 时保留已展开的电脑面板，各自恢复标签页。尚未发布。
+
 [v0.4.0-rc.6](shared/rel002-release-and-issue-workflow/release-v0.4.0-rc.6-20261229.md#rc-发行结果) 已发布 Windows 预发布版。本次更新包括 Codex 连接管理、浏览器控制、例行任务授权和智能 UI。已通过公开安装与三条升级验收。
 
 REL019 · [浏览器选择与网页来源](shared/rel019-tool-approval-and-file-protection/proposal.md#浏览器选择与网页来源)已在本机 Pi 单聊接入。复查网页优先用所选浏览器，电脑操作独立授权，待答不再靠截图轮询。原页未核实与公开预览分开标注。已做本地隔离验证，未发布。[第二版方案](shared/rel019-tool-approval-and-file-protection/browser-routing-and-page-sources.md#第二版方案)已在 dev 接入。Windows 随包浏览器切换驱动时复用同一内置配置，移除统一账号核对。原帖不可读时，仅有同帖公开预览的有效读取记录才询问是否补看。真实站点和候选安装另验。
