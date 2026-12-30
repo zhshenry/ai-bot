@@ -1,5 +1,7 @@
 # REL021 · 逐模型上下文预算
 
+[v0.4.0-rc.7](../rel002-release-and-issue-workflow/release-v0.4.0-rc.7-20261230.md#rc-发行结果) 已发布 Windows 预发布版。包含单聊和群聊的进度显示、历史记录上翻和最终答复修正。已显示的完整普通回答段落在停止或正常退出后仍保留。
+
 [v0.4.0-rc.6](../rel002-release-and-issue-workflow/release-v0.4.0-rc.6-20261229.md#rc-发行结果) 已发布 Windows 预发布版。连续工具调用的工作便笺已调整，保留任务进度和最终答复。
 
 ## 单聊上翻历史消息

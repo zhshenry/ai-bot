@@ -1,5 +1,7 @@
 # REL028 · 应用通用能力组合与动态化架构升级
 
+[v0.4.0-rc.7](../rel002-release-and-issue-workflow/release-v0.4.0-rc.7-20261230.md#rc-发行结果) 已发布 Windows 预发布版。主程序包含应用详情、按来源查看历史和连接器字段映射支持。16 个本机连接器包的签发与分发独立进行。
+
 第 6 步已在 dev 实施，见[逐应用对比、取舍和升级边界](design/application-migration.md)及[隔离验证和待验项](evidence/application-migration-dev.md)。下文版本记录按当时的发布范围保留。
 
 [v0.4.0-rc.6](../rel002-release-and-issue-workflow/release-v0.4.0-rc.6-20261229.md#rc-发行结果) 已发布 Windows 预发布版。六类连接方式的公共框架已用于 Codex 桌面与 CLI，其他应用仍待逐项迁移。未改动连接器包，真实账号登录另验。

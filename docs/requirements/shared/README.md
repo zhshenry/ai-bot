@@ -1,5 +1,7 @@
 # 跨界面与服务需求
 
+[v0.4.0-rc.7](rel002-release-and-issue-workflow/release-v0.4.0-rc.7-20261230.md#rc-发行结果) 已发布 Windows 预发布版。本轮更新浏览器、电脑面板、应用连接、Codex 会话和聊天审批。生产连接器目录独立发布。
+
 2026-12-30 · [REL019 审批原卡与自动摘要](rel019-tool-approval-and-file-protection/qa.md#聊天里的自动审批摘要)和 [REL006 续聊目标与未发送原因](rel006-native-cli-and-desktop-connections/qa.md#续聊审批与归档回执)已完成本地隔离验证，未发布。
 
 [v0.4.0-rc.6](rel002-release-and-issue-workflow/release-v0.4.0-rc.6-20261229.md#rc-发行结果) 已发布 Windows 预发布版。本次更新包括 Codex 连接管理、浏览器控制、例行任务授权和智能 UI。已通过公开安装与三条升级验收。
